@@ -270,7 +270,7 @@
         "全部": "All",
         "全部题型": "All types",
         "错题": "Mistakes",
-        "经典题": "Model questions",
+        "经典题": "Classic",
         "怎么安排每天的复习时间？": "How should I plan my daily review time?",
         "考试总粗心丢分怎么办？": "How can I stop losing points to careless mistakes?",
         "帮我梳理一下这周该补什么": "Help me plan what to catch up on this week",
@@ -418,7 +418,7 @@
         "再讲细一点": "Explain that in more detail",
         "出两道题考考我": "Give me two questions to try",
         "出错了：": "Something went wrong: ",
-        "分屏对比": "Split comparison",
+        "分屏对比": "Split",
         "列表加载失败：": "Could not load the list: ",
         "删除失败：": "Delete failed: ",
         "加量包": "Add-on pack",
@@ -478,9 +478,9 @@
         "清空": "Clear",
         "清空回收站？里面的题会连同照片、动画和答疑记录一起彻底删除，不可恢复。": "Empty the trash? All questions, photos, animations and chat history will be permanently deleted. This cannot be undone.",
         "清空失败：": "Clear failed: ",
-        "版本A·原图": "Version A · Original",
-        "版本B·去红笔": "Version B · Cleaned",
-        "版本B·纯净重排": "Version B · Clean text",
+        "版本A·原图": "Original",
+        "版本B·去红笔": "Cleaned",
+        "版本B·纯净重排": "Text",
         "现在在想什么": "What are you thinking now?",
         "生成一道同考点、同难度的新题 —— 保留这道题最妙的那个设计，数值情境全部换新。": "Create a new question on the same concept and difficulty—keep the clever design but change all numbers and context.",
         "生成一道同考点、同难度的新题，重点针对你这次的错因 —— 换个情境再练一遍。": "Create a new question on the same concept and difficulty, targeting your error—practice it in a new context.",
@@ -556,12 +556,56 @@
         "录入题目": "Add questions",
         "批改作业": "Grade work",
         "批改模式：逐题判断对错，只标出错的位置，不分析原因、不给正确答案；做对的题会显示「全对」。": "Grading mode: mark each answer right or wrong, show only where it's wrong—no reasons and no correct answer. Correct answers show “All correct.”",
-        "批改结果": "Grading result",
+        "批改结果": "Graded",
         "没有批改结果。": "No grading result.",
         "按这道题的批改结果，再练一道同考点、同难度的新题。": "Practice one more question at the same level and topic, based on this grading result.",
         "已批改 1 道题": "Graded 1 question",
         "按经典题分析：写这道题好在哪里、关键一步、这一类题的通法，不写错因。": "Classic-question analysis: what makes it a good question, the key step, and the general method—no error causes.",
-        "按错题分析：写错在哪一步、为什么错，不写完整解答；看不出错因会如实说明。": "Mistake analysis: which step went wrong and why—no full solution. If the error isn't visible, it will say so."
+        "按错题分析：写错在哪一步、为什么错，不写完整解答；看不出错因会如实说明。": "Mistake analysis: which step went wrong and why—no full solution. If the error isn't visible, it will say so.",
+        "检查答案": "Check answer",
+        "退出检查": "Exit check",
+        "检查答案：把你这次的答案或步骤发给我。": "Check answer: send the answer or steps you wrote.",
+        "已批改": "Graded",
+        "管理": "Manage",
+        "完成": "Done",
+        "全选": "Select all",
+        "取消全选": "Deselect all",
+        "更多": "More",
+        "收起": "Less",
+        "今天想先做什么？": "What would you like to do first?",
+        "上传一道题，或者直接从下面开始复习。": "Upload a question, or start reviewing below.",
+        "今日复习": "Due today",
+        "题库": "Library",
+        "本周提问": "Asked this week",
+        "这次上传，想让 AI 怎么分析？": "How should AI analyze this upload?",
+        "三选一；上传后也能在列表里筛选。": "Pick one — you can filter by it later.",
+        "经典题：写这道题好在哪里、关键一步、这一类题的通法，不写错因。": "Classic: what makes it a good question, the key step, and the general method — no error causes.",
+        "错题：写错在哪一步、为什么错，不写完整解答；看不出错因会如实说明。": "Mistake: which step went wrong and why — no full solution; if the error isn't visible, it will say so.",
+        "批改作业：逐题判断对错，只标出错的位置；不分析原因、不给正确答案。": "Grade work: mark each answer right or wrong and show only where it's wrong — no reasons, no correct answer.",
+        "当前：": "Current: ",
+        "拍照 / PDF / Word / 文本": "Photo / PDF / Word / text",
+        "文档": "Documents",
+        "点上面的「上传题目」开始吧": "Tap “Upload questions” above to start.",
+        "这里还没有批改结果": "No grading results here yet",
+        "刚刚": "Just now",
+        "昨天": "Yesterday",
+        "道 · 今日复习": "questions · due today",
+        "切换语言": "Switch language",
+        "账号菜单": "Account menu",
+        "显示密码": "Show password",
+        "隐藏密码": "Hide password",
+        "显示": "Show",
+        "隐藏": "Hide",
+        "问 AI": "Ask AI",
+        "：一张图多道题会自动拆开，原图完整保留手写和红笔批改。": ": multiple questions in one image are split automatically; handwriting and red-pen marks are preserved.",
+        "：PDF / Word / 纯文本，逐页拆成一道一道的题。": ": PDF / Word / plain text, split into questions page by page.",
+        "先说说卡在哪一步？": "First, where did you get stuck?",
+        "AI 会从这里接着带。": "AI will pick up from there.",
+        "没思路": "No idea",
+        "对照": "Compare",
+        "原图": "Original",
+        "去红笔": "Cleaned",
+        "纯净题": "Clean text"
     },
     "patterns": [
         {
@@ -803,6 +847,26 @@
         {
             "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
             "to": "New code sent to {1}; valid for {2} minutes."
+        },
+        {
+            "re": "^共 (\\d+) 道 · 今日复习 (\\d+) 道$",
+            "to": "Total {1} questions · {2} due today"
+        },
+        {
+            "re": "^题目 (\\d+) · 讲解 (\\d+) · 动画 (\\d+)$",
+            "to": "Questions {1} · Chats {2} · Animations {3}"
+        },
+        {
+            "re": "^(\\d+) 分钟前$",
+            "to": "{1} min ago"
+        },
+        {
+            "re": "^(\\d+) 小时前$",
+            "to": "{1} hr ago"
+        },
+        {
+            "re": "^(\\d+) 天前$",
+            "to": "{1} days ago"
         }
     ]
 }

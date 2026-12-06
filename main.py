@@ -3248,6 +3248,17 @@ LOGIN_PAGE = """<!DOCTYPE html>
         outline:none;transition:.15s;background:#f8fafc}
   input:focus{border-color:#4f46e5;background:#fff;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
   .field{margin-bottom:14px}
+  .hint{margin:6px 0 0;font-size:11px;color:#94a3b8;line-height:1.5}
+  /* 密码显示/隐藏：绝对定位在输入框右侧，不改变字段高度。 */
+  .pw-wrap{position:relative}
+  .pw-wrap input{padding-right:58px}
+  .pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+             width:auto;margin:0;padding:7px 9px;background:transparent;color:#64748b;
+             font-size:12px;font-weight:700;border:0;border-radius:8px}
+  .pw-toggle:hover{background:#f1f5f9;color:#334155}
+  #reset-link{margin:-7px 0 14px;text-align:right}
+  #forgot{font-size:12px;color:#6366f1;text-decoration:none;font-weight:600}
+  #forgot:hover{text-decoration:underline}
   button{width:100%;margin-top:6px;padding:14px;font-size:16px;font-weight:700;color:#fff;
          background:#4f46e5;border:0;border-radius:11px;cursor:pointer;transition:.15s}
   button:hover{background:#4338ca} button:active{transform:scale(.985)}
@@ -3362,21 +3373,25 @@ LOGIN_PAGE = """<!DOCTYPE html>
     <button type="button" id="tab-login" class="on">登录</button>
     <button type="button" id="tab-reg" >注册</button>
   </div>
-  <p id="reset-link" style="text-align:right;margin:-8px 0 14px">
-    <a href="#" id="forgot" style="font-size:12px;color:#6366f1;text-decoration:none">忘记密码？</a>
-  </p>
 
   <div class="field">
     <label for="u">用户名</label>
     <input id="u" type="text" autocomplete="username" autofocus
            inputmode="latin" autocapitalize="off" autocorrect="off" spellcheck="false"
-           placeholder="3~20 位字母、数字、_ 或 -">
+           placeholder="用户名">
+    <p class="hint">3~20 位字母、数字、_ 或 -</p>
   </div>
   <div class="field">
     <label for="p">密码</label>
-    <input id="p" type="password" autocomplete="current-password"
-           inputmode="latin" autocapitalize="off" autocorrect="off" placeholder="请输入密码">
+    <div class="pw-wrap">
+      <input id="p" type="password" autocomplete="current-password"
+             inputmode="latin" autocapitalize="off" autocorrect="off" placeholder="请输入密码">
+      <button type="button" id="pw-toggle" class="pw-toggle" aria-label="显示密码">显示</button>
+    </div>
   </div>
+  <p id="reset-link">
+    <a href="#" id="forgot">忘记密码？</a>
+  </p>
   <div class="field" id="phone-field" style="display:none">
     <label for="ph" id="ph-label">手机号</label>
     <input id="ph" type="tel" autocomplete="tel" inputmode="numeric"
@@ -3448,6 +3463,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
 <script>
   var f=document.getElementById('f'),u=document.getElementById('u'),p=document.getElementById('p'),
       iv=document.getElementById('iv'),ph=document.getElementById('ph'),cd=document.getElementById('cd'),
+      pwToggle=document.getElementById('pw-toggle'),
       codeHint=document.getElementById('code-hint'),codeField=document.getElementById('code-field'),
       phoneField=document.getElementById('phone-field'),phLabel=document.getElementById('ph-label'),
       b=document.getElementById('b'),e=document.getElementById('e'),
@@ -3507,6 +3523,10 @@ LOGIN_PAGE = """<!DOCTYPE html>
       isReset2 ? '新密码（至少 6 位）' : '密码';
     p.setAttribute('autocomplete', (isReg || isReset2) ? 'new-password' : 'current-password');
     if (isReset2) p.value = '';
+    // 每次切换表单状态都把密码恢复成隐藏，别把刚输入的密码留在屏幕上。
+    p.type = 'password';
+    pwToggle.textContent = '显示';
+    pwToggle.setAttribute('aria-label', '显示密码');
 
     // 同一个输入框：注册可填手机号或邮箱；找回时也支持两者
     phLabel.textContent = '手机号 / 邮箱';
@@ -3544,6 +3564,13 @@ LOGIN_PAGE = """<!DOCTYPE html>
 
   tabLogin.onclick = function(){ setMode('login'); };
   tabReg.onclick   = function(){ setMode('register'); };
+  pwToggle.onclick = function(){
+    var show = p.type === 'password';
+    p.type = show ? 'text' : 'password';
+    pwToggle.textContent = show ? '隐藏' : '显示';
+    pwToggle.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+    p.focus();
+  };
   document.getElementById('forgot').onclick = function(ev){
     ev.preventDefault(); setMode('reset'); ph.focus();
   };

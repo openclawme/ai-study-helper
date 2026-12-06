@@ -70,12 +70,15 @@
         var re = new RegExp(p.re);
         var m = re.exec(core);
         if (m) {
-          return core.replace(re, function () {
+          var out = core.replace(re, function () {
             var args = arguments;
             return String(p.to).replace(/\{(\d+)\}/g, function (_, n) {
               return args[+n] == null ? '' : args[+n];
             });
           });
+          // 通用兜底模式（如 "^(.+) (\\d+)$"）可能先匹配，却只是原样返回。
+          // 这种不算命中，继续往下找更具体的规则，否则后面的翻译永远轮不到。
+          if (out !== core) return out;
         }
       } catch (e) {}
     }
