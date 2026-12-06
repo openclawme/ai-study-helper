@@ -60,10 +60,9 @@ import numpy as np
 import pypdfium2 as pdfium
 import uvicorn
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
                                RedirectResponse, StreamingResponse)
-from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 from openai import OpenAI
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from pydantic import BaseModel, Field
@@ -184,9 +183,19 @@ DB_PATH = os.path.join(BASE_DIR, "mistakes.db")
 INDEX_FILE = os.path.join(BASE_DIR, "index.html")
 # Store 安装包（构建产物，不进 git；下载路由用）
 STORE_PACKAGE_PATH = os.path.join(STATIC_DIR, "storepkg", "windows-package.zip")
+# 一个包同时声明 ZH-CN + EN-US 两种资源语言；应用内可随时切换界面语言。
+# 不再生成单独的英文包——同一个 identity/version 传两个包会被 Partner Center 当成重复包。
+STORE_UPLOAD_PATH = os.path.join(STATIC_DIR, "storepkg", "windows-store-upload.zip")
+# Partner Center 的“上传包”只认包文件本身（.msixbundle / .appxbundle），不认 zip。
+STORE_MSIXBUNDLE_PATH = os.path.join(
+    STATIC_DIR, "storepkg", "MyAIStudyHelper-1.0.1.msixbundle")
+STORE_CLASSIC_BUNDLE_PATH = os.path.join(
+    STATIC_DIR, "storepkg", "MyAIStudyHelper-1.0.1.classic.appxbundle")
 # 隐私政策联系渠道；可用环境变量替换成邮箱（mailto:...）或支持页面
 PRIVACY_CONTACT = os.getenv("PRIVACY_CONTACT", "https://github.com/openclawme/ai-study-helper/issues").strip()
 PRIVACY_PAGE_FILE = os.path.join(STATIC_DIR, "privacy.html")
+PRIVACY_EN_PAGE_FILE = os.path.join(STATIC_DIR, "privacy-en.html")
+I18N_DIR = os.path.join(STATIC_DIR, "i18n")
 
 SUBJECTS = ["语文", "数学", "英语", "物理", "化学", "历史", "道德与法治"]
 
@@ -197,7 +206,7 @@ SUBJECTS = ["语文", "数学", "英语", "物理", "化学", "历史", "道德�
 # QUOTA_ENFORCED=0 只用于临时压测/回滚，正式环境保持 1。
 QUOTA_ENFORCED = os.getenv("QUOTA_ENFORCED", "1").strip().lower() in ("1", "true", "yes", "on")
 STORE_PLAN_QUOTAS: Dict[str, Dict[str, int]] = {
-    "free":    {"q": 5,   "chat": 20,  "anim": 2},
+    "free":    {"q": 100, "chat": 20,  "anim": 2},
     "pro":     {"q": 200, "chat": 200, "anim": 10},
     "pro_max": {"q": 500, "chat": 500, "anim": 25},
 }
@@ -249,6 +258,9 @@ def get_conn() -> sqlite3.Connection:
         if "kind" not in cols:
             # 默认 'mistake'：老数据全都是错题，这个默认值正好把它们标记对
             conn.execute("ALTER TABLE mistakes ADD COLUMN kind TEXT NOT NULL DEFAULT 'mistake'")
+        if "graded" not in cols:
+            # 老数据全是「录入」模式；只有上传时显式选批改才置 1
+            conn.execute("ALTER TABLE mistakes ADD COLUMN graded INTEGER NOT NULL DEFAULT 0")
         # ── 学习行为字段 ────────────────────────────────────────────────
         # 在此之前，两张表记的全是「AI 产出了什么」，关于孩子本人一个字段都没有。
         # 而「虚假精通」恰恰只能从孩子的行为里看出来 —— 所以补上这几列。
@@ -282,6 +294,8 @@ def get_conn() -> sqlite3.Connection:
             conn.execute("ALTER TABLE users ADD COLUMN phone TEXT NOT NULL DEFAULT ''")
         if "phone_verified_at" not in {r["name"] for r in conn.execute("PRAGMA table_info(users)")}:
             conn.execute("ALTER TABLE users ADD COLUMN phone_verified_at TEXT NOT NULL DEFAULT ''")
+        if "locale" not in {r["name"] for r in conn.execute("PRAGMA table_info(users)")}:
+            conn.execute("ALTER TABLE users ADD COLUMN locale TEXT NOT NULL DEFAULT ''")
         # ── Store 版额度列（只给 Store 模式用；主站不读）──────────────────
         u_cols = {r["name"] for r in conn.execute("PRAGMA table_info(users)")}
         for _col, _ddl in (
@@ -343,6 +357,7 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             email      TEXT    NOT NULL DEFAULT '', -- 老用户的找回密码用；新注册留空
             phone      TEXT    NOT NULL DEFAULT '', -- E.164（+86...），注册时已验证
             phone_verified_at TEXT NOT NULL DEFAULT '',
+            locale     TEXT    NOT NULL DEFAULT '',
             created_at TEXT    NOT NULL,
             last_login_at TEXT NOT NULL DEFAULT '',  -- 后台的「活跃度」看这一列
             -- 管理员重置过口令 → 置 1。此时除了改密码/登出，其它接口一律拦住，
@@ -411,6 +426,7 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             variant_q   TEXT    NOT NULL DEFAULT '',-- 同考点变式练习题
             variant_a   TEXT    NOT NULL DEFAULT '',-- 变式题详细解析
             kind        TEXT    NOT NULL DEFAULT 'mistake', -- mistake 错题 / classic 经典题
+            graded      INTEGER NOT NULL DEFAULT 0, -- 1=上传时走批改模式，analysis 只存错误位置
             analysis    TEXT    NOT NULL DEFAULT '',-- 核心字段：错题=错因，经典题=好在哪
             source      TEXT    NOT NULL DEFAULT '',-- 来源：照片 / 《期中卷》第 3 页 / 文本文件
             user_id     INTEGER NOT NULL DEFAULT 0, -- 归属账号；0 = 还没认领的老数据
@@ -728,7 +744,7 @@ def quota_add_boost(uid: int, sku: Dict[str, Any]) -> None:
 
 def _grandfather_existing_users(conn: sqlite3.Connection) -> None:
     """
-    额度上线前的老账号一次性送 Pro 一年，避免某天打开突然只能免费 5 道。
+    额度上线前的老账号一次性送 Pro 一年，避免某天打开突然只能免费 100 道。
     只跑一次：store_grandfathered 置 1 后不会再送。
     """
     if not quota_enforced():
@@ -749,6 +765,18 @@ def _grandfather_existing_users(conn: sqlite3.Connection) -> None:
 # 两者的区别只在语义（analysis 字段的含义、AI 答疑的口径），数据结构完全一样。
 KINDS = {"mistake": "错题", "classic": "经典题"}
 KIND_LABEL = KINDS
+
+# 上传时的分析模式：
+#   mistake = 强制按「错题」分析（写错因）
+#   classic = 强制按「经典题」分析（写好在哪）
+#   grade   = 批改（逐题判断对错，analysis 只写错误位置）
+#   auto    = 老客户端/未传模式时的兜底：沿用 AI 自动判断
+UPLOAD_MODES = {"auto", "mistake", "classic", "grade"}
+
+
+def norm_upload_mode(v: Any) -> str:
+    s = str(v or "").strip().lower()
+    return s if s in UPLOAD_MODES else "auto"
 
 
 def norm_kind(v: Any, default: str = "mistake") -> str:
@@ -778,7 +806,8 @@ def _think_kwargs(profile: str = "chat", fast: bool = False) -> Dict[str, Any]:
 
 def _ai_fail(status: str) -> Dict[str, Any]:
     """AI 失败时的空壳结果。集中一处，免得每处 error 分支都手写一遍字段——漏一个就是 KeyError。"""
-    return {"_status": status, "kind": "mistake", "tag": "", "analysis": "", "clean_text": ""}
+    return {"_status": status, "kind": "mistake", "tag": "", "analysis": "",
+            "clean_text": "", "graded": 0}
 
 
 def row_to_item(row: sqlite3.Row) -> Dict[str, Any]:
@@ -794,6 +823,7 @@ def row_to_item(row: sqlite3.Row) -> Dict[str, Any]:
     d["ai_ok"] = str(d.get("ai_status", "")).startswith("ok")
     d["kind"] = norm_kind(d.get("kind"))
     d["kind_label"] = KINDS[d["kind"]]
+    d["graded"] = bool(d.get("graded"))
     # 今天该不该复习这道题（前端据此打标/筛选）
     d["due"] = bool(d.get("review_due_at")) and str(d["review_due_at"]) <= _today()
     return d
@@ -959,6 +989,49 @@ _EXTRACT_RULES = """1. kind：判断这道题是「错题」还是「经典题�
    - 若原题信息不全（被遮挡/拍不全），就按可见部分还原，并在末尾用
      「（注：原题此处未拍全）」注明，绝不自己编造条件。"""
 
+# 批改模式的上传规则。和 _EXTRACT_RULES 的区别只在 analysis：
+# 不写错因/好在哪，只写「这次答案错在哪」；全对就写全对。
+_GRADE_UPLOAD_RULES = """1. kind：判断这道题**这次的作答**有没有错误，只能取 mistake 或 classic。
+   - 有错误（算错、答错、步骤错、漏答）→ mistake
+   - 全对 → classic
+   - 完全没作答 → mistake
+   - 判据只有「这次作答有没有错误」；不要因为题目看起来难就判成错题。
+
+2. tag：精准的中考考点标签，格式为「科目-考点」，
+   例如「数学-二次函数动点」「化学-酸碱盐推断」「历史-近代史材料分析」「英语-定语从句」。
+
+3. analysis：**批改结果，只写错误位置。**
+   - 全对：只写「全对。」
+   - 有错：一行一个错误位置，例如「第 (2) 问」「最后结果」「单位」「第 2 步」。
+     可以在位置后加一个极短的错误类型（如「符号」「代入」「单位」），但不解释原因。
+   - 完全没作答：只写「未作答。」
+   - 看不出对错：只写「无法判断。」
+   - **绝对不要**写「因为」「原因是」「你忘了」「应该」「正确做法是」「正确答案是」；
+     不写知识点、不写正确解法、不写正确结果、不写鼓励或评价。
+   - 照片上的红笔批注/分数只能用来帮你定位，不要把红笔写的原因抄出来。
+
+4. clean_text：擦除所有红笔批改与黑笔手写过程，仅还原出纯净的「黑白印刷体原题」。
+   - 保留：题干、全部选项、图表/图形/表格的文字说明（如「如图，抛物线经过点 A(1,0)」）。
+   - 丢弃：学生的解题步骤、答案、老师的勾叉、分数、批注、页眉页脚。
+   - 公式一律用 LaTeX 行内写法：$x^2+2x-3=0$、$\\frac{a}{b}$、$\\sqrt{3}$。
+   - 用 Markdown 组织（列表、加粗），保证可以直接打印给孩子重做。
+   - 若原题信息不全（被遮挡/拍不全），就按可见部分还原，并在末尾用
+     「（注：原题此处未拍全）」注明，绝不自己编造条件。"""
+
+_GRADE_WHO = """你是一位负责批改初三作业的老师。用户上传的是**已经做完的作业/卷子**，
+上面有学生这次的手写答案，可能还有老师的红笔批改。
+这一次不是录入错题，而是逐题批改：只标出错的位置，不分析原因、不写正确答案。"""
+
+_GRADE_JSON_HINT = """
+请以 json 格式输出，结构如下（严格遵守，不要加注释）：
+{
+  "kind": "mistake 或 classic",
+  "tag": "科目-考点",
+  "analysis": "批改结果：全对写「全对。」；有错只写错误位置；未作答写「未作答。」",
+  "clean_text": "纯净印刷体题干（Markdown + LaTeX）"
+}
+"""
+
 _WHO = """你是深耕中国初三中考 7 科（语文、数学、英语、物理、化学、历史、道德与法治）二十年的资深教研员，
 同时是专业的中考文字提取器。用户上传的内容上可能有：
 印刷体原题、学生黑笔手写过程、老师红笔批改痕迹（勾叉、分数、订正）。
@@ -1033,6 +1106,84 @@ _SPLIT_PROMPT_PLAIN = (_SPLIT_BODY
                       + _EXTRACT_RULES + "\n" + (_SPLIT_JSON_HEAD % ""))
 SPLIT_PROMPT = _SPLIT_PROMPT_CROP if DOC_AUTO_CROP else _SPLIT_PROMPT_PLAIN
 
+# 批改模式：单题照片
+GRADE_SYSTEM_PROMPT = (
+    _GRADE_WHO
+    + "\n\n你必须逐题完成下面 4 件事，并严格以 json 输出：\n\n"
+    + _GRADE_UPLOAD_RULES
+    + "\n\n只输出 json，键名固定为 kind、tag、analysis、clean_text 四个字段。"
+)
+
+# 用户在上传时已经明确选了「错题」或「经典题」；模型不要再自己判断 kind。
+# 这两段追加在原提示词末尾，优先级高于前面的自动判断规则。
+_FORCE_MISTAKE = """
+
+【用户已选定：这道题是「错题」】
+不要重新判断 kind；kind 固定输出 mistake。
+analysis 按「错因分析」写：学生错在哪一步、为什么错、正确方向一句话；
+不写完整解答。如果照片上看不出错误，如实写「照片上看不出具体错在哪」，不要硬编。"""
+
+_FORCE_CLASSIC = """
+
+【用户已选定：这道题是「经典题」】
+不要重新判断 kind；kind 固定输出 classic。
+analysis 按「好在哪里」写：这道题妙在哪、关键一步、这一类题的通法。
+不要点评这次作答的对错，不要引用照片上的手写答案、红叉或订正，也不要写
+「你当时怎么错的」「你卡在哪一步」这类错因话术。"""
+
+
+def _with_forced_kind(prompt: str, upload_mode: str) -> str:
+    if upload_mode == "mistake":
+        return prompt + _FORCE_MISTAKE
+    if upload_mode == "classic":
+        return prompt + _FORCE_CLASSIC
+    return prompt
+
+
+# 批改模式：整页文档拆题。拆题规矩与 SPLIT_PROMPT 一致，
+# 但每道题的 analysis 只写批改位置。
+_GRADE_SPLIT_BODY = _GRADE_WHO + """
+
+这一次你拿到的**不是一道题，而是一整页（或多页）试卷**，上面通常印着好几道题。
+请你把这一页**拆成一道一道的题目**，每道题各自按下面的规则处理。
+
+拆题的规矩（很重要，拆错比拆少更麻烦）：
+- **一道大题连同它下面的小问 (1)(2)(3) 算一道题**，绝对不要把小题拆开。
+- 章节/大题标题（如「三、解答题（本题 12 分）」）归到它下面的第一道题里，不要单独成一条。
+- **只提取题目，不要提取答案**：跳过参考答案页、解析页、答题卡、封面、目录、
+  页眉页脚、装订线、以及已经印好的标准答案。
+- 如果这一页压根没有题目（封面、答案页、空白页），返回空的 problems 数组，不要硬凑。
+- 一页最多提取 12 道；确实超过就只提最前面的 12 道。
+
+"""
+
+_GRADE_SPLIT_JSON_HEAD = """只输出 json，结构固定为（不要输出任何 json 以外的内容）：
+{
+  "problems": [
+    {
+      "kind": "mistake 或 classic",
+      "tag": "科目-考点",
+      "analysis": "批改结果：全对写「全对。」；有错只写错误位置；未作答写「未作答。」",
+      "clean_text": "纯净印刷体题干（Markdown + LaTeX）"%s
+    }
+  ]
+}"""
+
+_GRADE_SPLIT_PROMPT_CROP = (
+    _GRADE_SPLIT_BODY
+    + "你必须对每道题完成下面 4 件事，外加第 5 件「定位」，并严格以 json 输出：\n\n"
+    + _GRADE_UPLOAD_RULES + _SPLIT_LOCATE_RULE
+    + "\n" + (_GRADE_SPLIT_JSON_HEAD % ',\n      "top": 20,\n      "bottom": 45')
+)
+_GRADE_SPLIT_PROMPT_PLAIN = (
+    _GRADE_SPLIT_BODY
+    + "你必须对每道题完成下面 4 件事，并严格以 json 输出：\n\n"
+    + _GRADE_UPLOAD_RULES + "\n" + (_GRADE_SPLIT_JSON_HEAD % "")
+)
+GRADE_SPLIT_PROMPT = (
+    _GRADE_SPLIT_PROMPT_CROP if DOC_AUTO_CROP else _GRADE_SPLIT_PROMPT_PLAIN
+)
+
 JSON_HINT = """
 请以 json 格式输出，结构如下（严格遵守，不要加注释）：
 {
@@ -1095,10 +1246,14 @@ def extract_json(text: Optional[str]) -> Optional[Dict[str, Any]]:
     return None
 
 
-def call_deepseek(image_path: str, subject: str) -> Dict[str, Any]:
+def call_deepseek(image_path: str, subject: str,
+                  prompt: Optional[str] = None,
+                  json_hint: Optional[str] = None) -> Dict[str, Any]:
     """
     调用 deepseek-flash 的视觉能力，一次调用产出 kind / tag / analysis / clean_text。
     失败不抛异常，而是以 _status 说明原因，让上传流程依然能落库（原图 + 去红笔图不会丢）。
+
+    prompt / json_hint 用于「批改模式」覆盖默认的错因分析口径。
     """
     if not api_key_ready():
         return _ai_fail("no_key")
@@ -1111,10 +1266,10 @@ def call_deepseek(image_path: str, subject: str) -> Dict[str, Any]:
     user_text = (
         f"这张照片来自一位初三学生，学生已选定的科目是【{subject}】。\n"
         f"请按系统要求，以 json 输出 kind / tag / analysis / clean_text 四个字段。"
-        + JSON_HINT
+        + (json_hint or JSON_HINT)
     )
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": (prompt or SYSTEM_PROMPT) + _locale_instruction()},
         {
             "role": "user",
             "content": [
@@ -1399,7 +1554,7 @@ def call_split_page(page: Dict[str, Any], prompt: Optional[str] = None) -> List[
              "image_url": {"url": bytes_to_data_uri(shot), "detail": "high"}},
         ]
 
-    messages = [{"role": "system", "content": prompt or SPLIT_PROMPT},
+    messages = [{"role": "system", "content": (prompt or SPLIT_PROMPT) + _locale_instruction()},
                 {"role": "user", "content": content}]
 
     last_err = "未知错误"
@@ -1447,7 +1602,7 @@ def call_split_page(page: Dict[str, Any], prompt: Optional[str] = None) -> List[
 
 
 def _persist_item(*, raw_image: Optional[bytes], ai: Dict[str, Any],
-                  subject: str, source: str) -> Tuple[Dict[str, Any], bool]:
+                  subject: str, source: str, graded: bool = False) -> Tuple[Dict[str, Any], bool]:
     """
     落库一道题：占位行 -> 原图 -> 去红笔图 -> 回填 AI 字段。
     返回 (item, 去红笔是否真的成功)。
@@ -1485,9 +1640,9 @@ def _persist_item(*, raw_image: Optional[bytes], ai: Dict[str, Any],
             raise
         # 去红笔失败就复用原图，保证「版本B」永远有东西可显示
         try:
-            clean_ok, clean_msg = make_clean_image(orig_abs, clean_abs)
+            clean_ok, _clean_msg = make_clean_image(orig_abs, clean_abs)
         except Exception as e:
-            clean_ok, clean_msg = False, str(e)
+            clean_ok, _clean_msg = False, str(e)
         if not clean_ok:
             try:
                 with open(orig_abs, "rb") as fs, open(clean_abs, "wb") as fd:
@@ -1498,10 +1653,10 @@ def _persist_item(*, raw_image: Optional[bytes], ai: Dict[str, Any],
     with closing(get_conn()) as conn, conn:
         conn.execute(
             """UPDATE mistakes SET subject=?, tag=?, title=?, orig_path=?, clean_path=?,
-               clean_text=?, analysis=?, kind=?, ai_status=? WHERE id=?""",
+               clean_text=?, analysis=?, kind=?, graded=?, ai_status=? WHERE id=?""",
             (subject, ai["tag"], make_title(ai["clean_text"], ai["tag"], subject),
              orig_rel, clean_rel, ai["clean_text"], ai["analysis"], ai["kind"],
-             ai["_status"], new_id),
+             1 if graded else 0, ai["_status"], new_id),
         )
         row = conn.execute("SELECT * FROM mistakes WHERE id = ?", (new_id,)).fetchone()
     return row_to_item(row), clean_ok
@@ -1543,7 +1698,7 @@ def call_variant(it: Dict[str, Any]) -> Dict[str, str]:
         try:
             resp = _client().chat.completions.create(
                 model=MODEL_NAME,
-                messages=[{"role": "system", "content": VARIANT_PROMPT},
+                messages=[{"role": "system", "content": VARIANT_PROMPT + _locale_instruction()},
                           {"role": "user", "content": content}],
                 temperature=0.7,
                 max_tokens=CHAT_MAX_TOKENS,
@@ -1827,8 +1982,11 @@ def fetch_for_export(req: ExportReq) -> List[Dict[str, Any]]:
         if req.subject and req.subject != "全部":
             conds.append("subject = ?")
             args.append(req.subject)
-        if req.kind in KINDS:
+        if req.kind == "graded":
+            conds.append("graded = 1")
+        elif req.kind in KINDS:
             conds.append("kind = ?")
+            conds.append("graded = 0")
             args.append(req.kind)
     elif req.scope == "selected":
         if not req.ids:
@@ -1879,7 +2037,7 @@ def build_pdf(items: List[Dict[str, Any]], *, content: str = "redo", layout: str
         if doc_title:
             c.drawString(M, page_h - M + 16, doc_title)
         page_no[0] += 1
-        c.drawRightString(page_w - M, page_h - M + 16, f"第 {page_no[0]} 页")
+        c.drawRightString(page_w - M, page_h - M + 16, _trf("第 {n} 页", n=page_no[0]))
         c.setStrokeColorRGB(0.85, 0.85, 0.85)
         c.setLineWidth(0.6)
         c.line(M, page_h - M + 12, page_w - M, page_h - M + 12)
@@ -1897,7 +2055,7 @@ def build_pdf(items: List[Dict[str, Any]], *, content: str = "redo", layout: str
         c.rect(M, y - 20, content_w, 22, stroke=0, fill=1)
         c.setFillColorRGB(1, 1, 1)
         c.setFont(font, 12)
-        c.drawString(M + 8, y - 14, f"{subj}　错题专练")
+        c.drawString(M + 8, y - 14, _tr(subj) + " · " + _tr("错题专练"))
         c.setFillColorRGB(0, 0, 0)
         return y - 34
 
@@ -1905,7 +2063,7 @@ def build_pdf(items: List[Dict[str, Any]], *, content: str = "redo", layout: str
         c.setFillColorRGB(0.10, 0.12, 0.16)
         c.setFont(font, 12 if not compact else 11)
         tag = f"　{it.get('tag')}" if it.get("tag") else ""
-        c.drawString(M, y, f"{idx}. 【{it['subject']}】{tag}")
+        c.drawString(M, y, f"{idx}. [{_tr(it['subject'])}]{tag}")
         c.setFont(font, 7.5)
         c.setFillColorRGB(0.55, 0.55, 0.55)
         c.drawRightString(page_w - M, y + 1, str(it.get("created_at", ""))[:10])
@@ -1948,7 +2106,7 @@ def build_pdf(items: List[Dict[str, Any]], *, content: str = "redo", layout: str
         c.setDash()
         c.setFont(font, 9.5)
         c.setFillColorRGB(0.24, 0.16, 0.60)
-        c.drawString(M, y - 6, "【同考点变式练习】")
+        c.drawString(M, y - 6, _tr("【同考点变式练习】"))
         c.setFillColorRGB(0, 0, 0)
         y -= 20
         b = limit["bottom"]
@@ -1956,11 +2114,12 @@ def build_pdf(items: List[Dict[str, Any]], *, content: str = "redo", layout: str
             y = draw_wrapped(c, latex_to_plain(it["variant_q"]), M, y, content_w, font, 10, 15, b)
         if it.get("variant_a"):
             y -= 4
-            y = draw_wrapped(c, "【变式题解析】", M, y, content_w, font, 9, 14, b)
+            y = draw_wrapped(c, _tr("【变式题解析】"), M, y, content_w, font, 9, 14, b)
             y = draw_wrapped(c, latex_to_plain(it["variant_a"]), M, y, content_w, font, 8.8, 13.5, b)
         return y - 6
 
-    def draw_answer_area(y: float, to: float, label: str = "作答区（请独立重做，不看原答案）"):
+    def draw_answer_area(y: float, to: float, label: str = ""):
+        label = label or _tr("作答区（请独立重做，不看原答案）")
         c.setStrokeColorRGB(0.72, 0.72, 0.72)
         c.setDash(3, 3); c.setLineWidth(0.7)
         c.line(M, y, page_w - M, y)
@@ -1990,11 +2149,11 @@ def build_pdf(items: List[Dict[str, Any]], *, content: str = "redo", layout: str
         if content == "orig":
             y, ok = draw_image(orig_img, y, max_img_h)
             if not ok:
-                y = draw_wrapped(c, redo_text or "（本题无原图）", M, y, content_w, font, 10.5, 17, b)
+                y = draw_wrapped(c, redo_text or _tr("（本题无原图）"), M, y, content_w, font, 10.5, 17, b)
         elif content == "clean":
             y, ok = draw_image(clean_img, y, max_img_h)
             if not ok:
-                y = draw_wrapped(c, redo_text or "（本题无去红笔图）", M, y, content_w, font, 10.5, 17, b)
+                y = draw_wrapped(c, redo_text or _tr("（本题无去红笔图）"), M, y, content_w, font, 10.5, 17, b)
         elif content == "redo":
             # 重做优先用 AI 纯净文字版（手写红笔全没了，最适合重做）；
             # 没有文字版才退回「去红笔图」；图形类题目退回图更稳妥。
@@ -2006,16 +2165,16 @@ def build_pdf(items: List[Dict[str, Any]], *, content: str = "redo", layout: str
                 y, drew = draw_image(clean_img or orig_img, y, max_img_h)
             if not drew:
                 c.setFont(font, 10); c.setFillColorRGB(0.6, 0.2, 0.2)
-                c.drawString(M, y, "（本题缺少可用内容，请在网页端检查）")
+                c.drawString(M, y, _tr("（本题缺少可用内容，请在网页端检查）"))
                 c.setFillColorRGB(0, 0, 0)
                 y -= 18
         else:  # both 对照：上原图、下重做题
-            y, _ = draw_image(orig_img, y, max_img_h * 0.6, label="版本A · 原图（看错因）")
+            y, _ = draw_image(orig_img, y, max_img_h * 0.6, label=_tr("版本A · 原图（看错因）"))
             y -= 4
             c.setStrokeColorRGB(0.85, 0.85, 0.85); c.setDash(2, 3)
             c.line(M, y + 4, page_w - M, y + 4); c.setDash()
             c.setFont(font, 8.5); c.setFillColorRGB(0.45, 0.45, 0.45)
-            c.drawString(M, y - 6, "版本B · 重做题")
+            c.drawString(M, y - 6, _tr("版本B · 重做题"))
             c.setFillColorRGB(0, 0, 0)
             y -= 20
             if redo_text:
@@ -2052,7 +2211,7 @@ def build_pdf(items: List[Dict[str, Any]], *, content: str = "redo", layout: str
                 last_subject = it["subject"]
             y = draw_item(y, idx, it, compact=True)
             if content == "redo":
-                draw_answer_area(y - 6, max(M + 10, y - 96), "作答区")
+                draw_answer_area(y - 6, max(M + 10, y - 96), _tr("作答区"))
                 y -= 112
             else:
                 y -= 22
@@ -2075,13 +2234,13 @@ def build_pdf(items: List[Dict[str, Any]], *, content: str = "redo", layout: str
         for it in items:
             y = new_page()
             c.setFont(font, 14)
-            c.drawString(M, y - 4, f"答案与错因 · 【{it['subject']}】{it.get('tag') or ''}")
+            c.drawString(M, y - 4, _trf("答案与错因 · 【{subject}】{tag}", subject=_tr(it["subject"]), tag=it.get("tag") or ""))
             y -= 26
             y, ok = draw_image(it.get("orig_path") or "", y, (page_h - 2 * M) * 0.72,
-                               label="原图（含当时的手写过程与老师红笔批改）")
+                               label=_tr("原图（含当时的手写过程与老师红笔批改）"))
             if not ok:
                 c.setFont(font, 10)
-                c.drawString(M, y, "（本题无原图）")
+                c.drawString(M, y, _tr("（本题无原图）"))
 
     c.save()
     return buf.getvalue()
@@ -2143,6 +2302,20 @@ PNVS_REGION = os.getenv("PNVS_REGION", "cn-hangzhou").strip() or "cn-hangzhou"
 PNVS_MOCK = os.getenv("PNVS_MOCK", "").strip().lower() in ("1", "true", "yes", "on")
 SMS_READY = PNVS_MOCK or bool(PNVS_ACCESS_KEY_ID and PNVS_ACCESS_KEY_SECRET
                               and PNVS_SIGN_NAME and PNVS_TEMPLATE_CODE)
+
+# ── 海外短信：腾讯云 SMS ────────────────────────────────────────────────────
+# 中国大陆号码继续走阿里云 PNVS；+86 以外的号码走腾讯云短信。
+# 腾讯云模板里用一个验证码参数；如果模板有多个参数，按模板顺序配置 TENCENT_SMS_TEMPLATE_PARAMS。
+TENCENT_SMS_SECRET_ID = (os.getenv("TENCENT_SMS_SECRET_ID")
+                         or os.getenv("TENCENTCLOUD_SECRET_ID") or "").strip()
+TENCENT_SMS_SECRET_KEY = (os.getenv("TENCENT_SMS_SECRET_KEY")
+                          or os.getenv("TENCENTCLOUD_SECRET_KEY") or "").strip()
+TENCENT_SMS_SDK_APP_ID = os.getenv("TENCENT_SMS_SDK_APP_ID", "").strip()
+TENCENT_SMS_SIGN_NAME = os.getenv("TENCENT_SMS_SIGN_NAME", "").strip()
+TENCENT_SMS_TEMPLATE_ID = os.getenv("TENCENT_SMS_TEMPLATE_ID", "").strip()
+TENCENT_SMS_REGION = os.getenv("TENCENT_SMS_REGION", "ap-guangzhou").strip() or "ap-guangzhou"
+TENCENT_SMS_READY = bool(TENCENT_SMS_SECRET_ID and TENCENT_SMS_SECRET_KEY
+                         and TENCENT_SMS_SDK_APP_ID and TENCENT_SMS_TEMPLATE_ID)
 SMS_CODE_TTL_SEC = 300        # 和 PNVS 的 ValidTime 对齐（5 分钟）
 SMS_MAX_TRY = 5               # 一个验证码最多试几次
 SMS_DAILY_CAP = int(os.getenv("SMS_DAILY_CAP", "200") or 200)
@@ -2251,6 +2424,7 @@ def verify_password(pw: str, stored: str) -> bool:
 # ⚠️ uid 必须在签名**里面**：只签过期时间的话，谁都能把 uid 改成别人的
 #    从而直接读到对方的错题和照片。
 _uid: ContextVar[int] = ContextVar("uid", default=0)
+_locale_ctx: ContextVar[str] = ContextVar("locale", default="zh-CN")
 
 
 def make_token(uid: int) -> str:
@@ -2278,6 +2452,45 @@ def verify_token(tok: Optional[str]) -> Optional[int]:
     if not hmac.compare_digest(sig, want):
         return None
     return uid
+
+
+def _request_locale(request: Request) -> str:
+    raw = (request.cookies.get("gcl_lang") or request.headers.get("accept-language") or "").lower()
+    return "en-US" if raw.startswith("en") else "zh-CN"
+
+
+def _locale_instruction() -> str:
+    if _locale_ctx.get() != "en-US":
+        return ""
+    return (
+        "\n\n[LANGUAGE] The user interface is English. "
+        "Write every student-facing explanation, hint, question, title, label and summary in natural English. "
+        "Keep the original language of extracted question text (`clean_text`) unchanged; keep math/LaTeX unchanged. "
+        "Do not insert Chinese unless it is part of the original question."
+    )
+
+
+_I18N_EN = {}
+try:
+    with open(os.path.join(I18N_DIR, "locales", "en-US.json"), encoding="utf-8") as _f:
+        _I18N_EN = json.load(_f).get("messages") or {}
+except Exception:
+    _I18N_EN = {}
+
+
+def _tr(source: str) -> str:
+    """把服务端中文标签按英文词表翻译；英文界面下使用。"""
+    if _locale_ctx.get() != "en-US":
+        return source
+    return _I18N_EN.get(source, source)
+
+
+def _trf(source: str, **kwargs) -> str:
+    out = _tr(source)
+    try:
+        return out.format(**kwargs)
+    except Exception:
+        return out
 
 
 def current_uid() -> int:
@@ -2418,7 +2631,7 @@ def search_material(question: str) -> Dict[str, Any]:
             json={
                 "model": MODEL_NAME,
                 "max_tokens": 900,
-                "system": SEARCH_SYSTEM,
+                "system": SEARCH_SYSTEM + _locale_instruction(),
                 "tools": [{"type": "web_search_20250305", "name": "web_search",
                            "max_uses": SEARCH_MAX_USES}],
                 "messages": [{"role": "user", "content": question}],
@@ -2444,7 +2657,7 @@ def search_material(question: str) -> Dict[str, Any]:
                 if not isinstance(item, dict):
                     continue
                 u = item.get("url") or ""
-                if not u or u in seen:
+                if not u or u in seen or not u.lower().startswith(("http://", "https://")):
                     continue
                 seen.add(u)
                 sources.append({"title": (item.get("title") or u)[:90], "url": u})
@@ -2570,12 +2783,38 @@ def normalize_phone(raw: str) -> Optional[str]:
     return "+86" + s if PHONE_RE.match(s) else None
 
 
+def normalize_phone_global(raw: str) -> Optional[str]:
+    """手机号统一成 E.164；+86 大陆号或带 +/00 的国际号。
+
+    纯 11 位 1[3-9] 开头的按大陆号处理；其它号码必须带国家码，避免把一个
+    海外本地号码误认为大陆号。
+    """
+    s = re.sub(r"[\s\-()（）]", "", (raw or "").strip())
+    if s.startswith("00"):
+        s = "+" + s[2:]
+    if s.startswith("+"):
+        digits = s[1:]
+        return "+" + digits if digits.isdigit() and 8 <= len(digits) <= 15 else None
+    if s.startswith("86") and len(s) == 13 and PHONE_RE.match(s[2:]):
+        return "+" + s
+    if PHONE_RE.match(s):
+        return "+86" + s
+    return None
+
+
+def is_cn_phone(phone: str) -> bool:
+    return bool(phone and phone.startswith("+86") and PHONE_RE.match(phone[3:]))
+
+
 def mask_phone(phone: str) -> str:
-    """+8613812345678 → 138****5678。日志、接口返回、后台一律用它。"""
+    """+8613812345678 → 138****5678；国际号保留国家码。"""
     s = (phone or "").strip()
-    if s.startswith("+86"):
+    if s.startswith("+86") and len(s) == 14:
         s = s[3:]
-    return s[:3] + "****" + s[-4:] if len(s) == 11 else "***"
+        return s[:3] + "****" + s[-4:]
+    if s.startswith("+") and len(s) >= 8:
+        return s[:4] + "****" + s[-4:]
+    return "***"
 
 
 def _pnvs_phone(phone: str) -> str:
@@ -2722,6 +2961,99 @@ def pnvs_check(phone: str, code: str, purpose: str) -> Tuple[bool, str]:
     return (True, "验证通过") if ok else (False, "验证码不正确或已过期，请重新获取")
 
 
+def _tc3_sms_request(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """腾讯云 SMS SendSms，TC3-HMAC-SHA256 签名（不依赖 SDK）。"""
+    host = "sms.tencentcloudapi.com"
+    service = "sms"
+    action = "SendSms"
+    version = "2021-01-11"
+    body = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    ts = int(time.time())
+    date = time.strftime("%Y-%m-%d", time.gmtime(ts))
+    content_type = "application/json; charset=utf-8"
+    canonical_headers = f"content-type:{content_type}\nhost:{host}\n"
+    signed_headers = "content-type;host"
+    hashed_payload = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    canonical_request = ("POST\n/\n\n" + canonical_headers + "\n" +
+                         signed_headers + "\n" + hashed_payload)
+    scope = f"{date}/{service}/tc3_request"
+    string_to_sign = ("TC3-HMAC-SHA256\n" + str(ts) + "\n" + scope + "\n" +
+                      hashlib.sha256(canonical_request.encode("utf-8")).hexdigest())
+
+    def _hmac(key: bytes, msg: str) -> bytes:
+        return hmac.new(key, msg.encode("utf-8"), hashlib.sha256).digest()
+
+    secret_date = _hmac(("TC3" + TENCENT_SMS_SECRET_KEY).encode("utf-8"), date)
+    secret_service = _hmac(secret_date, service)
+    secret_signing = _hmac(secret_service, "tc3_request")
+    signature = hmac.new(secret_signing, string_to_sign.encode("utf-8"),
+                         hashlib.sha256).hexdigest()
+    authorization = (f"TC3-HMAC-SHA256 Credential={TENCENT_SMS_SECRET_ID}/{scope}, "
+                     f"SignedHeaders={signed_headers}, Signature={signature}")
+    req = urllib.request.Request(
+        "https://" + host, data=body.encode("utf-8"), method="POST",
+        headers={
+            "Authorization": authorization,
+            "Content-Type": content_type,
+            "Host": host,
+            "X-TC-Action": action,
+            "X-TC-Timestamp": str(ts),
+            "X-TC-Version": version,
+            "X-TC-Region": TENCENT_SMS_REGION,
+        })
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8") or "{}")
+    except Exception as e:
+        return {"ok": False, "msg": f"腾讯云短信请求失败：{e}"}
+    response = data.get("Response") or {}
+    if response.get("Error"):
+        err = response["Error"]
+        return {"ok": False, "msg": err.get("Message") or err.get("Code") or "腾讯云短信发送失败"}
+    status = (response.get("SendStatusSet") or [{}])[0]
+    if status.get("Code") != "Ok":
+        return {"ok": False, "msg": status.get("Message") or status.get("Code") or "腾讯云短信发送失败"}
+    return {"ok": True, "msg": "发送成功", "request_id": response.get("RequestId", "")}
+
+
+def send_phone_code(phone: str, purpose: str, ip: str = "") -> Tuple[bool, str, str]:
+    """发手机验证码；返回 (ok, msg, local_code_hash)。
+
+    +86 走阿里云 PNVS（验证码由阿里云保管，hash 为空）；
+    海外号码走腾讯云 SMS，验证码由本机保管，返回本地 hash。
+    """
+    if is_cn_phone(phone):
+        ok, msg = pnvs_send(phone, purpose, ip)
+        return ok, msg, ""
+    if not TENCENT_SMS_READY:
+        return False, "海外短信服务未配置（Tencent SMS）", ""
+    code = "".join(secrets.choice("0123456789") for _ in range(6))
+    payload = {
+        "PhoneNumberSet": [phone],
+        "SmsSdkAppId": TENCENT_SMS_SDK_APP_ID,
+        "TemplateId": TENCENT_SMS_TEMPLATE_ID,
+        "TemplateParamSet": [code],
+    }
+    # 腾讯云国际短信可以不填签名；只有配置了签名才附加，避免发空 SignName。
+    if TENCENT_SMS_SIGN_NAME:
+        payload["SignName"] = TENCENT_SMS_SIGN_NAME
+    result = _tc3_sms_request(payload)
+    if not result.get("ok"):
+        return False, result.get("msg") or "海外短信发送失败", ""
+    return True, "发送成功", _code_hash(f"sms:{phone}:{purpose}", code)
+
+
+def check_phone_code(phone: str, code: str, purpose: str, local_hash: str = "") -> Tuple[bool, str]:
+    """校验手机验证码；+86 走 PNVS，海外走本地 hash。"""
+    if is_cn_phone(phone):
+        return pnvs_check(phone, code, purpose)
+    if not local_hash:
+        return False, "验证码不正确或已过期，请重新获取"
+    if hmac.compare_digest(local_hash, _code_hash(f"sms:{phone}:{purpose}", code)):
+        return True, "ok"
+    return False, "验证码不正确或已过期，请重新获取"
+
+
 def sms_throttle(phone: str, ip: str) -> int:
     """短信发送四道闸。返回还要等几秒；0 = 可以发，并立刻记账。
 
@@ -2827,6 +3159,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4f46e5">
 <title>我的AI学习助手 · 错题要弄懂，好题要留住</title>
+<script src="/i18n.js"></script>
 <meta name="description" content="错题、经典题拍张照就能录入：自动整理干净，AI 一步一步讲到你懂，同类变式题练到会。每个账号只看到自己的题目、照片和对话。">
 <meta property="og:title" content="我的AI学习助手">
 <meta property="og:description" content="错题要弄懂，好题要留住。拍张照就能录入，AI 讲到懂。">
@@ -3016,6 +3349,12 @@ LOGIN_PAGE = """<!DOCTYPE html>
 
   <main class="panel">
     <form class="card" id="f">
+      <div style="display:flex;justify-content:flex-end;margin:-4px 0 10px">
+        <button type="button" onclick="I18N.toggle()"
+                style="width:auto;white-space:nowrap;border:1px solid #e2e8f0;background:#f8fafc;color:#475569;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer">
+          <span class="i18n-toggle-label">EN</span>
+        </button>
+      </div>
       <h1>欢迎回来</h1>
       <p class="sub" id="sub">错题和经典题，都只属于你</p>
 
@@ -3080,7 +3419,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
     <section class="promo" aria-label="产品功能介绍">
       <div class="promo-track" id="promoTrack">
         <article class="promo-slide on">
-          <span class="promo-badge">免费试用 5 道题</span>
+          <span class="promo-badge">自动拆题整理</span>
           <h3>拍一张照，题目自动整理</h3>
           <p>多张一起传；自动拆题、去红笔、保留原图。错题和经典题都能收。</p>
           <a class="promo-cta" href="#u">登录 / 注册后开始 →</a>
@@ -3089,7 +3428,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
           <span class="promo-badge">先问后答</span>
           <h3>AI 不直接给答案，讲到你真懂</h3>
           <p>一步一步拆开讲，卡在哪就问哪；还能生成动画演示和同类变式题。</p>
-          <a class="promo-cta" href="#u">免费试用 →</a>
+          <a class="promo-cta" href="#u">登录 / 注册后开始 →</a>
         </article>
         <article class="promo-slide">
           <span class="promo-badge">到期自动提醒</span>
@@ -3150,7 +3489,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
     // 我上一版在 reset 模式下把两个都禁用了 —— 用户点了「忘记密码」之后
     // 就再也切不回登录，被困在一张重填密码的表单里。标签是出口，出口不能锁。
     tabLogin.disabled = false;
-    tabReg.disabled   = !smsReady;   // 新注册必须手机验证；邮件救不了
+    tabReg.disabled   = !(smsReady || mailReady);   // 手机或邮箱任意一个可用即可
 
     // 字段显隐：**只留这一步真正用得上的**
     // 「重置第一步」只要邮箱。之前把用户名和密码也留着，用户点完「忘记密码」
@@ -3169,12 +3508,12 @@ LOGIN_PAGE = """<!DOCTYPE html>
     p.setAttribute('autocomplete', (isReg || isReset2) ? 'new-password' : 'current-password');
     if (isReset2) p.value = '';
 
-    // 同一个输入框：注册时只收手机号；找回时手机号和老邮箱都收
-    phLabel.textContent = isReg ? '手机号' : '手机号 / 邮箱';
-    ph.setAttribute('type', isReg ? 'tel' : 'text');
-    ph.setAttribute('inputmode', isReg ? 'numeric' : 'text');
-    ph.setAttribute('maxlength', isReg ? '11' : '120');
-    ph.placeholder = isReg ? '11 位手机号，只用于登录验证'
+    // 同一个输入框：注册可填手机号或邮箱；找回时也支持两者
+    phLabel.textContent = '手机号 / 邮箱';
+    ph.setAttribute('type', 'text');
+    ph.setAttribute('inputmode', isReg ? 'text' : 'text');
+    ph.setAttribute('maxlength', '120');
+    ph.placeholder = isReg ? '手机号（海外请带国家码）或邮箱，用于接收验证码'
                            : '手机号，或当初注册用的邮箱';
 
     u.disabled = isVerify || isReset || isReset2;        // 这几个阶段用户名/手机号已经定了
@@ -3183,20 +3522,20 @@ LOGIN_PAGE = """<!DOCTYPE html>
     b.textContent = btnText(m);
     sub.textContent = {
       login:   '错题和经典题，都只属于你',
-      register:'注册需要手机验证，验证通过才算建成',
-      verify:  '验证码已发到你的手机',
+      register:'注册需要手机或邮箱验证，验证通过才算建成',
+      verify:  '验证码已发送，请查收',
       reset:   '输入手机号或注册邮箱，我们把验证码发过去',
       reset2:  '输入收到的验证码，设置新密码'
     }[m];
     // 短信没配好时，说明必须在**每一次**渲染里都带上 —— 之前在 fetch 回调里
     // 直接改 tip.innerHTML，用户一点「登录」就被这里覆盖掉，于是
     // 「为什么注册点不动」变得没有任何解释。
-    tip.innerHTML = !smsReady
-      ? '服务器还没有配置短信服务，暂时无法注册。<br>已有账号仍可登录；老用户仍可用邮箱找回密码。'
+    tip.innerHTML = !(smsReady || mailReady)
+      ? '服务器还没有配置短信或邮件服务，暂时无法注册。<br>已有账号仍可登录。'
       : {
         login:   '每个账号只看到自己的题目、照片和对话。<br>还没有账号？点上面的「注册」。',
-        register:'用户名注册后不能改。<br>密码至少 6 位；手机号只用于登录验证。',
-        verify:  '收不到？看看手机短信，或点下面的按钮重新发送。',
+        register:'用户名注册后不能改。<br>密码至少 6 位；手机号或邮箱只用于登录验证。',
+        verify:  '收不到？看看手机短信或邮箱，或点下面的按钮重新发送。',
         reset:   '这个手机号/邮箱有没有注册过，我们都会给出同样的提示。',
         reset2:  '重置成功后会自动登录，其它设备的登录状态不受影响。'
       }[m];
@@ -3242,7 +3581,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
       var d = null; try{ d = await r.json(); } catch(_){}
       if(r.ok){
         codeHint.textContent = reg
-          ? ('新验证码已发送到 ' + (d.phone || '') + '，' + d.ttl_min + ' 分钟内有效。')
+          ? ('新验证码已发送到 ' + (d.target || d.phone || d.email || '') + '，' + d.ttl_min + ' 分钟内有效。')
           : ((d && d.msg) || '如果这个账号注册过，验证码已经发出去了');
         cd.value = ''; cd.focus();
         e.style.display = 'none';
@@ -3287,7 +3626,11 @@ LOGIN_PAGE = """<!DOCTYPE html>
         url='/api/login'; body={username:u.value.trim(), password:p.value};
       } else if(mode==='register'){
         url='/api/register';
-        body={username:u.value.trim(), password:p.value, phone:ph.value.trim(), invite:iv.value.trim()};
+        var account = ph.value.trim();
+        var isEmail = account.indexOf('@') >= 0;
+        body={username:u.value.trim(), password:p.value,
+              phone:isEmail ? '' : account, email:isEmail ? account : '',
+              invite:iv.value.trim()};
       } else if(mode==='verify'){
         url='/api/register/verify'; body={username:pending.username, code:cd.value.trim()};
       } else if(mode==='reset'){
@@ -3303,7 +3646,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
         if(mode==='register'){
           pending.username = u.value.trim().toLowerCase();
           setMode('verify');
-          codeHint.textContent = '验证码已发送到 ' + (d.phone || ph.value) + '，'
+          codeHint.textContent = '验证码已发送到 ' + (d.target || d.phone || d.email || ph.value) + '，'
                                + d.ttl_min + ' 分钟内有效。';
           cd.value=''; cd.focus();
           startResendCountdown(d.resend_after || 60);
@@ -3551,6 +3894,47 @@ _GENERAL_GUIDE = r"""【本轮：引导模式】
 GENERAL_SYSTEM = _GENERAL_ROLE + "\n\n" + _GENERAL_DIRECT + "\n\n" + _SPEC
 GENERAL_GUIDE_SYSTEM = _GENERAL_ROLE + "\n\n" + _GENERAL_GUIDE + "\n\n" + _SPEC
 
+# 「批改模式」的提示词。和 guide/full 的区别是：它**不做讲解**，
+# 只定位学生这次提交的答案错在哪。很多孩子会直接把 AI 的错因分析当成
+# 「我已经会了」；批改模式刻意只给位置，把「为什么错、怎么改」留给孩子自己。
+_GRADE_RULES = r"""【批改对象】
+- 只批改学生**这次消息里提交的答案/步骤**。
+- 照片上原有的手写、红笔勾叉、分数、订正都是历史痕迹，不是本次答案；
+  不要批改它们，也不要把红笔批注复述出来。
+- 不要复述系统已有的题目分析或错因分析。
+
+【输出规则】
+- 全对：只输出「全对。」
+- 有错：一行一个错误位置，只写「哪里错了」，例如：
+  - 第 1 步
+  - 第 (2) 问
+  - 最后结果
+  - 单位
+  - 第 3 行到第 4 行之间
+  可以在位置后加一个极短的错误类型（如「符号」「代入」「单位」），但不解释原因。
+- 整题都错：只写「整题结果不对。」或「整题思路不对。」，不展开。
+- 学生没有提交答案：只写「请把你的答案或步骤发给我。」，不提示、不猜。
+- 某段看不清：只写「第 X 段看不清。」，不猜。
+- 答案不完整：只指出缺少哪一问/哪一步，不补写。
+
+【绝对禁止】
+- 不写「因为」「原因是」「你忘了」「应该」「正确做法是」「正确答案是」。
+- 不写知识点、不写正确解法、不写正确结果、不写鼓励或评价。
+- 不画图、不生成动画、不联网。
+- 不输出题目分析、错因分析、老师批注。"""
+
+GRADE_SYSTEM = (
+    r"""你是一位只负责「指出错误位置」的批改老师。题目原图和题面信息见下文。
+
+""" + _GRADE_RULES
+)
+GENERAL_GRADE_SYSTEM = (
+    r"""你是一位只负责「指出错误位置」的批改老师。这次没有挂靠题库里的题目，
+学生需要把题目和答案一起发来；缺少题目或答案时只要求补齐，不要猜题。
+
+""" + _GRADE_RULES
+)
+
 ANIM_DIR = os.path.join(STATIC_DIR, "anim")
 os.makedirs(ANIM_DIR, exist_ok=True)
 ANIM_MAX_BYTES = 300 * 1024  # 单个动画 HTML 上限，防止模型跑飞
@@ -3738,7 +4122,7 @@ def save_animation(mid: int, title: str, html: str) -> Optional[Dict[str, str]]:
         html = ('<!DOCTYPE html>\n<html lang="zh-CN"><head><meta charset="UTF-8">'
                 '<meta name="viewport" content="width=device-width,initial-scale=1">'
                 '</head><body>\n' + html + "\n</body></html>")
-    name = f"anim_m{mid}_{int(time.time() * 1000)}.html"
+    name = f"anim_m{mid}_{time.time_ns()}.html"
     with open(os.path.join(ANIM_DIR, name), "w", encoding="utf-8") as f:
         f.write(html)
 
@@ -3761,8 +4145,12 @@ def purge_animations(mid: int) -> None:
         pass
 
 
-def build_question_context(it: Dict[str, Any]) -> str:
-    """把这道题的已知信息拼成系统提示里的上下文块。"""
+def build_question_context(it: Dict[str, Any], for_grade: bool = False) -> str:
+    """把这道题的已知信息拼成系统提示里的上下文块。
+
+    for_grade=True 时只保留题目本身：变式题和「经典题好在哪」的讲解口径
+    都会干扰批改，批改只该看题面和学生这次的答案。
+    """
     kind = norm_kind(it.get("kind"))
     parts = [
         "【本题信息】",
@@ -3774,11 +4162,11 @@ def build_question_context(it: Dict[str, Any]) -> str:
     ]
     if it.get("clean_text"):
         parts.append("题目（AI 提取的印刷体题面）：\n" + it["clean_text"])
-    if it.get("variant_q"):
+    if it.get("variant_q") and not for_grade:
         parts.append("（系统此前生成的同考点变式题，供你参考，学生没问就不用提）\n" + it["variant_q"])
     parts.append("题目原始照片见本次对话的第一张图片。")
 
-    if kind == "classic":
+    if kind == "classic" and not for_grade:
         # 系统提示是围绕「复盘错题」写的，开头那句「先点破卡点」对经典题完全不适用。
         # 放在上下文最后、显式声明优先级，比复制一整套 TUTOR_SYSTEM 便宜得多，
         # 也不会出现两份提示各自漂移的问题。
@@ -3804,7 +4192,7 @@ def build_chat_messages(history: List[Dict[str, Any]], ctx: str,
     data_uri 为空时（自由问答没有题图）整条链路退化成纯文本：
     绝不能塞一个 content 为空的 image_url 进去，那种消息会被 API 直接判为非法。
     """
-    msgs: List[Dict[str, Any]] = [{"role": "system", "content": ctx}]
+    msgs: List[Dict[str, Any]] = [{"role": "system", "content": ctx + _locale_instruction()}]
     if not data_uri:
         for h in history:
             msgs.append({"role": h["role"], "content": h["content"]})
@@ -3858,17 +4246,30 @@ def build_tutor_messages(it: Optional[Dict[str, Any]], history: List[Dict[str, A
     """
     mode = "guide" 引导模式：先反问、给一层提示，不给完整解答
     mode = "full"  完整讲解
+    mode = "grade" 批改模式：只指出学生这次答案错在哪，不解释原因、不给正确答案
 
     it 为 None 表示自由问答（没选中错题）：换成全科老师人格，没有题图。
     """
     if it is None:
+        if mode == "grade":
+            # 批改只针对「这一条答案」，不要把之前的讲解/答案带进上下文。
+            return build_chat_messages([], GENERAL_GRADE_SYSTEM, "", question)
         ctx = GENERAL_SYSTEM if mode == "full" else GENERAL_GUIDE_SYSTEM
         return build_chat_messages(history, _with_material(ctx, material), "", question)
 
-    orig_abs = os.path.join(STATIC_DIR, it.get("orig_path") or "")
-    if not os.path.exists(orig_abs):
-        orig_abs = os.path.join(STATIC_DIR, it.get("clean_path") or "")
-    data_uri = image_to_data_uri(orig_abs) if os.path.exists(orig_abs) else ""
+    orig_rel = it.get("orig_path") or ""
+    orig_abs = os.path.join(STATIC_DIR, orig_rel) if orig_rel else ""
+    if not orig_abs or not os.path.isfile(orig_abs):
+        clean_rel = it.get("clean_path") or ""
+        orig_abs = os.path.join(STATIC_DIR, clean_rel) if clean_rel else ""
+    data_uri = image_to_data_uri(orig_abs) if (orig_abs and os.path.isfile(orig_abs)) else ""
+
+    if mode == "grade":
+        # 同样只带当前这条答案，不把之前 AI 的讲解/答案喂给批改模型。
+        ctx = GRADE_SYSTEM + "\n\n" + build_question_context(it, for_grade=True)
+        if not data_uri:
+            ctx += "\n（注意：本题原图缺失，你只能依据上面的题面文字批改。）"
+        return build_chat_messages([], ctx, data_uri, question)
 
     base = GUIDE_SYSTEM if mode == "guide" else TUTOR_SYSTEM
     ctx = base + "\n\n" + build_question_context(it)
@@ -4140,7 +4541,13 @@ PUBLIC_PATHS = {"/login", "/api/login", "/api/register", "/api/register/verify",
                 "/pwa-icon-192.png", "/pwa-icon-512.png",
                 "/pwa-icon-maskable-512.png",
                 "/store-list-1366.png", "/store-detail-1366.png",
-                "/download/windows-package.zip", "/privacy",
+                "/download/windows-package.zip", "/download/windows-store-upload.zip",
+                # Partner Center 直接上传包文件，不需要先解压 zip。
+                "/download/MyAIStudyHelper-1.0.1.msixbundle",
+                "/download/MyAIStudyHelper-1.0.1.classic.appxbundle",
+                # 旧链接保留，统一跳到多语言包，避免出现两个同版本包。
+                "/download/windows-store-upload-en.zip",
+                "/i18n.js", "/privacy", "/privacy/en",
                 "/download/poster-50x80.jpg", "/download/poster-50x80-150dpi.jpg",
                 "/download/poster-50x80.pdf"}
 
@@ -4152,7 +4559,8 @@ async def auth_guard(request: Request, call_next):
     —— 只保护 API 是不够的：照片 URL 一旦泄露就等于数据泄露。
     """
     path = request.url.path
-    if path in PUBLIC_PATHS:
+    _locale_ctx.set(_request_locale(request))
+    if path in PUBLIC_PATHS or path.startswith("/i18n/locales/"):
         return await call_next(request)
 
     # ── 管理后台走**另一条**鉴权线，和用户会话完全隔离 ──────────────────
@@ -4220,7 +4628,8 @@ class LoginReq(BaseModel):
 class RegisterReq(BaseModel):
     username: str = ""
     password: str = ""
-    phone: str = ""        # 11 位手机号；服务端统一成 +86
+    phone: str = ""        # 大陆 11 位或 E.164；与 email 二选一
+    email: str = ""
     invite: str = ""       # 只有设了 SIGNUP_CODE 时才需要填
 
 
@@ -4317,42 +4726,38 @@ def api_login(req: LoginReq, request: Request):
 
 
 def _send_code(to: str, username: str, code: str, purpose: str) -> Tuple[bool, str]:
-    what = "注册验证" if purpose == "signup" else "重置密码"
-    body = (
-        f"你的{what}验证码是：\n\n"
-        f"    {code}\n\n"
-        f"{VERIFY_TTL_MIN} 分钟内有效，只能使用一次。\n"
-        f"如果不是你本人操作，忽略这封邮件即可，你的账号不会有任何变化。\n\n"
-        f"—— 我的AI学习助手"
+    what = _tr("注册验证" if purpose == "signup" else "重置密码")
+    body = _trf(
+        "你的{what}验证码是：\n\n    {code}\n\n"
+        "{minutes} 分钟内有效，只能使用一次。\n"
+        "如果不是你本人操作，忽略这封邮件即可，你的账号不会有任何变化。\n\n"
+        "—— 我的AI学习助手",
+        what=what, code=code, minutes=VERIFY_TTL_MIN,
     )
-    return send_mail(to, f"【我的AI学习助手】{what}验证码：{code}", body)
+    subject = _trf("【我的AI学习助手】{what}验证码：{code}", what=what, code=code)
+    return send_mail(to, subject, body)
 
 
 @app.post("/api/register")
 def api_register(req: RegisterReq, request: Request):
-    """
-    注册第一步：校验资料 → 发短信验证码。**这一步不创建账号。**
-
-    账号要等验证码验过才写进 users（见 /api/register/verify）。
-    这样「手机号是真的」就成了注册的前提 —— 对一个跑在公网、
-    背后挂着计费 API key 的服务来说，这是最有效的一道防机器人门槛。
-    """
+    """注册第一步：校验资料 → 发手机或邮箱验证码。验证通过才写 users。"""
     ip = _client_ip(request)
     if _login_locked(ip):
         raise HTTPException(429, f"尝试次数过多，请 {LOGIN_WINDOW // 60} 分钟后再试")
     if SIGNUP_CODE and not hmac.compare_digest((req.invite or "").strip(), SIGNUP_CODE):
         _record_fail(ip)
         raise HTTPException(403, "邀请码不正确")
-    if not SMS_READY:
-        raise HTTPException(503, "服务器还没有配置短信服务，暂时无法注册。请联系管理员。")
 
     name = (req.username or "").strip().lower()
-    phone = normalize_phone(req.phone or "")
     pw = req.password or ""
+    account = (req.email or req.phone or "").strip()
+    email = account.lower() if EMAIL_RE.match(account) else ""
+    phone = "" if email else normalize_phone_global(account)
+
     if not USERNAME_RE.match(name):
         raise HTTPException(400, "用户名需 3~20 位，只能是字母、数字、下划线或连字符，且以字母或数字开头")
-    if not phone:
-        raise HTTPException(400, "手机号格式不正确，请填 11 位中国大陆手机号")
+    if not email and not phone:
+        raise HTTPException(400, "请输入正确的手机号或邮箱")
     if len(pw) < MIN_PW_LEN:
         raise HTTPException(400, f"密码至少 {MIN_PW_LEN} 位")
     if len(pw) > 200:
@@ -4363,30 +4768,50 @@ def api_register(req: RegisterReq, request: Request):
         if conn.execute("SELECT 1 FROM users WHERE username=?", (name,)).fetchone():
             _record_fail(ip)
             raise HTTPException(409, "这个用户名已经被注册了")
-        if conn.execute("SELECT 1 FROM users WHERE phone=?", (phone,)).fetchone():
+        if email and conn.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
+            _record_fail(ip)
+            raise HTTPException(409, "这个邮箱已经注册过了")
+        if phone and conn.execute("SELECT 1 FROM users WHERE phone=?", (phone,)).fetchone():
             _record_fail(ip)
             raise HTTPException(409, "这个手机号已经注册过了")
 
-    # 四道闸（手机号 / IP / 全站日上限）都在 sms_throttle 里
-    wait = sms_throttle(phone, ip)
-    if wait:
-        raise HTTPException(429, _sms_wait_msg(wait))
-
-    ok, msg = pnvs_send(phone, "signup", ip)
-    if not ok:
-        sms_throttle_undo(phone, ip)      # 发失败了别让用户干等 60 秒
-        raise HTTPException(502, f"短信发送失败：{msg}")
+    if email:
+        if not MAIL_READY:
+            raise HTTPException(503, "服务器还没有配置邮件服务，暂时无法用邮箱注册。请联系管理员。")
+        wait = mail_throttle("signup:" + email)
+        if wait:
+            raise HTTPException(429, f"验证码刚发过，请 {wait} 秒后再试")
+        code = "".join(secrets.choice("0123456789") for _ in range(6))
+        ok, msg = _send_code(email, name, code, "signup")
+        if not ok:
+            raise HTTPException(502, f"验证码发送失败：{msg}")
+        code_hash = _code_hash(email, code)
+        ttl_sec = VERIFY_TTL_MIN * 60
+    else:
+        if not (TENCENT_SMS_READY if not is_cn_phone(phone) else SMS_READY):
+            raise HTTPException(503, "手机验证码服务暂不可用，请改用邮箱注册。")
+        wait = sms_throttle(phone, ip)
+        if wait:
+            raise HTTPException(429, _sms_wait_msg(wait))
+        ok, msg, code_hash = send_phone_code(phone, "signup", ip)
+        if not ok:
+            sms_throttle_undo(phone, ip)
+            raise HTTPException(502, f"短信发送失败：{msg}")
+        ttl_sec = SMS_CODE_TTL_SEC
 
     with closing(get_conn()) as conn, conn:
         conn.execute("DELETE FROM signups WHERE username=?", (name,))
         conn.execute(
             "INSERT INTO signups (username, email, phone, pw_hash, code_hash,"
             " expires_at, sent_at, ip) VALUES (?,?,?,?,?,?,?,?)",
-            (name, "", phone, hash_password(pw), "",
-             (now + timedelta(seconds=SMS_CODE_TTL_SEC)).strftime("%Y-%m-%d %H:%M:%S"),
+            (name, email, phone, hash_password(pw), code_hash,
+             (now + timedelta(seconds=ttl_sec)).strftime("%Y-%m-%d %H:%M:%S"),
              now.strftime("%Y-%m-%d %H:%M:%S"), ip))
-    return {"ok": True, "need_code": True, "phone": mask_phone(phone),
-            "ttl_min": max(1, SMS_CODE_TTL_SEC // 60), "resend_after": VERIFY_RESEND_SEC}
+    target = mask_email(email) if email else mask_phone(phone)
+    return {"ok": True, "need_code": True, "channel": "email" if email else "sms",
+            "email": target if email else "", "phone": target if phone else "",
+            "target": target, "ttl_min": max(1, ttl_sec // 60),
+            "resend_after": VERIFY_RESEND_SEC}
 
 
 class ResendReq(BaseModel):
@@ -4395,51 +4820,58 @@ class ResendReq(BaseModel):
 
 @app.post("/api/register/resend")
 def api_register_resend(req: ResendReq, request: Request):
-    """
-    重新发送注册验证码。
-
-    **为什么需要这个接口**：验证码过期后用户看到的是「请重新获取」——
-    光有提示没有出口，他就只能点回「注册」把密码和手机号重填一遍。
-    这个接口只凭用户名就能重发，因为要用的资料（手机号、口令哈希）
-    服务端本来就存着，没必要让客户端再交一次。
-
-    只能发给「待验证记录里那个手机号」，改不了收件号码 —— 否则它就成了
-    一个任意发短信接口。
-    """
+    """重新发送注册验证码；手机和邮箱都支持。"""
     ip = _client_ip(request)
     if _login_locked(ip):
         raise HTTPException(429, f"尝试次数过多，请 {LOGIN_WINDOW // 60} 分钟后再试")
-    if not SMS_READY:
-        raise HTTPException(503, "服务器还没有配置短信服务")
     name = (req.username or "").strip().lower()
-
     with closing(get_conn()) as conn:
         row = conn.execute("SELECT * FROM signups WHERE username=?", (name,)).fetchone()
-    # 不区分「没这条记录」和「用户名不对」：这条接口是公开的
     if not row:
         raise HTTPException(404, "没有待验证的注册，请重新填写注册信息")
-    phone = row["phone"] or ""
-    if not phone:
-        raise HTTPException(409, "这次注册是在旧版发起的，请重新注册")
-
-    wait = sms_throttle(phone, ip)
-    if wait:
-        raise HTTPException(429, _sms_wait_msg(wait))
-
-    ok, msg = pnvs_send(phone, "signup", ip)
-    if not ok:
-        sms_throttle_undo(phone, ip)
-        raise HTTPException(502, f"短信发送失败：{msg}")
-
+    email = (row["email"] or "").strip()
+    phone = (row["phone"] or "").strip()
     now = datetime.now()
+    code_hash = row["code_hash"] or ""
+    ttl_sec = VERIFY_TTL_MIN * 60
+
+    if email:
+        if not MAIL_READY:
+            raise HTTPException(503, "服务器还没有配置邮件服务")
+        wait = mail_throttle("signup:" + email)
+        if wait:
+            raise HTTPException(429, f"验证码刚发过，请 {wait} 秒后再试")
+        code = "".join(secrets.choice("0123456789") for _ in range(6))
+        ok, msg = _send_code(email, name, code, "signup")
+        if not ok:
+            raise HTTPException(502, f"验证码发送失败：{msg}")
+        code_hash = _code_hash(email, code)
+        target = mask_email(email)
+    else:
+        if not phone:
+            raise HTTPException(409, "这次注册是在旧版发起的，请重新注册")
+        if not (TENCENT_SMS_READY if not is_cn_phone(phone) else SMS_READY):
+            raise HTTPException(503, "手机验证码服务暂不可用，请改用邮箱注册。")
+        wait = sms_throttle(phone, ip)
+        if wait:
+            raise HTTPException(429, _sms_wait_msg(wait))
+        ok, msg, code_hash_new = send_phone_code(phone, "signup", ip)
+        if not ok:
+            sms_throttle_undo(phone, ip)
+            raise HTTPException(502, f"短信发送失败：{msg}")
+        code_hash = code_hash_new or ""
+        target = mask_phone(phone)
+        ttl_sec = SMS_CODE_TTL_SEC
+
     with closing(get_conn()) as conn, conn:
-        # 重发等于作废旧码，并把试错次数清零（否则用户试错几次后重发也没用）
         conn.execute(
-            "UPDATE signups SET expires_at=?, sent_at=?, attempts=0 WHERE id=?",
-            ((now + timedelta(seconds=SMS_CODE_TTL_SEC)).strftime("%Y-%m-%d %H:%M:%S"),
-             now.strftime("%Y-%m-%d %H:%M:%S"), row["id"]))
-    return {"ok": True, "phone": mask_phone(phone),
-            "ttl_min": max(1, SMS_CODE_TTL_SEC // 60), "resend_after": VERIFY_RESEND_SEC}
+            "UPDATE signups SET expires_at=?, sent_at=?, attempts=0, code_hash=? WHERE id=?",
+            ((now + timedelta(seconds=ttl_sec)).strftime("%Y-%m-%d %H:%M:%S"),
+             now.strftime("%Y-%m-%d %H:%M:%S"), code_hash, row["id"]))
+    return {"ok": True, "channel": "email" if email else "sms",
+            "email": target if email else "", "phone": target if not email else "",
+            "target": target, "ttl_min": max(1, ttl_sec // 60),
+            "resend_after": VERIFY_RESEND_SEC}
 
 
 @app.post("/api/register/verify")
@@ -4450,17 +4882,10 @@ def api_register_verify(req: VerifyReq, request: Request):
     code = (req.code or "").strip()
     if _login_locked(ip):
         raise HTTPException(429, f"尝试次数过多，请 {LOGIN_WINDOW // 60} 分钟后再试")
-
     with closing(get_conn()) as conn:
         row = conn.execute("SELECT * FROM signups WHERE username=?", (name,)).fetchone()
-    # 统一的失败措辞：不区分「没这条待验证记录」和「码错了」
     bad = HTTPException(400, "验证码不正确或已过期，请重新获取")
     if not row or not code:
-        _record_fail(ip)
-        raise bad
-    phone = row["phone"] or ""
-    if not phone:
-        # 旧版发起的邮箱注册：没有手机号，没法走 PNVS，让用户重新注册一次
         _record_fail(ip)
         raise bad
     if row["attempts"] >= VERIFY_MAX_TRY:
@@ -4470,30 +4895,47 @@ def api_register_verify(req: VerifyReq, request: Request):
         _record_fail(ip)
         raise bad
 
-    ok, why = pnvs_check(phone, code, "signup")
-    if not ok:
-        with closing(get_conn()) as conn, conn:
-            conn.execute("UPDATE signups SET attempts = attempts + 1 WHERE id=?", (row["id"],))
+    email = (row["email"] or "").strip()
+    phone = (row["phone"] or "").strip()
+    if email:
+        if not hmac.compare_digest(row["code_hash"] or "", _code_hash(email, code)):
+            with closing(get_conn()) as conn, conn:
+                conn.execute("UPDATE signups SET attempts = attempts + 1 WHERE id=?", (row["id"],))
+            _record_fail(ip)
+            raise bad
+    elif phone:
+        ok, why = check_phone_code(phone, code, "signup", row["code_hash"] or "")
+        if not ok:
+            with closing(get_conn()) as conn, conn:
+                conn.execute("UPDATE signups SET attempts = attempts + 1 WHERE id=?", (row["id"],))
+            _record_fail(ip)
+            raise HTTPException(429 if "试错太多次" in why else 400, why)
+    else:
         _record_fail(ip)
-        raise HTTPException(429 if "试错太多次" in why else 400, why)
+        raise bad
 
     now_s = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     with closing(get_conn()) as conn, conn:
-        # 抢在并发之前再确认一次用户名/手机号没被占（两个请求同时验同一个码）
         if conn.execute("SELECT 1 FROM users WHERE username=?", (name,)).fetchone():
             conn.execute("DELETE FROM signups WHERE id=?", (row["id"],))
             raise HTTPException(409, "这个用户名已经被注册了")
+        if email and conn.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
+            conn.execute("DELETE FROM signups WHERE id=?", (row["id"],))
+            raise HTTPException(409, "这个邮箱已经注册过了")
+        if phone and conn.execute("SELECT 1 FROM users WHERE phone=?", (phone,)).fetchone():
+            conn.execute("DELETE FROM signups WHERE id=?", (row["id"],))
+            raise HTTPException(409, "这个手机号已经注册过了")
         try:
             cur = conn.execute(
                 "INSERT INTO users (username, pw_hash, email, phone, phone_verified_at,"
-                " created_at) VALUES (?,?,?,?,?,?)",
-                (name, row["pw_hash"], "", phone, now_s, now_s))
+                " locale, created_at) VALUES (?,?,?,?,?,?,?)",
+                (name, row["pw_hash"], email, phone,
+                 now_s if phone else "", _locale_ctx.get(), now_s))
         except sqlite3.IntegrityError:
             conn.execute("DELETE FROM signups WHERE id=?", (row["id"],))
-            raise HTTPException(409, "这个手机号已经注册过了")
+            raise HTTPException(409, "用户名、邮箱或手机号已经被注册")
         uid = int(cur.lastrowid)
         conn.execute("DELETE FROM signups WHERE id=?", (row["id"],))
-        # 第一个注册的账号认领升级上来的老数据
         claimed = 0
         if conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"] == 1:
             claimed = conn.execute(
@@ -4521,31 +4963,43 @@ def api_reset_request(req: ResetReq, request: Request):
     if not account:
         raise HTTPException(400, "请输入手机号或注册邮箱")
 
-    phone = normalize_phone(account)
+    phone = normalize_phone_global(account)
     if phone:
-        if not SMS_READY:
-            raise HTTPException(503, "服务器还没有配置短信服务，暂时无法重置密码。请联系管理员。")
+        if is_cn_phone(phone):
+            if not SMS_READY:
+                raise HTTPException(503, "服务器还没有配置短信服务，暂时无法重置密码。请联系管理员。")
+        elif not TENCENT_SMS_READY:
+            raise HTTPException(503, "海外短信服务未配置，暂时无法重置密码。请改用邮箱。")
         with closing(get_conn()) as conn:
             u = conn.execute("SELECT id, username FROM users WHERE phone=?",
                              (phone,)).fetchone()
         generic = {"ok": True, "channel": "sms",
                    "msg": "如果这个手机号注册过，验证码已经发出去了"}
-        # 不管号在不在都记账：不然它就成了枚举手机号的工具
         wait = sms_throttle(phone, ip)
         if wait:
             raise HTTPException(429, _sms_wait_msg(wait))
         if u:
-            ok, msg = pnvs_send(phone, "reset", ip)
+            ok, msg, code_hash = send_phone_code(phone, "reset", ip)
             if not ok:
                 sms_throttle_undo(phone, ip)
                 raise HTTPException(502, f"短信发送失败：{msg}")
+            if code_hash:
+                now = datetime.now()
+                with closing(get_conn()) as conn, conn:
+                    conn.execute("DELETE FROM signups WHERE username=? AND ip='reset'", (phone,))
+                    conn.execute(
+                        "INSERT INTO signups (username, email, phone, pw_hash, code_hash,"
+                        " expires_at, sent_at, ip) VALUES (?,?,?,?,?,?,?,?)",
+                        (phone, "", phone, "", code_hash,
+                         (now + timedelta(seconds=SMS_CODE_TTL_SEC)).strftime("%Y-%m-%d %H:%M:%S"),
+                         now.strftime("%Y-%m-%d %H:%M:%S"), "reset"))
         return generic
 
     if EMAIL_RE.match(account):
         # 老用户：仍走原来的邮箱流程
         if not MAIL_READY:
             raise HTTPException(503, "服务器还没有配置邮件服务，暂时无法重置密码。请联系管理员。")
-        email = account
+        email = account.lower()
         generic = {"ok": True, "channel": "email",
                    "msg": "如果这个邮箱注册过，验证码已经发出去了"}
         with closing(get_conn()) as conn:
@@ -4589,7 +5043,7 @@ def api_reset_do(req: ResetDoReq, request: Request):
         raise HTTPException(400, "密码太长了")
 
     # ── 手机号通道：交给 PNVS 校验 ────────────────────────────────────
-    phone = normalize_phone(account)
+    phone = normalize_phone_global(account)
     if phone:
         with closing(get_conn()) as conn:
             u = conn.execute("SELECT id FROM users WHERE phone=?", (phone,)).fetchone()
@@ -4597,19 +5051,40 @@ def api_reset_do(req: ResetDoReq, request: Request):
         if not u:
             _record_fail(ip)
             raise bad
-        ok, why = pnvs_check(phone, code, "reset")
+        if is_cn_phone(phone):
+            ok, why = pnvs_check(phone, code, "reset")
+        else:
+            with closing(get_conn()) as conn:
+                row = conn.execute(
+                    "SELECT * FROM signups WHERE username=? AND ip='reset' ORDER BY id DESC LIMIT 1",
+                    (phone,)).fetchone()
+            if not row or not code:
+                _record_fail(ip)
+                raise bad
+            if row["attempts"] >= VERIFY_MAX_TRY:
+                raise HTTPException(429, "这个验证码试错太多次了，请重新获取")
+            if datetime.strptime(row["expires_at"], "%Y-%m-%d %H:%M:%S") < datetime.now():
+                _record_fail(ip)
+                raise bad
+            if not hmac.compare_digest(row["code_hash"] or "", _code_hash(f"sms:{phone}:reset", code)):
+                with closing(get_conn()) as conn, conn:
+                    conn.execute("UPDATE signups SET attempts=attempts+1 WHERE id=?", (row["id"],))
+                _record_fail(ip)
+                raise bad
+            ok, why = True, "ok"
         if not ok:
             _record_fail(ip)
             raise HTTPException(429 if "试错太多次" in why else 400, why)
         with closing(get_conn()) as conn, conn:
             conn.execute("UPDATE users SET pw_hash=? WHERE id=?", (hash_password(new), u["id"]))
+            conn.execute("DELETE FROM signups WHERE username=? AND ip='reset'", (phone,))
         _clear_fails(ip)
         return _session_response(int(u["id"]), {"username": ""})
 
     # ── 邮箱通道：老用户，沿用本地验证码 ──────────────────────────────
     if not EMAIL_RE.match(account):
         raise HTTPException(400, "请输入正确的手机号或邮箱")
-    email = account
+    email = account.lower()
 
     with closing(get_conn()) as conn:
         row = conn.execute("SELECT * FROM signups WHERE username=? AND ip='reset'",
@@ -4640,11 +5115,14 @@ def api_bind_phone_request(req: BindPhoneReq, request: Request):
     """登录后绑定/更换手机号，第一步：发短信。"""
     uid = current_uid()
     ip = _client_ip(request)
-    if not SMS_READY:
-        raise HTTPException(503, "服务器还没有配置短信服务")
-    phone = normalize_phone(req.phone or "")
+    phone = normalize_phone_global(req.phone or "")
     if not phone:
         raise HTTPException(400, "手机号格式不正确")
+    if is_cn_phone(phone):
+        if not SMS_READY:
+            raise HTTPException(503, "服务器还没有配置短信服务")
+    elif not TENCENT_SMS_READY:
+        raise HTTPException(503, "海外短信服务未配置")
     with closing(get_conn()) as conn:
         if conn.execute("SELECT 1 FROM users WHERE phone=? AND id<>?",
                         (phone, uid)).fetchone():
@@ -4652,10 +5130,21 @@ def api_bind_phone_request(req: BindPhoneReq, request: Request):
     wait = sms_throttle(phone, ip)
     if wait:
         raise HTTPException(429, _sms_wait_msg(wait))
-    ok, msg = pnvs_send(phone, "bind", ip)
+    ok, msg, code_hash = send_phone_code(phone, "bind", ip)
     if not ok:
         sms_throttle_undo(phone, ip)
         raise HTTPException(502, f"短信发送失败：{msg}")
+    if code_hash:
+        now = datetime.now()
+        with closing(get_conn()) as conn, conn:
+            key = f"bind:{uid}:{phone}"
+            conn.execute("DELETE FROM signups WHERE username=?", (key,))
+            conn.execute(
+                "INSERT INTO signups (username, email, phone, pw_hash, code_hash,"
+                " expires_at, sent_at, ip) VALUES (?,?,?,?,?,?,?,?)",
+                (key, "", phone, "", code_hash,
+                 (now + timedelta(seconds=SMS_CODE_TTL_SEC)).strftime("%Y-%m-%d %H:%M:%S"),
+                 now.strftime("%Y-%m-%d %H:%M:%S"), "bind"))
     return {"ok": True, "phone": mask_phone(phone),
             "ttl_min": max(1, SMS_CODE_TTL_SEC // 60),
             "resend_after": VERIFY_RESEND_SEC}
@@ -4665,11 +5154,27 @@ def api_bind_phone_request(req: BindPhoneReq, request: Request):
 def api_bind_phone_verify(req: BindPhoneVerifyReq):
     """第二步：验码 → 写入 users.phone。"""
     uid = current_uid()
-    phone = normalize_phone(req.phone or "")
+    phone = normalize_phone_global(req.phone or "")
     code = (req.code or "").strip()
     if not phone:
         raise HTTPException(400, "手机号格式不正确")
-    ok, why = pnvs_check(phone, code, "bind")
+    bind_key = f"bind:{uid}:{phone}"
+    if is_cn_phone(phone):
+        ok, why = pnvs_check(phone, code, "bind")
+    else:
+        with closing(get_conn()) as conn:
+            row = conn.execute("SELECT * FROM signups WHERE username=? AND ip='bind'",
+                               (bind_key,)).fetchone()
+        if row and row["attempts"] >= VERIFY_MAX_TRY:
+            raise HTTPException(429, "这个验证码试错太多次了，请重新获取")
+        if row and datetime.strptime(row["expires_at"], "%Y-%m-%d %H:%M:%S") < datetime.now():
+            row = None
+        ok = bool(row and code and hmac.compare_digest(
+            row["code_hash"] or "", _code_hash(f"sms:{phone}:bind", code)))
+        why = "ok" if ok else "验证码不正确或已过期，请重新获取"
+        if row and code and not ok:
+            with closing(get_conn()) as conn, conn:
+                conn.execute("UPDATE signups SET attempts=attempts+1 WHERE id=?", (row["id"],))
     if not ok:
         raise HTTPException(400, why)
     now_s = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -4679,6 +5184,8 @@ def api_bind_phone_verify(req: BindPhoneVerifyReq):
                          (phone, now_s, uid))
         except sqlite3.IntegrityError:
             raise HTTPException(409, "这个手机号已经被其他账号绑定了")
+        # 绑定成功后立刻作废验证码，防止同一个码被重复使用。
+        conn.execute("DELETE FROM signups WHERE username=? AND ip='bind'", (bind_key,))
     return {"ok": True, "phone": mask_phone(phone)}
 
 
@@ -4750,7 +5257,10 @@ def paper_board_png():
 @app.get("/api/sms_policy")
 def sms_policy():
     """登录页用它决定要不要禁用「注册」——和 mail_policy 一个套路。"""
-    return {"sms_ready": SMS_READY, "mock": PNVS_MOCK}
+    # 登录页只关心「手机号注册这条路能不能走」；国内或海外任一通道可用即可。
+    return {"sms_ready": bool(SMS_READY or TENCENT_SMS_READY),
+            "domestic_ready": SMS_READY, "overseas_ready": TENCENT_SMS_READY,
+            "mock": PNVS_MOCK}
 
 
 @app.get("/api/mail_policy")
@@ -4763,6 +5273,23 @@ def mail_policy():
 def signup_policy():
     """登录页用它决定要不要显示「邀请码」输入框。不含邀请码本身，只说要不要。"""
     return {"invite_required": bool(SIGNUP_CODE)}
+
+
+class LocaleReq(BaseModel):
+    locale: str = ""
+
+
+@app.post("/api/locale")
+def api_locale(req: LocaleReq):
+    """Remember the signed-in user's UI language (cookie/localStorage remain the fast path)."""
+    uid = current_uid()
+    if not uid:
+        raise HTTPException(401, "登录已过期")
+    loc = "en-US" if (req.locale or "").lower().startswith("en") else "zh-CN"
+    with closing(get_conn()) as conn:
+        conn.execute("UPDATE users SET locale=? WHERE id=?", (loc, uid))
+        conn.commit()
+    return {"ok": True, "locale": loc}
 
 
 class PwReq(BaseModel):
@@ -5035,7 +5562,7 @@ _PWA_FILES = {
 
 @app.get("/download/windows-package.zip", include_in_schema=False)
 def download_windows_package():
-    """下载 Windows Store 测试/提交包（构建产物，不含用户数据）。"""
+    """下载 Windows 完整测试/提交包（构建产物，不含用户数据）。"""
     if not os.path.exists(STORE_PACKAGE_PATH):
         raise HTTPException(404, "安装包还没生成")
     return FileResponse(STORE_PACKAGE_PATH, media_type="application/zip",
@@ -5043,12 +5570,73 @@ def download_windows_package():
                         headers={"Cache-Control": "no-cache"})
 
 
-@app.get("/privacy", include_in_schema=False)
-def privacy_page():
-    """公开隐私政策页。联系渠道可用 PRIVACY_CONTACT 环境变量替换。"""
-    if not os.path.exists(PRIVACY_PAGE_FILE):
+@app.get("/download/windows-store-upload.zip", include_in_schema=False)
+def download_windows_store_upload():
+    """Partner Center 专用：单个多语言资源包（ZH-CN + EN-US）。"""
+    if not os.path.exists(STORE_UPLOAD_PATH):
+        raise HTTPException(404, "Store 上传包还没生成")
+    return FileResponse(STORE_UPLOAD_PATH, media_type="application/zip",
+                        filename="windows-store-upload.zip",
+                        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/download/MyAIStudyHelper-1.0.1.msixbundle", include_in_schema=False)
+def download_store_msixbundle():
+    """Partner Center 直接上传：现代包（不要把它再套一层 zip）。"""
+    if not os.path.exists(STORE_MSIXBUNDLE_PATH):
+        raise HTTPException(404, "Store 上传包还没生成")
+    return FileResponse(
+        STORE_MSIXBUNDLE_PATH,
+        media_type="application/octet-stream",
+        filename="MyAIStudyHelper-1.0.1.msixbundle",
+        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/download/MyAIStudyHelper-1.0.1.classic.appxbundle",
+         include_in_schema=False)
+def download_store_classic_bundle():
+    """Partner Center 旧设备兼容包：classic .appxbundle。"""
+    if not os.path.exists(STORE_CLASSIC_BUNDLE_PATH):
+        raise HTTPException(404, "经典版 Store 上传包还没生成")
+    return FileResponse(
+        STORE_CLASSIC_BUNDLE_PATH,
+        media_type="application/octet-stream",
+        filename="MyAIStudyHelper-1.0.1.classic.appxbundle",
+        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/download/windows-store-upload-en.zip", include_in_schema=False)
+def download_windows_store_upload_en():
+    """旧链接兼容：英文已合并进同一个多语言包，不再单独提供。"""
+    return RedirectResponse("/download/windows-store-upload.zip", status_code=307)
+
+
+@app.get("/i18n.js", include_in_schema=False)
+def i18n_js():
+    path = os.path.join(I18N_DIR, "i18n.js")
+    if not os.path.exists(path):
+        raise HTTPException(404, "i18n.js 缺失")
+    return FileResponse(path, media_type="application/javascript; charset=utf-8",
+                        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/i18n/locales/{name}", include_in_schema=False)
+def i18n_locale(name: str):
+    # 只允许 <language>[-<region>].json，防路径穿越；新增语言只需放文件
+    if not re.fullmatch(r"[a-z]{2}(-[A-Za-z]{2,8})?\.json", name or ""):
+        raise HTTPException(404, "语言包不存在")
+    path = os.path.join(I18N_DIR, "locales", name)
+    if not os.path.exists(path):
+        raise HTTPException(404, "语言包不存在")
+    return FileResponse(path, media_type="application/json; charset=utf-8",
+                        headers={"Cache-Control": "no-cache"})
+
+
+def _render_privacy(path: str):
+    """读隐私政策并替换联系渠道；中英文共用。"""
+    if not os.path.exists(path):
         raise HTTPException(404, "隐私政策页面缺失")
-    with open(PRIVACY_PAGE_FILE, "r", encoding="utf-8") as f:
+    with open(path, "r", encoding="utf-8") as f:
         page = f.read()
     contact = (PRIVACY_CONTACT or "").strip()
     if contact.startswith("mailto:"):
@@ -5060,6 +5648,18 @@ def privacy_page():
     page = page.replace("{{PRIVACY_CONTACT_HREF}}", html.escape(contact_href))
     page = page.replace("{{PRIVACY_CONTACT_TEXT}}", html.escape(contact_text))
     return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/privacy", include_in_schema=False)
+def privacy_page():
+    """中文隐私政策（默认）。"""
+    return _render_privacy(PRIVACY_PAGE_FILE)
+
+
+@app.get("/privacy/en", include_in_schema=False)
+def privacy_en_page():
+    """完整英文隐私政策，供 Microsoft Store 英文审核/用户查看。"""
+    return _render_privacy(PRIVACY_EN_PAGE_FILE)
 
 
 @app.get("/manifest.webmanifest", include_in_schema=False)
@@ -5930,8 +6530,14 @@ def list_mistakes(subject: Optional[str] = None, order: str = "time_desc",
     if subject and subject != "全部":
         where.append("subject = ?")
         args.append(subject)
-    if kind and kind in KINDS:
+    if kind == "graded":
+        # 「批改」不是一个 kind，而是上传时走了批改模式的标记。
+        # 它和错题/经典题互斥：选了批改就只看批改结果，避免同一道题
+        # 同时出现在两个题型里、计数也对不上。
+        where.append("graded = 1")
+    elif kind and kind in KINDS:
         where.append("kind = ?")
+        where.append("graded = 0")
         args.append(kind)
     if q and q.strip():
         kw = f"%{q.strip()}%"
@@ -5977,23 +6583,34 @@ def stats():
             (uid,)).fetchone()["n"]
         krows = conn.execute(
             "SELECT kind, COUNT(*) AS n FROM mistakes"
-            " WHERE user_id=? AND deleted_at='' GROUP BY kind",
+            " WHERE user_id=? AND deleted_at='' AND graded=0 GROUP BY kind",
             (uid,)).fetchall()
+        # 「批改」不是 kind，是上传模式的标记；单独统计给左侧筛选用。
+        graded_total = conn.execute(
+            "SELECT COUNT(*) AS n FROM mistakes"
+            " WHERE user_id=? AND deleted_at='' AND graded=1",
+            (uid,)).fetchone()["n"]
         # 科目 × 题型 的交叉计数。只给「各题型总数」是不够的：筛了「语文」之后，
         # 题型按钮上还挂着全库的数字，看起来就像筛选没生效。
         xrows = conn.execute(
             "SELECT subject, kind, COUNT(*) AS n FROM mistakes"
-            " WHERE user_id=? AND deleted_at='' GROUP BY subject, kind",
+            " WHERE user_id=? AND deleted_at='' AND graded=0 GROUP BY subject, kind",
+            (uid,)
+        ).fetchall()
+        xgrows = conn.execute(
+            "SELECT subject, COUNT(*) AS n FROM mistakes"
+            " WHERE user_id=? AND deleted_at='' AND graded=1 GROUP BY subject",
             (uid,)
         ).fetchall()
     # 本周问 AI 的次数：报告建议每周 1~2 次效果最好，多了要温和提醒
     week_ago = (datetime.now() - timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S")
-    asked = conn2 = None
+    asked = None
     with closing(get_conn()) as c2:
         asked = c2.execute(
-            # chats 没有 user 列，归属靠 join 到 mistakes
-            "SELECT COUNT(*) AS n FROM chats c JOIN mistakes m ON m.id = c.mistake_id"
-            " WHERE m.user_id = ? AND m.deleted_at='' AND c.role='user' AND c.created_at >= ?",
+            # 直接按 chats.user_id 统计：自由问答（mistake_id=0）也有 user_id，
+            # 之前 join mistakes 会把这条线漏掉。
+            "SELECT COUNT(*) AS n FROM chats"
+            " WHERE user_id=? AND role='user' AND created_at >= ?",
             (uid, week_ago)).fetchone()["n"]
     with closing(get_conn()) as c2:
         due_count = c2.execute(
@@ -6001,12 +6618,18 @@ def stats():
             " AND (review_due_at = '' OR review_due_at <= ?)",
             (uid, _today())).fetchone()["n"]
     by_kind = {k: 0 for k in KINDS}
+    by_kind["graded"] = graded_total
     for r in krows:
         by_kind[norm_kind(r["kind"])] += r["n"]
     by_subject_kind: Dict[str, Dict[str, int]] = {}
     for r in xrows:
-        d = by_subject_kind.setdefault(r["subject"], {k: 0 for k in KINDS})
+        d = by_subject_kind.setdefault(
+            r["subject"], {k: 0 for k in (*KINDS, "graded")})
         d[norm_kind(r["kind"])] += r["n"]
+    for r in xgrows:
+        d = by_subject_kind.setdefault(
+            r["subject"], {k: 0 for k in (*KINDS, "graded")})
+        d["graded"] = r["n"]
     return {"total": total, "trash": trash,
             "by_subject": {r["subject"]: r["n"] for r in rows},
             "by_kind": by_kind, "by_subject_kind": by_subject_kind,
@@ -6137,6 +6760,17 @@ _UPLOAD_JOBS_LOCK = threading.Lock()
 _UPLOAD_QUEUE: "queue.Queue" = queue.Queue()
 _UPLOAD_WORKER_LOCK = threading.Lock()
 _UPLOAD_WORKER_STARTED = False
+UPLOAD_JOB_TTL = 3600          # 完成/失败的任务在内存里保留 1 小时，供前端轮询
+
+
+def _prune_upload_jobs(now: Optional[float] = None) -> None:
+    """清掉已结束且超过 TTL 的任务，避免长时间运行后 UPLOAD_JOBS 无限增长。"""
+    now = time.time() if now is None else now
+    with _UPLOAD_JOBS_LOCK:
+        for jid, job in list(UPLOAD_JOBS.items()):
+            if (job.get("status") in ("done", "error")
+                    and now - float(job.get("created_at") or now) > UPLOAD_JOB_TTL):
+                UPLOAD_JOBS.pop(jid, None)
 
 
 def _job_update(job_id: str, **kw) -> None:
@@ -6146,16 +6780,22 @@ def _job_update(job_id: str, **kw) -> None:
             job.update(kw)
 
 
-def _process_upload_job(job_id: str, image_path: str, subject: str) -> None:
+def _process_upload_job(job_id: str, image_path: str, subject: str,
+                        upload_mode: str = "auto") -> None:
     try:
         with open(image_path, "rb") as f:
             norm_bytes = f.read()
-        _job_update(job_id, status="processing", message="AI 正在判断这张图里有几道题…")
+        is_grade = (upload_mode == "grade")
+        _job_update(job_id, status="processing",
+                    message="AI 正在批改这张图…" if is_grade
+                    else "AI 正在判断这张图里有几道题…")
         problems = None
         if api_key_ready():
             try:
-                problems = call_split_page({"kind": "image", "raw": norm_bytes},
-                                           prompt=_SPLIT_PROMPT_PLAIN)
+                problems = call_split_page(
+                    {"kind": "image", "raw": norm_bytes},
+                    prompt=(_GRADE_SPLIT_PROMPT_PLAIN if is_grade
+                            else _with_forced_kind(_SPLIT_PROMPT_PLAIN, upload_mode)))
             except Exception:
                 problems = None
         items: List[Dict[str, Any]] = []
@@ -6173,24 +6813,32 @@ def _process_upload_job(job_id: str, image_path: str, subject: str) -> None:
                 final_subject = m.group(1) if m else subject
                 if fixed_from is None and m and m.group(1) != subject:
                     fixed_from = subject
+                forced_kind = upload_mode if upload_mode in ("mistake", "classic") else p["kind"]
                 it, clean_ok = _persist_item(
                     raw_image=norm_bytes,
-                    ai={"_status": "ok", "kind": p["kind"], "tag": tag,
+                    ai={"_status": "ok", "kind": forced_kind, "tag": tag,
                         "analysis": p["analysis"], "clean_text": p["clean_text"]},
-                    subject=final_subject, source="照片")
+                    subject=final_subject, source="照片", graded=is_grade)
                 items.append(it)
                 clean_any = clean_any or clean_ok
                 _job_update(job_id, progress=i, total=total,
                             message=f"拆出 {total} 道，已保存 {i}/{total}")
         else:
             # 拆题失败：退回单题识别，保证后台任务总有结果
-            ai = call_deepseek(image_path, subject)
+            ai = call_deepseek(
+                image_path, subject,
+                prompt=(GRADE_SYSTEM_PROMPT if is_grade
+                        else _with_forced_kind(SYSTEM_PROMPT, upload_mode)),
+                json_hint=_GRADE_JSON_HINT if is_grade else None)
+            if upload_mode in ("mistake", "classic"):
+                ai["kind"] = upload_mode
             final_subject, fixed_from = subject, None
             m = re.match(r"^\s*(语文|数学|英语|物理|化学|历史|道德与法治)\s*[-－—]", ai["tag"] or "")
             if m and m.group(1) != subject:
                 final_subject, fixed_from = m.group(1), subject
             it, clean_ok = _persist_item(raw_image=norm_bytes, ai=ai,
-                                         subject=final_subject, source="照片")
+                                         subject=final_subject, source="照片",
+                                         graded=is_grade)
             items = [it]
             clean_any = clean_ok
         _job_update(job_id, status="done", items=items, split_count=len(items),
@@ -6202,11 +6850,11 @@ def _process_upload_job(job_id: str, image_path: str, subject: str) -> None:
 
 def _upload_worker() -> None:
     while True:
-        job_id, path, subject, ctx = _UPLOAD_QUEUE.get()
+        job_id, path, subject, upload_mode, ctx = _UPLOAD_QUEUE.get()
         receipt = None
         uid = 0
         try:
-            ctx.run(_process_upload_job, job_id, path, subject)
+            ctx.run(_process_upload_job, job_id, path, subject, upload_mode)
         except Exception as e:
             _job_update(job_id, status="error", error=f"{type(e).__name__}: {e}")
         finally:
@@ -6228,6 +6876,7 @@ def _upload_worker() -> None:
             except OSError:
                 pass
             _UPLOAD_QUEUE.task_done()
+            _prune_upload_jobs()
 
 
 def _ensure_upload_worker() -> None:
@@ -6241,6 +6890,7 @@ def _ensure_upload_worker() -> None:
 @app.get("/api/upload/jobs/{job_id}", include_in_schema=False)
 def upload_job_status(job_id: str):
     """后台照片任务状态。只能看自己的任务。"""
+    _prune_upload_jobs()
     with _UPLOAD_JOBS_LOCK:
         job = UPLOAD_JOBS.get(job_id)
         if not job or job.get("uid") != current_uid():
@@ -6253,19 +6903,24 @@ def upload_job_status(job_id: str):
         "split_count": snap.get("split_count", len(items)),
         "clean_image_ok": snap.get("clean_image_ok", False),
         "subject_fixed_from": snap.get("subject_fixed_from"),
+        "mode": snap.get("mode", "auto"),
         "error": snap.get("error", ""),
         "progress": snap.get("progress", 0), "total": snap.get("total", 0),
     }
 
 
 @app.post("/api/upload")
-async def upload(request: Request, file: UploadFile = File(...), subject: str = Form("数学")):
+async def upload(request: Request, file: UploadFile = File(...),
+                 subject: str = Form("数学"), mode: str = Form("auto")):
     """
     照片上传：只做校验、压缩、入队，立刻返回 job_id。
     AI 拆题/落库在后台队列里跑，前台不阻塞。
+
+    mode=grade 时走批改模式：逐题判断对错，analysis 只写错误位置。
     """
     if subject not in SUBJECTS:
         raise HTTPException(400, f"科目必须是：{'、'.join(SUBJECTS)}")
+    upload_mode = norm_upload_mode(mode)
     raw = await file.read()
     if not raw:
         raise HTTPException(400, "上传的文件为空")
@@ -6284,7 +6939,7 @@ async def upload(request: Request, file: UploadFile = File(...), subject: str = 
     job_id = secrets.token_hex(8)
     job_path = os.path.join(tempfile.gettempdir(), f"gcl_upload_{job_id}.jpg")
     try:
-        normalize_and_save(raw, job_path)
+        await run_in_threadpool(normalize_and_save, raw, job_path)
     except Exception as e:
         try:
             os.unlink(job_path)
@@ -6300,20 +6955,23 @@ async def upload(request: Request, file: UploadFile = File(...), subject: str = 
             "message": "已收到，排队处理中…", "created_at": time.time(),
             "items": [], "split_count": 0, "clean_image_ok": False,
             "subject_fixed_from": None, "error": "", "progress": 0, "total": 0,
-            "quota": receipt,
+            "quota": receipt, "mode": upload_mode,
         }
     _ensure_upload_worker()
+    _prune_upload_jobs()
     ctx = contextvars.copy_context()
-    _UPLOAD_QUEUE.put((job_id, job_path, subject, ctx))
+    _UPLOAD_QUEUE.put((job_id, job_path, subject, upload_mode, ctx))
     return {"ok": True, "job_id": job_id, "status": "queued",
             "message": "已收到，后台处理中；好了会自动出现在列表"}
 
 
 # ---------------------------- 路由：上传文档（PDF/Word/文本）--------------------
 @app.post("/api/upload_doc")
-async def upload_doc(request: Request, file: UploadFile = File(...), subject: str = Form("数学")):
+async def upload_doc(request: Request, file: UploadFile = File(...),
+                     subject: str = Form("数学"), mode: str = Form("auto")):
     """
     文档上传：一份 PDF / Word / 文本 -> 拆成一道一道的题 -> 一题一条。
+    mode=grade 时走批改模式：逐题判断对错，analysis 只写错误位置。
 
     为什么走 SSE 而不是普通 POST：一份 10 页的卷子要调 10 次 AI，可能要几分钟。
     普通 POST 只能干等到最后，用户看到的是「转圈」；SSE 能把「正在分析第 3/10 页，
@@ -6324,6 +6982,7 @@ async def upload_doc(request: Request, file: UploadFile = File(...), subject: st
     """
     if subject not in SUBJECTS:
         subject = "数学"
+    upload_mode = norm_upload_mode(mode)
     raw = await file.read()
     if not raw:
         raise HTTPException(400, "上传的文件为空")
@@ -6375,7 +7034,10 @@ async def upload_doc(request: Request, file: UploadFile = File(...), subject: st
                         return
                 before_n = len(created)
                 try:
-                    problems = call_split_page(page)
+                    problems = call_split_page(
+                        page,
+                        prompt=(GRADE_SPLIT_PROMPT if upload_mode == "grade"
+                                else _with_forced_kind(SPLIT_PROMPT, upload_mode)))
                 except Exception as e:
                     if page_receipt:
                         quota_refund(doc_uid, page_receipt)
@@ -6400,12 +7062,14 @@ async def upload_doc(request: Request, file: UploadFile = File(...), subject: st
                     tag = p["tag"]
                     m = re.match(r"^\s*(语文|数学|英语|物理|化学|历史|道德与法治)\s*[-－—]", tag or "")
                     subj = m.group(1) if m else subject
+                    forced_kind = upload_mode if upload_mode in ("mistake", "classic") else p["kind"]
                     try:
                         it, _ = _persist_item(
                             raw_image=img,
-                            ai={"_status": "ok", "kind": p["kind"], "tag": tag,
+                            ai={"_status": "ok", "kind": forced_kind, "tag": tag,
                                 "analysis": p["analysis"], "clean_text": p["clean_text"]},
-                            subject=subj, source=label)
+                            subject=subj, source=label,
+                            graded=(upload_mode == "grade"))
                     except Exception as e:
                         failed.append({"page": pi, "reason": f"入库失败：{e}"})
                         continue
@@ -6670,7 +7334,8 @@ def empty_trash():
 class ChatReq(BaseModel):
     id: int
     message: str = ""
-    # guide=引导模式 / full=完整讲解 / ""=没指定，由服务端按场景取默认值：
+    # guide=引导模式 / full=完整讲解 / grade=批改模式（只指出错在哪，不解释原因）
+    # ""=没指定，由服务端按场景取默认值：
     #   错题答疑默认 guide（先问后答，这是本应用的核心设计），
     #   自由问答默认 full（学生问的是知识性问题，反问他没有意义）。
     mode: str = ""
@@ -6697,11 +7362,29 @@ def get_chat(mid: int):
 @app.delete("/api/chat/{mid}")
 def clear_chat(mid: int):
     uid = current_uid()
+    general_anim_urls: List[str] = []
     with closing(get_conn()) as conn, conn:
         if mid != GENERAL_CHAT_ID and not owned_mistake(conn, mid):
             raise HTTPException(404, "错题不存在")
+        if mid == GENERAL_CHAT_ID:
+            # 自由问答的动画文件名是 anim_m0_*，0 号又是所有账号共用的哨兵。
+            # 不能调 purge_animations(0)：那会把**所有人**的自由问答动画删光。
+            general_anim_urls = [
+                r["anim_url"] for r in conn.execute(
+                    "SELECT anim_url FROM chats WHERE mistake_id=? AND user_id=?"
+                    " AND anim_url<>''", (mid, uid))
+            ]
         conn.execute("DELETE FROM chats WHERE mistake_id=? AND user_id=?", (mid, uid))
-    purge_animations(mid)          # 动画文件也一并清掉
+    if mid == GENERAL_CHAT_ID:
+        for url in general_anim_urls:
+            name = (url or "").rsplit("/", 1)[-1]
+            if ANIM_NAME_RE.match(name):
+                try:
+                    os.remove(os.path.join(ANIM_DIR, name))
+                except OSError:
+                    pass
+    else:
+        purge_animations(mid)      # 错题 id 全局唯一，按前缀删是安全的
     return {"ok": True}
 
 
@@ -6736,7 +7419,8 @@ def _load_chat_context(req: ChatReq):
             "SELECT role, content FROM chats WHERE mistake_id=? AND user_id=? ORDER BY id",
             (req.id, current_uid())).fetchall()
 
-    mode = req.mode if req.mode in ("guide", "full") else ("full" if general else "guide")
+    mode = req.mode if req.mode in ("guide", "full", "grade") else (
+        "full" if general else "guide")
     return it, [dict(h) for h in hist][-CHAT_MAX_TURNS:], msg, mode
 
 
@@ -6910,16 +7594,19 @@ def _append_chat(mid: int, user_msg: str, reply: str,
 def post_chat(req: ChatReq, request: Request):
     """非流式答疑（留给脚本 / curl；网页端走 /api/chat/stream 以获得逐字输出）。"""
     it, history, msg, mode = _load_chat_context(req)
+    # 批改模式不生成动画；即使旧客户端误传 want_anim，也不能扣动画额度。
+    want_anim = bool(req.want_anim) and mode != "grade"
     uid = current_uid()
     receipt = None
     if quota_enforced():
-        receipt = quota_take(uid, "anim" if req.want_anim else "chat")
+        receipt = quota_take(uid, "anim" if want_anim else "chat")
         if not receipt:
             raise HTTPException(402, "额度已用完，请升级 Pro / Pro Max 或购买加量包")
-    search_info = search_material(msg) if SEARCH_ENABLED else {}
+    # 批改模式不联网：网上搜到的答案/解法只会把「只指出位置」带偏。
+    search_info = search_material(msg) if (SEARCH_ENABLED and mode != "grade") else {}
     material = search_info.get("digest", "")
     try:
-        reply = call_tutor(it, history, msg, mode, "anim" if req.want_anim else "chat",
+        reply = call_tutor(it, history, msg, mode, "anim" if want_anim else "chat",
                            material)
     except Exception as e:
         quota_refund(uid, receipt)
@@ -6948,18 +7635,20 @@ def chat_stream(req: ChatReq, request: Request):
         error      出错说明
     """
     it, history, msg, mode = _load_chat_context(req)
+    # 批改模式不生成动画；即使旧客户端误传 want_anim，也不能扣动画额度。
+    want_anim = bool(req.want_anim) and mode != "grade"
     # 动画档：不限制思考、时限放宽到 10 分钟（见 AI_PROFILES 的说明）
-    profile = "anim" if req.want_anim else "chat"
+    profile = "anim" if want_anim else "chat"
 
     uid = current_uid()
     quota_receipt = None
     if quota_enforced():
-        quota_receipt = quota_take(uid, "anim" if req.want_anim else "chat")
+        quota_receipt = quota_take(uid, "anim" if want_anim else "chat")
         if not quota_receipt:
-            kind = "动画" if req.want_anim else "AI 讲解"
+            kind = "动画" if want_anim else "AI 讲解"
             return JSONResponse(
                 {"detail": f"{kind}额度已用完，请升级 Pro / Pro Max 或购买加量包",
-                 "quota_exhausted": "anim" if req.want_anim else "chat"},
+                 "quota_exhausted": "anim" if want_anim else "chat"},
                 status_code=402)
 
     def gen():
@@ -6985,7 +7674,7 @@ def chat_stream(req: ChatReq, request: Request):
         # 会让人以为卡住了。前端收到就能显示「🔍 正在查资料…」。
         search_info: Dict[str, Any] = {}
         material = ""
-        if SEARCH_ENABLED:
+        if SEARCH_ENABLED and mode != "grade":
             yield _sse({"type": "searching"})
             search_info = search_material(msg)
             if search_info:
@@ -7133,6 +7822,9 @@ def chat_stream(req: ChatReq, request: Request):
 # ---------------------------- 路由：导出 A4 PDF ------------------------------
 @app.post("/api/export_pdf")
 def export_pdf(req: ExportReq):
+    # 先挡住超长 id 列表：SQLite 的变量数量有上限，而且一次导出 200 道封顶。
+    if req.scope == "selected" and len(set(req.ids)) > 200:
+        raise HTTPException(400, "一次最多勾选 200 道导出，请分批操作")
     items = fetch_for_export(req)
     if not items:
         raise HTTPException(404, "没有符合条件的错题（请检查导出范围，或先勾选几道）")

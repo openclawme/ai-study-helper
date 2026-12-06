@@ -239,6 +239,10 @@
               class="shrink-0 text-xs px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 transition">
         改密码
       </button>
+      <button onclick="I18N.toggle()" title="Switch language"
+              class="shrink-0 text-xs px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 transition">
+        <span class="i18n-toggle-label">EN</span>
+      </button>
       <button @click="logout" title="退出登录"
               class="shrink-0 text-xs px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 transition">
         退出
@@ -285,6 +289,41 @@
              文档入口只收 PDF/Word/文本，系统才会打开文件选择器（微信里才有机会选聊天文件）。
              如果文档入口也带 image/*，两边都会变成图库/拍照，等于没有「选文件」。
              capture="environment" 不写：写了在 iOS 上会直接进相机、反而没有「从相册选」。 -->
+        <!-- 上传时先选题型/模式，再拍照或选文件。三选一：
+             经典题 = 写「好在哪里」；错题 = 写「错因」；批改 = 只标错误位置。 -->
+        <div class="grid grid-cols-3 gap-1.5 mb-2">
+          <button @click="uploadMode = 'classic'" :disabled="uploading"
+                  class="text-xs py-2 rounded-xl border font-semibold transition"
+                  :class="uploadMode === 'classic'
+                    ? 'border-amber-400 bg-amber-50 text-amber-700'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-amber-300'">
+            经典题
+          </button>
+          <button @click="uploadMode = 'mistake'" :disabled="uploading"
+                  class="text-xs py-2 rounded-xl border font-semibold transition"
+                  :class="uploadMode === 'mistake'
+                    ? 'border-rose-400 bg-rose-50 text-rose-700'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-rose-300'">
+            错题
+          </button>
+          <button @click="uploadMode = 'grade'" :disabled="uploading"
+                  class="text-xs py-2 rounded-xl border font-semibold transition"
+                  :class="uploadMode === 'grade'
+                    ? 'border-emerald-400 bg-emerald-50 text-emerald-700'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300'">
+            批改
+          </button>
+        </div>
+        <p v-if="uploadMode === 'classic'" class="text-[11.5px] text-amber-700 mb-2 leading-relaxed">
+          按经典题分析：写这道题好在哪里、关键一步、这一类题的通法，不写错因。
+        </p>
+        <p v-else-if="uploadMode === 'mistake'" class="text-[11.5px] text-rose-600 mb-2 leading-relaxed">
+          按错题分析：写错在哪一步、为什么错，不写完整解答；看不出错因会如实说明。
+        </p>
+        <p v-else class="text-[11.5px] text-emerald-700 mb-2 leading-relaxed">
+          批改模式：逐题判断对错，只标出错的位置，不分析原因、不给正确答案；做对的题会显示「全对」。
+        </p>
+
         <div class="flex gap-2">
           <button class="btn btn-primary flex-1 py-4 text-base shadow-lg shadow-indigo-200"
                   :disabled="uploading" @click="triggerPick('cam')">
@@ -377,6 +416,7 @@
              科目chips是横向滚动的，再塞一组会挤成一坨。 -->
         <div class="flex gap-1.5">
           <button v-for="t in kindTabs" :key="t.k"
+                  :data-kind="t.k"
                   @click="switchKind(t.k)"
                   class="flex-1 text-xs py-1.5 rounded-lg border transition font-semibold"
                   :class="activeKind === t.k
@@ -427,7 +467,7 @@
           <svg class="w-12 h-12 mx-auto mb-2 text-slate-300" aria-hidden="true"><use href="#i-book"/></svg>
           <p class="text-slate-500 text-sm font-semibold">
             <template v-if="dueOnly">今天没有要复习的，休息一下</template>
-            <template v-else>{{ activeKind ? ('这里还没有' + kindMeta(activeKind).label) : '这里还没有题目' }}</template>
+            <template v-else>{{ activeKind ? ('这里还没有' + kindLabel(activeKind)) : '这里还没有题目' }}</template>
           </p>
           <p class="text-slate-400 text-xs mt-1">
             {{ activeKind ? '换个题型看看，或上传一道' : '点上面的「拍照 / 从相册选择」开始吧' }}
@@ -449,6 +489,10 @@
               <div class="flex items-center gap-1.5 mb-1 flex-wrap">
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded" :class="kindMeta(it.kind).badge">
                   {{ kindMeta(it.kind).label }}
+                </span>
+                <span v-if="it.graded"
+                      class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-200">
+                  批改
                 </span>
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded" :class="subjMeta(it.subject).cls">
                   {{ it.subject }}
@@ -528,6 +572,10 @@
                         :class="kindMeta(current.kind).badge">
                   <option v-for="(m, k) in kindMetaMap" :key="k" :value="k">{{ m.label }}</option>
                 </select>
+                <span v-if="current.graded"
+                      class="text-xs font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-200">
+                  批改
+                </span>
                 <select :value="current.subject" @change="changeSubject(current, $event.target.value)"
                         title="AI 识别有误时可以改"
                         class="text-xs font-bold px-2 py-0.5 rounded border-0 outline-none cursor-pointer"
@@ -618,14 +666,16 @@
           <button class="w-full flex items-center gap-2 px-4 py-3 text-left hover:bg-slate-50 transition"
                   @click="openError = !openError">
             <svg class="w-5 h-5 text-amber-500 shrink-0" aria-hidden="true"><use href="#i-bulb"/></svg>
-            <span class="flex-1 font-bold text-sm text-slate-800">{{ kindMeta(current.kind).analysisTitle }}</span>
+            <span class="flex-1 font-bold text-sm text-slate-800">
+              {{ current.graded ? '批改结果' : kindMeta(current.kind).analysisTitle }}
+            </span>
             <span class="text-xs text-slate-400">{{ openError ? '收起 ▲' : '展开 ▼' }}</span>
           </button>
           <div v-show="openError" class="px-4 py-3 border-t border-slate-100 rich"
                v-rich="current.analysis"></div>
         </div>
         <div v-else-if="current.ai_ok" class="shell-card px-4 py-3 text-xs text-slate-400">
-          {{ kindMeta(current.kind).analysisEmpty }}
+          {{ current.graded ? '没有批改结果。' : kindMeta(current.kind).analysisEmpty }}
         </div>
 
         <!-- 举一反三：默认收起，而且**点了才生成** ——
@@ -694,7 +744,9 @@
             </template>
             <div v-else class="pt-3">
               <p class="text-xs text-slate-400 leading-relaxed mb-3">
-                {{ kindMeta(current.kind).variantHint }}
+                {{ current.graded
+                    ? '按这道题的批改结果，再练一道同考点、同难度的新题。'
+                    : kindMeta(current.kind).variantHint }}
               </p>
               <button class="btn btn-primary text-xs" :disabled="variantLoading" @click="genVariant(current)">
                 <span v-if="variantLoading" class="spin">⏳</span>
@@ -783,7 +835,11 @@
           <div v-show="chatOpen" class="border-t border-slate-100">
             <div class="px-4 py-3 space-y-3 bg-slate-50/60">
               <div v-if="!chatMsgs.length && !chatSending" class="text-center py-6">
-                <p v-if="current && !current.orig_url" class="text-xs text-slate-400 leading-relaxed">
+                <p v-if="chatGrade" class="text-xs text-slate-400 leading-relaxed">
+                  批改模式：把你这次的答案或步骤发给我。<br>
+                  我只指出错在哪，不解释原因，也不给正确答案。
+                </p>
+                <p v-else-if="current && !current.orig_url" class="text-xs text-slate-400 leading-relaxed">
                   这道题来自文件，AI 手上只有题干文字，没有原图<br>
                   想问哪一步、哪一问，尽量在提问里说清楚
                 </p>
@@ -869,7 +925,7 @@
                     </div>
                     <ul v-if="m.search.sources && m.search.sources.length" class="mt-1 space-y-0.5">
                       <li v-for="(s, i) in m.search.sources" :key="i" class="text-[11px] leading-snug">
-                        <a :href="s.url" target="_blank" rel="noopener noreferrer"
+                        <a :href="safeHref(s.url)" target="_blank" rel="noopener noreferrer"
                            class="text-sky-700 hover:underline break-all">{{ s.title || s.url }}</a>
                       </li>
                     </ul>
@@ -915,9 +971,20 @@
            :class="current ? '' : 'md:w-full md:max-w-3xl md:mx-auto'">
         <!-- 建议按钮：横向可滑，手机上不会挤成一坨 -->
         <div class="px-3 pt-2.5 pb-1 flex gap-2 overflow-x-auto no-scrollbar">
+          <!-- 批改模式：只标位置，不解释原因。放在最前面，手机上不用滑就能看到；
+               没选中题目时也能用（把题目和答案一起发来）。 -->
+          <button @click="toggleGrade" :disabled="chatSending"
+                  class="shrink-0 flex items-center gap-1 text-xs px-3 py-1.5 rounded-full border transition font-semibold"
+                  :class="chatGrade
+                    ? 'border-rose-400 text-rose-700 bg-rose-50'
+                    : 'border-slate-200 text-slate-600 bg-white hover:border-rose-300 hover:text-rose-600'">
+            <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-check"/></svg>
+            {{ chatGrade ? '退出批改' : '批改' }}
+          </button>
           <!-- 动画讲解常驻在第一位：它是招牌能力，不能混在会轮换的建议里被换走。
-               只在选中某道题时出现（自由问答没有"这道题"可画）。 -->
-          <button v-if="current" @click="genAnim" :disabled="chatSending"
+               只在选中某道题时出现（自由问答没有"这道题"可画）。
+               批改模式下先藏起来：批改只标位置，画动画会把答案讲出来。 -->
+          <button v-if="current && !chatGrade" @click="genAnim" :disabled="chatSending"
                   class="shrink-0 flex items-center gap-1 text-xs px-3 py-1.5 rounded-full border transition font-semibold"
                   :class="animBusy
                     ? 'border-slate-100 text-slate-300 cursor-not-allowed'
@@ -938,12 +1005,23 @@
           </button>
         </div>
 
+        <!-- 批改模式说明：只标位置，不讲原因。 -->
+        <div v-if="chatGrade" class="px-3 pt-2 pb-1">
+          <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-2.5">
+            <p class="text-xs text-rose-800 font-semibold mb-1">批改模式</p>
+            <p class="text-[11px] text-rose-700/80 leading-relaxed">
+              只标出错的位置，不解释原因、不给正确答案。把这次写的答案或步骤发给我。
+              <span v-if="!current">没有选中题目时，请把题目和你的答案一起发来。</span>
+            </p>
+          </div>
+        </div>
+
         <!-- 这道题还没问过 AI 时，先把「你试到哪了」要出来。
              依据是 Kapur 的 Productive Failure：先让学生自己尝试（即使失败）
              再教学，效果优于先教后练。只有第一次问才拦 —— 每次都拦就成了负担，
              负担会被绕过，被绕过就等于没有。
              「完全没思路」也留了一个按钮：那是真实状态，逼孩子编一个更糟。 -->
-        <div v-if="current && !chatMsgs.length && !chatInput.trim()" class="px-3 pt-2 pb-1">
+        <div v-if="current && !chatGrade && !chatMsgs.length && !chatInput.trim()" class="px-3 pt-2 pb-1">
           <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-2.5">
             <p class="text-xs text-amber-800 font-semibold mb-1.5">
               问之前，先说说你试到哪一步了？
@@ -965,7 +1043,9 @@
         <div class="px-3 pb-3 pt-1 flex gap-2 items-end">
           <textarea v-model="chatInput" rows="2" :disabled="chatSending"
                     @keydown.enter.exact.prevent="sendChat()"
-                    placeholder="问点什么…（Enter 发送，Shift+Enter 换行）"
+                    :placeholder="chatGrade
+                      ? '粘贴你的答案或步骤…（只指出错在哪，不解释原因）'
+                      : '问点什么…（Enter 发送，Shift+Enter 换行）'"
                     class="flex-1 text-sm px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none resize-none"></textarea>
           <!-- AI 正在输出时，发送按钮就地变成「停止」——
                模型偶尔会想很久或答偏，用户必须能自己掐断，
@@ -1281,7 +1361,7 @@
                 <input type="radio" value="filter" v-model="exportOpts.scope" class="accent-indigo-600 w-4 h-4">
                 <span>当前筛选：
                   {{ activeSubject === '全部' ? '全部科目' : activeSubject }}
-                  <template v-if="activeKind">· {{ kindMeta(activeKind).label }}</template>
+                  <template v-if="activeKind">· {{ kindLabel(activeKind) }}</template>
                 </span>
                 <span class="text-xs text-slate-400">{{ countFor('filter') }} 道</span>
               </label>
@@ -1413,6 +1493,7 @@
 </div>
 
 <!-- ======================= Vue 3 ======================= -->
+<script src="/i18n.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.global.prod.js"></script>
 <script>
 /* =========================================================================
@@ -1727,8 +1808,24 @@ function mdToHtml(text) {
   }
   return renderInlineSvg(restoreMath(html, prepared.store));
 }
+/* 最后一次「兜底净化」：marked 默认允许原始 HTML，而这里的输入可能是
+   模型输出（试卷图片可被提示注入），绝不能直接 innerHTML。
+   SVG 已在 renderInlineSvg 里单独净化；这里再统一按 HTML+SVG 净化一次。
+   拿不到 DOMPurify 时宁可把 HTML 当纯文本显示，也不注入未过滤内容。 */
+function sanitizeRichHtml(html) {
+  if (window.DOMPurify && typeof window.DOMPurify.sanitize === 'function') {
+    return window.DOMPurify.sanitize(html, {
+      USE_PROFILES: { html: true, svg: true, svgFilters: true },
+      FORBID_TAGS: ['script', 'style', 'foreignObject', 'animate', 'animateTransform', 'set',
+                    'form', 'input', 'button', 'textarea', 'select', 'option',
+                    'iframe', 'object', 'embed'],
+      FORBID_ATTR: ['onload', 'onclick', 'onerror', 'onmouseover', 'onfocus', 'onmouseenter']
+    });
+  }
+  return '<p>' + escapeHtml(html).replace(/\n/g, '<br>') + '</p>';
+}
 function paintRich(el, text) {
-  el.innerHTML = mdToHtml(text);
+  el.innerHTML = sanitizeRichHtml(mdToHtml(text));
   if (window.renderMathInElement) {
     try {
       window.renderMathInElement(el, {
@@ -1758,6 +1855,13 @@ const app = createApp({
       authExpired: false,
       uploadPct: 0,
       uploadMsg: '',
+      /* 上传模式：classic=经典题；mistake=错题；grade=批改（只标错误位置） */
+      uploadMode: (function () {
+        try {
+          var v = localStorage.getItem('gcl_upload_mode');
+          return (v === 'classic' || v === 'mistake' || v === 'grade') ? v : 'mistake';
+        } catch (e) { return 'mistake'; }
+      })(),
       bgJobs: [],
       /* 全局额度/内购：网页版和 Store 版共享账号额度；购买只在 Store 安装版里可用。 */
       storeMode: false,
@@ -1805,6 +1909,9 @@ const app = createApp({
       chatMsgs: [],
       chatInput: '',
       chatSending: false,
+      /* 批改模式：只让 AI 指出学生这次答案错在哪，不解释原因、不给正确答案。
+         和 guide/full 一样是一轮对话的 mode；切题时复位，避免误批改。 */
+      chatGrade: false,
       /* 手机端：没选中错题时右栏默认是隐藏的（它是 fixed inset-0 的全屏层）。
          这个开关让它能单独被「问 AI 学习问题」这个入口拉起来。桌面端用不到。 */
       mobileChat: false,
@@ -1850,6 +1957,15 @@ const app = createApp({
         { q: '举个例子',             mode: 'full'  },
         { q: '出两道题考考我',       mode: 'full'  },
         { q: '别直接说答案，引导我想', mode: 'guide' }
+      ],
+      /* 批改模式的输入提示。只填进输入框，让孩子自己把答案补完；
+         发送时用 grade 档，AI 只标位置、不解释原因。 */
+      gradeAsks: [
+        { q: '我的答案：',           mode: 'grade', prefill: true },
+        { q: '第(1)问我写的是：',     mode: 'grade', prefill: true }
+      ],
+      gradeAsksGeneral: [
+        { q: '题目：\n我的答案：',    mode: 'grade', prefill: true }
       ],
       contentModes: [
         { v: 'redo',  icon: 'pen',     t: '重做卷',     d: '纯净题 + 作答区，给孩子重新做' },
@@ -1903,11 +2019,17 @@ const app = createApp({
       return this.chatMsgs.filter(m => m.anim && m.anim.url)
                            .map(m => ({ title: m.anim.title, url: m.anim.url }));
     },
-    kindTabs() { return [{ k: '', label: '全部题型' }].concat(
-      Object.keys(KIND_META).map(k => ({ k, label: KIND_META[k].label }))); },
+    kindTabs() {
+      return [{ k: '', label: '全部题型' }]
+        .concat(Object.keys(KIND_META).map(k => ({ k, label: KIND_META[k].label })))
+        .concat([{ k: 'graded', label: '批改' }]);
+    },
     /* 建议按钮随对话阶段切换：还没聊过 → 教他「怎么问」；聊过了 → 给「追问什么」。
        自由问答用的是另一套（见 generalAsks / generalFollowUps）。 */
     suggestions() {
+      if (this.chatGrade) {
+        return this.current ? this.gradeAsks : this.gradeAsksGeneral;
+      }
       if (!this.current) return this.chatMsgs.length ? this.generalFollowUps : this.generalAsks;
       return this.chatMsgs.length ? this.followUps : this.quickAsks;
     },
@@ -1941,6 +2063,7 @@ const app = createApp({
       if (nid === (old ? old.id : GENERAL_ID)) return;
       this.chatMsgs = [];
       this.chatInput = '';
+      this.chatGrade = false;     // 换一道题就退出批改，避免把上一题的答案批到新题上
       // 上一条线程的流式状态跟我们没关系了，别让它把新线程的输入框一直禁用着
       this.chatSending = false;
       this.loadChat(nid);
@@ -1948,12 +2071,24 @@ const app = createApp({
     },
     mobileChat() {
       this.syncOverlayHistory();
+    },
+    uploadMode(v) {
+      try { localStorage.setItem('gcl_upload_mode', v); } catch (e) {}
     }
   },
 
   methods: {
     subjMeta(s) { return SUBJ_META[s] || { cls: 'bg-slate-100 text-slate-600' }; },
     kindMeta(k) { return KIND_META[k] || KIND_META.mistake; },
+    kindLabel(k) { return k === 'graded' ? '批改' : this.kindMeta(k).label; },
+    /* 只允许 http(s) 链接：联网检索来源和历史对话都可能是外部数据，
+       不能让 javascript: / data: 走到 href 里。 */
+    safeHref(u) {
+      try {
+        const x = new URL(u, location.origin);
+        return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : '#';
+      } catch (e) { return '#'; }
+    },
 
     /* 会话过期统一处理：跳登录页，并抑制随后的错误弹窗 */
     guard(r) {
@@ -2308,7 +2443,11 @@ const app = createApp({
        否则右边显示着一道列表里已经看不到的题，人会以为筛选坏了。 */
     switchKind(k) {
       this.activeKind = k;
-      if (this.current && k && this.current.kind !== k) this.current = null;
+      if (this.current && k) {
+        // 批改是独立筛选：graded 的题不应在错题/经典题里继续显示。
+        const bucket = this.current.graded ? 'graded' : this.current.kind;
+        if (bucket !== k) this.current = null;
+      }
       this.loadList();
     },
 
@@ -2322,7 +2461,9 @@ const app = createApp({
         return k ? (st.by_kind[k] || 0) : (st.total || 0);
       }
       const d = (st.by_subject_kind || {})[this.activeSubject] || {};
-      return k ? (d[k] || 0) : Object.values(d).reduce((a, b) => a + b, 0);
+      if (k) return d[k] || 0;
+      // 题型互斥：错题/经典题/批改各算各的，直接相加就是该科目总数。
+      return Object.values(d).reduce((a, b) => a + b, 0);
     },
 
     openDetail(it) {
@@ -2508,6 +2649,7 @@ const app = createApp({
     openGeneralChat() {
       this.chatOpen = true;
       this.mobileChat = true;
+      this.chatGrade = false;
       if (this.current) {
         this.current = null;        // watch: current 会接着去加载自由问答的历史
       } else {
@@ -2548,6 +2690,8 @@ const app = createApp({
       const fd = new FormData();
       fd.append('file', file);
       fd.append('subject', this.activeSubject === '全部' ? '数学' : this.activeSubject);
+      fd.append('mode', this.uploadMode);
+      const gradeMode = this.uploadMode === 'grade';
       let created = 0, ok = false;
       try {
         const r = await fetch('/api/upload_doc', { method: 'POST', body: fd });
@@ -2573,7 +2717,8 @@ const app = createApp({
             let ev; try { ev = JSON.parse(line.slice(5).trim()); } catch (e) { continue; }
             if (ev.type === 'start') {
               this.uploadPct = 5;
-              this.uploadMsg = label + '共 ' + ev.total_pages + ' 页，开始逐页拆题…';
+              this.uploadMsg = label + '共 ' + ev.total_pages + ' 页，开始逐页'
+                             + (gradeMode ? '批改…' : '拆题…');
             } else if (ev.type === 'page') {
               // 页内进度按已完成页数估算，找不到题目也不会卡在 0
               this.uploadPct = Math.min(90, 5 + Math.round((ev.page - 1) / ev.total * 85));
@@ -2597,7 +2742,9 @@ const app = createApp({
               this.uploadPct = 100;
               const n = (ev.created || []).length;
               if (n) {
-                this.notify('已从《' + file.name + '》拆出 ' + n + ' 道题');
+                this.notify(gradeMode
+                  ? ('已从《' + file.name + '》批改 ' + n + ' 道题')
+                  : ('已从《' + file.name + '》拆出 ' + n + ' 道题'));
               } else {
                 this.notify('这份文件里没有识别到题目' +
                             (failures.length ? ('（' + failures[0] + '）') : ''), 'error');
@@ -2719,8 +2866,11 @@ const app = createApp({
               await this.loadList();
               this.loadQuota();
               const cnt = (d.items || []).length;
-              if (cnt > 1) this.notify(`一张图拆成了 ${cnt} 道题`);
-              else if (cnt === 1) this.notify('已归档 1 道题');
+              const graded = d.mode === 'grade';
+              if (cnt > 1) this.notify(graded
+                ? `一张图批改了 ${cnt} 道题`
+                : `一张图拆成了 ${cnt} 道题`);
+              else if (cnt === 1) this.notify(graded ? '已批改 1 道题' : '已归档 1 道题');
               else this.notify('后台处理完成，但没有新增题目', 'error');
             } else if (d.status === 'error') {
               this.bgJobs = this.bgJobs.filter(x => x.id !== job.id);
@@ -2742,6 +2892,7 @@ const app = createApp({
         fd.append('file', blob, 'photo.jpg');
         // 只是个提示：后端以 AI 从 tag 认出的科目为准（认错可在详情页改）
         fd.append('subject', this.activeSubject === '全部' ? '数学' : this.activeSubject);
+        fd.append('mode', this.uploadMode);
         const xhr = new XMLHttpRequest();
         xhr.open('POST', '/api/upload');
         xhr.timeout = 180000;
@@ -2828,7 +2979,7 @@ const app = createApp({
       // 有勾选就默认导出勾选的；没勾选就用当前筛选范围
       this.exportOpts.scope = this.selectedIds.length
         ? 'selected'
-        : (this.activeSubject === '全部' ? 'all' : 'filter');
+        : ((this.activeSubject === '全部' && !this.activeKind) ? 'all' : 'filter');
       this.showExport = true;
       this.loadStats();
     },
@@ -2884,6 +3035,16 @@ const app = createApp({
     async toggleChat() {
       this.chatOpen = !this.chatOpen;
       if (this.chatOpen) await this.loadChat(this.threadId);
+    },
+
+    /* 批改模式：不讲解，只让 AI 指出这次答案错在哪。 */
+    toggleGrade() {
+      this.chatGrade = !this.chatGrade;
+      this.chatOpen = true;
+      this.$nextTick(() => {
+        const t = document.querySelector('#app textarea');
+        if (t && this.chatGrade) t.focus();
+      });
     },
 
     async loadChat(id) {
@@ -3148,11 +3309,14 @@ const app = createApp({
       if (!text || this.chatSending) return;
       if (!this.quotaGuard(wantAnim ? 'anim' : 'chat')) return;
       // 点建议按钮时用它自带的 mode；手打的字按场景取默认值：
+      //   批改模式 → grade（只标位置，不解释原因、不给正确答案）
       //   错题答疑 → guide（先反问、只给一层提示，让孩子多一步主动选择，这是核心设计）
       //   自由问答 → full（学生问的是知识性问题，反问他没有意义）
-      const msgMode = (mode === 'full' || mode === 'guide')
-        ? mode
-        : (this.current ? 'guide' : 'full');
+      const explicitMode = (mode === 'full' || mode === 'guide' || mode === 'grade') ? mode : '';
+      // 点「完整讲解 / 引导」或生成动画，说明孩子已经离开批改语境了。
+      if (explicitMode === 'full' || explicitMode === 'guide') this.chatGrade = false;
+      const msgMode = explicitMode || (this.chatGrade ? 'grade'
+                                                      : (this.current ? 'guide' : 'full'));
       this.chatSending = true;
       this.chatInput = '';
       this.chatMsgs.push({ role: 'user', content: text, created_at: '' });
@@ -3469,7 +3633,20 @@ app.directive('rich', {
   updated(el, binding) { if (binding.value !== binding.oldValue) paintRich(el, binding.value); }
 });
 
-app.mount('#app');
+(async function () {
+  if (window.I18N) {
+    // 语言包是本地文件，正常几十毫秒；网络异常时也不能让整个应用一直空白。
+    try {
+      await Promise.race([
+        I18N.ready.catch(function () {}),
+        new Promise(function (r) { setTimeout(r, 1500); })
+      ]);
+    } catch (e) {}
+    I18N.translateDOM(document.getElementById('app'));
+  }
+  app.mount('#app');
+  if (window.I18N) I18N.updateLabels();
+})();
 </script>
 </body>
 </html>
