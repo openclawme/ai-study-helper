@@ -179,7 +179,7 @@ def main():
     check("login page", r.status_code == 200 and "pw-toggle" in r.text and "忘记密码" in r.text, r.status_code)
     for path, must in [
         ("/privacy", "隐私"), ("/privacy/en", "Privacy"), ("/manifest.webmanifest", "name"),
-        ("/sw.js", "gcl-shell-v2"), ("/i18n.js", "I18N"), ("/offline.html", "离线"),
+        ("/sw.js", "gcl-shell-v3"), ("/i18n.js", "I18N"), ("/offline.html", "离线"),
         ("/favicon.svg", "<svg"), ("/pwa-icon-192.png", ""), ("/admin", "管理员"),
         ("/download/poster-50x80.jpg", ""),
         ("/download/MyAIStudyHelper-1.0.1.msixbundle", ""),

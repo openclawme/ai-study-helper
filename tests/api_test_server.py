@@ -112,4 +112,4 @@ main.call_tutor_stream = fake_tutor_stream
 
 import uvicorn  # noqa: E402
 
-uvicorn.run(main.app, host="127.0.0.1", port=8011, log_level="warning")
+uvicorn.run(main.app, host="127.0.0.1", port=int(os.environ.get("GCL_TEST_PORT", "8011")), log_level="warning")

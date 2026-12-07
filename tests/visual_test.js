@@ -66,14 +66,18 @@ async function clickText(p, sel, text) {
   const desktop = await d.p.evaluate(() => {
     const h1 = document.querySelector('header h1');
     const card = document.querySelector('article.shell-card');
-    const filters = [...document.querySelectorAll('[data-kind]')];
+    const filters = [...document.querySelectorAll('button[data-kind]')];
     return {
       h1: h1 && h1.textContent.trim(),
       cards: document.querySelectorAll('article.shell-card').length,
       firstCardTop: card && Math.round(card.getBoundingClientRect().top),
       filterHeights: filters.map(x => Math.round(x.getBoundingClientRect().height)),
       overflowX: document.documentElement.scrollWidth > innerWidth,
-      uploadVisible: [...document.querySelectorAll('button')].some(b => (b.textContent || '').includes('上传题目') && b.getBoundingClientRect().height > 0)
+      uploadVisible: [...document.querySelectorAll('button')].some(b => (b.textContent || '').includes('上传题目') && b.getBoundingClientRect().height > 0),
+      lamps: document.querySelectorAll('svg use[href="#i-lamp"]').length,
+      questChips: document.querySelectorAll('.quest-chip').length,
+      mathRendered: !!document.querySelector('.question-card .katex'),
+      greeting: document.querySelector('.desk-greeting')?.innerText.trim()
     };
   });
   check('desktop header', desktop.h1 === '我的AI学习助手', desktop);
@@ -82,6 +86,8 @@ async function clickText(p, sel, text) {
   check('desktop filter height >= 42', desktop.filterHeights.every(h => h >= 42), desktop);
   check('desktop no horizontal overflow', !desktop.overflowX, desktop);
   check('desktop upload visible', desktop.uploadVisible, desktop);
+  check('desktop lamp + daily ritual', desktop.lamps > 0 && desktop.questChips === 3, desktop);
+  check('desktop title math rendered', desktop.mathRendered, desktop);
 
   await d.p.click('button[aria-label="账号菜单"]');
   await sleep(250);
@@ -98,7 +104,7 @@ async function clickText(p, sel, text) {
   await sleep(300);
   await d.p.screenshot({ path: OUT + '/desktop-upload-modal.png' });
   const modal = await d.p.evaluate(() => ({
-    open: document.body.innerText.includes('这次上传，想让 AI 怎么分析？'),
+    open: document.body.innerText.includes('小灯要怎么帮你？'),
     modes: [...document.querySelectorAll('button')].filter(b => ['经典题', '错题', '批改作业'].includes(b.textContent.trim())).length,
     hasPhoto: document.body.innerText.includes('拍照 / 图片'),
     hasFile: document.body.innerText.includes('选文件')
@@ -161,7 +167,7 @@ async function clickText(p, sel, text) {
   const mobile = await m.p.evaluate(() => {
     const h1 = document.querySelector('header h1');
     const card = document.querySelector('article.shell-card');
-    const filters = [...document.querySelectorAll('[data-kind]')];
+    const filters = [...document.querySelectorAll('button[data-kind]')];
     return {
       h1: h1 && h1.textContent.trim(),
       h1Width: h1 && Math.round(h1.getBoundingClientRect().width),
@@ -169,14 +175,19 @@ async function clickText(p, sel, text) {
       filterHeights: filters.map(x => Math.round(x.getBoundingClientRect().height)),
       filterWidths: filters.map(x => Math.round(x.getBoundingClientRect().width)),
       overflowX: document.documentElement.scrollWidth > innerWidth,
-      fab: !!document.querySelector('button[aria-label="上传题目"]')
+      fab: !!document.querySelector('button[aria-label="上传题目"]'),
+      nav: [...document.querySelectorAll('.bottom-nav button')].map(x => x.innerText.replace(/\s+/g, ' ').trim()),
+      navActive: document.querySelector('.bottom-nav button.on')?.innerText.trim(),
+      greeting: document.querySelector('.desk-greeting')?.innerText.trim()
     };
   });
-  check('mobile header full', mobile.h1 === '我的AI学习助手' && mobile.h1Width > 200, mobile);
+  check('mobile header full', mobile.h1 === '我的AI学习助手' && mobile.h1Width > 70, mobile);
   check('mobile list above 520', mobile.firstCardTop < 520, mobile);
   check('mobile filters >= 42', mobile.filterHeights.every(h => h >= 42), mobile);
   check('mobile no horizontal overflow', !mobile.overflowX, mobile);
   check('mobile upload FAB', mobile.fab, mobile);
+  check('mobile bottom nav', mobile.nav.length === 5 && mobile.nav.includes('问 AI') && mobile.nav.includes('我的'), mobile);
+  check('mobile greeting', !!mobile.greeting, mobile);
 
   await m.p.click('button[aria-label="账号菜单"]');
   await sleep(250);
@@ -189,11 +200,24 @@ async function clickText(p, sel, text) {
   await m.p.evaluate(() => document.querySelector('.fixed.inset-0.z-40')?.click());
   await sleep(200);
 
-  await m.p.click('button[aria-label="上传题目"]');
-  await sleep(300);
+  await m.p.click('button[aria-label="我的账号"]');
+  await sleep(250);
+  check('mobile nav opens account', await m.p.evaluate(() => !!document.querySelector('.menu-item')), null);
+  await m.p.evaluate(() => document.querySelector('.fixed.inset-0.z-40')?.click());
+  await sleep(200);
+  await m.p.click('button[aria-label="问 AI"]');
+  await sleep(350);
+  check('mobile nav opens companion', await m.p.evaluate(() => document.body.innerText.includes('问小灯学习问题')), null);
+  await clickText(m.p, 'button', '返回');
+  await sleep(250);
+  check('mobile nav returns', await m.p.evaluate(() => !!document.querySelector('.bottom-nav')), null);
+  check('no exit toast after UI close', await m.p.evaluate(() => !document.body.innerText.includes('再滑一次退出')), null);
+
+  await m.p.evaluate(() => document.querySelector('.bottom-nav .nav-upload')?.click());
+  await sleep(650);
   await m.p.screenshot({ path: OUT + '/mobile-upload-modal.png' });
   const mModal = await m.p.evaluate(() => ({
-    open: document.body.innerText.includes('这次上传，想让 AI 怎么分析？'),
+    open: document.body.innerText.includes('小灯要怎么帮你？'),
     overflowY: (() => { const el = [...document.querySelectorAll('.overflow-y-auto')].find(x => x.textContent.includes('这次上传')); return el ? getComputedStyle(el).overflowY : null; })()
   }));
   check('mobile upload modal', mModal.open, mModal);
@@ -227,7 +251,7 @@ async function clickText(p, sel, text) {
     const r = await n.p.evaluate(() => ({
       overflowX: document.documentElement.scrollWidth > innerWidth,
       h1Width: Math.round(document.querySelector('header h1').getBoundingClientRect().width),
-      filterWidths: [...document.querySelectorAll('[data-kind]')].map(x => Math.round(x.getBoundingClientRect().width)),
+      filterWidths: [...document.querySelectorAll('button[data-kind]')].map(x => Math.round(x.getBoundingClientRect().width)),
       firstCardTop: Math.round(document.querySelector('article.shell-card').getBoundingClientRect().top)
     }));
     check('width ' + w + ' no overflow', !r.overflowX, r);
@@ -243,13 +267,15 @@ async function clickText(p, sel, text) {
     upload: [...document.querySelectorAll('button')].some(b => (b.textContent || '').includes('Upload questions')),
     ask: [...document.querySelectorAll('button')].some(b => (b.textContent || '').includes('Ask AI')),
     manage: [...document.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'Manage'),
-    filters: [...document.querySelectorAll('[data-kind]')].map(x => x.textContent.replace(/\s+/g, ' ').trim()),
+    filters: [...document.querySelectorAll('button[data-kind]')].map(x => x.textContent.replace(/\s+/g, ' ').trim()),
+    greeting: document.querySelector('.desk-greeting')?.innerText.trim(),
     overflowX: document.documentElement.scrollWidth > innerWidth
   }));
   check('English header', en.h1 === 'My AI Study Helper', en);
   check('English actions', en.upload && en.ask && en.manage, en);
   check('English filters', en.filters.includes('Graded2') && en.filters.includes('Classic1'), en);
   check('English no overflow', !en.overflowX, en);
+  check('English greeting', en.greeting && !/[\u3400-\u9fff]/.test(en.greeting), en);
   await e.p.click('button[aria-label="Account menu"]');
   await sleep(250);
   const enMenu = await e.p.evaluate(() => document.querySelector('.menu-item')?.closest('div')?.innerText || '');

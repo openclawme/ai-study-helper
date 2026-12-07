@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#20242c">
 <title>我的AI学习助手</title>
 
 <!-- 站点图标：与顶栏 #i-book 同一枚（靛蓝渐变圆角方块 + 白书）。
@@ -129,6 +129,412 @@
   html, body { overscroll-behavior-x: none; }
   .overflow-x-auto { overscroll-behavior-x: contain; }
 </style>
+
+<!-- =====================================================================
+     「晨光书桌」视觉层
+     目标不是把界面装饰得更花，而是让它像一张被认真整理过的书桌：
+     暖纸、墨色、索引贴、荧光笔、红笔批注，和一盏陪你学习的小灯。
+     ===================================================================== -->
+<style>
+  :root {
+    --paper: #f6f1e7;
+    --paper-deep: #efe7d8;
+    --surface: #fffcf5;
+    --surface-strong: #fffdf9;
+    --ink: #20242c;
+    --ink-soft: #3d434e;
+    --muted: #7b7f88;
+    --line: #e6dfd1;
+    --line-strong: #d8cfbd;
+    --primary: #3157e8;
+    --primary-deep: #2445c7;
+    --highlighter: #ffe27a;
+    --coral: #f26b5e;
+    --mint: #2fae8a;
+    --lilac: #8b7cf6;
+    --shadow-paper: 0 10px 30px rgba(68, 57, 37, .07);
+    --shadow-card: 0 4px 14px rgba(68, 57, 37, .06);
+    --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    --sans: "HarmonyOS Sans SC", "PingFang SC", "MiSans", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  html { background: var(--paper); }
+  body {
+    background:
+      radial-gradient(900px 480px at 8% -12%, rgba(255, 226, 122, .20), transparent 62%),
+      radial-gradient(760px 500px at 100% 0%, rgba(49, 87, 232, .06), transparent 58%),
+      var(--paper) !important;
+    color: var(--ink) !important;
+    font-family: var(--sans) !important;
+    letter-spacing: .01em;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .22;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.10'/%3E%3C/svg%3E");
+    z-index: 0;
+  }
+  #app { position: relative; z-index: 1; }
+
+  /* ---- 纸张卡片：少一点边框，多一点纸的层次 ---- */
+  .shell-card {
+    background: var(--surface) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 18px !important;
+    box-shadow: var(--shadow-card) !important;
+  }
+  .shell-card:hover { border-color: var(--line-strong) !important; }
+  .paper-sheet {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow-paper);
+  }
+  .paper-sheet-soft {
+    background: rgba(255, 252, 245, .72);
+    border: 1px solid rgba(230, 223, 209, .9);
+    border-radius: 16px;
+  }
+
+  /* ---- 按钮：墨蓝是行动，不要满屏渐变 ---- */
+  .btn {
+    border-radius: 12px !important;
+    font-family: var(--sans);
+    letter-spacing: .01em;
+    transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease !important;
+  }
+  .btn-primary { background: var(--primary) !important; color: #fff !important; box-shadow: 0 5px 14px rgba(49, 87, 232, .18); }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-deep) !important; transform: translateY(-1px); }
+  .btn-ai { background: var(--surface) !important; color: var(--primary) !important; border: 1.5px solid #c9d4ff !important; }
+  .btn-ai:hover:not(:disabled) { background: #eef1ff !important; border-color: #9fb0ff !important; }
+  .btn-ghost { background: #f3eee3 !important; color: var(--ink-soft) !important; }
+  .btn-ghost:hover:not(:disabled) { background: #ebe4d5 !important; }
+  .btn-danger { background: #fdecea !important; color: #b83a35 !important; }
+
+  /* ---- 索引贴：科目不是胶囊，是笔记本侧面的标签 ---- */
+  .subject-tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 2px;
+  }
+  .subject-tabs::-webkit-scrollbar { display: none; }
+  .chip {
+    border: 0 !important;
+    border-radius: 10px 10px 4px 4px !important;
+    background: transparent !important;
+    color: #7b7f88 !important;
+    padding: 7px 12px !important;
+    min-height: 34px;
+    position: relative;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    border-bottom: 2px solid transparent !important;
+  }
+  .chip:hover { color: var(--ink) !important; background: rgba(255, 252, 245, .65) !important; }
+  .chip.on {
+    color: var(--ink) !important;
+    background: var(--surface) !important;
+    border-bottom-color: var(--primary) !important;
+    box-shadow: 0 4px 12px rgba(68, 57, 37, .06);
+  }
+
+  /* ---- 顶栏：像书桌上方的一块软木板，而不是紫色横幅 ---- */
+  .desk-header {
+    background: rgba(246, 241, 231, .90) !important;
+    color: var(--ink) !important;
+    border-bottom: 1px solid rgba(216, 207, 189, .65);
+    box-shadow: 0 6px 24px rgba(68, 57, 37, .05) !important;
+    backdrop-filter: blur(18px) saturate(1.1);
+  }
+  .desk-brand-mark {
+    width: 42px; height: 42px; border-radius: 14px;
+    display: grid; place-items: center;
+    background: var(--ink); color: #fff8e8;
+    box-shadow: 0 6px 16px rgba(32, 36, 44, .16);
+    flex: 0 0 auto;
+  }
+  .desk-appname {
+    font-size: 12px !important;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #8b867b !important;
+    font-weight: 800 !important;
+  }
+  .desk-greeting {
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: .02em;
+  }
+  .desk-subline { color: var(--muted); font-size: 11px; line-height: 1.5; }
+  .today-pill {
+    background: var(--highlighter) !important;
+    color: #6d5410 !important;
+    border: 1px solid #f0cf58 !important;
+    border-radius: 999px !important;
+    padding: 8px 12px !important;
+    box-shadow: 0 3px 10px rgba(240, 207, 88, .22);
+  }
+  .today-pill b { color: #4c3a08; }
+  .avatar-button {
+    background: rgba(255, 252, 245, .78) !important;
+    border: 1px solid var(--line) !important;
+    color: var(--ink) !important;
+    border-radius: 999px !important;
+    box-shadow: 0 2px 8px rgba(68, 57, 37, .06);
+  }
+  .avatar-button:hover { background: var(--surface) !important; }
+  .avatar-circle { background: var(--ink) !important; color: #fff8e8 !important; }
+  .desk-menu {
+    background: var(--surface) !important;
+    border: 1px solid var(--line) !important;
+    box-shadow: 0 20px 50px rgba(32, 36, 44, .18) !important;
+    border-radius: 18px !important;
+  }
+  .desk-menu .menu-item { background: var(--surface) !important; color: var(--ink-soft) !important; }
+  .desk-menu .menu-item:hover { background: #f4efe4 !important; }
+  .desk-menu .menu-item svg { color: #9b968a !important; }
+  .desk-menu .menu-item-danger { color: #b83a35 !important; }
+
+  /* ---- 小灯：产品人格，不喧宾夺主 ---- */
+  .lamp-wrap { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; }
+  .lamp-wrap::after {
+    content: "";
+    position: absolute; width: 58%; height: 58%; border-radius: 50%;
+    background: rgba(255, 226, 122, .55);
+    filter: blur(14px);
+    z-index: -1;
+    animation: lamp-breathe 4.8s ease-in-out infinite;
+  }
+  .lamp-wrap svg { width: 100%; height: 100%; display: block; }
+  .lamp-thinking::after { background: rgba(49, 87, 232, .28); animation-duration: 1.8s; }
+  .lamp-happy::after { background: rgba(255, 226, 122, .75); }
+  @keyframes lamp-breathe { 0%,100% { opacity:.55; transform:scale(.92); } 50% { opacity:.9; transform:scale(1.06); } }
+
+  /* ---- 题库头部与工具条：更像一页笔记本 ---- */
+  .library-head { display: flex; align-items: flex-end; gap: 12px; padding: 2px 2px 0; }
+  .library-kicker { font-size: 10px; letter-spacing: .18em; font-weight: 800; color: #a19a8c; }
+  .library-title { font-family: var(--serif); font-size: 24px; font-weight: 800; line-height: 1.1; color: var(--ink); }
+  .library-title .count { font-family: var(--sans); font-size: 11px; font-weight: 700; color: var(--primary); background: #eef1ff; border-radius: 999px; padding: 2px 7px; vertical-align: middle; margin-left: 4px; }
+  .desk-toolbar { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+  .desk-search {
+    background: rgba(255, 252, 245, .78) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 12px !important;
+    color: var(--ink) !important;
+  }
+  .desk-search:focus { border-color: #aebcff !important; box-shadow: 0 0 0 3px rgba(49, 87, 232, .09) !important; }
+  .desk-select {
+    background: rgba(255, 252, 245, .72) !important;
+    border-color: var(--line) !important;
+    border-radius: 10px !important;
+    color: var(--ink-soft) !important;
+  }
+  .desk-mini-btn {
+    min-height: 36px; padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(255, 252, 245, .65);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    transition: .16s;
+  }
+  .desk-mini-btn:hover { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+  .desk-mini-btn.on { background: #eef1ff; color: var(--primary); border-color: #c9d4ff; }
+  .kind-grid { gap: 5px; }
+  .kind-grid button {
+    border: 0 !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    color: #8b867b !important;
+    min-height: 42px !important;
+    border-bottom: 2px solid transparent !important;
+  }
+  .kind-grid button:hover { background: rgba(255, 252, 245, .7) !important; color: var(--ink) !important; }
+  .kind-grid button[class*="border-indigo-500"],
+  .kind-grid button[class*="active"] {
+    background: var(--surface) !important;
+    color: var(--ink) !important;
+    border-bottom-color: var(--primary) !important;
+    box-shadow: 0 3px 10px rgba(68,57,37,.05);
+  }
+  .kind-grid button span:last-child { background: #f0eadc !important; color: #8b867b !important; }
+  .kind-grid button[class*="border-indigo-500"] span:last-child { background: #eef1ff !important; color: var(--primary) !important; }
+
+  /* ---- 今日复习：一张夹在笔记本里的黄便签 ---- */
+  .today-strip {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: linear-gradient(100deg, #fff3bd, #ffe89a) !important;
+    border: 1px solid #f0d477 !important;
+    color: #6d5410 !important;
+    box-shadow: 0 4px 12px rgba(240, 207, 88, .12);
+  }
+  .today-strip .go { font-size: 11px; font-weight: 800; color: #7b5e12; }
+  .today-strip:hover { transform: translateY(-1px); }
+
+  /* ---- 题目卡：像一张被放在桌上的题卡 ---- */
+  .question-card {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    padding: 12px 12px 12px 14px !important;
+    background: var(--surface) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 3px 12px rgba(68, 57, 37, .05) !important;
+    overflow: hidden;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease !important;
+  }
+  .question-card::before {
+    content: "";
+    position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    background: var(--coral);
+  }
+  .question-card[data-kind="classic"]::before { background: #e4a72d; }
+  .question-card[data-graded="1"]::before { background: var(--mint); }
+  .question-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(68, 57, 37, .10) !important; border-color: var(--line-strong) !important; }
+  .question-card.is-current { ring: 0; border-color: #aebcff !important; box-shadow: 0 0 0 3px rgba(49,87,232,.10), 0 12px 28px rgba(68,57,37,.09) !important; }
+  .q-thumb {
+    width: 66px !important; height: 66px !important;
+    border-radius: 10px !important;
+    border: 1px solid var(--line) !important;
+    background: #f5efe3 !important;
+    object-fit: cover;
+    box-shadow: 0 2px 6px rgba(68,57,37,.06);
+  }
+  .q-thumb-empty {
+    width: 66px; height: 66px; border-radius: 10px;
+    border: 1px dashed #d9cfbd;
+    background: #f8f3e9;
+    display: grid; place-items: center; color: #b6ab97;
+    flex: 0 0 auto;
+  }
+  .q-meta { font-size: 10.5px; color: #8b867b; line-height: 1.5; }
+  .q-title { font-size: 14px; line-height: 1.62; color: var(--ink); font-weight: 650; }
+  .q-title p { margin: 0; display: inline; }
+  .q-title .katex { font-size: 1em; }
+  .q-status { font-size: 10px; font-weight: 800; letter-spacing: .02em; }
+  .q-status.due { color: #b47a0b; }
+  .q-status.right { color: var(--mint); }
+  .q-status.wrong { color: #c25550; }
+  .q-kind-tab {
+    align-self: flex-start; margin-top: 2px;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: 9px; font-weight: 800; letter-spacing: .12em;
+    padding: 5px 3px;
+    border-radius: 5px;
+    background: #fff0ed; color: #c25550;
+    flex: 0 0 auto;
+  }
+  .question-card[data-kind="classic"] .q-kind-tab { background: #fff4d8; color: #a8790d; }
+  .question-card[data-graded="1"] .q-kind-tab { background: #e5f7f0; color: #228569; }
+
+  /* ---- 空状态：小灯在等你 ---- */
+  .empty-desk { padding: 34px 20px 30px; text-align: center; }
+  .empty-desk .lamp-wrap { width: 92px; height: 92px; margin: 0 auto 12px; }
+  .empty-desk h3 { font-family: var(--serif); font-size: 20px; font-weight: 800; color: var(--ink); margin: 0 0 6px; }
+  .empty-desk p { font-size: 12px; line-height: 1.75; color: var(--muted); margin: 0; }
+  .quest-chip { display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:999px;
+                background:#f3eee3; color:#8b867b; font-size:10.5px; font-weight:700; }
+  .quest-chip b { font-size:10px; color:#b6ab97; }
+  .quest-chip.done { background:#e8f7f1; color:#228569; }
+  .quest-chip.done b { color:#228569; }
+
+  /* ---- 详情：一页摊开的错题本 ---- */
+  .detail-sheet { background: var(--surface) !important; border: 1px solid var(--line) !important; border-radius: 18px !important; box-shadow: var(--shadow-card) !important; }
+  .detail-title { font-family: var(--serif); font-size: 20px; letter-spacing: .01em; color: var(--ink); }
+  .detail-tabbar {
+    background: rgba(255, 252, 245, .96) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 14px rgba(68,57,37,.06) !important;
+  }
+  .detail-tabbar button { border-bottom: 2px solid transparent !important; color: #8b867b !important; }
+  .detail-tabbar button[class*="text-indigo-600"] { color: var(--primary) !important; border-bottom-color: var(--primary) !important; background: #f1f4ff !important; }
+  .analysis-sheet { border-left: 4px solid var(--highlighter) !important; }
+  .analysis-sheet .rich strong, .rich strong {
+    color: var(--ink) !important;
+    background: linear-gradient(transparent 58%, rgba(255, 226, 122, .78) 58%);
+    padding: 0 1px;
+    font-weight: 800;
+  }
+  .rich blockquote { border-left-color: #d8cfbd !important; color: var(--ink-soft) !important; background: #fbf6ea; border-radius: 0 10px 10px 0; padding: 8px 12px; }
+  .rich code { background: #f3eee3 !important; color: #6b5b42; }
+  .rich th { background: #f7f1e4; }
+
+  /* ---- 对话：页边批注，不像客服窗口 ---- */
+  .companion-head { background: linear-gradient(100deg, #f1f4ff, #fffcf5) !important; border-bottom: 1px solid #e6e9fb !important; }
+  .companion-name { font-family: var(--serif); font-weight: 800; color: var(--ink); }
+  .chat-bubble-ai { background: var(--surface) !important; border: 1px solid var(--line) !important; border-radius: 4px 16px 16px 16px !important; box-shadow: 0 2px 8px rgba(68,57,37,.04); }
+  .chat-bubble-user { background: var(--ink) !important; color: #fffaf0 !important; border-radius: 16px 4px 16px 16px !important; }
+  .sticky-ask { background: #fff8d9 !important; border: 1px solid #f0dfa4 !important; color: #6d5a20 !important; border-radius: 8px !important; box-shadow: 0 2px 5px rgba(68,57,37,.04); }
+  .chat-dock { background: rgba(255, 252, 245, .98) !important; border-top: 1px solid var(--line) !important; box-shadow: 0 -6px 20px rgba(68,57,37,.05) !important; }
+  .upload-sheet { background: var(--surface) !important; border: 1px solid var(--line); }
+  .upload-sheet .mode-card { font-family: var(--sans); }
+  /* 所有弹窗都回到“纸”上，避免打开回收站/导出时突然变成冷白后台 */
+  .fixed .bg-white { background: var(--surface) !important; }
+  .fixed .bg-white h3 { font-family: var(--serif); color: var(--ink); }
+  .fixed .bg-slate-50 { background: #f7f1e4 !important; }
+  .fixed .bg-slate-100 { background: #f0e9db !important; }
+
+  /* ---- 手机底栏：像手机里的一个真正的 App ---- */
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+    height: calc(60px + env(safe-area-inset-bottom));
+    padding: 5px 12px env(safe-area-inset-bottom);
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+    background: rgba(255, 252, 245, .94);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(18px) saturate(1.1);
+    box-shadow: 0 -8px 24px rgba(68,57,37,.06);
+  }
+  .bottom-nav button {
+    border: 0; background: transparent; color: #958e80;
+    font-size: 10px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 4px 0; cursor: pointer;
+  }
+  .bottom-nav button svg { width: 20px; height: 20px; }
+  .bottom-nav button.on { color: var(--primary); }
+  .bottom-nav .nav-upload {
+    width: 46px; height: 46px; border-radius: 15px;
+    margin: -22px auto 0;
+    background: var(--primary); color: #fff;
+    box-shadow: 0 8px 20px rgba(49,87,232,.28);
+    display: grid; place-items: center;
+  }
+  .bottom-nav .nav-upload svg { width: 22px; height: 22px; }
+  .bottom-nav .nav-upload:active { transform: scale(.94); }
+
+  /* ---- 动效：纸片、灯光、印章 ---- */
+  .fade-up { animation: fade-up .36s ease both; }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .stamp-in { animation: stamp-in .32s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes stamp-in { from { opacity:0; transform:scale(1.35) rotate(-6deg); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+
+  /* 手机端：把底栏留出来，避免内容被遮住 */
+  @media (max-width: 767px) {
+    main { padding-bottom: calc(86px + env(safe-area-inset-bottom)) !important; }
+    .desk-header { position: sticky; }
+    .desk-greeting { font-size: 17px; }
+    .desk-subline { font-size: 10.5px; }
+    .library-title { font-size: 21px; }
+    .question-card { border-radius: 14px !important; }
+  }
+</style>
 </head>
 <body>
 
@@ -179,8 +585,19 @@
   <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
     <rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>
   </symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.3 3.4-5 7-5s6.2 1.7 7 5"/>
+  </symbol>
   <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"/>
+  </symbol>
+  <symbol id="i-lamp" viewBox="0 0 48 48">
+    <path d="M10 39h17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M16 38V26l12-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27 8.5 38 14l-8 10-7.5-4.2z" fill="#FFE27A" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="m27.5 19.8-5.2 9.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+    <circle cx="22.2" cy="30.5" r="2.2" fill="#FFF3B0" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M13 14.5h7M10 9.5h5M32 31h7M34 36h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
   </symbol>
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M20 6 9 17l-5-5"/>
@@ -223,48 +640,56 @@
      class="md:overflow-hidden md:flex md:flex-col">
 
   <!-- ======================= 顶部导航 + 科目滚动条 ======================= -->
-  <header class="sticky top-0 z-30 shrink-0 text-white shadow-lg" style="background:linear-gradient(90deg,#4f46e5,#7c3aed)">
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-4 pt-3 pb-2 flex items-center gap-3">
-      <svg class="w-7 h-7 shrink-0" aria-hidden="true"><use href="#i-book"/></svg>
+  <header class="desk-header sticky top-0 z-30 shrink-0">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-4 pt-2.5 pb-1.5 flex items-center gap-2.5 sm:gap-3">
+      <div class="desk-brand-mark">
+        <svg class="w-7 h-7" aria-hidden="true"><use href="#i-lamp"/></svg>
+      </div>
       <div class="flex-1 min-w-0">
-        <h1 class="text-base sm:text-lg font-bold truncate">我的AI学习助手</h1>
-        <p class="hidden sm:block text-[11px] text-indigo-100 truncate">拍照上传 · AI 提炼考点 · 去红笔重做 · 变式举一反三</p>
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 class="desk-appname truncate">我的AI学习助手</h1>
+          <span class="hidden sm:inline text-[10px] text-[#b3aa99]">·</span>
+          <span class="hidden sm:inline text-[10px] text-[#9b9487] truncate">把不会的，变成会的</span>
+        </div>
+        <p class="desk-greeting truncate"><span>{{ greeting }}</span><span>，</span><span>{{ me || '同学' }}</span></p>
+        <p class="desk-subline truncate">
+          今天有 <b class="text-[#6d5410]">{{ stats.due || 0 }}</b> 道要复习
+          <span v-if="stats.week_asked" class="hidden sm:inline"> · 本周问 AI {{ stats.week_asked }} 次</span>
+        </p>
       </div>
 
-      <!-- 今日复习：唯一留在顶栏的学习动作。其余统计都收进账号菜单。 -->
+      <!-- 今日复习：书桌上的黄色便签。手机端收进底栏，不挤标题。 -->
       <button v-if="stats.due" @click="toggleDue"
-              class="hidden sm:inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold
-                     px-3 py-2 rounded-xl bg-amber-300/25 hover:bg-amber-300/40 transition"
-              :class="dueOnly ? 'ring-2 ring-amber-200' : ''">
+              class="today-pill hidden sm:inline-flex shrink-0 items-center gap-1.5 text-xs font-bold"
+              :class="dueOnly ? 'ring-2 ring-[#f0cf58]' : ''">
         今日复习
-        <span class="px-1.5 py-0.5 rounded-full bg-amber-300/90 text-amber-950 text-[11px]">{{ stats.due }}</span>
+        <span class="px-1.5 py-0.5 rounded-full bg-[#f0cf58]/70 text-[#4c3a08] text-[11px]">{{ stats.due }}</span>
       </button>
 
-      <!-- 账号入口：头像菜单。手机端不再把 5 个胶囊按钮塞在品牌名旁边。 -->
+      <!-- 账号入口：头像菜单。 -->
       <div v-if="me" class="relative shrink-0">
         <button @click="showAccountMenu = !showAccountMenu"
-                class="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full bg-white/15 hover:bg-white/25 transition"
+                class="avatar-button flex items-center gap-2 pl-1 pr-2 py-1 transition"
                 aria-label="账号菜单" :aria-expanded="showAccountMenu">
-          <span class="w-8 h-8 rounded-full bg-white text-indigo-700 font-black text-sm grid place-items-center shrink-0">
+          <span class="avatar-circle w-8 h-8 rounded-full font-black text-sm grid place-items-center shrink-0">
             {{ accountInitial }}
           </span>
-          <span class="hidden sm:inline max-w-[88px] truncate text-xs font-semibold">{{ me }}</span>
-          <svg class="w-3.5 h-3.5 text-indigo-100 transition" :class="showAccountMenu ? 'rotate-180' : ''"
+          <span class="hidden sm:inline max-w-[88px] truncate text-xs font-semibold text-[#4b4f58]">{{ me }}</span>
+          <svg class="w-3.5 h-3.5 text-[#9b9487] transition" :class="showAccountMenu ? 'rotate-180' : ''"
                aria-hidden="true"><use href="#i-chevron"/></svg>
         </button>
 
         <div v-if="showAccountMenu" class="fixed inset-0 z-40" @click="showAccountMenu = false"></div>
         <transition name="fade">
           <div v-if="showAccountMenu"
-               class="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white text-slate-700
-                      shadow-2xl border border-slate-200 z-50 overflow-hidden">
-            <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-100">
-              <p class="text-[11px] text-slate-400">当前账号</p>
-              <p class="font-bold text-sm truncate">{{ me }}</p>
-              <p class="text-[11px] text-slate-500 mt-1">
+               class="desk-menu absolute right-0 top-full mt-2 w-64 z-50 overflow-hidden">
+            <div class="px-4 py-3 bg-[#f6f1e7] border-b border-[#e6dfd1]">
+              <p class="text-[11px] text-[#9b9487]">当前账号</p>
+              <p class="font-bold text-sm truncate text-[#20242c]">{{ me }}</p>
+              <p class="text-[11px] text-[#7b7f88] mt-1">
                 共 {{ stats.total || items.length }} 道 · 今日复习 {{ stats.due || 0 }} 道
               </p>
-              <p v-if="stats.week_asked" class="text-[11px] text-slate-400 mt-0.5">
+              <p v-if="stats.week_asked" class="text-[11px] text-[#9b9487] mt-0.5">
                 本周问 AI {{ stats.week_asked }} 次
               </p>
             </div>
@@ -272,7 +697,7 @@
                     @click="showAccountMenu = false; openPaywall('')" :title="quotaText">
               <svg aria-hidden="true"><use href="#i-sparkle"/></svg>
               <span class="flex-1">额度</span>
-              <span class="text-[11px] text-slate-400">{{ quotaText }}</span>
+              <span class="text-[11px] text-[#9b9487]">{{ quotaText }}</span>
             </button>
             <button class="menu-item" @click="showAccountMenu = false; openPhone()">
               <svg aria-hidden="true"><use href="#i-phone"/></svg> 绑定手机号
@@ -283,9 +708,9 @@
             <button class="menu-item" onclick="I18N.toggle()">
               <svg aria-hidden="true"><use href="#i-globe"/></svg>
               <span class="flex-1">切换语言</span>
-              <span class="text-[11px] font-bold text-indigo-500 i18n-toggle-label">EN</span>
+              <span class="text-[11px] font-bold text-[#3157e8] i18n-toggle-label">EN</span>
             </button>
-            <div class="border-t border-slate-100"></div>
+            <div class="border-t border-[#e6dfd1]"></div>
             <button class="menu-item menu-item-danger" @click="showAccountMenu = false; logout()">
               <svg aria-hidden="true"><use href="#i-x"/></svg> 退出登录
             </button>
@@ -293,12 +718,12 @@
         </transition>
       </div>
       <button v-else onclick="I18N.toggle()" title="Switch language"
-              class="shrink-0 text-xs px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 transition">
+              class="shrink-0 text-xs px-2.5 py-1.5 rounded-xl bg-[#eee7d8] text-[#5b5f67]">
         <span class="i18n-toggle-label">EN</span>
       </button>
     </div>
-    <!-- 科目单选滚动条 -->
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-4 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
+    <!-- 科目索引贴 -->
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-4 pb-1.5 subject-tabs">
       <button v-for="s in subjectTabs" :key="s"
               @click="switchSubject(s)"
               class="chip shrink-0"
@@ -323,38 +748,39 @@
     <!-- 左栏：列表天然就是个面板，桌面端自己滚。
          原来这里是 md:sticky md:top-[104px] —— 列表一长，sticky 会把容器钉住，
          底部永远滚不到（跟右栏之前那个 bug 同源）。 -->
-    <section class="w-full md:w-[370px] lg:w-[430px] shrink-0 space-y-3 pb-24 md:pb-2
+    <section id="library" class="w-full md:w-[390px] lg:w-[440px] shrink-0 space-y-3 pb-28 md:pb-2
                     md:overflow-y-auto md:pr-1">
 
-      <!-- 上传 / 问 AI：手机端并成一行，桌面端右栏一直有对话，不必再占一张卡。 -->
-      <div class="shell-card p-2.5 md:p-3">
-        <div class="flex items-center gap-2">
-          <button class="btn btn-primary flex-1 py-2.5 md:py-3 text-[13px] sm:text-sm
-                         whitespace-nowrap shadow-lg shadow-indigo-200"
-                  @click="openUpload">
-            <svg class="w-5 h-5" aria-hidden="true"><use href="#i-camera"/></svg>
-            上传题目
-          </button>
-          <button class="btn btn-ai md:hidden flex-1 py-2.5 text-[13px] whitespace-nowrap"
-                  @click="openGeneralChat">
-            <svg class="w-4 h-4" aria-hidden="true"><use href="#i-message"/></svg>
-            问 AI
-          </button>
-          <span class="hidden md:block text-[11px] text-slate-400 leading-tight">
-            当前：<span>{{ uploadModeLabel }}</span><br>拍照 / PDF / Word / 文本
-          </span>
+      <!-- 笔记本头部：像翻开一页错题本，而不是一张上传表单 -->
+      <div class="library-head">
+        <div class="flex-1 min-w-0">
+          <p class="library-kicker">MY NOTEBOOK</p>
+          <h2 class="library-title truncate">错题本 <span class="count">{{ stats.total || items.length }}</span></h2>
         </div>
-        <p v-if="bgJobs.length" class="text-[11.5px] text-indigo-600 mt-2">
-          后台处理中 {{ bgJobs.length }} 张，处理完会自动出现在列表…
-        </p>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button class="hidden sm:inline-flex desk-mini-btn items-center gap-1" @click="openGeneralChat"
+                  title="问 AI 学习问题">
+            <svg class="w-4 h-4" aria-hidden="true"><use href="#i-message"/></svg>
+            <span class="hidden lg:inline">问 AI</span>
+          </button>
+          <button class="btn btn-primary px-3.5 py-2.5 text-xs whitespace-nowrap" @click="openUpload">
+            <svg class="w-4 h-4" aria-hidden="true"><use href="#i-camera"/></svg>
+            <span class="hidden sm:inline">放一道题</span>
+            <span class="sm:hidden">上传</span>
+            <span class="sr-only">上传题目</span>
+          </button>
+        </div>
       </div>
+      <p v-if="bgJobs.length" class="text-[11.5px] text-[#3157e8] px-1 -mt-1">
+        小灯正在整理 {{ bgJobs.length }} 张，处理完会自动出现…
+      </p>
 
-      <!-- 搜索 + 排序 + 导出 -->
-      <div class="shell-card p-3 space-y-2">
+      <!-- 搜索 + 今天 + 筛选 -->
+      <div class="desk-toolbar space-y-2">
         <div class="relative">
           <input v-model="search" @input="onSearchInput" type="search"
                  placeholder="搜索考点、题干关键词…"
-                 class="w-full pl-9 pr-8 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none">
+                 class="desk-search w-full pl-9 pr-8 py-2.5 text-sm outline-none">
           <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden="true"><use href="#i-search"/></svg>
           <button v-if="search" @click="search=''; loadList()" title="清除"
                   class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 p-1 hover:text-slate-600" aria-label="清除"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-x"/></svg></button>
@@ -363,10 +789,8 @@
              不是互斥筛选项，所以单独一行、样式也跟筛选项区分开。 -->
         <button v-if="stats.due || dueOnly"
                 @click="toggleDue"
-                class="w-full flex items-center gap-2 text-xs py-2.5 px-3 rounded-xl border transition text-left"
-                :class="dueOnly
-                  ? 'border-amber-400 bg-amber-50 text-amber-800'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-amber-300 hover:bg-amber-50/50'">
+                class="today-strip w-full flex items-center gap-2 text-xs py-2.5 px-3 transition text-left"
+                :class="dueOnly ? 'ring-2 ring-[#f0cf58]' : ''">
           <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#i-calendar"/></svg>
           <span class="flex-1 font-semibold">
             <template v-if="dueOnly">正在看：今天该复习</template>
@@ -397,12 +821,12 @@
 
         <div class="flex gap-2">
           <select v-model="order" @change="loadList"
-                  class="flex-1 min-h-[40px] text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 outline-none">
+                  class="desk-select flex-1 min-h-[40px] text-xs px-3 py-2 outline-none">
             <option value="time_desc">最新优先</option>
             <option value="time_asc">最早优先</option>
             <option value="subject">按科目归组</option>
           </select>
-          <button class="btn btn-primary text-xs min-h-[40px] py-2 px-4" @click="openExport">
+          <button class="desk-mini-btn flex items-center gap-1.5" @click="openExport">
             <svg class="w-4 h-4" aria-hidden="true"><use href="#i-file"/></svg> 导出 PDF
           </button>
         </div>
@@ -410,14 +834,12 @@
         <!-- 管理与回收站：勾选框只在「管理」模式出现，平时列表更干净。 -->
         <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100 flex-wrap">
           <button @click="toggleManage"
-                  class="min-h-[40px] px-2.5 text-[11.5px] rounded-lg border font-semibold transition"
-                  :class="manageMode
-                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                    : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300'">
+                  class="desk-mini-btn font-semibold"
+                  :class="manageMode ? 'on' : ''">
             {{ manageMode ? '完成' : '管理' }}
           </button>
           <button @click="openTrash"
-                  class="min-h-[40px] px-2.5 flex items-center gap-1 text-[11.5px] rounded-lg border border-slate-200 bg-white text-slate-500 hover:border-slate-300">
+                  class="desk-mini-btn flex items-center gap-1">
             <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-trash"/></svg>
             回收站
             <span v-if="stats.trash"
@@ -425,8 +847,7 @@
           </button>
 
           <template v-if="manageMode">
-            <button @click="toggleAll"
-                    class="min-h-[40px] px-2.5 text-[11.5px] rounded-lg border border-slate-200 bg-white text-slate-500 hover:border-slate-300">
+            <button @click="toggleAll" class="desk-mini-btn">
               {{ allSelected ? '取消全选' : '全选' }}
             </button>
             <span class="flex-1"></span>
@@ -439,81 +860,66 @@
         </div>
       </div>
 
-      <!-- 题目卡片流 -->
-      <div class="space-y-2.5">
-        <div v-if="loading" class="shell-card p-8 text-center text-slate-400 text-sm">
-          <span class="spin">⏳</span> 加载中…
+      <!-- 题目卡片流：一张张放在桌上的题卡 -->
+      <div class="space-y-2.5 fade-up">
+        <div v-if="loading" class="shell-card p-7 text-center text-[#8b867b] text-sm">
+          <span class="lamp-wrap inline-grid w-8 h-8 align-middle mr-1"><svg aria-hidden="true"><use href="#i-lamp"/></svg></span>
+          小灯正在翻你的本子…
         </div>
 
-        <div v-else-if="!items.length" class="shell-card p-10 text-center">
-          <svg class="w-12 h-12 mx-auto mb-2 text-slate-300" aria-hidden="true"><use href="#i-book"/></svg>
-          <p class="text-slate-500 text-sm font-semibold">
-            <template v-if="dueOnly">今天没有要复习的，休息一下</template>
-            <template v-else>{{ activeKind ? ('这里还没有' + kindLabel(activeKind)) : '这里还没有题目' }}</template>
+        <div v-else-if="!items.length" class="shell-card empty-desk">
+          <div class="lamp-wrap"><svg aria-hidden="true"><use href="#i-lamp"/></svg></div>
+          <h3>
+            <template v-if="dueOnly">今天已经清空啦</template>
+            <template v-else>{{ activeKind ? ('还没有' + kindLabel(activeKind)) : '书桌还空着' }}</template>
+          </h3>
+          <p>
+            <template v-if="dueOnly">给自己倒杯水，明天再来看看。</template>
+            <template v-else-if="activeKind">换个题型看看，或者放一道新题进来。</template>
+            <template v-else>把卷子放在桌上，小灯会帮你拆成一道一道的题。</template>
           </p>
-          <p class="text-slate-400 text-xs mt-1">
-            {{ activeKind ? '换个题型看看，或上传一道' : '点上面的「上传题目」开始吧' }}
-          </p>
+          <button v-if="!dueOnly" class="btn btn-primary text-xs py-2 px-4 mt-4" @click="openUpload">
+            <svg class="w-4 h-4" aria-hidden="true"><use href="#i-camera"/></svg> 放第一道题
+          </button>
         </div>
 
         <article v-for="it in items" :key="it.id"
                  @click="manageMode ? toggleSelect(it.id) : openDetail(it)"
-                 class="shell-card p-3 cursor-pointer transition hover:shadow-md hover:-translate-y-0.5"
+                 :data-kind="it.kind"
+                 :data-graded="it.graded ? '1' : '0'"
+                 class="shell-card question-card p-3 cursor-pointer"
                  :class="manageMode && selectedIds.includes(it.id)
-                   ? 'ring-2 ring-indigo-500 bg-indigo-50/30'
-                   : (current && current.id === it.id ? 'ring-2 ring-indigo-500' : '')">
-          <div class="flex gap-3">
-            <input v-if="manageMode" type="checkbox"
-                   class="w-5 h-5 mt-0.5 accent-indigo-600 shrink-0"
-                   :checked="selectedIds.includes(it.id)"
-                   @click.stop="toggleSelect(it.id)">
-            <!-- 用缩略图：这个位置只有 56px，加载整张 2000px 大图要几百 KB 到 1MB+ -->
-            <img v-if="it.thumb_url || it.clean_url || it.orig_url"
-                 :src="it.thumb_url || it.clean_url || it.orig_url" loading="lazy" alt="题目缩略图"
-                 class="w-14 h-14 object-cover rounded-xl border border-slate-200 bg-slate-50 shrink-0">
-            <div v-else class="w-14 h-14 rounded-xl border border-slate-200 bg-slate-50
-                               grid place-items-center text-slate-300 shrink-0">
-              <svg class="w-6 h-6" aria-hidden="true"><use href="#i-book"/></svg>
+                   ? 'ring-2 ring-[#3157e8] bg-[#f4f7ff]'
+                   : (current && current.id === it.id ? 'is-current' : '')">
+          <input v-if="manageMode" type="checkbox"
+                 class="w-5 h-5 mt-0.5 accent-[#3157e8] shrink-0"
+                 :checked="selectedIds.includes(it.id)"
+                 @click.stop="toggleSelect(it.id)">
+          <span class="q-kind-tab">{{ it.graded ? '已批改' : kindMeta(it.kind).label }}</span>
+          <img v-if="it.thumb_url || it.clean_url || it.orig_url"
+               :src="it.thumb_url || it.clean_url || it.orig_url" loading="lazy" alt="题目缩略图"
+               class="q-thumb shrink-0">
+          <div v-else class="q-thumb-empty shrink-0">
+            <svg class="w-6 h-6" aria-hidden="true"><use href="#i-book"/></svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5 mb-1 min-w-0">
+              <span class="q-meta truncate">
+                {{ it.subject }}<template v-if="it.tag"> · {{ it.tag }}</template>
+              </span>
+              <span class="flex-1"></span>
+              <span v-if="it.due && !it.variant_result" class="q-status due shrink-0">该复习</span>
+              <span v-else-if="it.variant_result === 'right'" class="q-status right shrink-0">做对了</span>
+              <span v-else-if="it.variant_result === 'wrong'" class="q-status wrong shrink-0">还错着</span>
+              <span v-if="!it.ai_ok" class="w-1.5 h-1.5 rounded-full bg-[#e4a72d] shrink-0"
+                    title="AI 未完成"></span>
             </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-1.5 mb-1 min-w-0">
-                <span v-if="it.graded"
-                      class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  已批改
-                </span>
-                <span v-else class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded"
-                      :class="kindMeta(it.kind).badge">
-                  {{ kindMeta(it.kind).label }}
-                </span>
-                <span class="text-[11px] text-slate-500 truncate">
-                  {{ it.subject }}<template v-if="it.tag"> · {{ it.tag }}</template>
-                </span>
-                <span class="flex-1"></span>
-                <span v-if="it.due && !it.variant_result"
-                      class="shrink-0 text-[10px] font-semibold text-amber-600">该复习</span>
-                <span v-else-if="it.variant_result === 'right'"
-                      class="shrink-0 text-[10px] font-semibold text-emerald-600">做对了</span>
-                <span v-else-if="it.variant_result === 'wrong'"
-                      class="shrink-0 text-[10px] font-semibold text-rose-600">还错着</span>
-                <span v-if="!it.ai_ok" class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"
-                      title="AI 未完成"></span>
-              </div>
-              <p class="text-sm text-slate-700 leading-snug line-clamp-2">{{ it.title || '（暂无摘要）' }}</p>
-              <p class="text-[10.5px] text-slate-400 mt-1">{{ relTime(it.created_at) }}</p>
-            </div>
+            <div class="q-title" v-rich="it.title || '（暂无摘要）'"></div>
+            <p class="text-[10.5px] text-[#9b9487] mt-1.5">{{ relTime(it.created_at) }}</p>
           </div>
         </article>
       </div>
 
-      <!-- 手机上把上传入口也做成悬浮按钮：列表再长也不用滑回顶部。 -->
-      <button v-if="!current && !mobileChat" @click="openUpload"
-              class="md:hidden fixed right-4 z-30 w-12 h-12 rounded-full
-                     bg-indigo-600 text-white shadow-2xl shadow-indigo-300
-                     grid place-items-center active:scale-95 transition"
-              style="bottom: calc(1rem + env(safe-area-inset-bottom))"
-              aria-label="上传题目">
-        <svg class="w-5 h-5" aria-hidden="true"><use href="#i-camera"/></svg>
-      </button>
     </section>
 
     <!-- ============ 右栏：详情（手机端自动变成全屏浮层，电脑端为常驻右栏） ============ -->
@@ -521,7 +927,7 @@
            底部输入区**不在滚动容器里**，所以天然不跟着滚 —— 不再依赖 sticky。
            之前用 sticky bottom-0 是错的：sticky 只能在包含块范围内上移，
            而它位于详情最底部、包含块只有两百多像素高，最多挪一小段就卡住了。 -->
-      <section class="fixed inset-0 z-40 bg-slate-100
+      <section class="fixed inset-0 z-40 bg-[#f6f1e7]
                       md:static md:inset-auto md:z-auto md:bg-transparent md:flex-1 md:min-w-0
                       flex flex-col"
                :class="(current || mobileChat) ? 'flex' : 'hidden md:flex'">
@@ -542,7 +948,7 @@
             桌面端右栏一直可见，不需要返回。 -->
        <div v-if="!current"
             class="sticky top-0 z-20 md:hidden flex items-center gap-2 px-3 py-2
-                   bg-slate-100">
+                   bg-[#f6f1e7]">
          <button class="btn btn-ghost px-3 py-1.5 text-xs shrink-0 bg-white border border-slate-200"
                  @click="closeDetail">
            <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-x"/></svg>
@@ -552,33 +958,48 @@
        </div>
 
        <!-- 空状态工作台：没选中题目时，右栏不是一块空白聊天框，
-            先给「今天该做什么」和三个轻量数字。 -->
-       <div v-if="!current" class="shell-card p-4">
+            而是小灯守着的一张书桌。 -->
+       <div v-if="!current" class="shell-card p-5 relative overflow-hidden">
          <div class="flex items-start gap-3">
            <div class="flex-1 min-w-0">
-             <p class="font-bold text-slate-800">今天想先做什么？</p>
-             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-               上传一道题，或者直接从下面开始复习。
+             <p class="library-kicker">YOUR DESK</p>
+             <h3 class="font-bold text-xl text-[#20242c] mt-1" style="font-family:var(--serif)">今天，先弄懂一道题。</h3>
+             <p class="text-xs text-[#7b7f88] mt-2 leading-relaxed">
+               把卷子放在桌上，小灯会帮你拆题、找错因、陪你把它弄懂。
              </p>
+             <div class="flex items-center gap-2 mt-4">
+               <button class="btn btn-primary text-xs py-2 px-3" @click="openUpload">
+                 <svg class="w-4 h-4" aria-hidden="true"><use href="#i-camera"/></svg> 放一道题
+               </button>
+               <button class="btn btn-ai text-xs py-2 px-3" @click="openGeneralChat">
+                 <svg class="w-4 h-4" aria-hidden="true"><use href="#i-message"/></svg> 问小灯
+               </button>
+             </div>
            </div>
-           <button class="btn btn-primary text-xs py-2 px-3 shrink-0" @click="openUpload">
-             <svg class="w-4 h-4" aria-hidden="true"><use href="#i-camera"/></svg> 上传题目
-           </button>
+           <div class="lamp-wrap w-20 h-20 shrink-0 opacity-90"><svg aria-hidden="true"><use href="#i-lamp"/></svg></div>
          </div>
-         <div class="grid grid-cols-3 gap-2 mt-3">
-           <button class="rounded-xl bg-amber-50 border border-amber-100 px-2 py-2.5 text-left hover:border-amber-300 transition"
+         <div class="grid grid-cols-3 gap-2 mt-4">
+           <button class="rounded-xl bg-[#fff3bd] border border-[#f0d477] px-2 py-2.5 text-left hover:brightness-[.98] transition"
                    @click="toggleDue(); closeDetail()">
-             <span class="block text-[10.5px] text-amber-700">今日复习</span>
-             <b class="block text-lg text-amber-800 leading-tight">{{ stats.due || 0 }}</b>
+             <span class="block text-[10.5px] text-[#7b5e12]">今日复习</span>
+             <b class="block text-xl text-[#5b450a] leading-tight tabular-nums">{{ stats.due || 0 }}</b>
            </button>
-           <div class="rounded-xl bg-slate-50 border border-slate-100 px-2 py-2.5">
-             <span class="block text-[10.5px] text-slate-500">题库</span>
-             <b class="block text-lg text-slate-700 leading-tight">{{ stats.total || 0 }}</b>
+           <div class="rounded-xl bg-[#f3eee3] border border-[#e6dfd1] px-2 py-2.5">
+             <span class="block text-[10.5px] text-[#8b867b]">题库</span>
+             <b class="block text-xl text-[#3d434e] leading-tight tabular-nums">{{ stats.total || 0 }}</b>
            </div>
-           <div class="rounded-xl bg-indigo-50 border border-indigo-100 px-2 py-2.5">
-             <span class="block text-[10.5px] text-indigo-600">本周提问</span>
-             <b class="block text-lg text-indigo-700 leading-tight">{{ stats.week_asked || 0 }}</b>
+           <div class="rounded-xl bg-[#eef1ff] border border-[#dfe4ff] px-2 py-2.5">
+             <span class="block text-[10.5px] text-[#3157e8]">本周提问</span>
+             <b class="block text-xl text-[#2445c7] leading-tight tabular-nums">{{ stats.week_asked || 0 }}</b>
            </div>
+         </div>
+         <p class="mt-4 text-[11px] text-[#9b9487] leading-relaxed border-l-2 border-[#ffe27a] pl-3">
+           弄懂一道题，比刷十道题更接近“会”。
+         </p>
+         <div class="mt-3 flex flex-wrap gap-1.5">
+           <span v-for="t in dailyTasks" :key="t.label" class="quest-chip" :class="t.done ? 'done' : ''">
+             <b>{{ t.done ? '✓' : '○' }}</b> {{ t.label }}
+           </span>
          </div>
        </div>
 
@@ -587,7 +1008,7 @@
        <template v-if="current">
 
         <!-- 详情头部 -->
-        <div class="shell-card p-4">
+        <div class="shell-card detail-sheet p-4">
           <div class="flex items-start gap-2">
             <!-- 关掉这道题。桌面端也必须能关——关了右栏就回到「自由问答」，
                  否则在电脑上点开一道错题之后就再也回不到自由问答了
@@ -617,7 +1038,7 @@
                         :class="subjMeta(current.subject).cls">
                   <option v-for="s in subjectList" :key="s" :value="s">{{ s }}</option>
                 </select>
-                <h2 class="text-base sm:text-lg font-bold text-slate-800 break-all">
+                <h2 class="detail-title text-base sm:text-lg font-bold break-all">
                   {{ current.tag || kindMeta(current.kind).placeholder }}
                 </h2>
               </div>
@@ -645,8 +1066,8 @@
 
         <!-- 版本切换：独立成卡。sticky 的包含块是整个详情（而不是下面那张
              只有几百像素高的内容卡），滚到后半页也还能切「原图 / 纯净题」。 -->
-        <div class="shell-card sticky top-0 z-20 overflow-hidden shadow-sm">
-          <div class="flex border-b border-slate-100 bg-white/95 backdrop-blur">
+        <div class="shell-card detail-tabbar sticky top-0 z-20 overflow-hidden">
+          <div class="flex border-b border-[#e6dfd1] bg-[#fffcf5]/95 backdrop-blur">
             <button v-for="t in viewTabs" :key="t.k"
                     @click="view = t.k"
                     class="flex-1 min-w-0 py-2.5 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5"
@@ -658,7 +1079,7 @@
         </div>
 
         <!-- 版本A / 版本B 对照区 -->
-        <div class="shell-card overflow-hidden">
+        <div class="shell-card detail-sheet overflow-hidden">
           <!-- 分屏对比（电脑端复习主场） -->
           <div v-if="view === 'split'" class="p-3 grid grid-cols-2 gap-3">
             <div>
@@ -701,7 +1122,7 @@
         <!-- 分析卡：这是核心 —— 错题看「错在哪」，经典题看「好在哪」。
              同一个字段（analysis）、同一张卡，只有标题和空状态文案随题型变。
              举一反三（做新题）是下一步的事，不该占着这个位置。 -->
-        <div v-if="current.analysis" class="shell-card overflow-hidden">
+        <div v-if="current.analysis" class="shell-card analysis-sheet overflow-hidden">
           <button class="w-full flex items-center gap-2 px-4 py-3 text-left hover:bg-slate-50 transition"
                   @click="openError = !openError">
             <svg class="w-5 h-5 text-amber-500 shrink-0" aria-hidden="true"><use href="#i-bulb"/></svg>
@@ -857,11 +1278,11 @@
         <!-- 注意：这里不能用 overflow-hidden —— 它会让内部 sticky 失效，
              底部输入区就钉不住了。圆角改由首尾元素自己带。 -->
         <div class="shell-card">
-          <button class="w-full flex items-center gap-2 px-4 py-3 text-left hover:bg-slate-50 transition rounded-t-[14px]"
+          <button class="companion-head w-full flex items-center gap-2 px-4 py-3 text-left transition rounded-t-[14px]"
                   @click="toggleChat">
-            <svg class="w-5 h-5 text-slate-400" aria-hidden="true"><use href="#i-message"/></svg>
-            <span class="flex-1 font-bold text-sm text-slate-800">
-              {{ current ? '和 AI 讨论这道题' : '问 AI 学习问题' }}
+            <span class="lamp-wrap w-8 h-8" :class="chatSending ? 'lamp-thinking' : ''"><svg aria-hidden="true"><use href="#i-lamp"/></svg></span>
+            <span class="flex-1 companion-name text-sm">
+              {{ current ? '和小灯讨论这道题' : '问小灯学习问题' }}
             </span>
             <span v-if="chatMsgs.length"
                   class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-600">{{ chatMsgs.length }} 条</span>
@@ -874,6 +1295,7 @@
           <div v-show="chatOpen" class="border-t border-slate-100">
             <div class="px-4 py-3 space-y-3 bg-slate-50/60">
               <div v-if="!chatMsgs.length && !chatSending" class="text-center py-6">
+                <div class="lamp-wrap w-14 h-14 mx-auto mb-2"><svg aria-hidden="true"><use href="#i-lamp"/></svg></div>
                 <p v-if="chatGrade" class="text-xs text-slate-400 leading-relaxed">
                   检查答案：把你这次的答案或步骤发给我。<br>
                   我只指出错在哪，不解释原因，也不给正确答案。
@@ -901,7 +1323,7 @@
                    class="flex" :class="m.role === 'user' ? 'justify-end' : 'justify-start'">
                 <!-- 用户气泡 -->
                 <div v-if="m.role === 'user'"
-                     class="max-w-[88%] rounded-[14px] rounded-br-sm px-3.5 py-2.5 text-sm bg-indigo-600 text-white whitespace-pre-wrap">
+                     class="max-w-[88%] chat-bubble-user px-3.5 py-2.5 text-sm whitespace-pre-wrap">
                   {{ m.content }}
                 </div>
 
@@ -914,7 +1336,7 @@
                             class="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-slate-500 hover:bg-slate-50 transition">
                       <svg class="w-3.5 h-3.5" :class="m.streaming ? 'spin' : ''" aria-hidden="true"><use href="#i-bulb"/></svg>
                       <span class="flex-1 text-left">
-                        {{ m.streaming ? 'AI 正在思考…' : ('思考过程 · ' + m.reasoning.length + ' 字') }}
+                        {{ m.streaming ? '小灯正在想…' : ('思考过程 · ' + m.reasoning.length + ' 字') }}
                       </span>
                       <span class="text-slate-400">{{ m.showReasoning ? '收起 ▲' : '展开 ▼' }}</span>
                     </button>
@@ -934,11 +1356,11 @@
                   </div>
 
                   <!-- 正文：流式期间走纯文本（快），收完后才做 Markdown + 公式渲染 -->
-                  <div class="rounded-[14px] rounded-bl-sm px-3.5 py-2.5 text-sm"
-                       :class="m.error ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                                       : 'bg-white border border-slate-200'">
+                  <div class="px-3.5 py-2.5 text-sm"
+                       :class="m.error ? 'rounded-[14px] rounded-bl-sm bg-rose-50 text-rose-700 border border-rose-200'
+                                       : 'chat-bubble-ai'">
                     <div v-if="m.streaming && !m.content" class="text-slate-400 text-xs">
-                      <span class="spin">⏳</span> 正在看图…
+                      <span class="spin">⏳</span> 小灯正在看图…
                     </div>
                     <div v-else-if="m.streaming" class="whitespace-pre-wrap">{{ m.content }}<span
                          class="inline-block w-[7px] h-[15px] bg-indigo-500 align-text-bottom ml-0.5 animate-pulse"></span></div>
@@ -1006,17 +1428,17 @@
       <!-- 固定底栏：右栏 flex 列的第二行，不在滚动容器内 —— 内容怎么滚它都钉在底部。
            条件是 chatOpen 而不是「选了错题」，因为自由问答（没选错题）也要能提问。 -->
       <div v-if="chatOpen"
-           class="shrink-0 bg-white border-t border-slate-200 rounded-t-[14px] shadow-[0_-2px_10px_rgba(15,23,42,.05)]"
+           class="chat-dock shrink-0 rounded-t-[14px]"
            :class="current ? '' : 'md:w-full md:max-w-3xl md:mx-auto'">
         <!-- 建议按钮：横向可滑，手机上不会挤成一坨 -->
         <div class="px-3 pt-2.5 pb-1 flex gap-2 overflow-x-auto no-scrollbar">
           <!-- 批改模式：只标位置，不解释原因。放在最前面，手机上不用滑就能看到；
                没选中题目时也能用（把题目和答案一起发来）。 -->
           <button @click="toggleGrade" :disabled="chatSending"
-                  class="shrink-0 flex items-center gap-1 text-xs px-3 py-1.5 rounded-full border transition font-semibold"
+                  class="sticky-ask shrink-0 flex items-center gap-1 text-xs px-3 py-1.5 rounded-full border transition font-semibold"
                   :class="chatGrade
                     ? 'border-rose-400 text-rose-700 bg-rose-50'
-                    : 'border-slate-200 text-slate-600 bg-white hover:border-rose-300 hover:text-rose-600'">
+                    : 'border-[#f0dfa4] text-[#6d5a20] bg-[#fff8d9]'">
             <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-check"/></svg>
             {{ chatGrade ? '退出检查' : '检查答案' }}
           </button>
@@ -1024,10 +1446,10 @@
                只在选中某道题时出现（自由问答没有"这道题"可画）。
                批改模式下先藏起来：批改只标位置，画动画会把答案讲出来。 -->
           <button v-if="current && !chatGrade" @click="genAnim" :disabled="chatSending"
-                  class="shrink-0 flex items-center gap-1 text-xs px-3 py-1.5 rounded-full border transition font-semibold"
+                  class="sticky-ask shrink-0 flex items-center gap-1 text-xs px-3 py-1.5 rounded-full border transition font-semibold"
                   :class="animBusy
                     ? 'border-slate-100 text-slate-300 cursor-not-allowed'
-                    : 'border-emerald-300 text-emerald-700 bg-emerald-50 hover:border-emerald-500'">
+                    : 'border-[#c8eadf] text-[#1f8068] bg-[#f0fbf6]'">
             <span v-if="animBusy" class="spin">⏳</span>
             <svg v-else class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-play"/></svg>
             动画讲解
@@ -1378,10 +1800,10 @@
   <div v-if="showUpload"
        class="fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
        @click.self="!uploading && (showUpload = false)">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col">
-      <div class="flex items-center gap-2 px-5 py-3.5 border-b border-slate-100">
-        <svg class="w-4 h-4 text-slate-500" aria-hidden="true"><use href="#i-camera"/></svg>
-        <h3 class="font-bold text-slate-800 flex-1">上传题目</h3>
+    <div class="upload-sheet w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col">
+      <div class="flex items-center gap-2 px-5 py-3.5 border-b border-[#e6dfd1]">
+        <span class="lamp-wrap w-7 h-7"><svg aria-hidden="true"><use href="#i-lamp"/></svg></span>
+        <h3 class="font-bold text-[#20242c] flex-1" style="font-family:var(--serif);font-size:18px">放一道题</h3>
         <button v-if="!uploading" @click="showUpload = false"
                 class="text-slate-400 p-1 hover:text-slate-600" aria-label="关闭">
           <svg class="w-5 h-5" aria-hidden="true"><use href="#i-x"/></svg>
@@ -1389,16 +1811,16 @@
       </div>
 
       <div class="p-5 overflow-y-auto flex-1 min-h-0">
-        <p class="text-sm font-bold text-slate-700">这次上传，想让 AI 怎么分析？</p>
-        <p class="text-[11.5px] text-slate-400 mt-1 mb-3">三选一；上传后也能在列表里筛选。</p>
+        <p class="text-sm font-bold text-[#20242c]">小灯要怎么帮你？</p>
+        <p class="text-[11.5px] text-[#8b867b] mt-1 mb-3">三选一；上传后也能在列表里筛选。</p>
 
         <div class="grid grid-cols-3 gap-2">
           <button v-for="m in uploadModes" :key="m.k"
                   @click="uploadMode = m.k" :disabled="uploading"
-                  class="rounded-xl border-2 px-2 py-3 text-center transition"
+                  class="mode-card rounded-xl border-2 px-2 py-3 text-center transition"
                   :class="uploadMode === m.k
-                    ? 'border-indigo-500 bg-indigo-50/60 shadow-sm'
-                    : 'border-slate-200 bg-white hover:border-slate-300'">
+                    ? 'on border-[#3157e8] bg-[#eef1ff] shadow-sm'
+                    : 'border-[#e6dfd1] bg-[#fffdf7] hover:border-[#d8cfbd]'">
             <span class="mx-auto mb-1.5 w-8 h-8 rounded-full grid place-items-center"
                   :class="m.tone">
               <svg class="w-4 h-4" aria-hidden="true"><use :href="'#i-' + m.icon"/></svg>
@@ -1408,18 +1830,18 @@
           </button>
         </div>
 
-        <div class="mt-3 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
-          <p class="text-[12px] text-slate-600 leading-relaxed">{{ uploadModeDesc }}</p>
+        <div class="mt-3 rounded-xl bg-[#f7f1e4] border border-[#eee4d2] px-3 py-2.5">
+          <p class="text-[12px] text-[#5b5f67] leading-relaxed">{{ uploadModeDesc }}</p>
         </div>
 
         <!-- 两个入口分开：图片只收 image/*，文档只收文档；混在一起会只剩相机。 -->
         <div class="flex gap-2 mt-4">
-          <button class="btn btn-primary flex-1 py-4 text-base shadow-lg shadow-indigo-200"
+          <button class="btn btn-primary flex-1 py-4 text-base"
                   :disabled="uploading" @click="triggerPick('cam')">
             <svg class="w-5 h-5" aria-hidden="true"><use href="#i-camera"/></svg>
             <span>拍照 / 图片</span>
           </button>
-          <button class="btn btn-primary py-4 text-base shadow-lg shadow-indigo-200"
+          <button class="btn btn-ai py-4 text-base"
                   :class="uploading ? '' : 'flex-1'"
                   :disabled="uploading" @click="triggerPick('file')">
             <svg class="w-5 h-5" aria-hidden="true"><use href="#i-file"/></svg>
@@ -1605,11 +2027,34 @@
 
   <!-- 全局轻提示 -->
   <transition name="fade">
-    <div v-if="toast" class="fixed left-1/2 -translate-x-1/2 bottom-6 z-50 px-4 py-2.5 rounded-xl text-sm font-semibold shadow-xl"
+    <div v-if="toast" class="fixed left-1/2 -translate-x-1/2 bottom-24 md:bottom-6 z-50 px-4 py-2.5 rounded-xl text-sm font-semibold shadow-xl"
          :class="toastType === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'">
       {{ toast }}
     </div>
   </transition>
+
+  <!-- 手机底栏：把「今天 / 题库 / 上传 / AI / 我的」变成真正的 App 动作 -->
+  <nav v-if="!current && !mobileChat && !showAccountMenu" class="bottom-nav md:hidden" aria-label="主导航">
+    <button @click="goHome" :class="{ on: navActive === 'today' }" aria-label="回到今天">
+      <svg aria-hidden="true"><use href="#i-calendar"/></svg>
+      今天
+    </button>
+    <button @click="focusLibrary" :class="{ on: navActive === 'library' }" aria-label="题库">
+      <svg aria-hidden="true"><use href="#i-book"/></svg>
+      题库
+    </button>
+    <button @click="openUpload" class="nav-upload" aria-label="上传题目">
+      <svg aria-hidden="true"><use href="#i-camera"/></svg>
+    </button>
+    <button @click="openGeneralChat" :class="{ on: navActive === 'ai' }" aria-label="问 AI">
+      <svg aria-hidden="true"><use href="#i-message"/></svg>
+      问 AI
+    </button>
+    <button @click="openAccountFromNav" :class="{ on: navActive === 'me' }" aria-label="我的账号">
+      <svg aria-hidden="true"><use href="#i-user"/></svg>
+      我的
+    </button>
+  </nav>
 
 </div>
 
@@ -1730,7 +2175,7 @@ const SUBJ_META = {
 // LaTeX 命令（用来判断一段文字到底是不是公式；普通中英文不会出现这些）
 /* 构建标记：面板和 console 里都会显示，方便确认浏览器跑的是哪一版代码
    （缓存问题排查过好几次，有个版本号就不用猜了）。 */
-var APP_BUILD = '2026-12-06 23:00';
+var APP_BUILD = '2026-12-07 12:00';
 console.log('AI学习助手 build:', APP_BUILD);
 
 var LATEX_CMD = new RegExp(
@@ -1974,6 +2419,7 @@ const app = createApp({
       selectedIds: [],
       /* 勾选框只在「管理」模式出现；平时列表不该被一排 checkbox 占满。 */
       manageMode: false,
+      navActive: 'library',
       uploading: false,
       showUpload: false,
       showAccountMenu: false,
@@ -2136,6 +2582,22 @@ const app = createApp({
     accountInitial() {
       return (this.me || '?').trim().slice(0, 1).toUpperCase() || '?';
     },
+    greeting() {
+      const h = new Date().getHours();
+      if (h < 5) return '夜深了';
+      if (h < 11) return '早上好';
+      if (h < 14) return '中午好';
+      if (h < 18) return '下午好';
+      return '晚上好';
+    },
+    dailyTasks() {
+      const st = this.stats || {};
+      return [
+        { label: '清空今日复习', done: !Number(st.due || 0) },
+        { label: '问小灯一个为什么', done: Number(st.week_asked || 0) > 0 },
+        { label: '整理一道题', done: Number(st.total || 0) > 0 }
+      ];
+    },
     uploadModeLabel() {
       return { classic: '经典题', mistake: '错题', grade: '批改作业' }[this.uploadMode] || '错题';
     },
@@ -2262,6 +2724,23 @@ const app = createApp({
       this.showAccountMenu = false;
       this.mobileChat = false;   // 从空状态工作台打开时，上传完直接回列表
       this.showUpload = true;
+    },
+
+    goHome() {
+      this.navActive = 'today';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+
+    focusLibrary() {
+      this.navActive = 'library';
+      const el = document.getElementById('library');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+
+    openAccountFromNav() {
+      this.navActive = 'me';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.showAccountMenu = true;
     },
 
     toggleManage() {
@@ -2665,8 +3144,12 @@ const app = createApp({
     /* 返回列表。手机上必须把 mobileChat 一起清掉，否则右栏是全屏层，
        光把 current 置空它还在，人就被困在里面了。 */
     closeDetail() {
+      // 页面内点「返回」也会触发 history.back；这是 UI 主动关闭，
+      // 不应该被当成用户左滑离开首页而弹「再滑一次退出」。
+      this._suppressExitToastUntil = Date.now() + 1200;
       this.current = null;
       this.mobileChat = false;
+      this.navActive = 'library';
     },
 
     /* 手机端：内层（详情/自由问答）打开时压一条历史，关闭时弹掉。
@@ -2775,6 +3258,12 @@ const app = createApp({
       this._lastNavAt = now;
       const m = location.hash.match(/^#app-home-(\d+)$/);
       const idx = m ? parseInt(m[1], 10) : 0;
+      // UI 主动关闭详情/自由问答后，浏览器会回退一层；这不是退出动作。
+      if (Date.now() < (this._suppressExitToastUntil || 0) && !this.current && !this.mobileChat) {
+        this.exitGuardIndex = idx;
+        this.exitGuardPushed = idx > 0;
+        return;
+      }
       // 内层还在：左滑只关内层，不弹退出提示
       if (this.current || this.mobileChat) {
         this.suppressOverlayHistory = true;
@@ -2831,6 +3320,7 @@ const app = createApp({
 
     /* 手机端的「问 AI 学习问题」入口。桌面端右栏一直在，用不到这个。 */
     openGeneralChat() {
+      this.navActive = 'ai';
       this.chatOpen = true;
       this.mobileChat = true;
       this.chatGrade = false;

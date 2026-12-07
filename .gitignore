@@ -44,7 +44,7 @@ venv/
 .DS_Store
 
 # ---- 测试产物 ----
-tests/.artifacts/
+tests/.artifacts*/
 tests/node_modules/
 *.log
 nohup.out

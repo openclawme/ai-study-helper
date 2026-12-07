@@ -3157,7 +3157,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
 <html lang="zh-CN"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#20242c">
 <title>我的AI学习助手 · 错题要弄懂，好题要留住</title>
 <script src="/i18n.js"></script>
 <meta name="description" content="错题、经典题拍张照就能录入：自动整理干净，AI 一步一步讲到你懂，同类变式题练到会。每个账号只看到自己的题目、照片和对话。">
@@ -3304,6 +3304,66 @@ LOGIN_PAGE = """<!DOCTYPE html>
     .panel{justify-content:flex-start;overflow-y:auto;padding-top:26px;padding-bottom:26px}
   }
   @media (max-width:380px){ .card{padding:22px 18px} }
+
+  /* ── 晨光书桌：登录页 ================================================= */
+  :root{--paper:#f6f1e7;--surface:#fffcf5;--ink:#20242c;--muted:#7b7f88;--line:#e6dfd1;--primary:#3157e8;--highlighter:#ffe27a;}
+  body{background:radial-gradient(900px 500px at 8% -10%,rgba(255,226,122,.22),transparent 62%),radial-gradient(760px 500px at 100% 0%,rgba(49,87,232,.06),transparent 58%),var(--paper);
+       color:var(--ink);font-family:"HarmonyOS Sans SC","PingFang SC","MiSans","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif}
+  .shell{background:transparent}
+  .intro{background:radial-gradient(420px 300px at 78% 20%,rgba(255,226,122,.20),transparent 70%),radial-gradient(500px 380px at 10% 100%,rgba(49,87,232,.18),transparent 72%),linear-gradient(135deg,#20242c 0%,#282e38 58%,#1c2027 100%);
+         color:#fff8ea}
+  .intro::before{background:radial-gradient(circle,rgba(255,226,122,.22),transparent 68%)}
+  .intro::after{background:radial-gradient(circle,rgba(49,87,232,.20),transparent 70%)}
+  .brand{font-family:"Noto Serif SC","Songti SC","STSong",serif;letter-spacing:.04em;color:#fff8ea}
+  .brand .mark{background:#fff8e8;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+  .intro h2{font-family:"Noto Serif SC","Songti SC","STSong",serif;letter-spacing:.04em;color:#fff8ea}
+  .intro .lead{color:rgba(255,248,234,.72)}
+  .feats .ic{background:rgba(255,226,122,.15);color:#ffe27a}
+  .feats b{color:#fff8ea}.feats span{color:rgba(255,248,234,.62)}
+  .steps div{background:rgba(255,248,234,.07);border-color:rgba(255,248,234,.12)}
+  .steps b{color:#fff8ea}.steps span{color:rgba(255,248,234,.55)}
+  .login-lamp{position:absolute;right:8%;top:13%;width:150px;height:150px;opacity:.9;pointer-events:none;filter:drop-shadow(0 18px 36px rgba(255,226,122,.12))}
+  .login-lamp::after{content:"";position:absolute;inset:18%;border-radius:50%;background:rgba(255,226,122,.25);filter:blur(22px);z-index:-1}
+  .login-lamp svg{width:100%;height:100%;display:block}
+  .panel{background:var(--paper)}
+  .card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:22px;
+        padding:30px 30px 26px;box-shadow:0 18px 45px rgba(68,57,37,.10)}
+  .card::before{content:"";position:absolute;left:30px;top:-9px;width:86px;height:11px;background:var(--highlighter);
+                border:1px solid #f0cf58;border-radius:4px 4px 0 0;transform:rotate(-2deg);opacity:.95}
+  h1{font-family:"Noto Serif SC","Songti SC","STSong",serif;font-size:30px;letter-spacing:.03em;color:var(--ink)}
+  p.sub{color:var(--muted);font-size:12.5px}
+  label{color:#4b4f58}
+  input{background:#fbf7ee;border-color:var(--line);border-radius:12px;color:var(--ink)}
+  input:focus{border-color:var(--primary);background:#fffdf7;box-shadow:0 0 0 3px rgba(49,87,232,.11)}
+  .hint{color:#9b9487}
+  .pw-toggle{color:#7b7f88}.pw-toggle:hover{background:#f3eee3;color:var(--ink)}
+  #forgot{color:var(--primary)}
+  button{background:var(--primary);border-radius:12px;box-shadow:0 6px 16px rgba(49,87,232,.16)}
+  button:hover{background:#2445c7}
+  .tabs{background:#f0e9db;border-radius:12px}
+  .tabs button{color:#8b867b}.tabs button.on{background:var(--surface);color:var(--primary);box-shadow:0 2px 8px rgba(68,57,37,.08)}
+  .tip{color:#9b9487}
+  .promo{background:linear-gradient(135deg,#fffdf7,#f8f0df);border-color:var(--line);
+         box-shadow:0 10px 30px rgba(68,57,37,.08)}
+  .promo::before{background:linear-gradient(90deg,var(--highlighter),#f26b5e)}
+  .promo-badge{background:#fff3bd;color:#7b5e12}
+  .promo h3{color:var(--ink);font-family:"Noto Serif SC","Songti SC","STSong",serif}
+  .promo p{color:#7b7f88}
+  .promo-cta{color:var(--primary)}
+  .promo-dot.on{background:var(--primary)}
+  .err{background:#fdecea;color:#a93b36}
+  @media (max-width:1100px){ .login-lamp{width:110px;height:110px;opacity:.7} }
+  @media (max-width:880px){
+    body{background:radial-gradient(500px 300px at 100% 0%,rgba(49,87,232,.07),transparent 65%),var(--paper)}
+    .intro{background:transparent;padding-top:30px}
+    .intro::before,.intro::after{display:none}
+    .brand{color:var(--ink);justify-content:center}
+    .brand .mark{box-shadow:0 8px 22px rgba(68,57,37,.12)}
+    .login-lamp{display:none}
+    .panel{background:transparent}
+    .card{max-width:420px;margin:0 auto;padding:26px 22px;border-radius:20px;box-shadow:0 18px 45px rgba(68,57,37,.12)}
+    .promo{box-shadow:0 10px 30px rgba(68,57,37,.10)}
+  }
 </style></head><body>
 <div class="shell">
   <aside class="intro">
@@ -3311,7 +3371,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
       <span class="mark"><!-- 与 favicon / 顶栏 #i-book 同一枚图标 -->
         <svg viewBox="0 0 32 32" aria-hidden="true">
           <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#7c3aed"/>
+            <stop offset="0" stop-color="#20242c"/><stop offset="1" stop-color="#3157e8"/>
           </linearGradient></defs>
           <rect width="32" height="32" rx="7.2" fill="url(#lg)"/>
           <g fill="none" stroke="#ffffff" stroke-width="1.95"
@@ -3323,6 +3383,18 @@ LOGIN_PAGE = """<!DOCTYPE html>
         </svg>
       </span>
       我的AI学习助手
+    </div>
+
+    <div class="login-lamp" aria-hidden="true">
+      <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="105" cy="72" rx="44" ry="44" fill="#FFE27A" opacity=".16"/>
+        <path d="M30 132h57" stroke="#FFF8EA" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+        <path d="M50 130V87l40-29" stroke="#FFF8EA" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+        <path d="M89 30 122 46 97 82 74 69z" fill="#FFE27A" stroke="#FFF8EA" stroke-width="4" stroke-linejoin="round"/>
+        <path d="m90.5 66-17 31" stroke="#FFF8EA" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="72" cy="102" r="7" fill="#FFF3B0" stroke="#FFF8EA" stroke-width="3.5"/>
+        <path d="M37 45h22M28 32h16M119 105h21M126 121h18" stroke="#FFE27A" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+      </svg>
     </div>
 
     <h2>错题要弄懂，<br>好题要留住。</h2>
