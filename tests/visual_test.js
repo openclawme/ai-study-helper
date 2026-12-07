@@ -90,29 +90,29 @@ async function clickText(p, sel, text) {
   check('desktop title math rendered', desktop.mathRendered, desktop);
   check('no check-answer chat chip', await d.p.evaluate(() => !document.body.innerText.includes('检查答案')), null);
 
-  // theme picker: 10 themes, live switch, dark contrast, persistence
+  // theme picker: 13 themes, live switch, dark contrast, persistence
   await d.p.click('button[aria-label="切换主题"]');
   await sleep(300);
-  check('theme picker has 10 themes', await d.p.evaluate(() => document.querySelectorAll('.theme-card').length === 10), null);
-  await clickText(d.p, 'button.theme-card', '熔金');
+  check('theme picker has 13 themes', await d.p.evaluate(() => document.querySelectorAll('.theme-card').length === 13), null);
+  await clickText(d.p, 'button.theme-card', '墨夜');
   await sleep(300);
   const darkTheme = await d.p.evaluate(() => ({
     theme: document.documentElement.getAttribute('data-theme'),
-    bg: getComputedStyle(document.body).backgroundColor,
+    bg: getComputedStyle(document.documentElement).backgroundColor,
     card: getComputedStyle(document.querySelector('.shell-card')).backgroundColor,
     text: getComputedStyle(document.querySelector('.q-title')).color
   }));
-  check('dark theme applies', darkTheme.theme === 'ember' && darkTheme.bg === 'rgb(16, 18, 22)' && darkTheme.text !== 'rgb(32, 36, 44)', darkTheme);
+  check('dark theme applies', darkTheme.theme === 'moye' && darkTheme.bg === 'rgb(21, 19, 16)' && darkTheme.text !== 'rgb(32, 36, 44)', darkTheme);
   await d.p.reload({ waitUntil: 'networkidle2' });
   await sleep(300);
-  check('theme persists', await d.p.evaluate(() => document.documentElement.getAttribute('data-theme') === 'ember'), null);
+  check('theme persists', await d.p.evaluate(() => document.documentElement.getAttribute('data-theme') === 'moye'), null);
   await d.p.click('button[aria-label="切换主题"]');
   await sleep(250);
-  await clickText(d.p, 'button.theme-card', '雾蓝');
+  await clickText(d.p, 'button.theme-card', '雾白');
   await sleep(200);
   await clickText(d.p, 'button', '完成');
   await sleep(200);
-  check('theme restores', await d.p.evaluate(() => document.documentElement.getAttribute('data-theme') === 'mist'), null);
+  check('theme restores', await d.p.evaluate(() => document.documentElement.getAttribute('data-theme') === 'fog'), null);
 
   await d.p.click('button[aria-label="账号菜单"]');
   await sleep(250);

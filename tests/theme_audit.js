@@ -8,7 +8,7 @@ const TEST_USER = process.env.GCL_TEST_USER || 'uitest';
 const TEST_PASS = process.env.GCL_TEST_PASS || 'TestPass123!';
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const themes = ['mist','moon','jade','sakura','dusk','glacier','ember','night','violet','morning'];
+const themes = ['fog','xuan','celadon','sun','moon','ink','violet','sand','dai','jiang','moye','yetao','obsidian'];
 
 (async () => {
   const r = await fetch(BASE + '/api/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:TEST_USER,password:TEST_PASS}) });

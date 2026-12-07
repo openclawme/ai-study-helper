@@ -8,18 +8,18 @@
 <script>
   /* 主题要在首屏绘制前落到 <html> 上，避免先闪一下默认色再变色。 */
   (function () {
-    var valid = ['mist','moon','jade','sakura','dusk','glacier','ember','night','violet','morning'];
+    var valid = ['fog','xuan','celadon','sun','moon','ink','violet','sand','dai','jiang','moye','yetao','obsidian'];
     var t = '';
     try {
       var q = new URLSearchParams(location.search).get('theme');
       var c = (document.cookie.match(/(?:^|; )gcl_theme=([^;]*)/) || [])[1];
       t = q || localStorage.getItem('gcl_theme') || (c ? decodeURIComponent(c) : '');
     } catch (e) {}
-    if (valid.indexOf(t) < 0) t = 'mist';
+    if (valid.indexOf(t) < 0) t = 'fog';
     document.documentElement.setAttribute('data-theme', t);
-    document.documentElement.style.colorScheme = (t === 'ember' || t === 'night') ? 'dark' : 'light';
+    document.documentElement.style.colorScheme = (['dai','jiang','moye','yetao','obsidian'].indexOf(t) >= 0) ? 'dark' : 'light';
     var meta = document.querySelector('meta[name="theme-color"]');
-    var m = {mist:'#eef2f7',moon:'#f2f2ef',jade:'#e9f3f0',sakura:'#f8eef2',dusk:'#eef1e9',glacier:'#ecf4fb',ember:'#101216',night:'#0b1220',violet:'#f1eef8',morning:'#f5f1e8'};
+    var m = {fog:'#eff4f8',xuan:'#f1ecdf',celadon:'#e9f4f2',sun:'#f7eee0',moon:'#f2f3f5',ink:'#f3f3f0',violet:'#f5eff7',sand:'#f7eee6',dai:'#111a24',jiang:'#1a1214',moye:'#151310',yetao:'#171412',obsidian:'#0c1320'};
     if (meta) meta.setAttribute('content', m[t] || '#eef2f7');
   })();
 </script>
@@ -154,166 +154,200 @@
      暖纸、墨色、索引贴、荧光笔、红笔批注，和一盏陪你学习的小灯。
      ===================================================================== -->
 <style>
-  /* 10 套主题：默认「雾蓝」是冷静的蓝灰，不再默认偏黄。
+  /* 13 套主题：雾白为默认，其他主题按“宣纸/青瓷/暖阳…”的东方色谱延展。
      每套都定义完整语义色，文字、卡片、图标、图表会一起切换。 */
-  :root, html[data-theme="mist"] {
-    --bg: #eef2f7; --glow-1: rgba(159,211,255,.28); --glow-2: rgba(47,111,237,.07);
-    --surface: #fbfdff; --surface-2: #f3f7fb; --surface-3: #e9f0f7;
-    --ink: #16212b; --ink-soft: #465464; --muted: #7b8794;
-    --line: #dbe4ee; --line-strong: #c8d5e2;
-    --primary: #2f6fed; --primary-deep: #1f57c9; --primary-soft: #e4edff; --on-primary: #ffffff;
-    --accent: #9fd3ff; --accent-soft: #e3f3ff; --accent-ink: #165b8a; --on-accent: #15202a;
+  :root, html[data-theme="fog"] {
+    --bg: #eff4f8; --surface: #fcfdff; --surface-2: #f4f8fb; --surface-3: #e8eff5;
+    --ink: #14212b; --ink-soft: #43525f; --muted: #768593;
+    --line: #dbe5ee; --line-strong: #c7d5e2;
+    --primary: #2f6fed; --primary-deep: #1f57c9; --primary-soft: #e6efff; --on-primary: #ffffff;
+    --accent: #9fd3ff; --accent-soft: #e4f4ff; --accent-ink: #135a87; --on-accent: #15202a;
     --danger: #b73440; --danger-soft: #fdebed; --success: #0f7b65; --success-soft: #e4f7f1;
-    --warning: #8a5f0f; --warning-soft: #fff4d8; --info: #2e86c8; --info-soft: #e8f4fe;
-    --highlighter: #a9d8ff; --coral: #d64f5a; --mint: #1d9b80; --lilac: #8b7cf6;
-    --shadow-paper: 0 14px 36px rgba(25,45,70,.08); --shadow-card: 0 4px 14px rgba(25,45,70,.06);
-    --header-bg: rgba(238,242,247,.90); --nav-bg: rgba(251,253,255,.94);
-    --texture: .16; --on-ink: #f7fbff; --lamp: #b9ddff; --lamp-soft: rgba(159,211,255,.35);
+    --warning: #8a5f0f; --warning-soft: #fff4d8; --info: #2e6f9e; --info-soft: #e8f4fe;
+    --highlighter: #a9d8ff; --coral: #b73440; --mint: #0f7b65; --lilac: #8b7cf6;
+    --shadow-paper: 0 14px 36px rgba(25,45,70,.16); --shadow-card: 0 4px 14px rgba(25,45,70,.10);
+    --header-bg: rgba(238,244,248,.88); --nav-bg: rgba(252,253,255,.92);
+    --texture: .15; --on-ink: #f7fbff; --lamp: #b9ddff; --lamp-soft: rgba(159,211,255,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
-    --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-    --sans: "HarmonyOS Sans SC", "PingFang SC", "MiSans", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  html[data-theme="xuan"] {
+    --bg: #f1ecdf; --surface: #fffaf0; --surface-2: #f7f1e4; --surface-3: #ece4d5;
+    --ink: #26312d; --ink-soft: #4c5b54; --muted: #7f887d;
+    --line: #e3dac8; --line-strong: #d2c5b0;
+    --primary: #2f5d50; --primary-deep: #244a3f; --primary-soft: #e2eee8; --on-primary: #ffffff;
+    --accent: #d8c39a; --accent-soft: #f7eed8; --accent-ink: #665327; --on-accent: #2a2417;
+    --danger: #a83b3a; --danger-soft: #fbe9e6; --success: #2d755a; --success-soft: #e5f4ec;
+    --warning: #886111; --warning-soft: #fff3d8; --info: #486c75; --info-soft: #edf4f4;
+    --highlighter: #e0cfa5; --coral: #a83b3a; --mint: #2d755a; --lilac: #8b7c9b;
+    --shadow-paper: 0 14px 36px rgba(55,45,30,.16); --shadow-card: 0 4px 14px rgba(55,45,30,.10);
+    --header-bg: rgba(241,236,223,.88); --nav-bg: rgba(255,250,240,.92);
+    --texture: .18; --on-ink: #fdf7e9; --lamp: #e0cfa5; --lamp-soft: rgba(216,195,154,.32);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="celadon"] {
+    --bg: #e9f4f2; --surface: #fbfffd; --surface-2: #eff8f5; --surface-3: #e1efeb;
+    --ink: #12312d; --ink-soft: #3d5852; --muted: #748a83;
+    --line: #d7e8e2; --line-strong: #c2d9d1;
+    --primary: #2e7f75; --primary-deep: #22665d; --primary-soft: #dff2ee; --on-primary: #ffffff;
+    --accent: #a8ddd3; --accent-soft: #e7f8f3; --accent-ink: #145d53; --on-accent: #15332e;
+    --danger: #b34248; --danger-soft: #fbe9ea; --success: #23745f; --success-soft: #e2f4ed;
+    --warning: #866015; --warning-soft: #fff3d9; --info: #3b7481; --info-soft: #eaf4f6;
+    --highlighter: #a8ddd3; --coral: #b34248; --mint: #23745f; --lilac: #7b9b91;
+    --shadow-paper: 0 14px 36px rgba(20,60,55,.16); --shadow-card: 0 4px 14px rgba(20,60,55,.10);
+    --header-bg: rgba(233,244,242,.88); --nav-bg: rgba(251,255,253,.92);
+    --texture: .14; --on-ink: #f4fffb; --lamp: #a8ddd3; --lamp-soft: rgba(168,221,211,.32);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="sun"] {
+    --bg: #f7eee0; --surface: #fffaf1; --surface-2: #fbf2e4; --surface-3: #f2e4d2;
+    --ink: #3a2a1f; --ink-soft: #604b3c; --muted: #907b68;
+    --line: #eadbc7; --line-strong: #d9c4aa;
+    --primary: #b26a2e; --primary-deep: #945423; --primary-soft: #f9e8d7; --on-primary: #ffffff;
+    --accent: #f1c778; --accent-soft: #fdf2da; --accent-ink: #72521b; --on-accent: #35240e;
+    --danger: #a8463f; --danger-soft: #fbe9e5; --success: #667a3f; --success-soft: #eef3e2;
+    --warning: #8a5f16; --warning-soft: #fff3d8; --info: #8a6a45; --info-soft: #f5efe7;
+    --highlighter: #f1c778; --coral: #a8463f; --mint: #667a3f; --lilac: #a68395;
+    --shadow-paper: 0 14px 36px rgba(70,50,30,.16); --shadow-card: 0 4px 14px rgba(70,50,30,.10);
+    --header-bg: rgba(247,238,224,.88); --nav-bg: rgba(255,250,241,.92);
+    --texture: .17; --on-ink: #fff8ea; --lamp: #f1c778; --lamp-soft: rgba(241,199,120,.32);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
   }
   html[data-theme="moon"] {
-    --bg: #f2f2ef; --glow-1: rgba(203,183,122,.20); --glow-2: rgba(63,91,208,.05);
-    --surface: #fffefa; --surface-2: #f7f6f1; --surface-3: #eeede6;
-    --ink: #1b2229; --ink-soft: #4b5560; --muted: #858c93;
-    --line: #e2e1da; --line-strong: #cfcec5;
-    --primary: #3f5bd0; --primary-deep: #2d46b5; --primary-soft: #e8ecff; --on-primary: #fff;
-    --accent: #cbb77a; --accent-soft: #f7f0dc; --accent-ink: #6b5a25;
-    --danger: #b53c43; --danger-soft: #fcecee; --success: #177a62; --success-soft: #e6f6f0;
-    --warning: #8a6114; --warning-soft: #fff4dd; --info: #3d7fb5; --info-soft: #eaf3fb;
-    --highlighter: #d9c58a; --coral: #cf5257; --mint: #2b9a7d; --lilac: #8b7cf6;
-    --shadow-paper: 0 14px 36px rgba(40,45,50,.07); --shadow-card: 0 4px 14px rgba(40,45,50,.05);
-    --header-bg: rgba(242,242,239,.92); --nav-bg: rgba(255,254,250,.95);
-    --texture: .14; --on-ink: #fffefa; --lamp: #f0dfae; --lamp-soft: rgba(203,183,122,.28);
+    --bg: #f2f3f5; --surface: #ffffff; --surface-2: #f7f8fa; --surface-3: #ebedf1;
+    --ink: #202833; --ink-soft: #4b5664; --muted: #818b97;
+    --line: #e1e5ea; --line-strong: #ccd3dc;
+    --primary: #4c6fa8; --primary-deep: #3c5b8e; --primary-soft: #e8eef7; --on-primary: #ffffff;
+    --accent: #c9d7e8; --accent-soft: #f0f5fa; --accent-ink: #496178; --on-accent: #252b33;
+    --danger: #af3f47; --danger-soft: #fbeaec; --success: #2d7563; --success-soft: #e6f4ef;
+    --warning: #826014; --warning-soft: #fff3d9; --info: #3f6f91; --info-soft: #eaf3f8;
+    --highlighter: #c9d7e8; --coral: #af3f47; --mint: #2d7563; --lilac: #8b7cf6;
+    --shadow-paper: 0 14px 36px rgba(35,45,60,.16); --shadow-card: 0 4px 14px rgba(35,45,60,.10);
+    --header-bg: rgba(242,243,245,.88); --nav-bg: rgba(255,255,255,.92);
+    --texture: .11; --on-ink: #ffffff; --lamp: #c9d7e8; --lamp-soft: rgba(201,215,232,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
   }
-  html[data-theme="jade"] {
-    --bg: #e9f3f0; --glow-1: rgba(159,224,208,.32); --glow-2: rgba(13,139,117,.06);
-    --surface: #f8fffc; --surface-2: #eef8f5; --surface-3: #e1f0eb;
-    --ink: #12322c; --ink-soft: #3d5a53; --muted: #738982;
-    --line: #d8e9e3; --line-strong: #c2d9d1;
-    --primary: #0a7a67; --primary-deep: #065f51; --primary-soft: #dcf3ed; --on-primary: #fff;
-    --accent: #9fe0d0; --accent-soft: #e2f8f2; --accent-ink: #0b6655;
-    --danger: #b84543; --danger-soft: #fcecea; --success: #0b7660; --success-soft: #dff6ee;
-    --warning: #8f6413; --warning-soft: #fff4da; --info: #2e8a9a; --info-soft: #e5f5f8;
-    --highlighter: #a8e3d3; --coral: #cc5a56; --mint: #128a6e; --lilac: #7c9c8b;
-    --shadow-paper: 0 14px 36px rgba(20,60,50,.08); --shadow-card: 0 4px 14px rgba(20,60,50,.05);
-    --header-bg: rgba(233,243,240,.90); --nav-bg: rgba(248,255,252,.95);
-    --texture: .14; --on-ink: #f4fffb; --lamp: #9fe0d0; --lamp-soft: rgba(159,224,208,.32);
-    --paper: var(--bg); --paper-deep: var(--surface-2);
-  }
-  html[data-theme="sakura"] {
-    --bg: #f8eef2; --glow-1: rgba(255,199,218,.35); --glow-2: rgba(189,74,118,.05);
-    --surface: #fff9fb; --surface-2: #fbf0f4; --surface-3: #f4e3ea;
-    --ink: #33212a; --ink-soft: #604650; --muted: #967b85;
-    --line: #eedde4; --line-strong: #dfc9d3;
-    --primary: #bd4a76; --primary-deep: #a23962; --primary-soft: #f9e1eb; --on-primary: #fff;
-    --accent: #ffc7da; --accent-soft: #ffedf4; --accent-ink: #8d355a;
-    --danger: #ad344b; --danger-soft: #fde8eb; --success: #1e7e66; --success-soft: #e4f7f0;
-    --warning: #8f5a13; --warning-soft: #fff2dc; --info: #8b6bb5; --info-soft: #f1ebfb;
-    --highlighter: #ffd0dd; --coral: #c8495b; --mint: #2f9b7f; --lilac: #9d76c9;
-    --shadow-paper: 0 14px 36px rgba(90,35,55,.08); --shadow-card: 0 4px 14px rgba(90,35,55,.05);
-    --header-bg: rgba(248,238,242,.92); --nav-bg: rgba(255,249,251,.95);
-    --texture: .14; --on-ink: #fff9fb; --lamp: #ffc7da; --lamp-soft: rgba(255,199,218,.38);
-    --paper: var(--bg); --paper-deep: var(--surface-2);
-  }
-  html[data-theme="dusk"] {
-    --bg: #eef1e9; --glow-1: rgba(220,197,126,.26); --glow-2: rgba(85,119,72,.06);
-    --surface: #fbfcf6; --surface-2: #f4f6ec; --surface-3: #e8ecdd;
-    --ink: #232b22; --ink-soft: #4e5a48; --muted: #7d8876;
-    --line: #e0e5d7; --line-strong: #cdd5c1;
-    --primary: #557748; --primary-deep: #435f39; --primary-soft: #e4eddf; --on-primary: #fff;
-    --accent: #dcc57e; --accent-soft: #f6efd9; --accent-ink: #6a5a27;
-    --danger: #ad4038; --danger-soft: #fcebe7; --success: #376f4e; --success-soft: #e8f5ec;
-    --warning: #7d5a15; --warning-soft: #fff3d9; --info: #557d8a; --info-soft: #ebf4f6;
-    --highlighter: #e3d18f; --coral: #c4584e; --mint: #4e8d67; --lilac: #8b7cf6;
-    --shadow-paper: 0 14px 36px rgba(45,60,35,.08); --shadow-card: 0 4px 14px rgba(45,60,35,.05);
-    --header-bg: rgba(238,241,233,.92); --nav-bg: rgba(251,252,246,.95);
-    --texture: .15; --on-ink: #fbfcf6; --lamp: #dcc57e; --lamp-soft: rgba(220,197,126,.30);
-    --paper: var(--bg); --paper-deep: var(--surface-2);
-  }
-  html[data-theme="glacier"] {
-    --bg: #ecf4fb; --glow-1: rgba(159,224,250,.32); --glow-2: rgba(8,125,168,.06);
-    --surface: #f9fdff; --surface-2: #f0f8fd; --surface-3: #e2eff7;
-    --ink: #102838; --ink-soft: #3d5566; --muted: #728995;
-    --line: #d7e8f2; --line-strong: #c1dae8;
-    --primary: #087da8; --primary-deep: #066689; --primary-soft: #e0f2fb; --on-primary: #fff;
-    --accent: #9fe0fa; --accent-soft: #e7f8ff; --accent-ink: #0b6285;
-    --danger: #b23f49; --danger-soft: #fdebed; --success: #0c7e73; --success-soft: #e2f7f4;
-    --warning: #8a6110; --warning-soft: #fff4da; --info: #287fa8; --info-soft: #e8f5fb;
-    --highlighter: #a9e5fb; --coral: #cf5c63; --mint: #189a8e; --lilac: #7c9fd1;
-    --shadow-paper: 0 14px 36px rgba(20,60,80,.08); --shadow-card: 0 4px 14px rgba(20,60,80,.05);
-    --header-bg: rgba(236,244,251,.92); --nav-bg: rgba(249,253,255,.95);
-    --texture: .13; --on-ink: #f9fdff; --lamp: #9fe0fa; --lamp-soft: rgba(159,224,250,.35);
-    --paper: var(--bg); --paper-deep: var(--surface-2);
-  }
-  html[data-theme="ember"] {
-    --bg: #101216; --glow-1: rgba(224,174,85,.16); --glow-2: rgba(255,207,120,.04);
-    --surface: #1a1d23; --surface-2: #23272e; --surface-3: #2b3038;
-    --ink: #f4eee2; --ink-soft: #cfc6b6; --muted: #958c7c;
-    --line: #333840; --line-strong: #474d57;
-    --primary: #e0ae55; --primary-deep: #f0c06a; --primary-soft: #362b18; --on-primary: #1b1408;
-    --accent: #ffcf78; --accent-soft: #3b2d18; --accent-ink: #ffdb96;
-    --danger: #ff8a7e; --danger-soft: #3b2020; --success: #66c9a6; --success-soft: #17332a;
-    --warning: #e0ae55; --warning-soft: #362b18; --info: #7fc7ff; --info-soft: #1a2b3a;
-    --highlighter: #e0ae55; --coral: #ff8a7e; --mint: #66c9a6; --lilac: #b7a2e8;
-    --shadow-paper: 0 16px 40px rgba(0,0,0,.38); --shadow-card: 0 5px 18px rgba(0,0,0,.22);
-    --header-bg: rgba(16,18,22,.92); --nav-bg: rgba(26,29,35,.95);
-    --texture: .10; --on-ink: #101216; --lamp: #ffcf78; --lamp-soft: rgba(255,207,120,.30);
-    --paper: var(--bg); --paper-deep: var(--surface-2);
-  }
-  html[data-theme="night"] {
-    --bg: #0b1220; --glow-1: rgba(110,168,255,.16); --glow-2: rgba(142,231,255,.05);
-    --surface: #131d2e; --surface-2: #1a2740; --surface-3: #21314c;
-    --ink: #edf5ff; --ink-soft: #c5d4e8; --muted: #8494aa;
-    --line: #283850; --line-strong: #3b4f6b;
-    --primary: #6aa8ff; --primary-deep: #8bbcff; --primary-soft: #1b2d4a; --on-primary: #071426;
-    --accent: #8ee7ff; --accent-soft: #173242; --accent-ink: #a5efff;
-    --danger: #ff7a8a; --danger-soft: #3a1e28; --success: #5fd0ad; --success-soft: #17332c;
-    --warning: #e8bb63; --warning-soft: #362d19; --info: #8ed4ff; --info-soft: #1a2b3a;
-    --highlighter: #8ee7ff; --coral: #ff7a8a; --mint: #5fd0ad; --lilac: #b7a2e8;
-    --shadow-paper: 0 16px 40px rgba(0,0,0,.42); --shadow-card: 0 5px 18px rgba(0,0,0,.24);
-    --header-bg: rgba(11,18,32,.92); --nav-bg: rgba(19,29,46,.95);
-    --texture: .09; --on-ink: #071426; --lamp: #8ee7ff; --lamp-soft: rgba(142,231,255,.28);
+  html[data-theme="ink"] {
+    --bg: #f3f3f0; --surface: #fffefa; --surface-2: #f8f8f4; --surface-3: #ecece7;
+    --ink: #1b1e21; --ink-soft: #4a4e53; --muted: #7d8185;
+    --line: #e0e0da; --line-strong: #cbcbc4;
+    --primary: #33383d; --primary-deep: #202428; --primary-soft: #e9e9e6; --on-primary: #ffffff;
+    --accent: #c8c3b8; --accent-soft: #f3f1eb; --accent-ink: #4d4a43; --on-accent: #25231f;
+    --danger: #a53f44; --danger-soft: #fbe9ea; --success: #3f6d5c; --success-soft: #e8f2ed;
+    --warning: #806119; --warning-soft: #fff3dc; --info: #52636b; --info-soft: #edf1f2;
+    --highlighter: #d8d3c8; --coral: #a53f44; --mint: #3f6d5c; --lilac: #8b8680;
+    --shadow-paper: 0 14px 36px rgba(30,30,25,.16); --shadow-card: 0 4px 14px rgba(30,30,25,.10);
+    --header-bg: rgba(243,243,240,.88); --nav-bg: rgba(255,254,250,.92);
+    --texture: .12; --on-ink: #fffefa; --lamp: #d8d3c8; --lamp-soft: rgba(200,195,184,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
   }
   html[data-theme="violet"] {
-    --bg: #f1eef8; --glow-1: rgba(216,200,255,.35); --glow-2: rgba(108,75,212,.06);
-    --surface: #fbf9ff; --surface-2: #f4f0fd; --surface-3: #eae2f8;
-    --ink: #251f35; --ink-soft: #514663; --muted: #84788f;
-    --line: #e4dcf0; --line-strong: #d0c4e2;
-    --primary: #6c4bd4; --primary-deep: #5638bd; --primary-soft: #ebe4ff; --on-primary: #fff;
-    --accent: #d8c8ff; --accent-soft: #f3edff; --accent-ink: #553a9f;
-    --danger: #b13c50; --danger-soft: #fcebef; --success: #1d7d69; --success-soft: #e5f7f1;
-    --warning: #856015; --warning-soft: #fff3db; --info: #647fc9; --info-soft: #edf1ff;
-    --highlighter: #d8c8ff; --coral: #c7586b; --mint: #2b9a83; --lilac: #8b7cf6;
-    --shadow-paper: 0 14px 36px rgba(55,35,90,.08); --shadow-card: 0 4px 14px rgba(55,35,90,.05);
-    --header-bg: rgba(241,238,248,.92); --nav-bg: rgba(251,249,255,.95);
-    --texture: .14; --on-ink: #fbf9ff; --lamp: #d8c8ff; --lamp-soft: rgba(216,200,255,.35);
+    --bg: #f5eff7; --surface: #fffaff; --surface-2: #fbf4fd; --surface-3: #f1e6f5;
+    --ink: #32253b; --ink-soft: #594764; --muted: #8c7b95;
+    --line: #e9ddec; --line-strong: #d8c6dd;
+    --primary: #87519e; --primary-deep: #704086; --primary-soft: #f1e3f6; --on-primary: #ffffff;
+    --accent: #dcc3e6; --accent-soft: #f7edfa; --accent-ink: #67477a; --on-accent: #33253b;
+    --danger: #a94a5a; --danger-soft: #fbe9ed; --success: #4e7b6c; --success-soft: #e9f3ee;
+    --warning: #806018; --warning-soft: #fff3d9; --info: #6f709a; --info-soft: #f0eff8;
+    --highlighter: #dcc3e6; --coral: #a94a5a; --mint: #4e7b6c; --lilac: #9b78b0;
+    --shadow-paper: 0 14px 36px rgba(60,35,70,.16); --shadow-card: 0 4px 14px rgba(60,35,70,.10);
+    --header-bg: rgba(245,239,247,.88); --nav-bg: rgba(255,250,255,.92);
+    --texture: .14; --on-ink: #fffaff; --lamp: #dcc3e6; --lamp-soft: rgba(220,195,230,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
   }
-  html[data-theme="morning"] {
-    --bg: #f5f1e8; --glow-1: rgba(255,226,122,.20); --glow-2: rgba(49,87,232,.05);
-    --surface: #fffdf8; --surface-2: #f8f3e9; --surface-3: #efe7d8;
-    --ink: #20242c; --ink-soft: #3d434e; --muted: #7b7f88;
-    --line: #e6dfd1; --line-strong: #d8cfbd;
-    --primary: #3157e8; --primary-deep: #2445c7; --primary-soft: #e9edff; --on-primary: #fff;
-    --accent: #ffe27a; --accent-soft: #fff4c8; --accent-ink: #7a5e12;
-    --danger: #b83a43; --danger-soft: #fdecee; --success: #167a60; --success-soft: #e4f7f1;
-    --warning: #8a5f0f; --warning-soft: #fff4d8; --info: #2e86c8; --info-soft: #e8f4fe;
-    --highlighter: #ffe27a; --coral: #f26b5e; --mint: #2fae8a; --lilac: #8b7cf6;
-    --shadow-paper: 0 10px 30px rgba(68,57,37,.07); --shadow-card: 0 4px 14px rgba(68,57,37,.06);
-    --header-bg: rgba(245,241,232,.92); --nav-bg: rgba(255,253,248,.95);
-    --texture: .18; --on-ink: #fff8e8; --lamp: #ffe27a; --lamp-soft: rgba(255,226,122,.35);
+  html[data-theme="sand"] {
+    --bg: #f7eee6; --surface: #fffaf4; --surface-2: #fbf1e8; --surface-3: #f3e4d7;
+    --ink: #38261f; --ink-soft: #634c40; --muted: #957d6e;
+    --line: #ead9cb; --line-strong: #d9c2ae;
+    --primary: #b65f3c; --primary-deep: #9b4c2e; --primary-soft: #f8e6dc; --on-primary: #ffffff;
+    --accent: #efc4a6; --accent-soft: #fcf0e6; --accent-ink: #75432d; --on-accent: #352017;
+    --danger: #a73f3a; --danger-soft: #fbe9e5; --success: #5f7a52; --success-soft: #edf3e7;
+    --warning: #866013; --warning-soft: #fff3d8; --info: #8a674e; --info-soft: #f5eee7;
+    --highlighter: #efc4a6; --coral: #a73f3a; --mint: #5f7a52; --lilac: #a27d8e;
+    --shadow-paper: 0 14px 36px rgba(70,45,30,.16); --shadow-card: 0 4px 14px rgba(70,45,30,.10);
+    --header-bg: rgba(247,238,230,.88); --nav-bg: rgba(255,250,244,.92);
+    --texture: .17; --on-ink: #fffaf4; --lamp: #efc4a6; --lamp-soft: rgba(239,196,166,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="dai"] {
+    --bg: #111a24; --surface: #192532; --surface-2: #202d3c; --surface-3: #283748;
+    --ink: #e9f1f6; --ink-soft: #c3d0da; --muted: #8493a1;
+    --line: #2d3d4e; --line-strong: #405367;
+    --primary: #76a9d8; --primary-deep: #96c0e6; --primary-soft: #1d3042; --on-primary: #0b1722;
+    --accent: #a7cbe6; --accent-soft: #1e3343; --accent-ink: #cbe8ff; --on-accent: #102534;
+    --danger: #ff8a91; --danger-soft: #3b2028; --success: #6fd3b1; --success-soft: #18332d;
+    --warning: #e6bd69; --warning-soft: #382e1c; --info: #86c9ff; --info-soft: #1b2d3f;
+    --highlighter: #76a9d8; --coral: #ff8a91; --mint: #6fd3b1; --lilac: #b7a2e8;
+    --shadow-paper: 0 14px 36px rgba(0,0,0,.16); --shadow-card: 0 4px 14px rgba(0,0,0,.10);
+    --header-bg: rgba(17,26,36,.88); --nav-bg: rgba(25,37,50,.92);
+    --texture: .09; --on-ink: #0b1722; --lamp: #a7cbe6; --lamp-soft: rgba(167,203,230,.32);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="jiang"] {
+    --bg: #1a1214; --surface: #24181d; --surface-2: #2d1e24; --surface-3: #38252d;
+    --ink: #f3e8e3; --ink-soft: #d4beb8; --muted: #9b8480;
+    --line: #3d2a31; --line-strong: #533b44;
+    --primary: #c97a6e; --primary-deep: #dd9386; --primary-soft: #3b2528; --on-primary: #1b0e0d;
+    --accent: #e6a08c; --accent-soft: #3d2727; --accent-ink: #f0b8a6; --on-accent: #241114;
+    --danger: #ff7d7a; --danger-soft: #3d2021; --success: #74c9a6; --success-soft: #1d332b;
+    --warning: #e3b56d; --warning-soft: #392b1c; --info: #9ac8e8; --info-soft: #21303a;
+    --highlighter: #c97a6e; --coral: #ff7d7a; --mint: #74c9a6; --lilac: #b7a2e8;
+    --shadow-paper: 0 14px 36px rgba(0,0,0,.16); --shadow-card: 0 4px 14px rgba(0,0,0,.10);
+    --header-bg: rgba(26,18,20,.88); --nav-bg: rgba(36,24,29,.92);
+    --texture: .08; --on-ink: #1b0e0d; --lamp: #e6a08c; --lamp-soft: rgba(230,160,140,.32);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="moye"] {
+    --bg: #151310; --surface: #201c18; --surface-2: #29231d; --surface-3: #342c24;
+    --ink: #f0e8dc; --ink-soft: #d0c2b0; --muted: #968878;
+    --line: #39312a; --line-strong: #51453a;
+    --primary: #b5523f; --primary-deep: #cb6b54; --primary-soft: #3a2721; --on-primary: #1c0f0b;
+    --accent: #e2a07a; --accent-soft: #3a2a20; --accent-ink: #f0b691; --on-accent: #24150f;
+    --danger: #e87862; --danger-soft: #3a211b; --success: #8bbd8e; --success-soft: #243326;
+    --warning: #d7a35b; --warning-soft: #392d1d; --info: #9ab9c7; --info-soft: #25332f;
+    --highlighter: #b5523f; --coral: #e87862; --mint: #8bbd8e; --lilac: #b7a2e8;
+    --shadow-paper: 0 14px 36px rgba(0,0,0,.16); --shadow-card: 0 4px 14px rgba(0,0,0,.10);
+    --header-bg: rgba(21,19,16,.88); --nav-bg: rgba(32,28,24,.92);
+    --texture: .07; --on-ink: #1c0f0b; --lamp: #e2a07a; --lamp-soft: rgba(226,160,122,.32);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="yetao"] {
+    --bg: #171412; --surface: #221c17; --surface-2: #2b241e; --surface-3: #362d25;
+    --ink: #efe4d5; --ink-soft: #cdbfac; --muted: #948573;
+    --line: #3b322a; --line-strong: #54463a;
+    --primary: #c17c4e; --primary-deep: #d58f5e; --primary-soft: #3b2a20; --on-primary: #1c110b;
+    --accent: #d9a06d; --accent-soft: #3a2b1f; --accent-ink: #ecc08d; --on-accent: #24170f;
+    --danger: #e58a63; --danger-soft: #3b221a; --success: #98bf88; --success-soft: #283326;
+    --warning: #d9a25c; --warning-soft: #3a2d1c; --info: #b9b1a0; --info-soft: #302e27;
+    --highlighter: #c17c4e; --coral: #e58a63; --mint: #98bf88; --lilac: #b7a2e8;
+    --shadow-paper: 0 14px 36px rgba(0,0,0,.16); --shadow-card: 0 4px 14px rgba(0,0,0,.10);
+    --header-bg: rgba(23,20,18,.88); --nav-bg: rgba(34,28,23,.92);
+    --texture: .07; --on-ink: #1c110b; --lamp: #d9a06d; --lamp-soft: rgba(217,160,109,.32);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="obsidian"] {
+    --bg: #0c1320; --surface: #131e2e; --surface-2: #1a2840; --surface-3: #22324b;
+    --ink: #eaf6ff; --ink-soft: #c4d8e8; --muted: #8295aa;
+    --line: #273950; --line-strong: #3a5069;
+    --primary: #5fc8e8; --primary-deep: #82dbf4; --primary-soft: #163145; --on-primary: #07151d;
+    --accent: #8ee7ff; --accent-soft: #173243; --accent-ink: #b0f1ff; --on-accent: #0a202a;
+    --danger: #ff8194; --danger-soft: #3a2028; --success: #63d5b2; --success-soft: #17332d;
+    --warning: #e6c06f; --warning-soft: #382f1c; --info: #8ee7ff; --info-soft: #182e3b;
+    --highlighter: #5fc8e8; --coral: #ff8194; --mint: #63d5b2; --lilac: #b7a2e8;
+    --shadow-paper: 0 14px 36px rgba(0,0,0,.16); --shadow-card: 0 4px 14px rgba(0,0,0,.10);
+    --header-bg: rgba(12,19,32,.88); --nav-bg: rgba(19,30,46,.92);
+    --texture: .09; --on-ink: #07151d; --lamp: #8ee7ff; --lamp-soft: rgba(142,231,255,.32);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  :root {
+    --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    --sans: "HarmonyOS Sans SC", "PingFang SC", "MiSans", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
   }
   html { background: var(--bg); }
   body {
-    background:
+    background-color: var(--bg) !important;
+    background-image:
       radial-gradient(900px 480px at 8% -12%, var(--glow-1), transparent 62%),
-      radial-gradient(760px 500px at 100% 0%, var(--glow-2), transparent 58%),
-      var(--bg) !important;
+      radial-gradient(760px 500px at 100% 0%, var(--glow-2), transparent 58%) !important;
     color: var(--ink) !important;
     font-family: var(--sans) !important;
     letter-spacing: .01em;
@@ -396,11 +430,21 @@
   /* ---- 顶栏：像书桌上方的一块软木板，而不是紫色横幅 ---- */
   .desk-header {
     background: var(--header-bg) !important;
+    position: relative;
     color: var(--ink) !important;
     border-bottom: 1px solid var(--line);
     box-shadow: var(--shadow-card) !important;
-    backdrop-filter: blur(18px) saturate(1.1);
+    backdrop-filter: blur(22px) saturate(1.4);
   }
+  .desk-header > *:not(.desk-decor) { position: relative; z-index: 1; }
+  .desk-decor {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+    color: var(--primary); opacity: .20; z-index: 0;
+  }
+  .desk-decor svg { position: absolute; right: 420px; top: -34px; width: 280px; height: 170px; animation: crane-float 9s ease-in-out infinite; }
+  @keyframes crane-float { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(5px) rotate(-1deg); } }
+  @media (max-width: 900px) { .desk-decor svg { right: -56px; top: -50px; width: 200px; height: 140px; opacity:.8; } }
+  @media (max-width: 640px) { .desk-decor { opacity: .10; } .desk-decor svg { right: -74px; width: 170px; } }
   .desk-brand-mark {
     width: 42px; height: 42px; border-radius: 14px;
     display: grid; place-items: center;
@@ -424,6 +468,20 @@
     letter-spacing: .02em;
   }
   .desk-subline { color: var(--muted); font-size: 11px; line-height: 1.5; }
+  .app-kind { flex: 0 1 auto; max-width: 132px; overflow: hidden; text-overflow: ellipsis;
+              white-space: nowrap; font-family: var(--sans); font-size: 9.5px; font-weight: 800;
+              letter-spacing: .03em; padding: 2px 6px; border-radius: 6px;
+              color: var(--primary); background: var(--primary-soft); }
+  .greet-meta { font-family: var(--sans); font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .theme-fab {
+    background: linear-gradient(135deg, var(--primary), var(--accent)) !important;
+    color: var(--on-primary) !important;
+    border: 0 !important;
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--primary) 28%, transparent);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .theme-fab:hover { transform: translateY(-1px) rotate(-6deg); box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 35%, transparent); }
+  .theme-fab svg { width: 17px; height: 17px; }
   .today-pill {
     background: var(--accent) !important;
     color: var(--on-accent) !important;
@@ -552,6 +610,15 @@
   }
   .question-card[data-kind="classic"]::before { background: var(--warning); }
   .question-card[data-graded="1"]::before { background: var(--mint); }
+  .question-card::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    pointer-events: none; opacity: 0; z-index: 0;
+    background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%),
+                color-mix(in srgb, var(--primary) 15%, transparent), transparent 68%);
+    transition: opacity .2s ease;
+  }
+  .question-card:hover::after { opacity: 1; }
+  .question-card > * { position: relative; z-index: 1; }
   .question-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-paper) !important; border-color: var(--line-strong) !important; }
   .question-card.is-current { ring: 0; border-color: var(--primary) !important; box-shadow: 0 0 0 3px var(--primary-soft), var(--shadow-paper) !important; }
   .q-thumb {
@@ -883,6 +950,24 @@
 
   <!-- ======================= 顶部导航 + 科目滚动条 ======================= -->
   <header class="desk-header sticky top-0 z-30 shrink-0">
+    <div class="desk-decor" aria-hidden="true">
+      <svg viewBox="0 0 260 150" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="204" cy="30" r="46" opacity=".30"/>
+        <circle cx="204" cy="30" r="70" opacity=".14"/>
+        <path d="M8 122c34-49 92-72 142-51" opacity=".22"/>
+        <path d="M226 108h24M238 100v16M28 35h14M35 28v14" opacity=".35"/>
+        <g transform="translate(74 28) scale(1.08)" opacity=".78">
+          <path d="M30 43 58 22 88 40 56 57Z"/>
+          <path d="M58 22 76 5 99 19 88 40"/>
+          <path d="M88 40 112 27 124 34 105 45"/>
+          <path d="M124 34 132 38"/>
+          <path d="M30 43 12 53 3 44 23 36"/>
+          <path d="M58 22 56 57M76 5 88 40M99 19 105 45"/>
+        </g>
+        <circle cx="164" cy="18" r="2.4" opacity=".45"/>
+        <circle cx="182" cy="96" r="1.8" opacity=".35"/>
+      </svg>
+    </div>
     <div class="max-w-[1600px] mx-auto px-3 sm:px-4 pt-2.5 pb-1.5 flex items-center gap-2.5 sm:gap-3">
       <div class="desk-brand-mark">
         <svg class="w-7 h-7" aria-hidden="true"><use href="#i-lamp"/></svg>
@@ -890,17 +975,21 @@
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-2 min-w-0">
           <h1 class="desk-appname truncate">我的AI学习助手</h1>
-          <span class="hidden sm:inline text-[10px] theme-muted">·</span>
-          <span class="hidden sm:inline text-[10px] theme-muted truncate">把不会的，变成会的</span>
+          <span class="app-kind">AI错题本 · 拍题整理</span>
         </div>
-        <p class="desk-greeting truncate"><span>{{ greeting }}</span><span>，</span><span>{{ me || '同学' }}</span></p>
-        <p class="desk-subline truncate">
-          今天有 <b class="theme-accent-ink">{{ stats.due || 0 }}</b> 道要复习
-          <span v-if="stats.week_asked" class="hidden sm:inline"> · 本周问 AI {{ stats.week_asked }} 次</span>
+        <p class="desk-greeting truncate">
+          <span>{{ greeting }}</span><span>，</span><span>{{ me || '同学' }}</span>
+          <span class="greet-meta"> · <span>今天</span> <b>{{ stats.due || 0 }}</b> <span>道待复习</span></span>
         </p>
       </div>
 
-      <button class="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full theme-surface-2 theme-primary theme-line border shrink-0"
+      <button class="btn btn-primary hidden sm:inline-flex shrink-0 items-center gap-1.5 py-2 px-3 text-xs"
+              @click="openUpload">
+        <svg class="w-4 h-4" aria-hidden="true"><use href="#i-camera"/></svg> 放一道题
+        <span class="sr-only">上传题目</span>
+      </button>
+
+      <button class="theme-fab hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full shrink-0"
               @click="openThemes" aria-label="切换主题" title="切换主题">
         <svg class="w-4 h-4" aria-hidden="true"><use href="#i-palette"/></svg>
       </button>
@@ -910,7 +999,7 @@
               class="today-pill hidden sm:inline-flex shrink-0 items-center gap-1.5 text-xs font-bold"
               :class="dueOnly ? 'ring-2 theme-accent-ring' : ''">
         今日复习
-        <span class="px-1.5 py-0.5 rounded-full theme-accent/70 theme-accent-ink text-[11px]">{{ stats.due }}</span>
+        <span class="px-1.5 py-0.5 rounded-full theme-accent-soft theme-accent-ink text-[11px]">{{ stats.due }}</span>
       </button>
 
       <!-- 账号入口：头像菜单。 -->
@@ -1003,26 +1092,6 @@
     <section id="library" class="w-full md:w-[390px] lg:w-[440px] shrink-0 space-y-3 pb-28 md:pb-2
                     md:overflow-y-auto md:pr-1">
 
-      <!-- 笔记本头部：像翻开一页错题本，而不是一张上传表单 -->
-      <div class="library-head">
-        <div class="flex-1 min-w-0">
-          <p class="library-kicker">MY NOTEBOOK</p>
-          <h2 class="library-title truncate">错题本 <span class="count">{{ stats.total || items.length }}</span></h2>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button class="hidden sm:inline-flex desk-mini-btn items-center gap-1" @click="openGeneralChat"
-                  title="问 AI 学习问题">
-            <svg class="w-4 h-4" aria-hidden="true"><use href="#i-message"/></svg>
-            <span class="hidden lg:inline">问 AI</span>
-          </button>
-          <button class="btn btn-primary px-3.5 py-2.5 text-xs whitespace-nowrap" @click="openUpload">
-            <svg class="w-4 h-4" aria-hidden="true"><use href="#i-camera"/></svg>
-            <span class="hidden sm:inline">放一道题</span>
-            <span class="sm:hidden">上传</span>
-            <span class="sr-only">上传题目</span>
-          </button>
-        </div>
-      </div>
       <p v-if="bgJobs.length" class="text-[11.5px] theme-primary px-1 -mt-1">
         小灯正在整理 {{ bgJobs.length }} 张，处理完会自动出现…
       </p>
@@ -1678,34 +1747,39 @@
       <div v-if="chatOpen"
            class="chat-dock shrink-0 rounded-t-[14px]"
            :class="current ? '' : 'md:w-full md:max-w-3xl md:mx-auto'">
-        <!-- 建议按钮：横向可滑，手机上不会挤成一坨 -->
-        <div class="px-3 pt-2.5 pb-1 flex gap-2 overflow-x-auto no-scrollbar">
-          <!-- 动画讲解常驻在第一位：它是招牌能力，不能混在会轮换的建议里被换走。
-               只在选中某道题时出现（自由问答没有"这道题"可画）。
-               批改模式下先藏起来：批改只标位置，画动画会把答案讲出来。 -->
-          <button v-if="current" @click="genAnim" :disabled="chatSending"
-                  class="sticky-ask shrink-0 flex items-center gap-1 text-xs px-3 py-1.5 rounded-full border transition font-semibold"
-                  :class="animBusy
-                    ? 'border-slate-100 text-slate-300 cursor-not-allowed'
-                    : 'theme-success-border theme-success theme-success-soft'">
-            <span v-if="animBusy" class="spin">⏳</span>
-            <svg v-else class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-play"/></svg>
-            动画讲解
-          </button>
-          <button v-for="c in visibleSuggestions" :key="c.q"
-                  @click="c.prefill ? prefillAsk(c.q) : sendChat(c.q, c.mode)" :disabled="chatSending"
-                  class="shrink-0 text-xs px-3 py-1.5 rounded-full border transition"
-                  :class="chatSending
-                    ? 'border-slate-100 text-slate-300 cursor-not-allowed'
-                    : (c.mode === 'full'
-                        ? 'border-amber-200 text-amber-700 bg-amber-50 hover:border-amber-400'
-                        : 'border-slate-200 text-slate-600 bg-white hover:border-indigo-400 hover:text-indigo-600')">
-            {{ c.q }}
-          </button>
-          <button v-if="hasMoreAsks" @click="showAllAsks = !showAllAsks"
-                  class="shrink-0 text-xs px-3 py-1.5 rounded-full border border-dashed border-slate-200
-                         text-slate-400 bg-white hover:border-slate-300 hover:text-slate-600 transition">
-            {{ showAllAsks ? '收起' : '更多' }}
+        <!-- 快捷按钮与清空：一条横向工具带，不再单独占一行 -->
+        <div class="px-3 pt-2.5 pb-1 flex items-center gap-2">
+          <div class="flex-1 flex gap-2 overflow-x-auto no-scrollbar min-w-0">
+            <button v-if="current" @click="genAnim" :disabled="chatSending"
+                    class="sticky-ask shrink-0 flex items-center gap-1 text-xs px-3 py-1.5 rounded-full border transition font-semibold"
+                    :class="animBusy
+                      ? 'border-slate-100 text-slate-300 cursor-not-allowed'
+                      : 'theme-success-border theme-success theme-success-soft'">
+              <span v-if="animBusy" class="spin">⏳</span>
+              <svg v-else class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-play"/></svg>
+              动画讲解
+            </button>
+            <button v-for="c in visibleSuggestions" :key="c.q"
+                    @click="c.prefill ? prefillAsk(c.q) : sendChat(c.q, c.mode)" :disabled="chatSending"
+                    class="shrink-0 text-xs px-3 py-1.5 rounded-full border transition"
+                    :class="chatSending
+                      ? 'border-slate-100 text-slate-300 cursor-not-allowed'
+                      : (c.mode === 'full'
+                          ? 'border-amber-200 text-amber-700 bg-amber-50 hover:border-amber-400'
+                          : 'border-slate-200 text-slate-600 bg-white hover:border-indigo-400 hover:text-indigo-600')">
+              {{ c.q }}
+            </button>
+            <button v-if="hasMoreAsks" @click="showAllAsks = !showAllAsks"
+                    class="shrink-0 text-xs px-3 py-1.5 rounded-full border border-dashed border-slate-200
+                           text-slate-400 bg-white hover:border-slate-300 hover:text-slate-600 transition">
+              {{ showAllAsks ? '收起' : '更多' }}
+            </button>
+          </div>
+          <button v-if="chatMsgs.length" @click="clearChat"
+                  class="shrink-0 flex items-center gap-1 text-[11px] font-semibold theme-muted hover:text-[var(--danger)]"
+                  title="清空对话">
+            <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-trash"/></svg>
+            清空
           </button>
         </div>
 
@@ -1746,10 +1820,6 @@
             <span>发送</span>
           </button>
         </div>
-        <div v-if="chatMsgs.length" class="px-3 pb-2 text-right">
-          <button class="text-xs text-slate-400 hover:text-rose-500" @click="clearChat">清空对话</button>
-        </div>
-
         
       </div>
       </section>
@@ -2691,18 +2761,21 @@ const app = createApp({
       showUpload: false,
       showAccountMenu: false,
       showThemes: false,
-      theme: document.documentElement.getAttribute('data-theme') || 'mist',
+      theme: document.documentElement.getAttribute('data-theme') || 'fog',
       themes: [
-        { id: 'mist',    name: '雾蓝', mood: '冷静专注', bg: '#eef2f7', surface: '#fbfdff', ink: '#16212b', primary: '#2f6fed', accent: '#9fd3ff' },
-        { id: 'moon',    name: '月白', mood: '干净克制', bg: '#f2f2ef', surface: '#fffefa', ink: '#1b2229', primary: '#3f5bd0', accent: '#cbb77a' },
-        { id: 'jade',    name: '松石', mood: '安静生长', bg: '#e9f3f0', surface: '#f8fffc', ink: '#12322c', primary: '#0d8b75', accent: '#9fe0d0' },
-        { id: 'sakura',  name: '樱雾', mood: '温柔一点', bg: '#f8eef2', surface: '#fff9fb', ink: '#33212a', primary: '#bd4a76', accent: '#ffc7da' },
-        { id: 'dusk',    name: '暮山', mood: '沉静专注', bg: '#eef1e9', surface: '#fbfcf6', ink: '#232b22', primary: '#557748', accent: '#dcc57e' },
-        { id: 'glacier', name: '冰川', mood: '清透清醒', bg: '#ecf4fb', surface: '#f9fdff', ink: '#102838', primary: '#087da8', accent: '#9fe0fa' },
-        { id: 'ember',   name: '熔金', mood: '夜里的灯', bg: '#101216', surface: '#1a1d23', ink: '#f4eee2', primary: '#e0ae55', accent: '#ffcf78' },
-        { id: 'night',   name: '星夜', mood: '深空专注', bg: '#0b1220', surface: '#131d2e', ink: '#edf5ff', primary: '#6aa8ff', accent: '#8ee7ff' },
-        { id: 'violet',  name: '紫霭', mood: '灵感流动', bg: '#f1eef8', surface: '#fbf9ff', ink: '#251f35', primary: '#6c4bd4', accent: '#d8c8ff' },
-        { id: 'morning', name: '晨光', mood: '暖纸书桌', bg: '#f5f1e8', surface: '#fffdf8', ink: '#20242c', primary: '#3157e8', accent: '#ffe27a' }
+        { id: 'fog',      name: '雾白', mood: '冷白电蓝 · 默认', bg: '#eff4f8', surface: '#fcfdff', ink: '#14212b', primary: '#2f6fed', accent: '#9fd3ff' },
+        { id: 'xuan',     name: '宣纸', mood: '暖纸墨青', bg: '#f1ecdf', surface: '#fffaf0', ink: '#26312d', primary: '#2f5d50', accent: '#d8c39a' },
+        { id: 'celadon',  name: '青瓷', mood: '天青竹绿 · 清冷', bg: '#e9f4f2', surface: '#fbfffd', ink: '#12312d', primary: '#2e7f75', accent: '#a8ddd3' },
+        { id: 'sun',      name: '暖阳', mood: '茶金赭石 · 温厚', bg: '#f7eee0', surface: '#fffaf1', ink: '#3a2a1f', primary: '#b26a2e', accent: '#f1c778' },
+        { id: 'moon',     name: '月白', mood: '月光银蓝 · 清冽', bg: '#f2f3f5', surface: '#ffffff', ink: '#202833', primary: '#4c6fa8', accent: '#c9d7e8' },
+        { id: 'ink',      name: '水墨', mood: '素纸单墨 · 极简', bg: '#f3f3f0', surface: '#fffefa', ink: '#1b1e21', primary: '#33383d', accent: '#c8c3b8' },
+        { id: 'violet',   name: '紫棠', mood: '香雪紫影 · 柔润', bg: '#f5eff7', surface: '#fffaff', ink: '#32253b', primary: '#87519e', accent: '#dcc3e6' },
+        { id: 'sand',     name: '暖砂', mood: '陶土暖白 · 克制的橙', bg: '#f7eee6', surface: '#fffaf4', ink: '#38261f', primary: '#b65f3c', accent: '#efc4a6' },
+        { id: 'dai',      name: '黛蓝', mood: '夜航深墨 · 护眼', bg: '#111a24', surface: '#192532', ink: '#e9f1f6', primary: '#76a9d8', accent: '#a7cbe6' },
+        { id: 'jiang',    name: '绛夜', mood: '暗绛暖夜 · 醇厚', bg: '#1a1214', surface: '#24181d', ink: '#f3e8e3', primary: '#c97a6e', accent: '#e6a08c' },
+        { id: 'moye',     name: '墨夜', mood: '暖黑夜墨 · 朱砂', bg: '#151310', surface: '#201c18', ink: '#f0e8dc', primary: '#b5523f', accent: '#e2a07a' },
+        { id: 'yetao',    name: '夜陶', mood: '暖黑陶土 · 低光橙', bg: '#171412', surface: '#221c17', ink: '#efe4d5', primary: '#c17c4e', accent: '#d9a06d' },
+        { id: 'obsidian', name: '曜石', mood: '深空青蓝 · 冷冽', bg: '#0c1320', surface: '#131e2e', ink: '#eaf6ff', primary: '#5fc8e8', accent: '#8ee7ff' }
       ],
       authExpired: false,
       uploadPct: 0,
@@ -2997,19 +3070,27 @@ const app = createApp({
       if (!this.themes.some(t => t.id === id)) return;
       this.theme = id;
       document.documentElement.setAttribute('data-theme', id);
-      document.documentElement.style.colorScheme = (id === 'ember' || id === 'night') ? 'dark' : 'light';
+      document.documentElement.style.colorScheme = (['dai','jiang','moye','yetao','obsidian'].indexOf(id) >= 0) ? 'dark' : 'light';
       try {
         localStorage.setItem('gcl_theme', id);
         document.cookie = 'gcl_theme=' + encodeURIComponent(id) + '; path=/; max-age=31536000; SameSite=Lax';
       } catch (e) {}
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#eef2f7');
+      if (meta) meta.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#eff4f8');
     },
 
     openUpload() {
       this.showAccountMenu = false;
       this.mobileChat = false;   // 从空状态工作台打开时，上传完直接回列表
       this.showUpload = true;
+    },
+
+    onCardGlow(e) {
+      const el = e.target && e.target.closest && e.target.closest('.question-card');
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      el.style.setProperty('--my', (e.clientY - r.top) + 'px');
     },
 
     goHome() {
@@ -4558,6 +4639,8 @@ const app = createApp({
     this.exitGuardPushed = this.exitGuardIndex > 0;
     this._armExit = () => this.armExitStack();
     document.addEventListener('touchstart', this._armExit, { passive: true, capture: true });
+    this._glowHandler = (e) => this.onCardGlow(e);
+    document.addEventListener('pointermove', this._glowHandler, { passive: true });
     document.addEventListener('pointerdown', this._armExit, { passive: true, capture: true });
     // 必须在捕获阶段、passive:false，preventDefault 才能挡住原生边缘手势
     document.addEventListener('touchstart', this.onEdgeTouchStart, { passive: false, capture: true });
@@ -4570,6 +4653,7 @@ const app = createApp({
   beforeUnmount() {
     clearTimeout(this.exitToastTimer);
     document.removeEventListener('touchstart', this._armExit, true);
+    if (this._glowHandler) document.removeEventListener('pointermove', this._glowHandler);
     document.removeEventListener('pointerdown', this._armExit, true);
     document.removeEventListener('touchstart', this.onEdgeTouchStart, true);
     document.removeEventListener('touchmove', this.onEdgeTouchMove, true);
