@@ -437,6 +437,7 @@
     backdrop-filter: blur(22px) saturate(1.4);
   }
   .desk-header > *:not(.desk-decor) { position: relative; z-index: 1; }
+  .desk-header > .header-main { z-index: 5; }
   .desk-decor {
     position: absolute; inset: 0; overflow: hidden; pointer-events: none;
     color: var(--primary); opacity: .20; z-index: 0;
@@ -453,26 +454,25 @@
     flex: 0 0 auto;
   }
   .desk-appname {
-    font-size: 12px !important;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: var(--muted) !important;
-    font-weight: 800 !important;
+    font-size: 18px !important;
+    line-height: 1.2;
+    letter-spacing: .01em;
+    color: var(--ink) !important;
+    font-weight: 900 !important;
   }
-  .desk-greeting {
-    font-family: var(--serif);
-    font-size: 20px;
-    line-height: 1.3;
-    font-weight: 800;
-    color: var(--ink);
-    letter-spacing: .02em;
+  @media (max-width: 640px) { .desk-appname { font-size: 17px !important; } }
+  /* 宽屏把两栏都用起来：左栏随视口增长，右栏吃掉剩余空间 */
+  .library-col { width: 100%; }
+  @media (min-width: 768px) {
+    .library-col { width: 390px; flex: 0 0 390px; }
   }
-  .desk-subline { color: var(--muted); font-size: 11px; line-height: 1.5; }
-  .app-kind { flex: 0 1 auto; max-width: 132px; overflow: hidden; text-overflow: ellipsis;
-              white-space: nowrap; font-family: var(--sans); font-size: 9.5px; font-weight: 800;
-              letter-spacing: .03em; padding: 2px 6px; border-radius: 6px;
-              color: var(--primary); background: var(--primary-soft); }
-  .greet-meta { font-family: var(--sans); font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  @media (min-width: 1024px) {
+    .library-col { width: clamp(440px, 30vw, 620px); flex: 0 0 clamp(440px, 30vw, 620px); }
+  }
+  /* 自由问答没有原图对照，不必铺满超宽屏，但也不该缩成中间一条 */
+  @media (min-width: 768px) {
+    .chat-column { width: 100%; max-width: 1100px; margin-left: auto; margin-right: auto; }
+  }
   .theme-fab {
     background: linear-gradient(135deg, var(--primary), var(--accent)) !important;
     color: var(--on-primary) !important;
@@ -482,6 +482,19 @@
   }
   .theme-fab:hover { transform: translateY(-1px) rotate(-6deg); box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 35%, transparent); }
   .theme-fab svg { width: 17px; height: 17px; }
+  .mobile-search-btn {
+    position: relative; width: 38px; height: 42px; flex: 0 0 38px;
+    border-radius: 12px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--muted);
+    display: grid; place-items: center; transition: .16s;
+  }
+  .mobile-search-btn:hover, .mobile-search-btn.on { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
+  .search-dot { position:absolute; top:7px; right:7px; width:5px; height:5px; border-radius:50%; background:var(--primary); }
+  .mobile-search-sheet {
+    position: absolute; left: 12px; right: 12px; top: calc(14px + env(safe-area-inset-top));
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+    padding: 14px; box-shadow: var(--shadow-paper);
+  }
   .today-pill {
     background: var(--accent) !important;
     color: var(--on-accent) !important;
@@ -762,9 +775,8 @@
   /* 手机端：把底栏留出来，避免内容被遮住 */
   @media (max-width: 767px) {
     main { padding-bottom: calc(86px + env(safe-area-inset-bottom)) !important; }
+    .kind-grid button { font-size: 11px !important; padding-left: 4px !important; padding-right: 4px !important; }
     .desk-header { position: sticky; }
-    .desk-greeting { font-size: 17px; }
-    .desk-subline { font-size: 10.5px; }
     .library-title { font-size: 21px; }
     .question-card { border-radius: 14px !important; }
   }
@@ -968,20 +980,11 @@
         <circle cx="182" cy="96" r="1.8" opacity=".35"/>
       </svg>
     </div>
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-4 pt-2.5 pb-1.5 flex items-center gap-2.5 sm:gap-3">
+    <div class="header-main w-full px-3 sm:px-4 lg:px-6 pt-2 pb-1.5 flex items-center gap-2.5 sm:gap-3">
       <div class="desk-brand-mark">
         <svg class="w-7 h-7" aria-hidden="true"><use href="#i-lamp"/></svg>
       </div>
-      <div class="flex-1 min-w-0">
-        <div class="flex items-center gap-2 min-w-0">
-          <h1 class="desk-appname truncate">我的AI学习助手</h1>
-          <span class="app-kind">AI错题本 · 拍题整理</span>
-        </div>
-        <p class="desk-greeting truncate">
-          <span>{{ greeting }}</span><span>，</span><span>{{ me || '同学' }}</span>
-          <span class="greet-meta"> · <span>今天</span> <b>{{ stats.due || 0 }}</b> <span>道待复习</span></span>
-        </p>
-      </div>
+      <h1 class="desk-appname flex-1 min-w-0 truncate">我的AI学习助手</h1>
 
       <button class="btn btn-primary hidden sm:inline-flex shrink-0 items-center gap-1.5 py-2 px-3 text-xs"
               @click="openUpload">
@@ -995,11 +998,11 @@
       </button>
 
       <!-- 今日复习：书桌上的黄色便签。手机端收进底栏，不挤标题。 -->
-      <button v-if="stats.due" @click="toggleDue"
+      <button v-if="dueCount" @click="toggleDue"
               class="today-pill hidden sm:inline-flex shrink-0 items-center gap-1.5 text-xs font-bold"
               :class="dueOnly ? 'ring-2 theme-accent-ring' : ''">
         今日复习
-        <span class="px-1.5 py-0.5 rounded-full theme-accent-soft theme-accent-ink text-[11px]">{{ stats.due }}</span>
+        <span class="px-1.5 py-0.5 rounded-full theme-accent-soft theme-accent-ink text-[11px]">{{ dueCount }}</span>
       </button>
 
       <!-- 账号入口：头像菜单。 -->
@@ -1023,7 +1026,7 @@
               <p class="text-[11px] theme-muted">当前账号</p>
               <p class="font-bold text-sm truncate theme-ink">{{ me }}</p>
               <p class="text-[11px] theme-muted mt-1">
-                共 {{ stats.total || items.length }} 道 · 今日复习 {{ stats.due || 0 }} 道
+                共 {{ stats.total || items.length }} 道 · 今日复习 {{ dueCount }} 道
               </p>
               <p v-if="stats.week_asked" class="text-[11px] theme-muted mt-0.5">
                 本周问 AI {{ stats.week_asked }} 次
@@ -1064,7 +1067,7 @@
       </button>
     </div>
     <!-- 科目索引贴 -->
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-4 pb-1.5 subject-tabs">
+    <div class="w-full px-3 sm:px-4 lg:px-6 pb-1.5 subject-tabs">
       <button v-for="s in subjectTabs" :key="s"
               @click="switchSubject(s)"
               class="chip shrink-0"
@@ -1082,14 +1085,14 @@
 
       <!-- 桌面端：main 撑满 header 以下的剩余高度（md:flex-1 + min-h-0 才能让子项滚动），
          两栏 md:items-stretch 拉满，各自成为独立滚动面板。手机端仍是普通文档流。 -->
-    <main class="max-w-[1600px] w-full mx-auto p-3 sm:p-4 flex gap-4 items-start
+    <main class="w-full px-3 sm:px-4 lg:px-6 py-3 sm:py-4 flex gap-4 lg:gap-5 items-start
                  md:flex-1 md:min-h-0 md:items-stretch">
 
     <!-- ======================= 左栏：上传 + 列表 ======================= -->
     <!-- 左栏：列表天然就是个面板，桌面端自己滚。
          原来这里是 md:sticky md:top-[104px] —— 列表一长，sticky 会把容器钉住，
          底部永远滚不到（跟右栏之前那个 bug 同源）。 -->
-    <section id="library" class="w-full md:w-[390px] lg:w-[440px] shrink-0 space-y-3 pb-28 md:pb-2
+    <section id="library" class="library-col shrink-0 space-y-3 pb-28 md:pb-2
                     md:overflow-y-auto md:pr-1">
 
       <p v-if="bgJobs.length" class="text-[11.5px] theme-primary px-1 -mt-1">
@@ -1098,7 +1101,7 @@
 
       <!-- 搜索 + 今天 + 筛选 -->
       <div class="desk-toolbar space-y-2">
-        <div class="relative">
+        <div class="relative hidden md:block">
           <input v-model="search" @input="onSearchInput" type="search"
                  placeholder="搜索考点、题干关键词…"
                  class="desk-search w-full pl-9 pr-8 py-2.5 text-sm outline-none">
@@ -1108,35 +1111,42 @@
         </div>
         <!-- 今天该复习。这是个**动作**（把错题本从「存进去就沉底」变成有调度），
              不是互斥筛选项，所以单独一行、样式也跟筛选项区分开。 -->
-        <button v-if="stats.due || dueOnly"
+        <button v-if="dueCount || dueOnly"
                 @click="toggleDue"
                 class="today-strip w-full flex items-center gap-2 text-xs py-2.5 px-3 transition text-left"
                 :class="dueOnly ? 'ring-2 theme-accent-ring' : ''">
           <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#i-calendar"/></svg>
           <span class="flex-1 font-semibold">
             <template v-if="dueOnly">正在看：今天该复习</template>
-            <template v-else>今天该复习 <b>{{ stats.due }}</b> 道</template>
+            <template v-else>今天该复习 <b>{{ dueCount }}</b> 道</template>
           </span>
           <span class="text-[11px] opacity-70">{{ dueOnly ? '显示全部' : '开始 →' }}</span>
         </button>
 
         <!-- 题型筛选：四类互斥。手机上 2×2，点击区域够大。
              科目 chips 是横滑的，再塞一组会挤成一坨，所以单独放这里。 -->
-        <div class="kind-grid">
-          <button v-for="t in kindTabs" :key="t.k"
-                  :data-kind="t.k"
-                  @click="switchKind(t.k)"
-                  class="min-h-[42px] px-1.5 text-[11.5px] rounded-xl border transition font-semibold
-                         flex items-center justify-center gap-1"
-                  :class="activeKind === t.k
-                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                    : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300'">
-            <span class="truncate">{{ t.label }}</span>
-            <span v-if="countByKind(t.k) !== null"
-                  class="shrink-0 text-[10px] font-normal px-1 py-0.5 rounded-full"
-                  :class="activeKind === t.k ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-500'">
-              {{ countByKind(t.k) }}
-            </span>
+        <div class="flex items-center gap-1.5">
+          <div class="kind-grid flex-1 min-w-0">
+            <button v-for="t in kindTabs" :key="t.k"
+                    :data-kind="t.k"
+                    @click="switchKind(t.k)"
+                    class="min-h-[42px] px-1.5 text-[11.5px] rounded-xl border transition font-semibold
+                           flex items-center justify-center gap-1"
+                    :class="activeKind === t.k
+                      ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                      : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300'">
+              <span class="truncate">{{ t.label }}</span>
+              <span v-if="countByKind(t.k) !== null"
+                    class="shrink-0 text-[10px] font-normal px-1 py-0.5 rounded-full"
+                    :class="activeKind === t.k ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-500'">
+                {{ countByKind(t.k) }}
+              </span>
+            </button>
+          </div>
+          <button class="mobile-search-btn md:hidden" :class="search ? 'on' : ''"
+                  @click="openMobileSearch" aria-label="搜索题目" title="搜索题目">
+            <svg class="w-4 h-4" aria-hidden="true"><use href="#i-search"/></svg>
+            <i v-if="search" class="search-dot"></i>
           </button>
         </div>
 
@@ -1256,7 +1266,7 @@
            所以给它收成一条可读宽度并居中。选中错题时要看「原图/纯净题」对照，必须全宽。 -->
       <div ref="detailScroll" data-detail-scroll
            class="flex-1 min-h-0 overflow-y-auto md:pr-1 md:pb-2"
-           :class="current ? '' : 'md:w-full md:max-w-3xl md:mx-auto'">
+           :class="current ? '' : 'chat-column'">
 
       <!-- 这里原来是 md:sticky md:top-[104px]。容器比视口还高时，sticky 会把它钉住，
            底部（正好是聊天区）就永远滚不到 —— 去掉，改由外层 section 自己滚。 -->
@@ -1303,7 +1313,7 @@
            <button class="rounded-xl theme-accent-soft border theme-accent-border px-2 py-2.5 text-left hover:brightness-[.98] transition"
                    @click="toggleDue(); closeDetail()">
              <span class="block text-[10.5px] theme-accent-ink">今日复习</span>
-             <b class="block text-xl theme-accent-ink leading-tight tabular-nums">{{ stats.due || 0 }}</b>
+             <b class="block text-xl theme-accent-ink leading-tight tabular-nums">{{ dueCount }}</b>
            </button>
            <div class="rounded-xl theme-surface-2 border theme-line px-2 py-2.5">
              <span class="block text-[10.5px] theme-muted">题库</span>
@@ -1746,7 +1756,7 @@
            条件是 chatOpen 而不是「选了错题」，因为自由问答（没选错题）也要能提问。 -->
       <div v-if="chatOpen"
            class="chat-dock shrink-0 rounded-t-[14px]"
-           :class="current ? '' : 'md:w-full md:max-w-3xl md:mx-auto'">
+           :class="current ? '' : 'chat-column'">
         <!-- 快捷按钮与清空：一条横向工具带，不再单独占一行 -->
         <div class="px-3 pt-2.5 pb-1 flex items-center gap-2">
           <div class="flex-1 flex gap-2 overflow-x-auto no-scrollbar min-w-0">
@@ -2130,6 +2140,29 @@
         <p class="text-[11px] theme-muted flex-1">当前：{{ currentTheme.name }} · {{ currentTheme.mood }}</p>
         <button class="btn btn-primary text-xs py-2 px-4" @click="showThemes = false">完成</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 手机端搜索：点筛选行末尾的图标弹出，不再常驻一行 -->
+  <div v-if="showMobileSearch"
+       class="fixed inset-0 z-[90] bg-black/25 backdrop-blur-sm md:hidden"
+       @click.self="closeMobileSearch">
+    <div class="mobile-search-sheet">
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1 min-w-0">
+          <input ref="mobileSearchInput" v-model="search" @input="onSearchInput"
+                 @keydown.enter.prevent="closeMobileSearch"
+                 type="search" placeholder="搜索考点、题干关键词…"
+                 class="desk-search w-full pl-9 pr-8 py-3 text-sm outline-none">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 theme-muted" aria-hidden="true"><use href="#i-search"/></svg>
+          <button v-if="search" @click="search=''; loadList()" title="清除"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 theme-muted p-1" aria-label="清除">
+            <svg class="w-4 h-4" aria-hidden="true"><use href="#i-x"/></svg>
+          </button>
+        </div>
+        <button class="btn btn-primary text-xs py-2.5 px-3 shrink-0" @click="closeMobileSearch">完成</button>
+      </div>
+      <p class="text-[11px] theme-muted mt-2 px-0.5">输入关键词，下面的题库会实时过滤。</p>
     </div>
   </div>
 
@@ -2761,6 +2794,7 @@ const app = createApp({
       showUpload: false,
       showAccountMenu: false,
       showThemes: false,
+      showMobileSearch: false,
       theme: document.documentElement.getAttribute('data-theme') || 'fog',
       themes: [
         { id: 'fog',      name: '雾白', mood: '冷白电蓝 · 默认', bg: '#eff4f8', surface: '#fcfdff', ink: '#14212b', primary: '#2f6fed', accent: '#9fd3ff' },
@@ -2927,18 +2961,15 @@ const app = createApp({
     currentTheme() {
       return this.themes.find(t => t.id === this.theme) || this.themes[0];
     },
-    greeting() {
-      const h = new Date().getHours();
-      if (h < 5) return '夜深了';
-      if (h < 11) return '早上好';
-      if (h < 14) return '中午好';
-      if (h < 18) return '下午好';
-      return '晚上好';
+    dueCount() {
+      const st = this.stats || {};
+      if (this.activeSubject === '全部') return Number(st.due || 0);
+      return Number((st.due_by_subject || {})[this.activeSubject] || 0);
     },
     dailyTasks() {
       const st = this.stats || {};
       return [
-        { label: '清空今日复习', done: !Number(st.due || 0) },
+        { label: '清空今日复习', done: !this.dueCount },
         { label: '问小灯一个为什么', done: Number(st.week_asked || 0) > 0 },
         { label: '整理一道题', done: Number(st.total || 0) > 0 }
       ];
@@ -3064,6 +3095,19 @@ const app = createApp({
     openThemes() {
       this.showAccountMenu = false;
       this.showThemes = true;
+    },
+
+    openMobileSearch() {
+      this.showAccountMenu = false;
+      this.showMobileSearch = true;
+      this.$nextTick(() => {
+        const el = this.$refs.mobileSearchInput;
+        if (el) setTimeout(() => el.focus(), 80);
+      });
+    },
+
+    closeMobileSearch() {
+      this.showMobileSearch = false;
     },
 
     setTheme(id) {

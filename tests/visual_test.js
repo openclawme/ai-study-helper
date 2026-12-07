@@ -77,10 +77,16 @@ async function clickText(p, sel, text) {
       lamps: document.querySelectorAll('svg use[href="#i-lamp"]').length,
       questChips: document.querySelectorAll('.quest-chip').length,
       mathRendered: !!document.querySelector('.question-card .katex'),
-      greeting: document.querySelector('.desk-greeting')?.innerText.trim()
+      headerH: Math.round(document.querySelector('.desk-header').getBoundingClientRect().height),
+      redundant: !!document.querySelector('.desk-greeting, .app-kind'),
+      mainLeft: Math.round(document.querySelector('main').getBoundingClientRect().left),
+      mainRight: Math.round(innerWidth - document.querySelector('main').getBoundingClientRect().right),
+      libraryW: Math.round(document.querySelector('#library').getBoundingClientRect().width)
     };
   });
   check('desktop header', desktop.h1 === '我的AI学习助手', desktop);
+  check('desktop header compact', desktop.headerH < 120 && !desktop.redundant, desktop);
+  check('desktop uses full width', desktop.mainLeft <= 24 && desktop.mainRight <= 24 && desktop.libraryW >= 430, desktop);
   check('desktop 5 cards', desktop.cards === 5, desktop);
   check('desktop list above 600', desktop.firstCardTop < 600, desktop);
   check('desktop filter height >= 42', desktop.filterHeights.every(h => h >= 42), desktop);
@@ -89,6 +95,29 @@ async function clickText(p, sel, text) {
   check('desktop lamp + daily ritual', desktop.lamps > 0 && desktop.questChips === 3, desktop);
   check('desktop title math rendered', desktop.mathRendered, desktop);
   check('no check-answer chat chip', await d.p.evaluate(() => !document.body.innerText.includes('检查答案')), null);
+
+  // 宽屏不应把内容锁在 1600px 里、两侧留出大片空白
+  const w = await openPage(browser, cookie, 1920, 1080);
+  await w.p.screenshot({ path: OUT + '/desktop-1920.png' });
+  const wide = await w.p.evaluate(() => ({
+    left: Math.round(document.querySelector('main').getBoundingClientRect().left),
+    right: Math.round(innerWidth - document.querySelector('main').getBoundingClientRect().right),
+    libraryW: Math.round(document.querySelector('#library').getBoundingClientRect().width),
+    overflowX: document.documentElement.scrollWidth > innerWidth
+  }));
+  check('desktop 1920 uses width', wide.left <= 30 && wide.right <= 30 && wide.libraryW >= 520 && !wide.overflowX, wide);
+  await w.p.close();
+
+  // due count should follow the selected subject
+  await clickText(d.p, 'button', '英语');
+  await sleep(450);
+  const dueEn = await d.p.evaluate(() => ({
+    strip: document.querySelector('.today-strip')?.innerText.replace(/\s+/g, ' ').trim(),
+    pill: document.querySelector('.today-pill')?.innerText.replace(/\s+/g, ' ').trim()
+  }));
+  check('subject due count switches', /1/.test(dueEn.strip || '') && /1/.test(dueEn.pill || ''), dueEn);
+  await clickText(d.p, 'button', '全部');
+  await sleep(450);
 
   // theme picker: 13 themes, live switch, dark contrast, persistence
   await d.p.click('button[aria-label="切换主题"]');
@@ -203,16 +232,17 @@ async function clickText(p, sel, text) {
       fab: !!document.querySelector('button[aria-label="上传题目"]'),
       nav: [...document.querySelectorAll('.bottom-nav button')].map(x => x.innerText.replace(/\s+/g, ' ').trim()),
       navActive: document.querySelector('.bottom-nav button.on')?.innerText.trim(),
-      greeting: document.querySelector('.desk-greeting')?.innerText.trim()
+      headerH: Math.round(document.querySelector('.desk-header').getBoundingClientRect().height),
+      redundant: !!document.querySelector('.desk-greeting, .app-kind')
     };
   });
   check('mobile header full', mobile.h1 === '我的AI学习助手' && mobile.h1Width > 70, mobile);
+  check('mobile header compact', mobile.headerH < 120 && !mobile.redundant, mobile);
   check('mobile list above 520', mobile.firstCardTop < 520, mobile);
   check('mobile filters >= 42', mobile.filterHeights.every(h => h >= 42), mobile);
   check('mobile no horizontal overflow', !mobile.overflowX, mobile);
   check('mobile upload FAB', mobile.fab, mobile);
   check('mobile bottom nav', mobile.nav.length === 5 && mobile.nav.includes('问 AI') && mobile.nav.includes('我的'), mobile);
-  check('mobile greeting', !!mobile.greeting, mobile);
 
   await m.p.click('button[aria-label="账号菜单"]');
   await sleep(250);
@@ -222,6 +252,14 @@ async function clickText(p, sel, text) {
     text: document.querySelector('.menu-item')?.closest('div')?.innerText.slice(0, 180)
   }));
   check('mobile account menu', mMenu.visible && mMenu.text.includes('退出登录'), mMenu);
+  const menuTopClear = await m.p.evaluate(() => {
+    const menu = document.querySelector('.desk-menu');
+    if (!menu) return false;
+    const r = menu.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + 12, r.top + 12);
+    return !!(hit && hit.closest('.desk-menu'));
+  });
+  check('account menu above subject tabs', menuTopClear, null);
   await m.p.evaluate(() => document.querySelector('.fixed.inset-0.z-40')?.click());
   await sleep(200);
 
@@ -237,6 +275,16 @@ async function clickText(p, sel, text) {
   await sleep(250);
   check('mobile nav returns', await m.p.evaluate(() => !!document.querySelector('.bottom-nav')), null);
   check('no exit toast after UI close', await m.p.evaluate(() => !document.body.innerText.includes('再滑一次退出')), null);
+
+  await m.p.click('.mobile-search-btn');
+  await sleep(250);
+  const searchSheet = await m.p.evaluate(() => ({
+    open: !!document.querySelector('.mobile-search-sheet'),
+    focused: document.activeElement === document.querySelector('.mobile-search-sheet input')
+  }));
+  check('mobile search popup opens', searchSheet.open && searchSheet.focused, searchSheet);
+  await m.p.evaluate(() => [...document.querySelectorAll('.mobile-search-sheet button')].find(b => b.innerText.includes('完成'))?.click());
+  await sleep(200);
 
   await m.p.evaluate(() => document.querySelector('.bottom-nav .nav-upload')?.click());
   await sleep(650);
@@ -293,14 +341,14 @@ async function clickText(p, sel, text) {
     ask: [...document.querySelectorAll('button')].some(b => (b.textContent || '').includes('Ask AI')),
     manage: [...document.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'Manage'),
     filters: [...document.querySelectorAll('button[data-kind]')].map(x => x.textContent.replace(/\s+/g, ' ').trim()),
-    greeting: document.querySelector('.desk-greeting')?.innerText.trim(),
+    headerText: document.querySelector('header')?.innerText.replace(/\s+/g, ' ').trim(),
     overflowX: document.documentElement.scrollWidth > innerWidth
   }));
   check('English header', en.h1 === 'My AI Study Helper', en);
   check('English actions', en.upload && en.ask && en.manage, en);
   check('English filters', en.filters.includes('Graded2') && en.filters.includes('Classic1'), en);
   check('English no overflow', !en.overflowX, en);
-  check('English greeting', en.greeting && !/[\u3400-\u9fff]/.test(en.greeting), en);
+  check('English header localized', !/[\u3400-\u9fff]/.test(en.headerText || ''), en);
   await e.p.click('button[aria-label="Account menu"]');
   await sleep(250);
   const enMenu = await e.p.evaluate(() => document.querySelector('.menu-item')?.closest('div')?.innerText || '');

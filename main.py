@@ -6712,10 +6712,14 @@ def stats():
             " WHERE user_id=? AND role='user' AND created_at >= ?",
             (uid, week_ago)).fetchone()["n"]
     with closing(get_conn()) as c2:
-        due_count = c2.execute(
-            "SELECT COUNT(*) AS n FROM mistakes WHERE user_id = ? AND deleted_at=''"
-            " AND (review_due_at = '' OR review_due_at <= ?)",
-            (uid, _today())).fetchone()["n"]
+        due_rows = c2.execute(
+            "SELECT subject, COUNT(*) AS n FROM mistakes"
+            " WHERE user_id = ? AND deleted_at=''"
+            " AND (review_due_at = '' OR review_due_at <= ?)"
+            " GROUP BY subject",
+            (uid, _today())).fetchall()
+    due_by_subject = {r["subject"]: r["n"] for r in due_rows}
+    due_count = sum(due_by_subject.values())
     by_kind = {k: 0 for k in KINDS}
     by_kind["graded"] = graded_total
     for r in krows:
@@ -6732,7 +6736,8 @@ def stats():
     return {"total": total, "trash": trash,
             "by_subject": {r["subject"]: r["n"] for r in rows},
             "by_kind": by_kind, "by_subject_kind": by_subject_kind,
-            "due": due_count, "week_asked": asked}
+            "due": due_count, "due_by_subject": due_by_subject,
+            "week_asked": asked}
 
 
 # ---------------------------- 路由：题目图片（按归属鉴权）--------------------
