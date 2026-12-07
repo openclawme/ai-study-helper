@@ -82,7 +82,20 @@ tests/.artifacts/test-report.json
 ...
 ```
 
-## 4. 线上冒烟测试
+## 4. 十套主题检查
+
+```bash
+cd tests
+node theme_audit.js
+```
+
+会逐套截图并检查背景、卡片、文字、主色是否随主题变化，以及是否出现横向溢出。报告：
+
+```text
+tests/.artifacts/theme-audit.json
+```
+
+## 5. 线上冒烟测试
 
 只访问公开页面，不创建账号、不修改数据：
 

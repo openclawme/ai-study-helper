@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#20242c">
 <title>我的AI学习助手</title>
+<script>
+  /* 主题要在首屏绘制前落到 <html> 上，避免先闪一下默认色再变色。 */
+  (function () {
+    var valid = ['mist','moon','jade','sakura','dusk','glacier','ember','night','violet','morning'];
+    var t = '';
+    try {
+      var q = new URLSearchParams(location.search).get('theme');
+      var c = (document.cookie.match(/(?:^|; )gcl_theme=([^;]*)/) || [])[1];
+      t = q || localStorage.getItem('gcl_theme') || (c ? decodeURIComponent(c) : '');
+    } catch (e) {}
+    if (valid.indexOf(t) < 0) t = 'mist';
+    document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.style.colorScheme = (t === 'ember' || t === 'night') ? 'dark' : 'light';
+    var meta = document.querySelector('meta[name="theme-color"]');
+    var m = {mist:'#eef2f7',moon:'#f2f2ef',jade:'#e9f3f0',sakura:'#f8eef2',dusk:'#eef1e9',glacier:'#ecf4fb',ember:'#101216',night:'#0b1220',violet:'#f1eef8',morning:'#f5f1e8'};
+    if (meta) meta.setAttribute('content', m[t] || '#eef2f7');
+  })();
+</script>
 
 <!-- 站点图标：与顶栏 #i-book 同一枚（靛蓝渐变圆角方块 + 白书）。
      SVG 优先，.ico 兜底老浏览器，apple-touch-icon 供 iOS 添加到主屏幕。 -->
@@ -110,12 +128,12 @@
 
   /* 细滚动条：面板各自的滚动条不该抢视线。默认那根粗灰杠是「两个滚动条很丑」
      的元凶之一 —— 又宽又深，还紧贴着内容。 */
-  * { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
   ::-webkit-scrollbar { width: 9px; height: 9px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px;
+  ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 5px;
                               border: 2px solid transparent; background-clip: content-box; }
-  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); background-clip: content-box; }
   /* 内联示意图（AI 用 SVG 画的几何/受力/电路图） */
   .svg-fig { margin: 12px 0; text-align: center; }
   .svg-fig > svg { max-width: 100%; height: auto; display: inline-block; }
@@ -136,33 +154,166 @@
      暖纸、墨色、索引贴、荧光笔、红笔批注，和一盏陪你学习的小灯。
      ===================================================================== -->
 <style>
-  :root {
-    --paper: #f6f1e7;
-    --paper-deep: #efe7d8;
-    --surface: #fffcf5;
-    --surface-strong: #fffdf9;
-    --ink: #20242c;
-    --ink-soft: #3d434e;
-    --muted: #7b7f88;
-    --line: #e6dfd1;
-    --line-strong: #d8cfbd;
-    --primary: #3157e8;
-    --primary-deep: #2445c7;
-    --highlighter: #ffe27a;
-    --coral: #f26b5e;
-    --mint: #2fae8a;
-    --lilac: #8b7cf6;
-    --shadow-paper: 0 10px 30px rgba(68, 57, 37, .07);
-    --shadow-card: 0 4px 14px rgba(68, 57, 37, .06);
+  /* 10 套主题：默认「雾蓝」是冷静的蓝灰，不再默认偏黄。
+     每套都定义完整语义色，文字、卡片、图标、图表会一起切换。 */
+  :root, html[data-theme="mist"] {
+    --bg: #eef2f7; --glow-1: rgba(159,211,255,.28); --glow-2: rgba(47,111,237,.07);
+    --surface: #fbfdff; --surface-2: #f3f7fb; --surface-3: #e9f0f7;
+    --ink: #16212b; --ink-soft: #465464; --muted: #7b8794;
+    --line: #dbe4ee; --line-strong: #c8d5e2;
+    --primary: #2f6fed; --primary-deep: #1f57c9; --primary-soft: #e4edff; --on-primary: #ffffff;
+    --accent: #9fd3ff; --accent-soft: #e3f3ff; --accent-ink: #165b8a; --on-accent: #15202a;
+    --danger: #b73440; --danger-soft: #fdebed; --success: #0f7b65; --success-soft: #e4f7f1;
+    --warning: #8a5f0f; --warning-soft: #fff4d8; --info: #2e86c8; --info-soft: #e8f4fe;
+    --highlighter: #a9d8ff; --coral: #d64f5a; --mint: #1d9b80; --lilac: #8b7cf6;
+    --shadow-paper: 0 14px 36px rgba(25,45,70,.08); --shadow-card: 0 4px 14px rgba(25,45,70,.06);
+    --header-bg: rgba(238,242,247,.90); --nav-bg: rgba(251,253,255,.94);
+    --texture: .16; --on-ink: #f7fbff; --lamp: #b9ddff; --lamp-soft: rgba(159,211,255,.35);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
     --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
     --sans: "HarmonyOS Sans SC", "PingFang SC", "MiSans", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
   }
-  html { background: var(--paper); }
+  html[data-theme="moon"] {
+    --bg: #f2f2ef; --glow-1: rgba(203,183,122,.20); --glow-2: rgba(63,91,208,.05);
+    --surface: #fffefa; --surface-2: #f7f6f1; --surface-3: #eeede6;
+    --ink: #1b2229; --ink-soft: #4b5560; --muted: #858c93;
+    --line: #e2e1da; --line-strong: #cfcec5;
+    --primary: #3f5bd0; --primary-deep: #2d46b5; --primary-soft: #e8ecff; --on-primary: #fff;
+    --accent: #cbb77a; --accent-soft: #f7f0dc; --accent-ink: #6b5a25;
+    --danger: #b53c43; --danger-soft: #fcecee; --success: #177a62; --success-soft: #e6f6f0;
+    --warning: #8a6114; --warning-soft: #fff4dd; --info: #3d7fb5; --info-soft: #eaf3fb;
+    --highlighter: #d9c58a; --coral: #cf5257; --mint: #2b9a7d; --lilac: #8b7cf6;
+    --shadow-paper: 0 14px 36px rgba(40,45,50,.07); --shadow-card: 0 4px 14px rgba(40,45,50,.05);
+    --header-bg: rgba(242,242,239,.92); --nav-bg: rgba(255,254,250,.95);
+    --texture: .14; --on-ink: #fffefa; --lamp: #f0dfae; --lamp-soft: rgba(203,183,122,.28);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="jade"] {
+    --bg: #e9f3f0; --glow-1: rgba(159,224,208,.32); --glow-2: rgba(13,139,117,.06);
+    --surface: #f8fffc; --surface-2: #eef8f5; --surface-3: #e1f0eb;
+    --ink: #12322c; --ink-soft: #3d5a53; --muted: #738982;
+    --line: #d8e9e3; --line-strong: #c2d9d1;
+    --primary: #0a7a67; --primary-deep: #065f51; --primary-soft: #dcf3ed; --on-primary: #fff;
+    --accent: #9fe0d0; --accent-soft: #e2f8f2; --accent-ink: #0b6655;
+    --danger: #b84543; --danger-soft: #fcecea; --success: #0b7660; --success-soft: #dff6ee;
+    --warning: #8f6413; --warning-soft: #fff4da; --info: #2e8a9a; --info-soft: #e5f5f8;
+    --highlighter: #a8e3d3; --coral: #cc5a56; --mint: #128a6e; --lilac: #7c9c8b;
+    --shadow-paper: 0 14px 36px rgba(20,60,50,.08); --shadow-card: 0 4px 14px rgba(20,60,50,.05);
+    --header-bg: rgba(233,243,240,.90); --nav-bg: rgba(248,255,252,.95);
+    --texture: .14; --on-ink: #f4fffb; --lamp: #9fe0d0; --lamp-soft: rgba(159,224,208,.32);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="sakura"] {
+    --bg: #f8eef2; --glow-1: rgba(255,199,218,.35); --glow-2: rgba(189,74,118,.05);
+    --surface: #fff9fb; --surface-2: #fbf0f4; --surface-3: #f4e3ea;
+    --ink: #33212a; --ink-soft: #604650; --muted: #967b85;
+    --line: #eedde4; --line-strong: #dfc9d3;
+    --primary: #bd4a76; --primary-deep: #a23962; --primary-soft: #f9e1eb; --on-primary: #fff;
+    --accent: #ffc7da; --accent-soft: #ffedf4; --accent-ink: #8d355a;
+    --danger: #ad344b; --danger-soft: #fde8eb; --success: #1e7e66; --success-soft: #e4f7f0;
+    --warning: #8f5a13; --warning-soft: #fff2dc; --info: #8b6bb5; --info-soft: #f1ebfb;
+    --highlighter: #ffd0dd; --coral: #c8495b; --mint: #2f9b7f; --lilac: #9d76c9;
+    --shadow-paper: 0 14px 36px rgba(90,35,55,.08); --shadow-card: 0 4px 14px rgba(90,35,55,.05);
+    --header-bg: rgba(248,238,242,.92); --nav-bg: rgba(255,249,251,.95);
+    --texture: .14; --on-ink: #fff9fb; --lamp: #ffc7da; --lamp-soft: rgba(255,199,218,.38);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="dusk"] {
+    --bg: #eef1e9; --glow-1: rgba(220,197,126,.26); --glow-2: rgba(85,119,72,.06);
+    --surface: #fbfcf6; --surface-2: #f4f6ec; --surface-3: #e8ecdd;
+    --ink: #232b22; --ink-soft: #4e5a48; --muted: #7d8876;
+    --line: #e0e5d7; --line-strong: #cdd5c1;
+    --primary: #557748; --primary-deep: #435f39; --primary-soft: #e4eddf; --on-primary: #fff;
+    --accent: #dcc57e; --accent-soft: #f6efd9; --accent-ink: #6a5a27;
+    --danger: #ad4038; --danger-soft: #fcebe7; --success: #376f4e; --success-soft: #e8f5ec;
+    --warning: #7d5a15; --warning-soft: #fff3d9; --info: #557d8a; --info-soft: #ebf4f6;
+    --highlighter: #e3d18f; --coral: #c4584e; --mint: #4e8d67; --lilac: #8b7cf6;
+    --shadow-paper: 0 14px 36px rgba(45,60,35,.08); --shadow-card: 0 4px 14px rgba(45,60,35,.05);
+    --header-bg: rgba(238,241,233,.92); --nav-bg: rgba(251,252,246,.95);
+    --texture: .15; --on-ink: #fbfcf6; --lamp: #dcc57e; --lamp-soft: rgba(220,197,126,.30);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="glacier"] {
+    --bg: #ecf4fb; --glow-1: rgba(159,224,250,.32); --glow-2: rgba(8,125,168,.06);
+    --surface: #f9fdff; --surface-2: #f0f8fd; --surface-3: #e2eff7;
+    --ink: #102838; --ink-soft: #3d5566; --muted: #728995;
+    --line: #d7e8f2; --line-strong: #c1dae8;
+    --primary: #087da8; --primary-deep: #066689; --primary-soft: #e0f2fb; --on-primary: #fff;
+    --accent: #9fe0fa; --accent-soft: #e7f8ff; --accent-ink: #0b6285;
+    --danger: #b23f49; --danger-soft: #fdebed; --success: #0c7e73; --success-soft: #e2f7f4;
+    --warning: #8a6110; --warning-soft: #fff4da; --info: #287fa8; --info-soft: #e8f5fb;
+    --highlighter: #a9e5fb; --coral: #cf5c63; --mint: #189a8e; --lilac: #7c9fd1;
+    --shadow-paper: 0 14px 36px rgba(20,60,80,.08); --shadow-card: 0 4px 14px rgba(20,60,80,.05);
+    --header-bg: rgba(236,244,251,.92); --nav-bg: rgba(249,253,255,.95);
+    --texture: .13; --on-ink: #f9fdff; --lamp: #9fe0fa; --lamp-soft: rgba(159,224,250,.35);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="ember"] {
+    --bg: #101216; --glow-1: rgba(224,174,85,.16); --glow-2: rgba(255,207,120,.04);
+    --surface: #1a1d23; --surface-2: #23272e; --surface-3: #2b3038;
+    --ink: #f4eee2; --ink-soft: #cfc6b6; --muted: #958c7c;
+    --line: #333840; --line-strong: #474d57;
+    --primary: #e0ae55; --primary-deep: #f0c06a; --primary-soft: #362b18; --on-primary: #1b1408;
+    --accent: #ffcf78; --accent-soft: #3b2d18; --accent-ink: #ffdb96;
+    --danger: #ff8a7e; --danger-soft: #3b2020; --success: #66c9a6; --success-soft: #17332a;
+    --warning: #e0ae55; --warning-soft: #362b18; --info: #7fc7ff; --info-soft: #1a2b3a;
+    --highlighter: #e0ae55; --coral: #ff8a7e; --mint: #66c9a6; --lilac: #b7a2e8;
+    --shadow-paper: 0 16px 40px rgba(0,0,0,.38); --shadow-card: 0 5px 18px rgba(0,0,0,.22);
+    --header-bg: rgba(16,18,22,.92); --nav-bg: rgba(26,29,35,.95);
+    --texture: .10; --on-ink: #101216; --lamp: #ffcf78; --lamp-soft: rgba(255,207,120,.30);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="night"] {
+    --bg: #0b1220; --glow-1: rgba(110,168,255,.16); --glow-2: rgba(142,231,255,.05);
+    --surface: #131d2e; --surface-2: #1a2740; --surface-3: #21314c;
+    --ink: #edf5ff; --ink-soft: #c5d4e8; --muted: #8494aa;
+    --line: #283850; --line-strong: #3b4f6b;
+    --primary: #6aa8ff; --primary-deep: #8bbcff; --primary-soft: #1b2d4a; --on-primary: #071426;
+    --accent: #8ee7ff; --accent-soft: #173242; --accent-ink: #a5efff;
+    --danger: #ff7a8a; --danger-soft: #3a1e28; --success: #5fd0ad; --success-soft: #17332c;
+    --warning: #e8bb63; --warning-soft: #362d19; --info: #8ed4ff; --info-soft: #1a2b3a;
+    --highlighter: #8ee7ff; --coral: #ff7a8a; --mint: #5fd0ad; --lilac: #b7a2e8;
+    --shadow-paper: 0 16px 40px rgba(0,0,0,.42); --shadow-card: 0 5px 18px rgba(0,0,0,.24);
+    --header-bg: rgba(11,18,32,.92); --nav-bg: rgba(19,29,46,.95);
+    --texture: .09; --on-ink: #071426; --lamp: #8ee7ff; --lamp-soft: rgba(142,231,255,.28);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="violet"] {
+    --bg: #f1eef8; --glow-1: rgba(216,200,255,.35); --glow-2: rgba(108,75,212,.06);
+    --surface: #fbf9ff; --surface-2: #f4f0fd; --surface-3: #eae2f8;
+    --ink: #251f35; --ink-soft: #514663; --muted: #84788f;
+    --line: #e4dcf0; --line-strong: #d0c4e2;
+    --primary: #6c4bd4; --primary-deep: #5638bd; --primary-soft: #ebe4ff; --on-primary: #fff;
+    --accent: #d8c8ff; --accent-soft: #f3edff; --accent-ink: #553a9f;
+    --danger: #b13c50; --danger-soft: #fcebef; --success: #1d7d69; --success-soft: #e5f7f1;
+    --warning: #856015; --warning-soft: #fff3db; --info: #647fc9; --info-soft: #edf1ff;
+    --highlighter: #d8c8ff; --coral: #c7586b; --mint: #2b9a83; --lilac: #8b7cf6;
+    --shadow-paper: 0 14px 36px rgba(55,35,90,.08); --shadow-card: 0 4px 14px rgba(55,35,90,.05);
+    --header-bg: rgba(241,238,248,.92); --nav-bg: rgba(251,249,255,.95);
+    --texture: .14; --on-ink: #fbf9ff; --lamp: #d8c8ff; --lamp-soft: rgba(216,200,255,.35);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="morning"] {
+    --bg: #f5f1e8; --glow-1: rgba(255,226,122,.20); --glow-2: rgba(49,87,232,.05);
+    --surface: #fffdf8; --surface-2: #f8f3e9; --surface-3: #efe7d8;
+    --ink: #20242c; --ink-soft: #3d434e; --muted: #7b7f88;
+    --line: #e6dfd1; --line-strong: #d8cfbd;
+    --primary: #3157e8; --primary-deep: #2445c7; --primary-soft: #e9edff; --on-primary: #fff;
+    --accent: #ffe27a; --accent-soft: #fff4c8; --accent-ink: #7a5e12;
+    --danger: #b83a43; --danger-soft: #fdecee; --success: #167a60; --success-soft: #e4f7f1;
+    --warning: #8a5f0f; --warning-soft: #fff4d8; --info: #2e86c8; --info-soft: #e8f4fe;
+    --highlighter: #ffe27a; --coral: #f26b5e; --mint: #2fae8a; --lilac: #8b7cf6;
+    --shadow-paper: 0 10px 30px rgba(68,57,37,.07); --shadow-card: 0 4px 14px rgba(68,57,37,.06);
+    --header-bg: rgba(245,241,232,.92); --nav-bg: rgba(255,253,248,.95);
+    --texture: .18; --on-ink: #fff8e8; --lamp: #ffe27a; --lamp-soft: rgba(255,226,122,.35);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html { background: var(--bg); }
   body {
     background:
-      radial-gradient(900px 480px at 8% -12%, rgba(255, 226, 122, .20), transparent 62%),
-      radial-gradient(760px 500px at 100% 0%, rgba(49, 87, 232, .06), transparent 58%),
-      var(--paper) !important;
+      radial-gradient(900px 480px at 8% -12%, var(--glow-1), transparent 62%),
+      radial-gradient(760px 500px at 100% 0%, var(--glow-2), transparent 58%),
+      var(--bg) !important;
     color: var(--ink) !important;
     font-family: var(--sans) !important;
     letter-spacing: .01em;
@@ -172,7 +323,7 @@
     position: fixed;
     inset: 0;
     pointer-events: none;
-    opacity: .22;
+    opacity: var(--texture);
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.10'/%3E%3C/svg%3E");
     z-index: 0;
   }
@@ -193,8 +344,8 @@
     box-shadow: var(--shadow-paper);
   }
   .paper-sheet-soft {
-    background: rgba(255, 252, 245, .72);
-    border: 1px solid rgba(230, 223, 209, .9);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
     border-radius: 16px;
   }
 
@@ -205,13 +356,13 @@
     letter-spacing: .01em;
     transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease !important;
   }
-  .btn-primary { background: var(--primary) !important; color: #fff !important; box-shadow: 0 5px 14px rgba(49, 87, 232, .18); }
+  .btn-primary { background: var(--primary) !important; color: var(--on-primary) !important; box-shadow: var(--shadow-card); }
   .btn-primary:hover:not(:disabled) { background: var(--primary-deep) !important; transform: translateY(-1px); }
-  .btn-ai { background: var(--surface) !important; color: var(--primary) !important; border: 1.5px solid #c9d4ff !important; }
-  .btn-ai:hover:not(:disabled) { background: #eef1ff !important; border-color: #9fb0ff !important; }
-  .btn-ghost { background: #f3eee3 !important; color: var(--ink-soft) !important; }
-  .btn-ghost:hover:not(:disabled) { background: #ebe4d5 !important; }
-  .btn-danger { background: #fdecea !important; color: #b83a35 !important; }
+  .btn-ai { background: var(--surface) !important; color: var(--primary) !important; border: 1.5px solid var(--primary-soft) !important; }
+  .btn-ai:hover:not(:disabled) { background: var(--primary-soft) !important; border-color: var(--primary) !important; }
+  .btn-ghost { background: var(--surface-2) !important; color: var(--ink-soft) !important; }
+  .btn-ghost:hover:not(:disabled) { background: var(--surface-3) !important; }
+  .btn-danger { background: var(--danger-soft) !important; color: var(--danger) !important; }
 
   /* ---- 索引贴：科目不是胶囊，是笔记本侧面的标签 ---- */
   .subject-tabs {
@@ -226,7 +377,7 @@
     border: 0 !important;
     border-radius: 10px 10px 4px 4px !important;
     background: transparent !important;
-    color: #7b7f88 !important;
+    color: var(--muted) !important;
     padding: 7px 12px !important;
     min-height: 34px;
     position: relative;
@@ -234,34 +385,34 @@
     font-weight: 700 !important;
     border-bottom: 2px solid transparent !important;
   }
-  .chip:hover { color: var(--ink) !important; background: rgba(255, 252, 245, .65) !important; }
+  .chip:hover { color: var(--ink) !important; background: var(--surface-2) !important; }
   .chip.on {
     color: var(--ink) !important;
     background: var(--surface) !important;
     border-bottom-color: var(--primary) !important;
-    box-shadow: 0 4px 12px rgba(68, 57, 37, .06);
+    box-shadow: var(--shadow-card);
   }
 
   /* ---- 顶栏：像书桌上方的一块软木板，而不是紫色横幅 ---- */
   .desk-header {
-    background: rgba(246, 241, 231, .90) !important;
+    background: var(--header-bg) !important;
     color: var(--ink) !important;
-    border-bottom: 1px solid rgba(216, 207, 189, .65);
-    box-shadow: 0 6px 24px rgba(68, 57, 37, .05) !important;
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-card) !important;
     backdrop-filter: blur(18px) saturate(1.1);
   }
   .desk-brand-mark {
     width: 42px; height: 42px; border-radius: 14px;
     display: grid; place-items: center;
-    background: var(--ink); color: #fff8e8;
-    box-shadow: 0 6px 16px rgba(32, 36, 44, .16);
+    background: var(--primary); color: var(--on-primary);
+    box-shadow: var(--shadow-paper);
     flex: 0 0 auto;
   }
   .desk-appname {
     font-size: 12px !important;
     letter-spacing: .12em;
     text-transform: uppercase;
-    color: #8b867b !important;
+    color: var(--muted) !important;
     font-weight: 800 !important;
   }
   .desk-greeting {
@@ -274,64 +425,64 @@
   }
   .desk-subline { color: var(--muted); font-size: 11px; line-height: 1.5; }
   .today-pill {
-    background: var(--highlighter) !important;
-    color: #6d5410 !important;
-    border: 1px solid #f0cf58 !important;
+    background: var(--accent) !important;
+    color: var(--on-accent) !important;
+    border: 1px solid var(--accent) !important;
     border-radius: 999px !important;
     padding: 8px 12px !important;
-    box-shadow: 0 3px 10px rgba(240, 207, 88, .22);
+    box-shadow: var(--shadow-card);
   }
-  .today-pill b { color: #4c3a08; }
+  .today-pill b { color: var(--on-accent); }
   .avatar-button {
-    background: rgba(255, 252, 245, .78) !important;
+    background: var(--surface) !important;
     border: 1px solid var(--line) !important;
     color: var(--ink) !important;
     border-radius: 999px !important;
-    box-shadow: 0 2px 8px rgba(68, 57, 37, .06);
+    box-shadow: var(--shadow-card);
   }
   .avatar-button:hover { background: var(--surface) !important; }
-  .avatar-circle { background: var(--ink) !important; color: #fff8e8 !important; }
+  .avatar-circle { background: var(--primary) !important; color: var(--on-primary) !important; }
   .desk-menu {
     background: var(--surface) !important;
     border: 1px solid var(--line) !important;
-    box-shadow: 0 20px 50px rgba(32, 36, 44, .18) !important;
+    box-shadow: var(--shadow-paper) !important;
     border-radius: 18px !important;
   }
   .desk-menu .menu-item { background: var(--surface) !important; color: var(--ink-soft) !important; }
-  .desk-menu .menu-item:hover { background: #f4efe4 !important; }
-  .desk-menu .menu-item svg { color: #9b968a !important; }
-  .desk-menu .menu-item-danger { color: #b83a35 !important; }
+  .desk-menu .menu-item:hover { background: var(--surface-2) !important; }
+  .desk-menu .menu-item svg { color: var(--muted) !important; }
+  .desk-menu .menu-item-danger { color: var(--danger) !important; }
 
   /* ---- 小灯：产品人格，不喧宾夺主 ---- */
   .lamp-wrap { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; }
   .lamp-wrap::after {
     content: "";
     position: absolute; width: 58%; height: 58%; border-radius: 50%;
-    background: rgba(255, 226, 122, .55);
+    background: var(--lamp-soft);
     filter: blur(14px);
     z-index: -1;
     animation: lamp-breathe 4.8s ease-in-out infinite;
   }
   .lamp-wrap svg { width: 100%; height: 100%; display: block; }
-  .lamp-thinking::after { background: rgba(49, 87, 232, .28); animation-duration: 1.8s; }
-  .lamp-happy::after { background: rgba(255, 226, 122, .75); }
+  .lamp-thinking::after { background: var(--primary-soft); animation-duration: 1.8s; }
+  .lamp-happy::after { background: var(--lamp-soft); }
   @keyframes lamp-breathe { 0%,100% { opacity:.55; transform:scale(.92); } 50% { opacity:.9; transform:scale(1.06); } }
 
   /* ---- 题库头部与工具条：更像一页笔记本 ---- */
   .library-head { display: flex; align-items: flex-end; gap: 12px; padding: 2px 2px 0; }
-  .library-kicker { font-size: 10px; letter-spacing: .18em; font-weight: 800; color: #a19a8c; }
+  .library-kicker { font-size: 10.5px; letter-spacing: .18em; font-weight: 800; color: var(--muted); }
   .library-title { font-family: var(--serif); font-size: 24px; font-weight: 800; line-height: 1.1; color: var(--ink); }
-  .library-title .count { font-family: var(--sans); font-size: 11px; font-weight: 700; color: var(--primary); background: #eef1ff; border-radius: 999px; padding: 2px 7px; vertical-align: middle; margin-left: 4px; }
+  .library-title .count { font-family: var(--sans); font-size: 11px; font-weight: 700; color: var(--primary); background: var(--primary-soft); border-radius: 999px; padding: 2px 7px; vertical-align: middle; margin-left: 4px; }
   .desk-toolbar { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
   .desk-search {
-    background: rgba(255, 252, 245, .78) !important;
+    background: var(--surface) !important;
     border: 1px solid var(--line) !important;
     border-radius: 12px !important;
     color: var(--ink) !important;
   }
-  .desk-search:focus { border-color: #aebcff !important; box-shadow: 0 0 0 3px rgba(49, 87, 232, .09) !important; }
+  .desk-search:focus { border-color: var(--primary) !important; box-shadow: 0 0 0 3px var(--primary-soft) !important; }
   .desk-select {
-    background: rgba(255, 252, 245, .72) !important;
+    background: var(--surface-2) !important;
     border-color: var(--line) !important;
     border-radius: 10px !important;
     color: var(--ink-soft) !important;
@@ -340,45 +491,45 @@
     min-height: 36px; padding: 0 10px;
     border-radius: 10px;
     border: 1px solid var(--line);
-    background: rgba(255, 252, 245, .65);
+    background: var(--surface-2);
     color: var(--muted);
     font-size: 11.5px;
     font-weight: 700;
     transition: .16s;
   }
   .desk-mini-btn:hover { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
-  .desk-mini-btn.on { background: #eef1ff; color: var(--primary); border-color: #c9d4ff; }
+  .desk-mini-btn.on { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-soft); }
   .kind-grid { gap: 5px; }
   .kind-grid button {
     border: 0 !important;
     border-radius: 9px !important;
     background: transparent !important;
-    color: #8b867b !important;
+    color: var(--muted) !important;
     min-height: 42px !important;
     border-bottom: 2px solid transparent !important;
   }
-  .kind-grid button:hover { background: rgba(255, 252, 245, .7) !important; color: var(--ink) !important; }
+  .kind-grid button:hover { background: var(--surface-2) !important; color: var(--ink) !important; }
   .kind-grid button[class*="border-indigo-500"],
   .kind-grid button[class*="active"] {
     background: var(--surface) !important;
     color: var(--ink) !important;
     border-bottom-color: var(--primary) !important;
-    box-shadow: 0 3px 10px rgba(68,57,37,.05);
+    box-shadow: var(--shadow-card);
   }
-  .kind-grid button span:last-child { background: #f0eadc !important; color: #8b867b !important; }
-  .kind-grid button[class*="border-indigo-500"] span:last-child { background: #eef1ff !important; color: var(--primary) !important; }
+  .kind-grid button span:last-child { background: var(--surface-3) !important; color: var(--muted) !important; }
+  .kind-grid button[class*="border-indigo-500"] span:last-child { background: var(--primary-soft) !important; color: var(--primary) !important; }
 
   /* ---- 今日复习：一张夹在笔记本里的黄便签 ---- */
   .today-strip {
     display: flex; align-items: center; gap: 10px;
     padding: 10px 12px;
     border-radius: 12px;
-    background: linear-gradient(100deg, #fff3bd, #ffe89a) !important;
-    border: 1px solid #f0d477 !important;
-    color: #6d5410 !important;
-    box-shadow: 0 4px 12px rgba(240, 207, 88, .12);
+    background: linear-gradient(100deg, var(--accent-soft), var(--accent-soft)) !important;
+    border: 1px solid var(--accent) !important;
+    color: var(--accent-ink) !important;
+    box-shadow: var(--shadow-card);
   }
-  .today-strip .go { font-size: 11px; font-weight: 800; color: #7b5e12; }
+  .today-strip .go { font-size: 11px; font-weight: 800; color: var(--accent-ink); }
   .today-strip:hover { transform: translateY(-1px); }
 
   /* ---- 题目卡：像一张被放在桌上的题卡 ---- */
@@ -390,7 +541,7 @@
     background: var(--surface) !important;
     border: 1px solid var(--line) !important;
     border-radius: 16px !important;
-    box-shadow: 0 3px 12px rgba(68, 57, 37, .05) !important;
+    box-shadow: var(--shadow-card) !important;
     overflow: hidden;
     transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease !important;
   }
@@ -399,33 +550,33 @@
     position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
     background: var(--coral);
   }
-  .question-card[data-kind="classic"]::before { background: #e4a72d; }
+  .question-card[data-kind="classic"]::before { background: var(--warning); }
   .question-card[data-graded="1"]::before { background: var(--mint); }
-  .question-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(68, 57, 37, .10) !important; border-color: var(--line-strong) !important; }
-  .question-card.is-current { ring: 0; border-color: #aebcff !important; box-shadow: 0 0 0 3px rgba(49,87,232,.10), 0 12px 28px rgba(68,57,37,.09) !important; }
+  .question-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-paper) !important; border-color: var(--line-strong) !important; }
+  .question-card.is-current { ring: 0; border-color: var(--primary) !important; box-shadow: 0 0 0 3px var(--primary-soft), var(--shadow-paper) !important; }
   .q-thumb {
     width: 66px !important; height: 66px !important;
     border-radius: 10px !important;
     border: 1px solid var(--line) !important;
-    background: #f5efe3 !important;
+    background: var(--surface-2) !important;
     object-fit: cover;
-    box-shadow: 0 2px 6px rgba(68,57,37,.06);
+    box-shadow: var(--shadow-card);
   }
   .q-thumb-empty {
     width: 66px; height: 66px; border-radius: 10px;
-    border: 1px dashed #d9cfbd;
-    background: #f8f3e9;
-    display: grid; place-items: center; color: #b6ab97;
+    border: 1px dashed var(--line-strong);
+    background: var(--surface-2);
+    display: grid; place-items: center; color: var(--muted);
     flex: 0 0 auto;
   }
-  .q-meta { font-size: 10.5px; color: #8b867b; line-height: 1.5; }
+  .q-meta { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
   .q-title { font-size: 14px; line-height: 1.62; color: var(--ink); font-weight: 650; }
   .q-title p { margin: 0; display: inline; }
   .q-title .katex { font-size: 1em; }
-  .q-status { font-size: 10px; font-weight: 800; letter-spacing: .02em; }
-  .q-status.due { color: #b47a0b; }
+  .q-status { font-size: 11px; font-weight: 800; letter-spacing: .02em; }
+  .q-status.due { color: var(--warning); }
   .q-status.right { color: var(--mint); }
-  .q-status.wrong { color: #c25550; }
+  .q-status.wrong { color: var(--danger); }
   .q-kind-tab {
     align-self: flex-start; margin-top: 2px;
     writing-mode: vertical-rl;
@@ -433,11 +584,11 @@
     font-size: 9px; font-weight: 800; letter-spacing: .12em;
     padding: 5px 3px;
     border-radius: 5px;
-    background: #fff0ed; color: #c25550;
+    background: var(--danger-soft); color: var(--danger);
     flex: 0 0 auto;
   }
-  .question-card[data-kind="classic"] .q-kind-tab { background: #fff4d8; color: #a8790d; }
-  .question-card[data-graded="1"] .q-kind-tab { background: #e5f7f0; color: #228569; }
+  .question-card[data-kind="classic"] .q-kind-tab { background: var(--warning-soft); color: var(--warning); }
+  .question-card[data-graded="1"] .q-kind-tab { background: var(--success-soft); color: var(--success); }
 
   /* ---- 空状态：小灯在等你 ---- */
   .empty-desk { padding: 34px 20px 30px; text-align: center; }
@@ -445,47 +596,63 @@
   .empty-desk h3 { font-family: var(--serif); font-size: 20px; font-weight: 800; color: var(--ink); margin: 0 0 6px; }
   .empty-desk p { font-size: 12px; line-height: 1.75; color: var(--muted); margin: 0; }
   .quest-chip { display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:999px;
-                background:#f3eee3; color:#8b867b; font-size:10.5px; font-weight:700; }
-  .quest-chip b { font-size:10px; color:#b6ab97; }
-  .quest-chip.done { background:#e8f7f1; color:#228569; }
-  .quest-chip.done b { color:#228569; }
+                background:var(--surface-2); color:var(--muted); font-size:11px; font-weight:700; }
+  .quest-chip b { font-size:10px; color:var(--muted); }
+  .quest-chip.done { background:var(--success-soft); color:var(--success); }
+  .quest-chip.done b { color:var(--success); }
 
   /* ---- 详情：一页摊开的错题本 ---- */
   .detail-sheet { background: var(--surface) !important; border: 1px solid var(--line) !important; border-radius: 18px !important; box-shadow: var(--shadow-card) !important; }
   .detail-title { font-family: var(--serif); font-size: 20px; letter-spacing: .01em; color: var(--ink); }
   .detail-tabbar {
-    background: rgba(255, 252, 245, .96) !important;
+    background: var(--surface) !important;
     border: 1px solid var(--line) !important;
     border-radius: 14px !important;
-    box-shadow: 0 4px 14px rgba(68,57,37,.06) !important;
+    box-shadow: var(--shadow-card) !important;
   }
-  .detail-tabbar button { border-bottom: 2px solid transparent !important; color: #8b867b !important; }
-  .detail-tabbar button[class*="text-indigo-600"] { color: var(--primary) !important; border-bottom-color: var(--primary) !important; background: #f1f4ff !important; }
+  .detail-tabbar button { border-bottom: 2px solid transparent !important; color: var(--muted) !important; }
+  .detail-tabbar button[class*="text-indigo-600"] { color: var(--primary) !important; border-bottom-color: var(--primary) !important; background: var(--primary-soft) !important; }
   .analysis-sheet { border-left: 4px solid var(--highlighter) !important; }
   .analysis-sheet .rich strong, .rich strong {
     color: var(--ink) !important;
-    background: linear-gradient(transparent 58%, rgba(255, 226, 122, .78) 58%);
+    background: linear-gradient(transparent 58%, color-mix(in srgb, var(--highlighter) 55%, transparent) 58%);
     padding: 0 1px;
     font-weight: 800;
   }
-  .rich blockquote { border-left-color: #d8cfbd !important; color: var(--ink-soft) !important; background: #fbf6ea; border-radius: 0 10px 10px 0; padding: 8px 12px; }
-  .rich code { background: #f3eee3 !important; color: #6b5b42; }
-  .rich th { background: #f7f1e4; }
+  .rich blockquote { border-left-color: var(--line-strong) !important; color: var(--ink-soft) !important; background: var(--surface-2); border-radius: 0 10px 10px 0; padding: 8px 12px; }
+  .rich code { background: var(--surface-2) !important; color: var(--ink-soft); }
+  .rich th { background: var(--surface-2); }
 
   /* ---- 对话：页边批注，不像客服窗口 ---- */
-  .companion-head { background: linear-gradient(100deg, #f1f4ff, #fffcf5) !important; border-bottom: 1px solid #e6e9fb !important; }
+  .companion-head { background: linear-gradient(100deg, var(--primary-soft), var(--surface)) !important; border-bottom: 1px solid var(--line) !important; }
   .companion-name { font-family: var(--serif); font-weight: 800; color: var(--ink); }
-  .chat-bubble-ai { background: var(--surface) !important; border: 1px solid var(--line) !important; border-radius: 4px 16px 16px 16px !important; box-shadow: 0 2px 8px rgba(68,57,37,.04); }
-  .chat-bubble-user { background: var(--ink) !important; color: #fffaf0 !important; border-radius: 16px 4px 16px 16px !important; }
-  .sticky-ask { background: #fff8d9 !important; border: 1px solid #f0dfa4 !important; color: #6d5a20 !important; border-radius: 8px !important; box-shadow: 0 2px 5px rgba(68,57,37,.04); }
-  .chat-dock { background: rgba(255, 252, 245, .98) !important; border-top: 1px solid var(--line) !important; box-shadow: 0 -6px 20px rgba(68,57,37,.05) !important; }
+  .chat-bubble-ai { background: var(--surface) !important; border: 1px solid var(--line) !important; border-radius: 4px 16px 16px 16px !important; box-shadow: var(--shadow-card); }
+  .chat-bubble-user { background: var(--primary) !important; color: var(--on-primary) !important; border-radius: 16px 4px 16px 16px !important; }
+  .sticky-ask { background: var(--accent-soft) !important; border: 1px solid var(--accent) !important; color: var(--accent-ink) !important; border-radius: 8px !important; box-shadow: var(--shadow-card); }
+  .chat-dock { background: var(--surface) !important; border-top: 1px solid var(--line) !important; box-shadow: 0 -6px 20px var(--shadow-color, rgba(0,0,0,.12)) !important; }
+  .theme-sheet { background: var(--surface) !important; border: 1px solid var(--line); box-shadow: var(--shadow-paper); }
+  .theme-sheet-title { font-family: var(--serif); font-size: 23px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+  .theme-card {
+    position: relative; text-align: left; padding: 6px 6px 8px; border-radius: 14px;
+    background: var(--surface-2); border: 1.5px solid var(--line); cursor: pointer;
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  .theme-card:hover { transform: translateY(-2px); border-color: var(--line-strong); }
+  .theme-card.on { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .theme-preview { display:flex; align-items:center; gap:5px; height:66px; border-radius:10px; padding:8px; border:1px solid rgba(0,0,0,.04); }
+  .theme-mini-surface { width:36px; height:36px; border-radius:9px; display:grid; place-items:center; font-family:var(--serif); font-weight:800; font-size:15px; box-shadow:0 2px 6px rgba(0,0,0,.08); }
+  .theme-mini-dot { width:9px; height:9px; border-radius:50%; }
+  .theme-mini-dot.small { width:6px; height:6px; opacity:.75; }
+  .theme-name { display:block; font-size:11.5px; font-weight:800; color:var(--ink); margin:6px 2px 0; }
+  .theme-mood { display:block; font-size:9.5px; color:var(--muted); margin:1px 2px 0; }
+  .theme-check { position:absolute; top:8px; right:8px; width:18px; height:18px; border-radius:50%; background:var(--primary); color:var(--on-primary); display:grid; place-items:center; }
   .upload-sheet { background: var(--surface) !important; border: 1px solid var(--line); }
   .upload-sheet .mode-card { font-family: var(--sans); }
   /* 所有弹窗都回到“纸”上，避免打开回收站/导出时突然变成冷白后台 */
   .fixed .bg-white { background: var(--surface) !important; }
   .fixed .bg-white h3 { font-family: var(--serif); color: var(--ink); }
-  .fixed .bg-slate-50 { background: #f7f1e4 !important; }
-  .fixed .bg-slate-100 { background: #f0e9db !important; }
+  .fixed .bg-slate-50 { background: var(--surface-2) !important; }
+  .fixed .bg-slate-100 { background: var(--surface-3) !important; }
 
   /* ---- 手机底栏：像手机里的一个真正的 App ---- */
   .bottom-nav {
@@ -493,14 +660,14 @@
     height: calc(60px + env(safe-area-inset-bottom));
     padding: 5px 12px env(safe-area-inset-bottom);
     display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
-    background: rgba(255, 252, 245, .94);
+    background: var(--nav-bg);
     border-top: 1px solid var(--line);
     backdrop-filter: blur(18px) saturate(1.1);
-    box-shadow: 0 -8px 24px rgba(68,57,37,.06);
+    box-shadow: 0 -8px 24px var(--shadow-color, rgba(0,0,0,.12));
   }
   .bottom-nav button {
-    border: 0; background: transparent; color: #958e80;
-    font-size: 10px; font-weight: 700;
+    border: 0; background: transparent; color: var(--muted);
+    font-size: 10.5px; font-weight: 700;
     display: flex; flex-direction: column; align-items: center; gap: 3px;
     padding: 4px 0; cursor: pointer;
   }
@@ -510,7 +677,7 @@
     width: 46px; height: 46px; border-radius: 15px;
     margin: -22px auto 0;
     background: var(--primary); color: #fff;
-    box-shadow: 0 8px 20px rgba(49,87,232,.28);
+    box-shadow: var(--shadow-paper);
     display: grid; place-items: center;
   }
   .bottom-nav .nav-upload svg { width: 22px; height: 22px; }
@@ -534,6 +701,77 @@
     .library-title { font-size: 21px; }
     .question-card { border-radius: 14px !important; }
   }
+
+  /* ---- Tailwind 颜色映射：主题切换时，旧模板里的工具类也要跟着变 ---- */
+  html[data-theme] .text-slate-900, html[data-theme] .text-slate-800,
+  html[data-theme] .text-slate-700 { color: var(--ink) !important; }
+  html[data-theme] .text-slate-600, html[data-theme] .text-slate-500 { color: var(--ink-soft) !important; }
+  html[data-theme] .text-slate-400, html[data-theme] .text-slate-300,
+  html[data-theme] .text-slate-200 { color: var(--muted) !important; }
+  html[data-theme] .text-indigo-700, html[data-theme] .text-indigo-600,
+  html[data-theme] .text-indigo-500 { color: var(--primary) !important; }
+  html[data-theme] .text-rose-800, html[data-theme] .text-rose-700,
+  html[data-theme] .text-rose-600, html[data-theme] .text-rose-500 { color: var(--danger) !important; }
+  html[data-theme] .text-amber-800, html[data-theme] .text-amber-700,
+  html[data-theme] .text-amber-600 { color: var(--warning) !important; }
+  html[data-theme] .text-emerald-800, html[data-theme] .text-emerald-700,
+  html[data-theme] .text-emerald-600 { color: var(--success) !important; }
+  html[data-theme] .text-sky-800, html[data-theme] .text-sky-700 { color: var(--info) !important; }
+  html[data-theme] .bg-white { background-color: var(--surface) !important; }
+  html[data-theme] .bg-slate-50 { background-color: var(--surface-2) !important; }
+  html[data-theme] .bg-slate-100 { background-color: var(--surface-3) !important; }
+  html[data-theme] .bg-indigo-50, html[data-theme] .bg-indigo-100 { background-color: var(--primary-soft) !important; }
+  html[data-theme] .bg-indigo-500, html[data-theme] .bg-indigo-600 { background-color: var(--primary) !important; color: var(--on-primary) !important; }
+  html[data-theme] .bg-rose-50, html[data-theme] .bg-rose-100 { background-color: var(--danger-soft) !important; }
+  html[data-theme] .bg-rose-500 { background-color: var(--danger) !important; }
+  html[data-theme] .bg-rose-600 { background-color: var(--danger) !important; }
+  html[data-theme] .bg-amber-50, html[data-theme] .bg-amber-100 { background-color: var(--warning-soft) !important; }
+  html[data-theme] .bg-emerald-50, html[data-theme] .bg-emerald-100 { background-color: var(--success-soft) !important; }
+  html[data-theme] .bg-emerald-500, html[data-theme] .bg-emerald-600 { background-color: var(--success) !important; }
+  html[data-theme] .bg-sky-50 { background-color: var(--info-soft) !important; }
+  html[data-theme] .border-slate-100, html[data-theme] .border-slate-200,
+  html[data-theme] .border-slate-300 { border-color: var(--line) !important; }
+  html[data-theme] .border-indigo-300, html[data-theme] .border-indigo-400,
+  html[data-theme] .border-indigo-500 { border-color: var(--primary) !important; }
+  html[data-theme] .border-rose-200, html[data-theme] .border-rose-300,
+  html[data-theme] .border-rose-400 { border-color: var(--danger) !important; }
+  html[data-theme] .border-amber-200, html[data-theme] .border-amber-300,
+  html[data-theme] .border-amber-400 { border-color: var(--warning) !important; }
+  html[data-theme] .border-emerald-200, html[data-theme] .border-emerald-300 { border-color: var(--success) !important; }
+  html[data-theme] .ring-indigo-500 { --tw-ring-color: var(--primary) !important; }
+  html[data-theme] input[type="checkbox"], html[data-theme] input[type="radio"] { accent-color: var(--primary) !important; }
+  html[data-theme] .bg-slate-50\/60 { background-color: var(--surface-2) !important; }
+  html[data-theme] .bg-slate-50\/80 { background-color: var(--surface-2) !important; }
+  html[data-theme] .bg-white\/70, html[data-theme] .bg-white\/95 { background-color: var(--surface) !important; }
+  /* 小灯和页内图形用主题色，而不是写死暖黄/蓝 */
+  .lamp-wrap svg [fill="#FFE27A"] { fill: var(--lamp); }
+  .lamp-wrap svg [fill="#FFF3B0"] { fill: var(--surface); }
+  /* 组件里仍在用任意色值的旧类，统一映射到语义 token */
+  .theme-ink { color: var(--ink) !important; }
+  .theme-soft { color: var(--ink-soft) !important; }
+  .theme-muted { color: var(--muted) !important; }
+  .theme-primary { color: var(--primary) !important; }
+  .theme-accent-ink { color: var(--accent-ink) !important; }
+  .theme-danger { color: var(--danger) !important; }
+  .theme-success { color: var(--success) !important; }
+  .theme-warning { color: var(--warning) !important; }
+  .theme-bg { background: var(--bg) !important; }
+  .theme-surface { background: var(--surface) !important; }
+  .theme-surface-2 { background: var(--surface-2) !important; }
+  .theme-surface-3 { background: var(--surface-3) !important; }
+  .theme-primary-soft { background: var(--primary-soft) !important; }
+  .theme-accent-soft { background: var(--accent-soft) !important; }
+  .theme-danger-soft { background: var(--danger-soft) !important; }
+  .theme-success-soft { background: var(--success-soft) !important; }
+  .theme-warning-soft { background: var(--warning-soft) !important; }
+  .theme-line { border-color: var(--line) !important; }
+  .theme-line-strong { border-color: var(--line-strong) !important; }
+  .theme-primary-border { border-color: var(--primary) !important; }
+  .theme-accent-border { border-color: var(--accent) !important; }
+  .theme-danger-border { border-color: var(--danger) !important; }
+  .theme-success-border { border-color: var(--success) !important; }
+  .theme-primary-ring { --tw-ring-color: var(--primary) !important; box-shadow: 0 0 0 2px var(--primary-soft) !important; }
+  .theme-accent-ring { box-shadow: 0 0 0 2px var(--accent-soft) !important; }
 </style>
 </head>
 <body>
@@ -588,15 +826,19 @@
   <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.3 3.4-5 7-5s6.2 1.7 7 5"/>
   </symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3a9 9 0 1 0 0 18h1.2a1.8 1.8 0 0 0 1.3-3.1 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/>
+    <circle cx="7.8" cy="10" r=".8" fill="currentColor" stroke="none"/><circle cx="10.5" cy="6.9" r=".8" fill="currentColor" stroke="none"/><circle cx="14.7" cy="7.3" r=".8" fill="currentColor" stroke="none"/><circle cx="17.1" cy="10.8" r=".8" fill="currentColor" stroke="none"/>
+  </symbol>
   <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"/>
   </symbol>
   <symbol id="i-lamp" viewBox="0 0 48 48">
     <path d="M10 39h17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
     <path d="M16 38V26l12-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M27 8.5 38 14l-8 10-7.5-4.2z" fill="#FFE27A" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M27 8.5 38 14l-8 10-7.5-4.2z" fill="var(--lamp)" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
     <path d="m27.5 19.8-5.2 9.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
-    <circle cx="22.2" cy="30.5" r="2.2" fill="#FFF3B0" stroke="currentColor" stroke-width="1.8"/>
+    <circle cx="22.2" cy="30.5" r="2.2" fill="var(--surface)" stroke="currentColor" stroke-width="1.8"/>
     <path d="M13 14.5h7M10 9.5h5M32 31h7M34 36h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
   </symbol>
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -648,22 +890,27 @@
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-2 min-w-0">
           <h1 class="desk-appname truncate">我的AI学习助手</h1>
-          <span class="hidden sm:inline text-[10px] text-[#b3aa99]">·</span>
-          <span class="hidden sm:inline text-[10px] text-[#9b9487] truncate">把不会的，变成会的</span>
+          <span class="hidden sm:inline text-[10px] theme-muted">·</span>
+          <span class="hidden sm:inline text-[10px] theme-muted truncate">把不会的，变成会的</span>
         </div>
         <p class="desk-greeting truncate"><span>{{ greeting }}</span><span>，</span><span>{{ me || '同学' }}</span></p>
         <p class="desk-subline truncate">
-          今天有 <b class="text-[#6d5410]">{{ stats.due || 0 }}</b> 道要复习
+          今天有 <b class="theme-accent-ink">{{ stats.due || 0 }}</b> 道要复习
           <span v-if="stats.week_asked" class="hidden sm:inline"> · 本周问 AI {{ stats.week_asked }} 次</span>
         </p>
       </div>
 
+      <button class="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full theme-surface-2 theme-primary theme-line border shrink-0"
+              @click="openThemes" aria-label="切换主题" title="切换主题">
+        <svg class="w-4 h-4" aria-hidden="true"><use href="#i-palette"/></svg>
+      </button>
+
       <!-- 今日复习：书桌上的黄色便签。手机端收进底栏，不挤标题。 -->
       <button v-if="stats.due" @click="toggleDue"
               class="today-pill hidden sm:inline-flex shrink-0 items-center gap-1.5 text-xs font-bold"
-              :class="dueOnly ? 'ring-2 ring-[#f0cf58]' : ''">
+              :class="dueOnly ? 'ring-2 theme-accent-ring' : ''">
         今日复习
-        <span class="px-1.5 py-0.5 rounded-full bg-[#f0cf58]/70 text-[#4c3a08] text-[11px]">{{ stats.due }}</span>
+        <span class="px-1.5 py-0.5 rounded-full theme-accent/70 theme-accent-ink text-[11px]">{{ stats.due }}</span>
       </button>
 
       <!-- 账号入口：头像菜单。 -->
@@ -674,8 +921,8 @@
           <span class="avatar-circle w-8 h-8 rounded-full font-black text-sm grid place-items-center shrink-0">
             {{ accountInitial }}
           </span>
-          <span class="hidden sm:inline max-w-[88px] truncate text-xs font-semibold text-[#4b4f58]">{{ me }}</span>
-          <svg class="w-3.5 h-3.5 text-[#9b9487] transition" :class="showAccountMenu ? 'rotate-180' : ''"
+          <span class="hidden sm:inline max-w-[88px] truncate text-xs font-semibold theme-soft">{{ me }}</span>
+          <svg class="w-3.5 h-3.5 theme-muted transition" :class="showAccountMenu ? 'rotate-180' : ''"
                aria-hidden="true"><use href="#i-chevron"/></svg>
         </button>
 
@@ -683,13 +930,13 @@
         <transition name="fade">
           <div v-if="showAccountMenu"
                class="desk-menu absolute right-0 top-full mt-2 w-64 z-50 overflow-hidden">
-            <div class="px-4 py-3 bg-[#f6f1e7] border-b border-[#e6dfd1]">
-              <p class="text-[11px] text-[#9b9487]">当前账号</p>
-              <p class="font-bold text-sm truncate text-[#20242c]">{{ me }}</p>
-              <p class="text-[11px] text-[#7b7f88] mt-1">
+            <div class="px-4 py-3 theme-bg border-b theme-line">
+              <p class="text-[11px] theme-muted">当前账号</p>
+              <p class="font-bold text-sm truncate theme-ink">{{ me }}</p>
+              <p class="text-[11px] theme-muted mt-1">
                 共 {{ stats.total || items.length }} 道 · 今日复习 {{ stats.due || 0 }} 道
               </p>
-              <p v-if="stats.week_asked" class="text-[11px] text-[#9b9487] mt-0.5">
+              <p v-if="stats.week_asked" class="text-[11px] theme-muted mt-0.5">
                 本周问 AI {{ stats.week_asked }} 次
               </p>
             </div>
@@ -697,7 +944,7 @@
                     @click="showAccountMenu = false; openPaywall('')" :title="quotaText">
               <svg aria-hidden="true"><use href="#i-sparkle"/></svg>
               <span class="flex-1">额度</span>
-              <span class="text-[11px] text-[#9b9487]">{{ quotaText }}</span>
+              <span class="text-[11px] theme-muted">{{ quotaText }}</span>
             </button>
             <button class="menu-item" @click="showAccountMenu = false; openPhone()">
               <svg aria-hidden="true"><use href="#i-phone"/></svg> 绑定手机号
@@ -708,9 +955,14 @@
             <button class="menu-item" onclick="I18N.toggle()">
               <svg aria-hidden="true"><use href="#i-globe"/></svg>
               <span class="flex-1">切换语言</span>
-              <span class="text-[11px] font-bold text-[#3157e8] i18n-toggle-label">EN</span>
+              <span class="text-[11px] font-bold theme-primary i18n-toggle-label">EN</span>
             </button>
-            <div class="border-t border-[#e6dfd1]"></div>
+            <button class="menu-item" @click="openThemes()">
+              <svg aria-hidden="true"><use href="#i-palette"/></svg>
+              <span class="flex-1">主题</span>
+              <span class="text-[11px] theme-muted">{{ currentTheme.name }}</span>
+            </button>
+            <div class="border-t theme-line"></div>
             <button class="menu-item menu-item-danger" @click="showAccountMenu = false; logout()">
               <svg aria-hidden="true"><use href="#i-x"/></svg> 退出登录
             </button>
@@ -718,7 +970,7 @@
         </transition>
       </div>
       <button v-else onclick="I18N.toggle()" title="Switch language"
-              class="shrink-0 text-xs px-2.5 py-1.5 rounded-xl bg-[#eee7d8] text-[#5b5f67]">
+              class="shrink-0 text-xs px-2.5 py-1.5 rounded-xl theme-surface-3 theme-soft">
         <span class="i18n-toggle-label">EN</span>
       </button>
     </div>
@@ -771,7 +1023,7 @@
           </button>
         </div>
       </div>
-      <p v-if="bgJobs.length" class="text-[11.5px] text-[#3157e8] px-1 -mt-1">
+      <p v-if="bgJobs.length" class="text-[11.5px] theme-primary px-1 -mt-1">
         小灯正在整理 {{ bgJobs.length }} 张，处理完会自动出现…
       </p>
 
@@ -790,7 +1042,7 @@
         <button v-if="stats.due || dueOnly"
                 @click="toggleDue"
                 class="today-strip w-full flex items-center gap-2 text-xs py-2.5 px-3 transition text-left"
-                :class="dueOnly ? 'ring-2 ring-[#f0cf58]' : ''">
+                :class="dueOnly ? 'ring-2 theme-accent-ring' : ''">
           <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#i-calendar"/></svg>
           <span class="flex-1 font-semibold">
             <template v-if="dueOnly">正在看：今天该复习</template>
@@ -862,7 +1114,7 @@
 
       <!-- 题目卡片流：一张张放在桌上的题卡 -->
       <div class="space-y-2.5 fade-up">
-        <div v-if="loading" class="shell-card p-7 text-center text-[#8b867b] text-sm">
+        <div v-if="loading" class="shell-card p-7 text-center theme-muted text-sm">
           <span class="lamp-wrap inline-grid w-8 h-8 align-middle mr-1"><svg aria-hidden="true"><use href="#i-lamp"/></svg></span>
           小灯正在翻你的本子…
         </div>
@@ -889,7 +1141,7 @@
                  :data-graded="it.graded ? '1' : '0'"
                  class="shell-card question-card p-3 cursor-pointer"
                  :class="manageMode && selectedIds.includes(it.id)
-                   ? 'ring-2 ring-[#3157e8] bg-[#f4f7ff]'
+                   ? 'ring-2 theme-primary-ring theme-primary-soft'
                    : (current && current.id === it.id ? 'is-current' : '')">
           <input v-if="manageMode" type="checkbox"
                  class="w-5 h-5 mt-0.5 accent-[#3157e8] shrink-0"
@@ -911,11 +1163,11 @@
               <span v-if="it.due && !it.variant_result" class="q-status due shrink-0">该复习</span>
               <span v-else-if="it.variant_result === 'right'" class="q-status right shrink-0">做对了</span>
               <span v-else-if="it.variant_result === 'wrong'" class="q-status wrong shrink-0">还错着</span>
-              <span v-if="!it.ai_ok" class="w-1.5 h-1.5 rounded-full bg-[#e4a72d] shrink-0"
+              <span v-if="!it.ai_ok" class="w-1.5 h-1.5 rounded-full theme-warning shrink-0"
                     title="AI 未完成"></span>
             </div>
             <div class="q-title" v-rich="it.title || '（暂无摘要）'"></div>
-            <p class="text-[10.5px] text-[#9b9487] mt-1.5">{{ relTime(it.created_at) }}</p>
+            <p class="text-[10.5px] theme-muted mt-1.5">{{ relTime(it.created_at) }}</p>
           </div>
         </article>
       </div>
@@ -927,7 +1179,7 @@
            底部输入区**不在滚动容器里**，所以天然不跟着滚 —— 不再依赖 sticky。
            之前用 sticky bottom-0 是错的：sticky 只能在包含块范围内上移，
            而它位于详情最底部、包含块只有两百多像素高，最多挪一小段就卡住了。 -->
-      <section class="fixed inset-0 z-40 bg-[#f6f1e7]
+      <section class="fixed inset-0 z-40 theme-bg
                       md:static md:inset-auto md:z-auto md:bg-transparent md:flex-1 md:min-w-0
                       flex flex-col"
                :class="(current || mobileChat) ? 'flex' : 'hidden md:flex'">
@@ -948,7 +1200,7 @@
             桌面端右栏一直可见，不需要返回。 -->
        <div v-if="!current"
             class="sticky top-0 z-20 md:hidden flex items-center gap-2 px-3 py-2
-                   bg-[#f6f1e7]">
+                   theme-bg">
          <button class="btn btn-ghost px-3 py-1.5 text-xs shrink-0 bg-white border border-slate-200"
                  @click="closeDetail">
            <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-x"/></svg>
@@ -963,8 +1215,8 @@
          <div class="flex items-start gap-3">
            <div class="flex-1 min-w-0">
              <p class="library-kicker">YOUR DESK</p>
-             <h3 class="font-bold text-xl text-[#20242c] mt-1" style="font-family:var(--serif)">今天，先弄懂一道题。</h3>
-             <p class="text-xs text-[#7b7f88] mt-2 leading-relaxed">
+             <h3 class="font-bold text-xl theme-ink mt-1" style="font-family:var(--serif)">今天，先弄懂一道题。</h3>
+             <p class="text-xs theme-muted mt-2 leading-relaxed">
                把卷子放在桌上，小灯会帮你拆题、找错因、陪你把它弄懂。
              </p>
              <div class="flex items-center gap-2 mt-4">
@@ -979,21 +1231,21 @@
            <div class="lamp-wrap w-20 h-20 shrink-0 opacity-90"><svg aria-hidden="true"><use href="#i-lamp"/></svg></div>
          </div>
          <div class="grid grid-cols-3 gap-2 mt-4">
-           <button class="rounded-xl bg-[#fff3bd] border border-[#f0d477] px-2 py-2.5 text-left hover:brightness-[.98] transition"
+           <button class="rounded-xl theme-accent-soft border theme-accent-border px-2 py-2.5 text-left hover:brightness-[.98] transition"
                    @click="toggleDue(); closeDetail()">
-             <span class="block text-[10.5px] text-[#7b5e12]">今日复习</span>
-             <b class="block text-xl text-[#5b450a] leading-tight tabular-nums">{{ stats.due || 0 }}</b>
+             <span class="block text-[10.5px] theme-accent-ink">今日复习</span>
+             <b class="block text-xl theme-accent-ink leading-tight tabular-nums">{{ stats.due || 0 }}</b>
            </button>
-           <div class="rounded-xl bg-[#f3eee3] border border-[#e6dfd1] px-2 py-2.5">
-             <span class="block text-[10.5px] text-[#8b867b]">题库</span>
-             <b class="block text-xl text-[#3d434e] leading-tight tabular-nums">{{ stats.total || 0 }}</b>
+           <div class="rounded-xl theme-surface-2 border theme-line px-2 py-2.5">
+             <span class="block text-[10.5px] theme-muted">题库</span>
+             <b class="block text-xl theme-soft leading-tight tabular-nums">{{ stats.total || 0 }}</b>
            </div>
-           <div class="rounded-xl bg-[#eef1ff] border border-[#dfe4ff] px-2 py-2.5">
-             <span class="block text-[10.5px] text-[#3157e8]">本周提问</span>
-             <b class="block text-xl text-[#2445c7] leading-tight tabular-nums">{{ stats.week_asked || 0 }}</b>
+           <div class="rounded-xl theme-primary-soft border theme-primary-border px-2 py-2.5">
+             <span class="block text-[10.5px] theme-primary">本周提问</span>
+             <b class="block text-xl theme-primary leading-tight tabular-nums">{{ stats.week_asked || 0 }}</b>
            </div>
          </div>
-         <p class="mt-4 text-[11px] text-[#9b9487] leading-relaxed border-l-2 border-[#ffe27a] pl-3">
+         <p class="mt-4 text-[11px] theme-muted leading-relaxed border-l-2 theme-accent-border pl-3">
            弄懂一道题，比刷十道题更接近“会”。
          </p>
          <div class="mt-3 flex flex-wrap gap-1.5">
@@ -1067,7 +1319,7 @@
         <!-- 版本切换：独立成卡。sticky 的包含块是整个详情（而不是下面那张
              只有几百像素高的内容卡），滚到后半页也还能切「原图 / 纯净题」。 -->
         <div class="shell-card detail-tabbar sticky top-0 z-20 overflow-hidden">
-          <div class="flex border-b border-[#e6dfd1] bg-[#fffcf5]/95 backdrop-blur">
+          <div class="flex border-b theme-line theme-surface/95 backdrop-blur">
             <button v-for="t in viewTabs" :key="t.k"
                     @click="view = t.k"
                     class="flex-1 min-w-0 py-2.5 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5"
@@ -1296,11 +1548,7 @@
             <div class="px-4 py-3 space-y-3 bg-slate-50/60">
               <div v-if="!chatMsgs.length && !chatSending" class="text-center py-6">
                 <div class="lamp-wrap w-14 h-14 mx-auto mb-2"><svg aria-hidden="true"><use href="#i-lamp"/></svg></div>
-                <p v-if="chatGrade" class="text-xs text-slate-400 leading-relaxed">
-                  检查答案：把你这次的答案或步骤发给我。<br>
-                  我只指出错在哪，不解释原因，也不给正确答案。
-                </p>
-                <p v-else-if="current && !current.orig_url" class="text-xs text-slate-400 leading-relaxed">
+                <p v-if="current && !current.orig_url" class="text-xs text-slate-400 leading-relaxed">
                   这道题来自文件，AI 手上只有题干文字，没有原图<br>
                   想问哪一步、哪一问，尽量在提问里说清楚
                 </p>
@@ -1432,24 +1680,14 @@
            :class="current ? '' : 'md:w-full md:max-w-3xl md:mx-auto'">
         <!-- 建议按钮：横向可滑，手机上不会挤成一坨 -->
         <div class="px-3 pt-2.5 pb-1 flex gap-2 overflow-x-auto no-scrollbar">
-          <!-- 批改模式：只标位置，不解释原因。放在最前面，手机上不用滑就能看到；
-               没选中题目时也能用（把题目和答案一起发来）。 -->
-          <button @click="toggleGrade" :disabled="chatSending"
-                  class="sticky-ask shrink-0 flex items-center gap-1 text-xs px-3 py-1.5 rounded-full border transition font-semibold"
-                  :class="chatGrade
-                    ? 'border-rose-400 text-rose-700 bg-rose-50'
-                    : 'border-[#f0dfa4] text-[#6d5a20] bg-[#fff8d9]'">
-            <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-check"/></svg>
-            {{ chatGrade ? '退出检查' : '检查答案' }}
-          </button>
           <!-- 动画讲解常驻在第一位：它是招牌能力，不能混在会轮换的建议里被换走。
                只在选中某道题时出现（自由问答没有"这道题"可画）。
                批改模式下先藏起来：批改只标位置，画动画会把答案讲出来。 -->
-          <button v-if="current && !chatGrade" @click="genAnim" :disabled="chatSending"
+          <button v-if="current" @click="genAnim" :disabled="chatSending"
                   class="sticky-ask shrink-0 flex items-center gap-1 text-xs px-3 py-1.5 rounded-full border transition font-semibold"
                   :class="animBusy
                     ? 'border-slate-100 text-slate-300 cursor-not-allowed'
-                    : 'border-[#c8eadf] text-[#1f8068] bg-[#f0fbf6]'">
+                    : 'theme-success-border theme-success theme-success-soft'">
             <span v-if="animBusy" class="spin">⏳</span>
             <svg v-else class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-play"/></svg>
             动画讲解
@@ -1471,23 +1709,12 @@
           </button>
         </div>
 
-        <!-- 批改模式说明：只标位置，不讲原因。 -->
-        <div v-if="chatGrade" class="px-3 pt-2 pb-1">
-          <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-2.5">
-            <p class="text-xs text-rose-800 font-semibold mb-1">检查答案</p>
-            <p class="text-[11px] text-rose-700/80 leading-relaxed">
-              只标出错的位置，不解释原因、不给正确答案。把这次写的答案或步骤发给我。
-              <span v-if="!current">没有选中题目时，请把题目和你的答案一起发来。</span>
-            </p>
-          </div>
-        </div>
-
         <!-- 这道题还没问过 AI 时，先把「你试到哪了」要出来。
              依据是 Kapur 的 Productive Failure：先让学生自己尝试（即使失败）
              再教学，效果优于先教后练。只有第一次问才拦 —— 每次都拦就成了负担，
              负担会被绕过，被绕过就等于没有。
              「完全没思路」也留了一个按钮：那是真实状态，逼孩子编一个更糟。 -->
-        <div v-if="current && !chatGrade && !chatMsgs.length && !chatInput.trim()" class="px-3 pt-2 pb-1">
+        <div v-if="current && !chatMsgs.length && !chatInput.trim()" class="px-3 pt-2 pb-1">
           <div class="rounded-xl border border-amber-200 bg-amber-50/70 px-2.5 py-2 flex items-center gap-2">
             <p class="flex-1 min-w-0 text-[11px] text-amber-800/90 leading-snug">
               <b class="font-semibold">先说说卡在哪一步？</b> AI 会从这里接着带。
@@ -1503,9 +1730,7 @@
         <div class="px-3 pt-1 flex gap-2 items-end safe-bottom">
           <textarea v-model="chatInput" rows="2" :disabled="chatSending"
                     @keydown.enter.exact.prevent="sendChat()"
-                    :placeholder="chatGrade
-                      ? '粘贴你的答案或步骤…（只指出错在哪，不解释原因）'
-                      : '问点什么…（Enter 发送，Shift+Enter 换行）'"
+                    placeholder="问点什么…（Enter 发送，Shift+Enter 换行）"
                     class="flex-1 text-sm px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none resize-none"></textarea>
           <!-- AI 正在输出时，发送按钮就地变成「停止」——
                模型偶尔会想很久或答偏，用户必须能自己掐断，
@@ -1796,14 +2021,56 @@
     </div>
   </div>
 
+  <!-- ==================== 主题选择：像挑一块手表表盘 ==================== -->
+  <div v-if="showThemes"
+       class="fixed inset-0 z-[85] bg-black/35 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
+       @click.self="showThemes = false">
+    <div class="theme-sheet w-full sm:max-w-3xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col">
+      <div class="flex items-start gap-3 px-5 sm:px-6 pt-5 pb-3">
+        <div class="flex-1 min-w-0">
+          <p class="library-kicker">WATCH FACE · DESK THEME</p>
+          <h3 class="theme-sheet-title">换一张今天的桌面</h3>
+          <p class="text-xs theme-muted mt-1">文字、卡片、图标和纸张会一起切换；选一个让你想坐下来的颜色。</p>
+        </div>
+        <button @click="showThemes = false" class="w-9 h-9 rounded-full theme-surface-2 theme-soft grid place-items-center" aria-label="关闭">
+          <svg class="w-4 h-4" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="px-4 sm:px-6 pb-2 overflow-y-auto flex-1 min-h-0">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          <button v-for="t in themes" :key="t.id"
+                  @click="setTheme(t.id)"
+                  class="theme-card"
+                  :class="theme === t.id ? 'on' : ''"
+                  :aria-label="'切换到' + t.name">
+            <span class="theme-preview" :style="{ background: t.bg }">
+              <i class="theme-mini-surface" :style="{ background: t.surface, color: t.ink }">Aa</i>
+              <i class="theme-mini-dot" :style="{ background: t.primary }"></i>
+              <i class="theme-mini-dot small" :style="{ background: t.accent }"></i>
+            </span>
+            <span class="theme-name">{{ t.name }}</span>
+            <span class="theme-mood">{{ t.mood }}</span>
+            <span v-if="theme === t.id" class="theme-check">
+              <svg class="w-3 h-3" aria-hidden="true"><use href="#i-check"/></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+      <div class="px-5 sm:px-6 py-4 flex items-center gap-2 border-t theme-line">
+        <p class="text-[11px] theme-muted flex-1">当前：{{ currentTheme.name }} · {{ currentTheme.mood }}</p>
+        <button class="btn btn-primary text-xs py-2 px-4" @click="showThemes = false">完成</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 上传题目：弹窗 / 底部抽屉 ==================== -->
   <div v-if="showUpload"
        class="fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
        @click.self="!uploading && (showUpload = false)">
     <div class="upload-sheet w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col">
-      <div class="flex items-center gap-2 px-5 py-3.5 border-b border-[#e6dfd1]">
+      <div class="flex items-center gap-2 px-5 py-3.5 border-b theme-line">
         <span class="lamp-wrap w-7 h-7"><svg aria-hidden="true"><use href="#i-lamp"/></svg></span>
-        <h3 class="font-bold text-[#20242c] flex-1" style="font-family:var(--serif);font-size:18px">放一道题</h3>
+        <h3 class="font-bold theme-ink flex-1" style="font-family:var(--serif);font-size:18px">放一道题</h3>
         <button v-if="!uploading" @click="showUpload = false"
                 class="text-slate-400 p-1 hover:text-slate-600" aria-label="关闭">
           <svg class="w-5 h-5" aria-hidden="true"><use href="#i-x"/></svg>
@@ -1811,16 +2078,16 @@
       </div>
 
       <div class="p-5 overflow-y-auto flex-1 min-h-0">
-        <p class="text-sm font-bold text-[#20242c]">小灯要怎么帮你？</p>
-        <p class="text-[11.5px] text-[#8b867b] mt-1 mb-3">三选一；上传后也能在列表里筛选。</p>
+        <p class="text-sm font-bold theme-ink">小灯要怎么帮你？</p>
+        <p class="text-[11.5px] theme-muted mt-1 mb-3">三选一；上传后也能在列表里筛选。</p>
 
         <div class="grid grid-cols-3 gap-2">
           <button v-for="m in uploadModes" :key="m.k"
                   @click="uploadMode = m.k" :disabled="uploading"
                   class="mode-card rounded-xl border-2 px-2 py-3 text-center transition"
                   :class="uploadMode === m.k
-                    ? 'on border-[#3157e8] bg-[#eef1ff] shadow-sm'
-                    : 'border-[#e6dfd1] bg-[#fffdf7] hover:border-[#d8cfbd]'">
+                    ? 'on theme-primary-border theme-primary-soft shadow-sm'
+                    : 'theme-line theme-surface hover:theme-line-strong'">
             <span class="mx-auto mb-1.5 w-8 h-8 rounded-full grid place-items-center"
                   :class="m.tone">
               <svg class="w-4 h-4" aria-hidden="true"><use :href="'#i-' + m.icon"/></svg>
@@ -1830,8 +2097,8 @@
           </button>
         </div>
 
-        <div class="mt-3 rounded-xl bg-[#f7f1e4] border border-[#eee4d2] px-3 py-2.5">
-          <p class="text-[12px] text-[#5b5f67] leading-relaxed">{{ uploadModeDesc }}</p>
+        <div class="mt-3 rounded-xl theme-surface-2 border theme-line px-3 py-2.5">
+          <p class="text-[12px] theme-soft leading-relaxed">{{ uploadModeDesc }}</p>
         </div>
 
         <!-- 两个入口分开：图片只收 image/*，文档只收文档；混在一起会只剩相机。 -->
@@ -2423,6 +2690,20 @@ const app = createApp({
       uploading: false,
       showUpload: false,
       showAccountMenu: false,
+      showThemes: false,
+      theme: document.documentElement.getAttribute('data-theme') || 'mist',
+      themes: [
+        { id: 'mist',    name: '雾蓝', mood: '冷静专注', bg: '#eef2f7', surface: '#fbfdff', ink: '#16212b', primary: '#2f6fed', accent: '#9fd3ff' },
+        { id: 'moon',    name: '月白', mood: '干净克制', bg: '#f2f2ef', surface: '#fffefa', ink: '#1b2229', primary: '#3f5bd0', accent: '#cbb77a' },
+        { id: 'jade',    name: '松石', mood: '安静生长', bg: '#e9f3f0', surface: '#f8fffc', ink: '#12322c', primary: '#0d8b75', accent: '#9fe0d0' },
+        { id: 'sakura',  name: '樱雾', mood: '温柔一点', bg: '#f8eef2', surface: '#fff9fb', ink: '#33212a', primary: '#bd4a76', accent: '#ffc7da' },
+        { id: 'dusk',    name: '暮山', mood: '沉静专注', bg: '#eef1e9', surface: '#fbfcf6', ink: '#232b22', primary: '#557748', accent: '#dcc57e' },
+        { id: 'glacier', name: '冰川', mood: '清透清醒', bg: '#ecf4fb', surface: '#f9fdff', ink: '#102838', primary: '#087da8', accent: '#9fe0fa' },
+        { id: 'ember',   name: '熔金', mood: '夜里的灯', bg: '#101216', surface: '#1a1d23', ink: '#f4eee2', primary: '#e0ae55', accent: '#ffcf78' },
+        { id: 'night',   name: '星夜', mood: '深空专注', bg: '#0b1220', surface: '#131d2e', ink: '#edf5ff', primary: '#6aa8ff', accent: '#8ee7ff' },
+        { id: 'violet',  name: '紫霭', mood: '灵感流动', bg: '#f1eef8', surface: '#fbf9ff', ink: '#251f35', primary: '#6c4bd4', accent: '#d8c8ff' },
+        { id: 'morning', name: '晨光', mood: '暖纸书桌', bg: '#f5f1e8', surface: '#fffdf8', ink: '#20242c', primary: '#3157e8', accent: '#ffe27a' }
+      ],
       authExpired: false,
       uploadPct: 0,
       uploadMsg: '',
@@ -2482,9 +2763,6 @@ const app = createApp({
       chatSending: false,
       /* 建议按钮先只露两个，其余收进「更多」——手机上底栏不该一进来就三行。 */
       showAllAsks: false,
-      /* 批改模式：只让 AI 指出学生这次答案错在哪，不解释原因、不给正确答案。
-         和 guide/full 一样是一轮对话的 mode；切题时复位，避免误批改。 */
-      chatGrade: false,
       /* 手机端：没选中错题时右栏默认是隐藏的（它是 fixed inset-0 的全屏层）。
          这个开关让它能单独被「问 AI 学习问题」这个入口拉起来。桌面端用不到。 */
       mobileChat: false,
@@ -2531,15 +2809,6 @@ const app = createApp({
         { q: '出两道题考考我',       mode: 'full'  },
         { q: '别直接说答案，引导我想', mode: 'guide' }
       ],
-      /* 批改模式的输入提示。只填进输入框，让孩子自己把答案补完；
-         发送时用 grade 档，AI 只标位置、不解释原因。 */
-      gradeAsks: [
-        { q: '我的答案：',           mode: 'grade', prefill: true },
-        { q: '第(1)问我写的是：',     mode: 'grade', prefill: true }
-      ],
-      gradeAsksGeneral: [
-        { q: '题目：\n我的答案：',    mode: 'grade', prefill: true }
-      ],
       contentModes: [
         { v: 'redo',  icon: 'pen',     t: '重做卷',     d: '纯净题 + 作答区，给孩子重新做' },
         { v: 'orig',  icon: 'image',   t: '原图复习卷', d: '原始照片，含当时手写与红笔批改，看错因' },
@@ -2581,6 +2850,9 @@ const app = createApp({
     },
     accountInitial() {
       return (this.me || '?').trim().slice(0, 1).toUpperCase() || '?';
+    },
+    currentTheme() {
+      return this.themes.find(t => t.id === this.theme) || this.themes[0];
     },
     greeting() {
       const h = new Date().getHours();
@@ -2636,9 +2908,6 @@ const app = createApp({
     /* 建议按钮随对话阶段切换：还没聊过 → 教他「怎么问」；聊过了 → 给「追问什么」。
        自由问答用的是另一套（见 generalAsks / generalFollowUps）。 */
     suggestions() {
-      if (this.chatGrade) {
-        return this.current ? this.gradeAsks : this.gradeAsksGeneral;
-      }
       if (!this.current) return this.chatMsgs.length ? this.generalFollowUps : this.generalAsks;
       return this.chatMsgs.length ? this.followUps : this.quickAsks;
     },
@@ -2678,7 +2947,6 @@ const app = createApp({
       this.chatMsgs = [];
       this.chatInput = '';
       this.showAllAsks = false;
-      this.chatGrade = false;     // 换一道题就退出检查，避免把上一题的答案批到新题上
       // 上一条线程的流式状态跟我们没关系了，别让它把新线程的输入框一直禁用着
       this.chatSending = false;
       this.loadChat(nid);
@@ -2718,6 +2986,24 @@ const app = createApp({
       if (diff < 172800) return '昨天';
       if (diff < 604800) return Math.floor(diff / 86400) + ' 天前';
       return String(s).slice(0, 10);
+    },
+
+    openThemes() {
+      this.showAccountMenu = false;
+      this.showThemes = true;
+    },
+
+    setTheme(id) {
+      if (!this.themes.some(t => t.id === id)) return;
+      this.theme = id;
+      document.documentElement.setAttribute('data-theme', id);
+      document.documentElement.style.colorScheme = (id === 'ember' || id === 'night') ? 'dark' : 'light';
+      try {
+        localStorage.setItem('gcl_theme', id);
+        document.cookie = 'gcl_theme=' + encodeURIComponent(id) + '; path=/; max-age=31536000; SameSite=Lax';
+      } catch (e) {}
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#eef2f7');
     },
 
     openUpload() {
@@ -3323,7 +3609,6 @@ const app = createApp({
       this.navActive = 'ai';
       this.chatOpen = true;
       this.mobileChat = true;
-      this.chatGrade = false;
       if (this.current) {
         this.current = null;        // watch: current 会接着去加载自由问答的历史
       } else {
@@ -3713,17 +3998,6 @@ const app = createApp({
       if (this.chatOpen) await this.loadChat(this.threadId, true);
     },
 
-    /* 批改模式：不讲解，只让 AI 指出这次答案错在哪。 */
-    toggleGrade() {
-      this.chatGrade = !this.chatGrade;
-      this.showAllAsks = false;
-      this.chatOpen = true;
-      this.$nextTick(() => {
-        const t = document.querySelector('#app textarea');
-        if (t && this.chatGrade) t.focus();
-      });
-    },
-
     async loadChat(id, scrollBottom) {
       try {
         const r = this.guard(await fetchGet('/api/chat/' + id));
@@ -3987,14 +4261,10 @@ const app = createApp({
       if (!text || this.chatSending) return;
       if (!this.quotaGuard(wantAnim ? 'anim' : 'chat')) return;
       // 点建议按钮时用它自带的 mode；手打的字按场景取默认值：
-      //   批改模式 → grade（只标位置，不解释原因、不给正确答案）
       //   错题答疑 → guide（先反问、只给一层提示，让孩子多一步主动选择，这是核心设计）
       //   自由问答 → full（学生问的是知识性问题，反问他没有意义）
-      const explicitMode = (mode === 'full' || mode === 'guide' || mode === 'grade') ? mode : '';
-      // 点「完整讲解 / 引导」或生成动画，说明孩子已经离开批改语境了。
-      if (explicitMode === 'full' || explicitMode === 'guide') this.chatGrade = false;
-      const msgMode = explicitMode || (this.chatGrade ? 'grade'
-                                                      : (this.current ? 'guide' : 'full'));
+      const explicitMode = (mode === 'full' || mode === 'guide') ? mode : '';
+      const msgMode = explicitMode || (this.current ? 'guide' : 'full');
       this.chatSending = true;
       this.chatInput = '';
       this.chatMsgs.push({ role: 'user', content: text, created_at: '' });

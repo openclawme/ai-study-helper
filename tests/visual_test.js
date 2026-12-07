@@ -88,6 +88,31 @@ async function clickText(p, sel, text) {
   check('desktop upload visible', desktop.uploadVisible, desktop);
   check('desktop lamp + daily ritual', desktop.lamps > 0 && desktop.questChips === 3, desktop);
   check('desktop title math rendered', desktop.mathRendered, desktop);
+  check('no check-answer chat chip', await d.p.evaluate(() => !document.body.innerText.includes('检查答案')), null);
+
+  // theme picker: 10 themes, live switch, dark contrast, persistence
+  await d.p.click('button[aria-label="切换主题"]');
+  await sleep(300);
+  check('theme picker has 10 themes', await d.p.evaluate(() => document.querySelectorAll('.theme-card').length === 10), null);
+  await clickText(d.p, 'button.theme-card', '熔金');
+  await sleep(300);
+  const darkTheme = await d.p.evaluate(() => ({
+    theme: document.documentElement.getAttribute('data-theme'),
+    bg: getComputedStyle(document.body).backgroundColor,
+    card: getComputedStyle(document.querySelector('.shell-card')).backgroundColor,
+    text: getComputedStyle(document.querySelector('.q-title')).color
+  }));
+  check('dark theme applies', darkTheme.theme === 'ember' && darkTheme.bg === 'rgb(16, 18, 22)' && darkTheme.text !== 'rgb(32, 36, 44)', darkTheme);
+  await d.p.reload({ waitUntil: 'networkidle2' });
+  await sleep(300);
+  check('theme persists', await d.p.evaluate(() => document.documentElement.getAttribute('data-theme') === 'ember'), null);
+  await d.p.click('button[aria-label="切换主题"]');
+  await sleep(250);
+  await clickText(d.p, 'button.theme-card', '雾蓝');
+  await sleep(200);
+  await clickText(d.p, 'button', '完成');
+  await sleep(200);
+  check('theme restores', await d.p.evaluate(() => document.documentElement.getAttribute('data-theme') === 'mist'), null);
 
   await d.p.click('button[aria-label="账号菜单"]');
   await sleep(250);
