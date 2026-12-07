@@ -1,0 +1,100 @@
+# 测试脚本
+
+这些脚本用于本项目的**隔离环境**回归测试，不会读写真实的错题数据库、照片或线上服务。
+
+## 环境
+
+```bash
+python3 -m pip install requests pillow
+mkdir -p tests/.artifacts
+```
+
+浏览器测试需要 Node.js、Puppeteer 和 Chromium：
+
+```bash
+cd tests
+npm install
+export CHROME_PATH=/path/to/chrome-or-chromium
+```
+
+## 1. 启动隔离测试服务
+
+新开一个终端，在仓库根目录执行：
+
+```bash
+mkdir -p tests/.artifacts
+python3 tests/api_test_server.py > tests/.artifacts/server.log 2>&1 &
+```
+
+测试服务监听 `127.0.0.1:8011`，使用：
+
+- `tests/.artifacts/api.db`
+- `tests/.artifacts/static/`（从仓库 `static/` 复制出的空媒体目录 + 页面资源）
+- 假 AI、假邮件、mock 短信
+
+不会调用真实 DeepSeek，也不会给真实手机号/邮箱发验证码。
+
+## 2. 全功能 API 测试
+
+```bash
+python3 tests/integration_test.py
+```
+
+覆盖登录、手机/邮箱注册、改密/重置、绑定手机、图片/文档上传、筛选统计、变式题、复习排期、对话/流式对话/动画、PDF 导出、回收站、跨用户隔离、Store、管理员、注销和静态资源等。
+
+报告写入：
+
+```text
+tests/.artifacts/integration-report.json
+```
+
+如果重复运行，请先停掉测试服务、清空 `tests/.artifacts/` 后重新启动；测试脚本假定是全新数据库。
+
+## 3. 桌面 / 手机 UI 测试
+
+先给隔离数据库造一个 UI 演示账号：
+
+```bash
+python3 tests/seed_ui_user.py
+```
+
+然后：
+
+```bash
+cd tests
+node visual_test.js
+```
+
+默认账号 `uitest / TestPass123!`，可用环境变量覆盖：
+
+```bash
+GCL_TEST_USER=... GCL_TEST_PASS=... node visual_test.js
+```
+
+覆盖桌面 `1366×850`、手机 `390×844`、`360×760`、`320×760`、英文界面、账号菜单、上传弹窗、管理模式、详情滚动复位、吸顶 tab、登录页密码显示等。
+
+截图和报告写入：
+
+```text
+tests/.artifacts/desktop-1366.png
+tests/.artifacts/mobile-390.png
+tests/.artifacts/test-report.json
+...
+```
+
+## 4. 线上冒烟测试
+
+只访问公开页面，不创建账号、不修改数据：
+
+```bash
+cd tests
+node production_smoke.js
+```
+
+默认访问 `https://goodgoodstudy.cc`，可用 `GCL_PROD_BASE` 覆盖。
+
+## 注意
+
+- 生产/真实数据只在 `static/origin`、`static/clean`、`static/thumb`、`static/anim` 与 `mistakes.db` 中；测试服务全部指向 `tests/.artifacts/`。
+- 测试管理员口令只是测试环境默认值，不要用于线上。
+- 若测试失败，先看 `tests/.artifacts/server.log`。

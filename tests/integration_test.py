@@ -1,0 +1,497 @@
+#!/usr/bin/env python3
+"""Comprehensive API/integration test for the local isolated test server.
+
+Run after starting api_test_server.py on 127.0.0.1:8011.
+No production data, credentials, or real AI/SMS/email calls are used.
+"""
+import io
+import json
+import os
+import re
+import sqlite3
+import time
+
+import requests
+from PIL import Image, ImageDraw
+
+from pathlib import Path
+
+BASE = os.environ.get("GCL_TEST_BASE", "http://127.0.0.1:8011")
+TEST_DIR = str(Path(os.environ.get(
+    "GCL_TEST_DIR", Path(__file__).resolve().parent / ".artifacts"
+)).resolve())
+LOG = os.path.join(TEST_DIR, "server.log")
+OUTBOX = os.path.join(TEST_DIR, "outbox.jsonl")
+DB = os.path.join(TEST_DIR, "api.db")
+ADMIN_PASS = os.environ.get("GCL_TEST_ADMIN_PASS", "AdminTest-2026!")
+PASSWORD = "Passw0rd!2026"
+NEW_PASSWORD = "NewPassw0rd!2026"
+results = []
+
+
+def check(name, cond, detail=None):
+    results.append({"name": name, "ok": bool(cond), "detail": detail})
+    if not cond:
+        raise AssertionError(f"{name}: {detail}")
+    print("ok", name)
+
+
+def req(session, method, path, **kw):
+    r = session.request(method, BASE + path, timeout=30, **kw)
+    return r
+
+
+def json_req(session, method, path, expect=200, **kw):
+    r = req(session, method, path, **kw)
+    if r.status_code != expect:
+        raise AssertionError(f"{method} {path}: {r.status_code} {r.text[:500]}")
+    if "application/json" in r.headers.get("content-type", ""):
+        return r.json()
+    return r.text
+
+
+def log_mark():
+    try:
+        return len(open(LOG, "r", encoding="utf-8", errors="replace").read())
+    except FileNotFoundError:
+        return 0
+
+
+def sms_code(purpose, mark, timeout=8):
+    end = time.time() + timeout
+    while time.time() < end:
+        text = open(LOG, "r", encoding="utf-8", errors="replace").read()[mark:]
+        lines = [l for l in text.splitlines() if "[SMS-MOCK]" in l and purpose in l]
+        for line in reversed(lines):
+            m = re.search(r"code=(\d{6})", line)
+            if m:
+                return m.group(1)
+        time.sleep(0.15)
+    raise AssertionError(f"SMS code not found for {purpose}; log tail: {text[-1000:]}")
+
+
+def mail_mark():
+    try:
+        return len(open(OUTBOX, "r", encoding="utf-8", errors="replace").read())
+    except FileNotFoundError:
+        return 0
+
+
+def mail_code(to, mark, timeout=8):
+    end = time.time() + timeout
+    while time.time() < end:
+        text = open(OUTBOX, "r", encoding="utf-8", errors="replace").read()[mark:]
+        for line in reversed(text.splitlines()):
+            try:
+                o = json.loads(line)
+            except Exception:
+                continue
+            if o.get("to") != to:
+                continue
+            body = o.get("body", "")
+            m = re.search(r"(?:验证码|code)[^0-9]{0,10}([0-9]{6})", body, re.I)
+            if not m:
+                m = re.search(r"\b([0-9]{6})\b", body)
+            if m:
+                return m.group(1)
+        time.sleep(0.15)
+    raise AssertionError(f"mail code not found for {to}; tail: {text[-1000:]}")
+
+
+def register_phone(phone, username, password=PASSWORD):
+    s = requests.Session()
+    mark = log_mark()
+    r = json_req(s, "POST", "/api/register", json={
+        "username": username, "password": password, "phone": phone, "email": ""
+    })
+    check("register phone starts code flow", r.get("ok") and r.get("channel") == "sms", r)
+    code = sms_code("signup", mark)
+    r = json_req(s, "POST", "/api/register/verify", json={"username": username, "code": code})
+    check("register phone verify", r.get("ok") and r.get("username") == username, r)
+    r = json_req(s, "GET", "/api/session")
+    check("register phone session", r.get("ok") and r.get("username") == username, r)
+    return s
+
+
+def register_email(email, username, password=PASSWORD):
+    s = requests.Session()
+    mark = mail_mark()
+    r = json_req(s, "POST", "/api/register", json={
+        "username": username, "password": password, "phone": "", "email": email
+    })
+    check("register email starts code flow", r.get("ok") and r.get("channel") == "email", r)
+    code = mail_code(email, mark)
+    r = json_req(s, "POST", "/api/register/verify", json={"username": username, "code": code})
+    check("register email verify", r.get("ok") and r.get("username") == username, r)
+    return s
+
+
+def login(username, password=PASSWORD, expect=200):
+    s = requests.Session()
+    r = req(s, "POST", "/api/login", json={"username": username, "password": password})
+    if r.status_code != expect:
+        raise AssertionError(f"login {username}: {r.status_code} {r.text[:300]}")
+    return s
+
+
+def upload_image(s, mode, subject="数学"):
+    im = Image.new("RGB", (900, 700), "white")
+    d = ImageDraw.Draw(im)
+    d.text((30, 30), "1+1=2", fill="black")
+    buf = io.BytesIO()
+    im.save(buf, format="JPEG", quality=88)
+    r = req(s, "POST", "/api/upload",
+            files={"file": ("test.jpg", buf.getvalue(), "image/jpeg")},
+            data={"subject": subject, "mode": mode})
+    if r.status_code != 200:
+        raise AssertionError(f"upload {mode}: {r.status_code} {r.text[:500]}")
+    job = r.json()["job_id"]
+    end = time.time() + 20
+    while time.time() < end:
+        d = json_req(s, "GET", f"/api/upload/jobs/{job}")
+        if d.get("status") in ("done", "error"):
+            check(f"upload {mode} job done", d["status"] == "done",
+                  {"status": d.get("status"), "error": d.get("error")})
+            return d
+        time.sleep(0.25)
+    raise AssertionError("upload job timeout")
+
+
+def parse_sse(text):
+    out = []
+    for line in text.splitlines():
+        if not line.startswith("data:"):
+            continue
+        try:
+            out.append(json.loads(line[5:].strip()))
+        except Exception:
+            pass
+    return out
+
+
+def main():
+    public = requests.Session()
+
+    # ---------- public / static ----------
+    r = public.get(BASE + "/", allow_redirects=False, timeout=10)
+    check("root redirects to login", r.status_code == 302 and "/login" in r.headers.get("location", ""), r.status_code)
+    r = public.get(BASE + "/login", timeout=10)
+    check("login page", r.status_code == 200 and "pw-toggle" in r.text and "忘记密码" in r.text, r.status_code)
+    for path, must in [
+        ("/privacy", "隐私"), ("/privacy/en", "Privacy"), ("/manifest.webmanifest", "name"),
+        ("/sw.js", "gcl-shell-v2"), ("/i18n.js", "I18N"), ("/offline.html", "离线"),
+        ("/favicon.svg", "<svg"), ("/pwa-icon-192.png", ""), ("/admin", "管理员"),
+        ("/download/poster-50x80.jpg", ""),
+        ("/download/MyAIStudyHelper-1.0.1.msixbundle", ""),
+        ("/i18n/locales/en-US.json", "messages"),
+    ]:
+        r = public.get(BASE + path, timeout=20)
+        check("public " + path, r.status_code == 200 and (not must or must in r.text), r.status_code)
+    r = public.get(BASE + "/paper", allow_redirects=False, timeout=10)
+    check("paper redirects", r.status_code in (302, 307), r.status_code)
+    j = json_req(public, "GET", "/api/sms_policy")
+    check("sms policy mock", j.get("sms_ready") and j.get("mock") is True, j)
+    j = json_req(public, "GET", "/api/mail_policy")
+    check("mail policy mocked", j.get("mail_ready") is True, j)
+    json_req(public, "GET", "/api/signup_policy")
+
+    # ---------- registration ----------
+    user1 = register_phone("13800000001", "apitest1")
+    user2 = register_email("apitest2@example.com", "apitest2")
+    user3 = register_email("apitest3@example.com", "apitest3")
+    user4 = register_email("apitest4@example.com", "apitest4")
+
+    # duplicate username / email
+    json_req(public, "POST", "/api/register", expect=409, json={
+        "username": "apitest1", "password": PASSWORD, "phone": "13800000009", "email": ""
+    })
+
+    # wrong login, logout, session
+    login("apitest1", "wrong-password", expect=401)
+    json_req(user1, "POST", "/api/logout")
+    r = req(user1, "GET", "/api/session")
+    check("logout clears session", r.status_code == 401, r.status_code)
+    user1 = login("apitest1")
+    r = json_req(user1, "GET", "/api/session")
+    check("login session", r.get("username") == "apitest1", r)
+    r = json_req(user1, "GET", "/api/quota")
+    check("quota starts free", r.get("store_mode") and r["quota"]["total"]["q"] == 100, r)
+
+    # password change + reset back
+    json_req(user1, "POST", "/api/password", expect=401, json={"old": "bad", "new": NEW_PASSWORD})
+    json_req(user1, "POST", "/api/password", json={"old": PASSWORD, "new": NEW_PASSWORD})
+    user1 = login("apitest1", NEW_PASSWORD)
+    check("password changed", True)
+    json_req(user1, "POST", "/api/password", json={"old": NEW_PASSWORD, "new": PASSWORD})
+    user1 = login("apitest1", PASSWORD)
+
+    # reset via SMS (clear the signup throttle first; the reset path is what we test here)
+    with sqlite3.connect(DB) as c:
+        c.execute("DELETE FROM mail_log")
+    mark = log_mark()
+    j = json_req(public, "POST", "/api/reset/request", json={"account": "13800000001"})
+    check("reset request generic", j.get("channel") == "sms", j)
+    code = sms_code("reset", mark)
+    r = json_req(public, "POST", "/api/reset/do", json={
+        "account": "13800000001", "code": code, "new": NEW_PASSWORD
+    })
+    check("reset via sms", r.get("ok"), r)
+    login("apitest1", NEW_PASSWORD)
+    login("apitest1", PASSWORD, expect=401)
+    user1 = login("apitest1", NEW_PASSWORD)
+    json_req(user1, "POST", "/api/password", json={"old": NEW_PASSWORD, "new": PASSWORD})
+    user1 = login("apitest1", PASSWORD)
+
+    # bind phone for email user2
+    mark = log_mark()
+    j = json_req(user2, "POST", "/api/phone/bind/request", json={"phone": "13800000002"})
+    check("bind request", j.get("ok"), j)
+    code = sms_code("bind", mark)
+    j = json_req(user2, "POST", "/api/phone/bind/verify", json={
+        "phone": "13800000002", "code": code
+    })
+    check("bind verify", j.get("ok"), j)
+
+    # ---------- uploads ----------
+    jobs = {}
+    for mode, label in [("mistake", "mistake"), ("classic", "classic"), ("grade", "grade")]:
+        j = upload_image(user1, mode)
+        items = j.get("items") or []
+        check(f"upload {label} item count", len(items) == 1, j)
+        it = items[0]
+        jobs[mode] = it
+        if mode == "grade":
+            check("upload grade flag", it.get("graded") == 1, it)
+        else:
+            check(f"upload {label} kind", it.get("kind") == mode and it.get("graded") == 0, it)
+        check(f"upload {label} media", bool(it.get("orig_url") and it.get("clean_url")), it)
+
+    # document upload (text -> stub returns 2 problems)
+    doc = "1. 已知 x+1=2，求 x。\n2. 已知 x-1=2，求 x。".encode()
+    r = user1.post(BASE + "/api/upload_doc",
+                   files={"file": ("worksheet.txt", doc, "text/plain")},
+                   data={"subject": "数学", "mode": "mistake"}, timeout=30)
+    check("doc upload status", r.status_code == 200, r.status_code)
+    events = parse_sse(r.text)
+    done = next((e for e in events if e.get("type") == "done"), None)
+    check("doc upload done", done is not None and len(done.get("created", [])) == 2, events[-5:])
+
+    # invalid uploads
+    json_req(user1, "POST", "/api/upload", expect=400,
+             files={"file": ("x.txt", b"x", "text/plain")},
+             data={"subject": "not-a-subject", "mode": "mistake"})
+    json_req(user1, "POST", "/api/upload", expect=400,
+             files={"file": ("empty.jpg", b"", "image/jpeg")}, data={"subject": "数学"})
+
+    # ---------- list / stats / media ----------
+    lst = json_req(user1, "GET", "/api/mistakes")
+    items = lst["items"]
+    check("list has all uploads", len(items) == 5, {"count": len(items)})
+    for kind in ("mistake", "classic"):
+        got = json_req(user1, "GET", f"/api/mistakes?kind={kind}")["items"]
+        check("list filter " + kind, got and all(x["kind"] == kind and not x["graded"] for x in got), len(got))
+    graded = json_req(user1, "GET", "/api/mistakes?kind=graded")["items"]
+    check("list filter graded", graded and all(x["graded"] == 1 for x in graded), len(graded))
+    got = json_req(user1, "GET", "/api/mistakes?subject=数学")["items"]
+    check("list filter subject", got and all(x["subject"] == "数学" for x in got), len(got))
+    got = json_req(user1, "GET", "/api/mistakes?q=测试题干")["items"]
+    check("list search", got, len(got))
+    got = json_req(user1, "GET", "/api/mistakes?order=time_asc")["items"]
+    check("list order", got[0]["id"] <= got[-1]["id"], [x["id"] for x in got[:2]])
+
+    stats = json_req(user1, "GET", "/api/stats")
+    check("stats total", stats["total"] == 5 and stats["trash"] == 0, stats)
+    check("stats graded", stats["by_kind"]["graded"] >= 1, stats["by_kind"])
+
+    target = next(x for x in items if x.get("orig_url"))
+    mid = target["id"]
+    for path in (target["orig_url"], target["clean_url"], f"/media/thumb/{mid}"):
+        r = user1.get(BASE + path, timeout=10)
+        check("media " + path, r.status_code == 200 and r.content, r.status_code)
+    json_req(user2, "GET", f"/media/origin/{mid}", expect=404)
+    json_req(user2, "GET", f"/media/orig/../../main.py", expect=404)
+
+    # due scheduling
+    with sqlite3.connect(DB) as c:
+        c.execute("UPDATE mistakes SET review_due_at='2020-01-01' WHERE id=?", (mid,))
+    due = json_req(user1, "GET", "/api/mistakes?due=true")["items"]
+    check("due filter", any(x["id"] == mid for x in due), len(due))
+
+    # patch
+    j = json_req(user1, "PATCH", f"/api/mistakes/{mid}", json={"subject": "物理", "kind": "classic"})
+    check("patch mistake", j.get("ok"), j)
+    j = json_req(user1, "PATCH", f"/api/mistakes/{mid}", expect=400, json={"kind": "bad"})
+    json_req(user1, "PATCH", f"/api/mistakes/{mid}", json={"subject": "数学", "kind": "mistake"})
+
+    # ---------- variant / review / chat ----------
+    j = json_req(user1, "POST", f"/api/variant/{mid}")
+    check("variant generated", j.get("ok") and j.get("variant_q"), j)
+    j = json_req(user1, "POST", f"/api/variant/{mid}")
+    check("variant cached", j.get("cached") is True, j)
+    j = json_req(user1, "POST", f"/api/mistakes/{mid}/review", json={"result": "right"})
+    check("review right", j.get("ok") and j.get("stage", 0) >= 1 and j.get("next_due"), j)
+    j = json_req(user1, "POST", f"/api/mistakes/{mid}/review", json={"result": "wrong"})
+    check("review wrong resets", j.get("stage") == 0, j)
+    json_req(user1, "POST", f"/api/mistakes/{mid}/review", expect=400, json={"result": "bad"})
+
+    j = json_req(user1, "POST", "/api/chat", json={
+        "id": mid, "message": "请提示我第一步", "mode": "guide"
+    })
+    check("post chat", "测试讲解" in j.get("reply", "") and j.get("messages"), j)
+    j = json_req(user1, "GET", f"/api/chat/{mid}")
+    check("get chat", len(j.get("messages", [])) >= 2, len(j.get("messages", [])))
+    j = json_req(user2, "GET", f"/api/chat/{mid}", expect=404)
+
+    r = user1.post(BASE + "/api/chat/stream", json={
+        "id": 0, "message": "什么是勾股定理？", "mode": "full"
+    }, timeout=30)
+    check("chat stream status", r.status_code == 200, r.status_code)
+    ev = parse_sse(r.text)
+    check("chat stream done", any(e.get("type") == "done" for e in ev) and any(e.get("type") == "delta" for e in ev), ev[-3:])
+
+    r = user1.post(BASE + "/api/chat/stream", json={
+        "id": mid, "message": "请画一个动画", "mode": "full", "want_anim": True
+    }, timeout=30)
+    ev = parse_sse(r.text)
+    anim = next((e for e in ev if e.get("type") == "anim"), None)
+    check("animation event", anim is not None, ev[-4:])
+    if anim:
+        r = user1.get(BASE + anim["url"], timeout=10)
+        check("animation served", r.status_code == 200 and "sandbox" in r.headers.get("content-security-policy", ""), r.status_code)
+
+    json_req(user1, "DELETE", f"/api/chat/{mid}")
+    j = json_req(user1, "GET", f"/api/chat/{mid}")
+    check("clear chat", j.get("messages") == [], j)
+
+    # ---------- export ----------
+    ids = [x["id"] for x in items[:3]]
+    r = user1.post(BASE + "/api/export_pdf", json={
+        "ids": ids, "scope": "selected", "content": "redo", "layout": "roomy"
+    }, timeout=60)
+    check("export selected", r.status_code == 200 and r.content.startswith(b"%PDF") and len(r.content) > 1000,
+          {"status": r.status_code, "len": len(r.content)})
+    r = user1.post(BASE + "/api/export_pdf", json={
+        "scope": "filter", "subject": "数学", "kind": "graded", "content": "clean"
+    }, timeout=60)
+    check("export filter", r.status_code == 200 and r.content.startswith(b"%PDF"), r.status_code)
+    r = user1.post(BASE + "/api/export_pdf", json={"scope": "selected", "ids": list(range(1, 202))}, timeout=30)
+    check("export over 200 rejected", r.status_code == 400, r.status_code)
+    r = user2.post(BASE + "/api/export_pdf", json={"scope": "selected", "ids": ids}, timeout=30)
+    check("cross-user export blocked", r.status_code == 404, r.status_code)
+
+    # ---------- trash ----------
+    trash_mid = items[1]["id"]
+    j = json_req(user1, "DELETE", f"/api/mistakes/{trash_mid}")
+    check("soft delete", j.get("trash") is True, j)
+    lst = json_req(user1, "GET", "/api/mistakes")["items"]
+    check("deleted hidden", all(x["id"] != trash_mid for x in lst), len(lst))
+    trash = json_req(user1, "GET", "/api/mistakes/trash")["items"]
+    check("trash contains", any(x["id"] == trash_mid for x in trash), len(trash))
+    j = json_req(user1, "POST", "/api/mistakes/restore", json={"ids": [trash_mid]})
+    check("restore", j.get("ok"), j)
+    lst = json_req(user1, "GET", "/api/mistakes")["items"]
+    check("restored visible", any(x["id"] == trash_mid for x in lst), len(lst))
+
+    # batch delete + purge
+    purge_mid = items[2]["id"]
+    json_req(user1, "POST", "/api/mistakes/delete", json={"ids": [purge_mid]})
+    j = json_req(user1, "POST", "/api/mistakes/purge", json={"ids": [purge_mid]})
+    check("purge", j.get("purged", 0) >= 1, j)
+    json_req(user1, "GET", f"/media/origin/{purge_mid}", expect=404)
+    with sqlite3.connect(DB) as c:
+        check("purged row gone", c.execute("SELECT COUNT(*) FROM mistakes WHERE id=?", (purge_mid,)).fetchone()[0] == 0)
+
+    # empty trash
+    json_req(user1, "DELETE", f"/api/mistakes/{trash_mid}")
+    j = json_req(user1, "POST", "/api/mistakes/trash/empty")
+    check("empty trash", j.get("ok"), j)
+
+    # expired trash cleanup
+    with sqlite3.connect(DB) as c:
+        c.execute("UPDATE mistakes SET deleted_at='2020-01-01 00:00:00' WHERE id=?", (mid,))
+    json_req(user1, "GET", "/api/mistakes/trash")
+    with sqlite3.connect(DB) as c:
+        check("expired trash purged", c.execute("SELECT COUNT(*) FROM mistakes WHERE id=?", (mid,)).fetchone()[0] == 0)
+
+    # ---------- cross-user isolation ----------
+    json_req(user2, "GET", "/api/mistakes")
+    json_req(user2, "PATCH", f"/api/mistakes/{trash_mid}", expect=404, json={"kind": "classic"})
+    json_req(user2, "DELETE", f"/api/mistakes/{trash_mid}", expect=404)
+    json_req(user2, "POST", f"/api/variant/{trash_mid}", expect=404)
+
+    # ---------- store ----------
+    j = json_req(user2, "POST", "/api/store/purchase", expect=400, json={"sku": "nope", "token": "x"})
+    j = json_req(user2, "POST", "/api/store/purchase", expect=400, json={"sku": "gcl_pro_monthly", "token": ""})
+    j = json_req(user2, "POST", "/api/store/purchase", json={
+        "sku": "gcl_pro_monthly", "token": "integration-token"
+    })
+    check("store purchase grants plan", j.get("quota", {}).get("plan") == "pro", j)
+    j = json_req(user2, "POST", "/api/store/sync", json={
+        "items": [{"itemId": "gcl_pro_max_monthly"}]
+    })
+    check("store sync", j.get("ok") and j.get("quota"), j)
+
+    # ---------- admin ----------
+    admin = requests.Session()
+    json_req(admin, "POST", "/api/admin/login", expect=401, json={"password": "wrong"})
+    j = json_req(admin, "POST", "/api/admin/login", json={"password": ADMIN_PASS})
+    check("admin login", j.get("ok"), j)
+    j = json_req(admin, "GET", "/api/admin/overview")
+    check("admin overview", j.get("app", {}).get("users", 0) >= 4, j.get("app"))
+    users = json_req(admin, "GET", "/api/admin/users")["users"]
+    check("admin users", any(u["username"] == "apitest1" for u in users), len(users))
+    json_req(admin, "GET", "/api/admin/llm")
+    json_req(admin, "GET", "/api/admin/audit")
+    uid2 = next(u["id"] for u in users if u["username"] == "apitest2")
+    j = json_req(admin, "POST", f"/api/admin/users/{uid2}/reset_password",
+                 headers={"X-Admin": "1"}, json={"password": NEW_PASSWORD})
+    check("admin reset user password", j.get("ok"), j)
+    user2b = login("apitest2", NEW_PASSWORD)
+    check("reset password login", json_req(user2b, "GET", "/api/session").get("must_change_pw") is True, True)
+    json_req(user2b, "POST", "/api/password", json={"old": NEW_PASSWORD, "new": PASSWORD})
+
+    # admin delete disposable user4
+    preview = json_req(admin, "GET", "/api/admin/users")
+    uid4 = next(u["id"] for u in preview["users"] if u["username"] == "apitest4")
+    j = json_req(admin, "GET", f"/api/admin/users/{uid4}/delete_preview")
+    check("admin delete preview", j.get("user", {}).get("username") == "apitest4", j)
+    j = json_req(admin, "POST", f"/api/admin/users/{uid4}/delete",
+                 headers={"X-Admin": "1"}, json={"confirm": "apitest4"})
+    check("admin delete user", j.get("ok"), j)
+    login("apitest4", PASSWORD, expect=401)
+
+    # self delete user3
+    j = json_req(user3, "POST", "/api/account/delete", json={
+        "username": "apitest3", "password": PASSWORD
+    })
+    check("self delete", j.get("ok"), j)
+    login("apitest3", PASSWORD, expect=401)
+
+    # ---------- locale / i18n ----------
+    json_req(user1, "POST", "/api/locale", json={"locale": "en-US"})
+    check("locale endpoint", True)
+    r = user1.get(BASE + "/?lang=en-US", timeout=10)
+    check("english app page", r.status_code == 200 and "i18n.js" in r.text, r.status_code)
+
+    # ---------- result ----------
+    passed = sum(1 for x in results if x["ok"])
+    print(f"\nRESULT {passed}/{len(results)} passed")
+    with open(os.path.join(TEST_DIR, "integration-report.json"), "w", encoding="utf-8") as f:
+        json.dump({"passed": passed, "total": len(results), "results": results}, f,
+                  ensure_ascii=False, indent=2)
+    return passed == len(results)
+
+
+if __name__ == "__main__":
+    try:
+        ok = main()
+        raise SystemExit(0 if ok else 1)
+    except Exception as e:
+        print("FAILED:", e)
+        try:
+            with open(os.path.join(TEST_DIR, "integration-report.json"), "w", encoding="utf-8") as f:
+                json.dump({"ok": False, "error": str(e), "results": results}, f,
+                          ensure_ascii=False, indent=2)
+        except Exception:
+            pass
+        raise SystemExit(1)

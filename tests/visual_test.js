@@ -1,0 +1,303 @@
+const puppeteer = require('puppeteer-core');
+const fs = require('fs');
+const path = require('path');
+const CHROME = process.env.CHROME_PATH || '/usr/bin/chromium';
+const BASE = process.env.GCL_TEST_BASE || 'http://127.0.0.1:8011';
+const OUT = process.env.GCL_TEST_OUT || path.join(__dirname, '.artifacts');
+const TEST_USER = process.env.GCL_TEST_USER || 'uitest';
+const TEST_PASS = process.env.GCL_TEST_PASS || 'TestPass123!';
+fs.mkdirSync(OUT, { recursive: true });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const results = [];
+function check(name, ok, detail) {
+  results.push({ name, ok: !!ok, detail });
+  if (!ok) throw new Error('FAIL ' + name + ': ' + JSON.stringify(detail));
+}
+
+async function loginCookie() {
+  const r = await fetch(BASE + '/api/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: TEST_USER, password: TEST_PASS })
+  });
+  if (!r.ok) throw new Error('login ' + r.status);
+  const raw = r.headers.getSetCookie()[0];
+  const [name, value] = raw.split(';')[0].split('=');
+  return { name, value };
+}
+
+async function openPage(browser, cookie, width, height, lang) {
+  const p = await browser.newPage();
+  await p.setViewport({ width, height, deviceScaleFactor: 1 });
+  await p.setCookie({ name: cookie.name, value: cookie.value, domain: '127.0.0.1', path: '/' });
+  const errors = [];
+  p.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  p.on('console', m => {
+    if (m.type() === 'error' && !/favicon/.test(m.text())) errors.push('console: ' + m.text());
+  });
+  await p.goto(BASE + '/', { waitUntil: 'networkidle2' });
+  await p.evaluate(() => { try { localStorage.clear(); } catch (_) {} });
+  await p.setCookie({ name: 'gcl_lang', value: lang || 'zh-CN', domain: '127.0.0.1', path: '/' });
+  await p.reload({ waitUntil: 'networkidle2' });
+  await p.waitForSelector('header h1', { timeout: 10000 });
+  await sleep(650);
+  return { p, errors };
+}
+
+async function clickText(p, sel, text) {
+  const ok = await p.evaluate((s, t) => {
+    const el = [...document.querySelectorAll(s)].find(x => (x.textContent || '').replace(/\s+/g, ' ').trim().includes(t));
+    if (!el) return false;
+    el.click(); return true;
+  }, sel, text);
+  if (!ok) throw new Error('clickText not found: ' + text);
+}
+
+(async () => {
+  const cookie = await loginCookie();
+  const browser = await puppeteer.launch({
+    executablePath: CHROME,
+    args: ['--no-sandbox', '--disable-dev-shm-usage'],
+    protocolTimeout: 60000
+  });
+
+  // ================= desktop =================
+  const d = await openPage(browser, cookie, 1366, 850, 'zh-CN');
+  await d.p.screenshot({ path: OUT + '/desktop-1366.png' });
+  const desktop = await d.p.evaluate(() => {
+    const h1 = document.querySelector('header h1');
+    const card = document.querySelector('article.shell-card');
+    const filters = [...document.querySelectorAll('[data-kind]')];
+    return {
+      h1: h1 && h1.textContent.trim(),
+      cards: document.querySelectorAll('article.shell-card').length,
+      firstCardTop: card && Math.round(card.getBoundingClientRect().top),
+      filterHeights: filters.map(x => Math.round(x.getBoundingClientRect().height)),
+      overflowX: document.documentElement.scrollWidth > innerWidth,
+      uploadVisible: [...document.querySelectorAll('button')].some(b => (b.textContent || '').includes('上传题目') && b.getBoundingClientRect().height > 0)
+    };
+  });
+  check('desktop header', desktop.h1 === '我的AI学习助手', desktop);
+  check('desktop 5 cards', desktop.cards === 5, desktop);
+  check('desktop list above 600', desktop.firstCardTop < 600, desktop);
+  check('desktop filter height >= 42', desktop.filterHeights.every(h => h >= 42), desktop);
+  check('desktop no horizontal overflow', !desktop.overflowX, desktop);
+  check('desktop upload visible', desktop.uploadVisible, desktop);
+
+  await d.p.click('button[aria-label="账号菜单"]');
+  await sleep(250);
+  await d.p.screenshot({ path: OUT + '/desktop-account-menu.png' });
+  const menu = await d.p.evaluate(() => {
+    const first = document.querySelector('.menu-item');
+    return { visible: !!first, text: first ? first.closest('div').innerText : '' };
+  });
+  check('desktop account menu', menu.visible && menu.text.includes('当前账号') && menu.text.includes('退出登录'), menu);
+  await d.p.evaluate(() => document.querySelector('.fixed.inset-0.z-40')?.click());
+  await sleep(200);
+
+  await clickText(d.p, 'button', '上传题目');
+  await sleep(300);
+  await d.p.screenshot({ path: OUT + '/desktop-upload-modal.png' });
+  const modal = await d.p.evaluate(() => ({
+    open: document.body.innerText.includes('这次上传，想让 AI 怎么分析？'),
+    modes: [...document.querySelectorAll('button')].filter(b => ['经典题', '错题', '批改作业'].includes(b.textContent.trim())).length,
+    hasPhoto: document.body.innerText.includes('拍照 / 图片'),
+    hasFile: document.body.innerText.includes('选文件')
+  }));
+  check('desktop upload modal', modal.open && modal.modes === 3 && modal.hasPhoto && modal.hasFile, modal);
+  await d.p.evaluate(() => {
+    const b = [...document.querySelectorAll('button')].find(x => x.getAttribute('aria-label') === '关闭');
+    if (b) b.click();
+  });
+  await sleep(200);
+
+  // manage mode
+  await clickText(d.p, 'button', '管理');
+  await sleep(200);
+  const manage = await d.p.evaluate(() => ({
+    checkboxes: document.querySelectorAll('article input[type=checkbox]').length,
+    label: [...document.querySelectorAll('button')].find(x => ['管理', '完成'].includes(x.textContent.trim()))?.textContent.trim()
+  }));
+  check('manage mode checkboxes', manage.checkboxes === 5, manage);
+  await clickText(d.p, 'article.shell-card', '已知抛物线');
+  await sleep(250);
+  const manageSel = await d.p.evaluate(() => document.body.innerText.includes('已选 1 道'));
+  check('manage card selects instead of opening', manageSel, { manageSel });
+  await clickText(d.p, 'button', '完成');
+  await sleep(200);
+  const manageOff = await d.p.evaluate(() => document.querySelectorAll('article input[type=checkbox]').length);
+  check('manage mode off', manageOff === 0, { manageOff });
+
+  // scroll reset + sticky tabs
+  const cards = await d.p.$$('article.shell-card');
+  await cards[0].click();
+  await sleep(650);
+  await d.p.evaluate(() => { document.querySelector('[data-detail-scroll]').scrollTop = 500; });
+  await cards[1].click();
+  await sleep(500);
+  const reset = await d.p.evaluate(() => document.querySelector('[data-detail-scroll]').scrollTop);
+  check('detail scroll reset', reset === 0, { reset });
+
+  await d.p.setViewport({ width: 1366, height: 600 });
+  await d.p.reload({ waitUntil: 'networkidle2' });
+  await sleep(500);
+  const cards2 = await d.p.$$('article.shell-card');
+  await cards2[0].click();
+  await sleep(500);
+  await d.p.evaluate(() => { document.querySelector('[data-detail-scroll]').scrollTop = 5000; });
+  await sleep(300);
+  const sticky = await d.p.evaluate(() => {
+    const sc = document.querySelector('[data-detail-scroll]');
+    const tab = [...document.querySelectorAll('div')].find(x => /sticky/.test(x.className) && x.textContent.includes('对照'));
+    return { scrollTop: sc.scrollTop, delta: tab ? Math.round(tab.getBoundingClientRect().top - sc.getBoundingClientRect().top) : null };
+  });
+  check('detail tabs sticky', sticky.delta === 0, sticky);
+  await d.p.screenshot({ path: OUT + '/desktop-detail-sticky.png' });
+  check('desktop no console errors', d.errors.length === 0, d.errors);
+  await d.p.close();
+
+  // ================= mobile =================
+  const m = await openPage(browser, cookie, 390, 844, 'zh-CN');
+  await m.p.screenshot({ path: OUT + '/mobile-390.png' });
+  const mobile = await m.p.evaluate(() => {
+    const h1 = document.querySelector('header h1');
+    const card = document.querySelector('article.shell-card');
+    const filters = [...document.querySelectorAll('[data-kind]')];
+    return {
+      h1: h1 && h1.textContent.trim(),
+      h1Width: h1 && Math.round(h1.getBoundingClientRect().width),
+      firstCardTop: card && Math.round(card.getBoundingClientRect().top),
+      filterHeights: filters.map(x => Math.round(x.getBoundingClientRect().height)),
+      filterWidths: filters.map(x => Math.round(x.getBoundingClientRect().width)),
+      overflowX: document.documentElement.scrollWidth > innerWidth,
+      fab: !!document.querySelector('button[aria-label="上传题目"]')
+    };
+  });
+  check('mobile header full', mobile.h1 === '我的AI学习助手' && mobile.h1Width > 200, mobile);
+  check('mobile list above 520', mobile.firstCardTop < 520, mobile);
+  check('mobile filters >= 42', mobile.filterHeights.every(h => h >= 42), mobile);
+  check('mobile no horizontal overflow', !mobile.overflowX, mobile);
+  check('mobile upload FAB', mobile.fab, mobile);
+
+  await m.p.click('button[aria-label="账号菜单"]');
+  await sleep(250);
+  await m.p.screenshot({ path: OUT + '/mobile-account-menu.png' });
+  const mMenu = await m.p.evaluate(() => ({
+    visible: !!document.querySelector('.menu-item'),
+    text: document.querySelector('.menu-item')?.closest('div')?.innerText.slice(0, 180)
+  }));
+  check('mobile account menu', mMenu.visible && mMenu.text.includes('退出登录'), mMenu);
+  await m.p.evaluate(() => document.querySelector('.fixed.inset-0.z-40')?.click());
+  await sleep(200);
+
+  await m.p.click('button[aria-label="上传题目"]');
+  await sleep(300);
+  await m.p.screenshot({ path: OUT + '/mobile-upload-modal.png' });
+  const mModal = await m.p.evaluate(() => ({
+    open: document.body.innerText.includes('这次上传，想让 AI 怎么分析？'),
+    overflowY: (() => { const el = [...document.querySelectorAll('.overflow-y-auto')].find(x => x.textContent.includes('这次上传')); return el ? getComputedStyle(el).overflowY : null; })()
+  }));
+  check('mobile upload modal', mModal.open, mModal);
+  await m.p.evaluate(() => [...document.querySelectorAll('button')].find(x => x.getAttribute('aria-label') === '关闭')?.click());
+  await sleep(200);
+
+  const mCards = await m.p.$$('article.shell-card');
+  await mCards[0].click();
+  await sleep(650);
+  await m.p.screenshot({ path: OUT + '/mobile-detail.png' });
+  const mDetail = await m.p.evaluate(() => {
+    const sc = document.querySelector('[data-detail-scroll]');
+    const tab = [...document.querySelectorAll('div')].find(x => /sticky/.test(x.className) && x.textContent.includes('对照'));
+    return {
+      scrollTop: sc.scrollTop,
+      overflowX: document.documentElement.scrollWidth > innerWidth,
+      tabs: tab ? tab.innerText.replace(/\s+/g, ' ').trim() : '',
+      tabOverflow: tab ? tab.scrollWidth > tab.clientWidth + 1 : null,
+      hasBack: document.body.innerText.includes('返回')
+    };
+  });
+  check('mobile detail top', mDetail.scrollTop === 0 && mDetail.hasBack, mDetail);
+  check('mobile detail no overflow', !mDetail.overflowX, mDetail);
+  check('mobile detail tab labels fit', mDetail.tabs.includes('对照') && mDetail.tabs.includes('纯净题') && !mDetail.tabOverflow, mDetail);
+  check('mobile no console errors', m.errors.length === 0, m.errors);
+  await m.p.close();
+
+  // ================= narrow =================
+  for (const w of [360, 320]) {
+    const n = await openPage(browser, cookie, w, 760, 'zh-CN');
+    const r = await n.p.evaluate(() => ({
+      overflowX: document.documentElement.scrollWidth > innerWidth,
+      h1Width: Math.round(document.querySelector('header h1').getBoundingClientRect().width),
+      filterWidths: [...document.querySelectorAll('[data-kind]')].map(x => Math.round(x.getBoundingClientRect().width)),
+      firstCardTop: Math.round(document.querySelector('article.shell-card').getBoundingClientRect().top)
+    }));
+    check('width ' + w + ' no overflow', !r.overflowX, r);
+    await n.p.screenshot({ path: OUT + `/mobile-${w}.png` });
+    await n.p.close();
+  }
+
+  // ================= English =================
+  const e = await openPage(browser, cookie, 390, 844, 'en-US');
+  await e.p.screenshot({ path: OUT + '/mobile-en.png' });
+  const en = await e.p.evaluate(() => ({
+    h1: document.querySelector('header h1')?.textContent.trim(),
+    upload: [...document.querySelectorAll('button')].some(b => (b.textContent || '').includes('Upload questions')),
+    ask: [...document.querySelectorAll('button')].some(b => (b.textContent || '').includes('Ask AI')),
+    manage: [...document.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'Manage'),
+    filters: [...document.querySelectorAll('[data-kind]')].map(x => x.textContent.replace(/\s+/g, ' ').trim()),
+    overflowX: document.documentElement.scrollWidth > innerWidth
+  }));
+  check('English header', en.h1 === 'My AI Study Helper', en);
+  check('English actions', en.upload && en.ask && en.manage, en);
+  check('English filters', en.filters.includes('Graded2') && en.filters.includes('Classic1'), en);
+  check('English no overflow', !en.overflowX, en);
+  await e.p.click('button[aria-label="Account menu"]');
+  await sleep(250);
+  const enMenu = await e.p.evaluate(() => document.querySelector('.menu-item')?.closest('div')?.innerText || '');
+  check('English menu quota', /Questions \d+ · Chats \d+ · Animations \d+/.test(enMenu), enMenu);
+  await e.p.screenshot({ path: OUT + '/mobile-en-menu.png' });
+  await e.p.close();
+
+  // ================= login page =================
+  const l = await browser.newPage();
+  const lerrs = [];
+  l.on('pageerror', x => lerrs.push(x.message));
+  await l.setViewport({ width: 390, height: 844 });
+  await l.goto(BASE + '/login?lang=zh-CN', { waitUntil: 'networkidle2' });
+  await sleep(300);
+  await l.screenshot({ path: OUT + '/login-mobile.png' });
+  await l.type('#p', 'secret123');
+  await l.click('#pw-toggle');
+  const reveal = await l.evaluate(() => ({
+    type: document.querySelector('#p').type,
+    value: document.querySelector('#p').value,
+    label: document.querySelector('#pw-toggle').textContent.trim()
+  }));
+  check('login password reveal', reveal.type === 'text' && reveal.value === 'secret123' && reveal.label === '隐藏', reveal);
+  await l.click('#pw-toggle');
+  const hide = await l.evaluate(() => ({ type: document.querySelector('#p').type, label: document.querySelector('#pw-toggle').textContent.trim() }));
+  check('login password hide', hide.type === 'password' && hide.label === '显示', hide);
+  const forgot = await l.evaluate(() => {
+    const r = document.querySelector('#reset-link');
+    r.style.display = '';
+    const p = document.querySelector('#p');
+    const f = document.querySelector('#forgot');
+    const btn = document.querySelector('#b');
+    return {
+      below: f.getBoundingClientRect().top > p.getBoundingClientRect().bottom,
+      aboveButton: f.getBoundingClientRect().top < btn.getBoundingClientRect().top,
+      ctaCount: document.querySelectorAll('.promo-slide.on .promo-cta').length
+    };
+  });
+  check('login forgot placement', forgot.below && forgot.aboveButton, forgot);
+  check('login promo not duplicated', forgot.ctaCount === 1, forgot);
+  check('login no console errors', lerrs.length === 0, lerrs);
+  await l.close();
+
+  await browser.close();
+  fs.writeFileSync(OUT + '/test-report.json', JSON.stringify(results, null, 2));
+  console.log(JSON.stringify({ ok: true, tests: results.length, results }, null, 2));
+})().catch(async e => {
+  console.error(e.stack || e);
+  try { fs.writeFileSync(OUT + '/test-report.json', JSON.stringify({ ok: false, error: e.message, results }, null, 2)); } catch (_) {}
+  process.exit(1);
+});
