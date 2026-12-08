@@ -744,7 +744,13 @@
         "已旋转，但有": "Rotated, but some images could not be processed",
         "待复习": "To review",
         "旋转图片": "Rotate image",
-        "旋转图片 90°": "Rotate image 90°"
+        "旋转图片 90°": "Rotate image 90°",
+        "护眼绿": "Eye-care green",
+        "豆沙绿 · 低刺激": "Sage green · low glare",
+        "暖灰": "Warm gray",
+        "暖灰纸 · 柔和": "Warm gray paper · gentle",
+        "深林": "Deep forest",
+        "深绿夜 · 护眼": "Deep green night · eye-friendly"
     },
     "patterns": [
         {

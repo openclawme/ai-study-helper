@@ -136,16 +136,16 @@ async function clickText(p, sel, text) {
   await clickText(d.p, 'button', '全部');
   await sleep(450);
 
-  // theme picker: 13 themes, live switch, dark contrast, persistence
+  // theme picker: 16 themes, live switch, dark contrast, persistence
   await d.p.click('button[aria-label="切换主题"]');
   await sleep(300);
   await d.p.screenshot({ path: OUT + '/desktop-themes.png' });
-  check('theme picker has 13 themes', await d.p.evaluate(() => document.querySelectorAll('.theme-card').length === 13), null);
+  check('theme picker has 16 themes', await d.p.evaluate(() => document.querySelectorAll('.theme-card').length === 16), null);
   const themeTools = await d.p.evaluate(() => ({
     stars: document.querySelectorAll('.theme-fav').length,
     auto: !!document.querySelector('.theme-auto-btn')
   }));
-  check('theme favorite + auto controls', themeTools.stars === 13 && themeTools.auto, themeTools);
+  check('theme favorite + auto controls', themeTools.stars === 16 && themeTools.auto, themeTools);
   await d.p.evaluate(() => document.querySelector('.theme-fav')?.click());
   await sleep(100);
   check('theme favorite saves', await d.p.evaluate(() => {

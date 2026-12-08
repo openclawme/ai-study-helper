@@ -113,6 +113,9 @@ nano ~/.cuoti.env
 # 原来的照抄
 DEEPSEEK_API_KEY=sk-xxxx
 
+# 可选：DeepSeek 联网搜索没有可用来源时，用 Tavily 补一次
+TAVILY_API_KEY=tvly-xxxx
+
 # 短信注册（阿里云号码认证服务 PNVS）—— 新注册用手机号
 ALIYUN_PNVS_ACCESS_KEY_ID=...
 ALIYUN_PNVS_ACCESS_KEY_SECRET=...

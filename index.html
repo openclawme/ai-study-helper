@@ -8,7 +8,7 @@
 <script>
   /* 主题要在首屏绘制前落到 <html> 上，避免先闪一下默认色再变色。 */
   (function () {
-    var valid = ['fog','xuan','celadon','sun','moon','ink','violet','sand','dai','jiang','moye','yetao','obsidian'];
+    var valid = ['fog','xuan','celadon','sun','moon','ink','violet','sand','green','warmgray','dai','jiang','moye','yetao','obsidian','forest'];
     var t = '';
     try {
       var q = new URLSearchParams(location.search).get('theme');
@@ -21,9 +21,9 @@
     } catch (e) {}
     if (valid.indexOf(t) < 0) t = 'fog';
     document.documentElement.setAttribute('data-theme', t);
-    document.documentElement.style.colorScheme = (['dai','jiang','moye','yetao','obsidian'].indexOf(t) >= 0) ? 'dark' : 'light';
+    document.documentElement.style.colorScheme = (['dai','jiang','moye','yetao','obsidian','forest'].indexOf(t) >= 0) ? 'dark' : 'light';
     var meta = document.querySelector('meta[name="theme-color"]');
-    var m = {fog:'#e9f2fb',xuan:'#f1ecdf',celadon:'#e9f4f2',sun:'#f7eee0',moon:'#f2f3f5',ink:'#f3f3f0',violet:'#f5eff7',sand:'#f7eee6',dai:'#111a24',jiang:'#1a1214',moye:'#151310',yetao:'#171412',obsidian:'#0c1320'};
+    var m = {fog:'#e9f2fb',xuan:'#f1ecdf',celadon:'#e9f4f2',sun:'#f7eee0',moon:'#f2f3f5',ink:'#f3f3f0',violet:'#f5eff7',sand:'#f7eee6',green:'#e6efe3',warmgray:'#ede8e1',dai:'#111a24',jiang:'#1a1214',moye:'#151310',yetao:'#171412',obsidian:'#0c1320',forest:'#0d1712'};
     if (meta) meta.setAttribute('content', m[t] || '#eef2f7');
   })();
 </script>
@@ -164,11 +164,11 @@
     --bg: #e9f2fb; --surface: #fbfdff; --surface-2: #edf4fc; --surface-3: #dcebf8;
     --ink: #14212b; --ink-soft: #43525f; --muted: #6f8190;
     --line: #d5e4f2; --line-strong: #bcd2e7;
-    --primary: #2f6fed; --primary-deep: #1f57c9; --primary-soft: #e2eeff; --on-primary: #ffffff;
-    --accent: #8bd2fe; --accent-soft: #dff3ff; --accent-ink: #135a87; --on-accent: #15202a;
+    --primary: #0a6cff; --primary-deep: #004ecc; --primary-soft: #dfedff; --on-primary: #ffffff;
+    --accent: #64c8ff; --accent-soft: #dff5ff; --accent-ink: #085d8f; --on-accent: #10202a;
     --danger: #b73440; --danger-soft: #fdebed; --success: #0f7b65; --success-soft: #e4f7f1;
     --warning: #8a5f0f; --warning-soft: #fff4d8; --info: #2e6f9e; --info-soft: #e8f4fe;
-    --highlighter: #a9d8ff; --coral: #b73440; --mint: #0f7b65; --lilac: #8b7cf6;
+    --highlighter: #a9d8ff; --coral: #b73440; --mint: #0f7b65; --lilac: #8b5cf6;
     --shadow-paper: 0 14px 36px rgba(25,45,70,.16); --shadow-card: 0 4px 14px rgba(25,45,70,.10);
     --glow-1: rgba(47,111,237,.24); --glow-2: rgba(139,210,254,.36);
     --header-bg: rgba(233,242,251,.87); --nav-bg: rgba(251,253,255,.90);
@@ -228,7 +228,7 @@
     --accent: #c9d7e8; --accent-soft: #f0f5fa; --accent-ink: #496178; --on-accent: #252b33;
     --danger: #af3f47; --danger-soft: #fbeaec; --success: #2d7563; --success-soft: #e6f4ef;
     --warning: #826014; --warning-soft: #fff3d9; --info: #3f6f91; --info-soft: #eaf3f8;
-    --highlighter: #c9d7e8; --coral: #af3f47; --mint: #2d7563; --lilac: #8b7cf6;
+    --highlighter: #c9d7e8; --coral: #af3f47; --mint: #2d7563; --lilac: #8b5cf6;
     --shadow-paper: 0 14px 36px rgba(35,45,60,.16); --shadow-card: 0 4px 14px rgba(35,45,60,.10);
     --glow-1: rgba(76,111,168,.12); --glow-2: rgba(201,215,232,.30);
     --header-bg: rgba(242,243,245,.88); --nav-bg: rgba(255,255,255,.92);
@@ -355,6 +355,51 @@
     --texture: .09; --on-ink: #07151d; --lamp: #8ee7ff; --lamp-soft: rgba(142,231,255,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
   }
+  html[data-theme="green"] {
+    --bg: #e6efe3; --surface: #f7fbf3; --surface-2: #eef5e9; --surface-3: #dfead8;
+    --ink: #1f2e22; --ink-soft: #48594b; --muted: #748476;
+    --line: #d4e1cf; --line-strong: #bdd0b7;
+    --primary: #3f7a56; --primary-deep: #2f6042; --primary-soft: #dfeee1; --on-primary: #ffffff;
+    --accent: #a9d5b4; --accent-soft: #e9f6e9; --accent-ink: #28533a; --on-accent: #19291e;
+    --danger: #a83b3a; --danger-soft: #fbe9e6; --success: #2d755a; --success-soft: #e5f4ec;
+    --warning: #806018; --warning-soft: #fff3d8; --info: #426f70; --info-soft: #e9f4f3;
+    --highlighter: #b9dfc3; --coral: #a83b3a; --mint: #2d755a; --lilac: #7b9b91;
+    --shadow-paper: 0 14px 36px rgba(35,70,45,.16); --shadow-card: 0 4px 14px rgba(35,70,45,.10);
+    --glow-1: rgba(63,122,86,.24); --glow-2: rgba(169,213,180,.34);
+    --header-bg: rgba(230,239,227,.87); --nav-bg: rgba(247,251,243,.92);
+    --texture: .15; --on-ink: #f7fbf3; --lamp: #a9d5b4; --lamp-soft: rgba(169,213,180,.32);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="warmgray"] {
+    --bg: #ede8e1; --surface: #faf7f2; --surface-2: #f5efe8; --surface-3: #e8dfd4;
+    --ink: #332b25; --ink-soft: #5d5148; --muted: #8d8075;
+    --line: #e2d8cc; --line-strong: #cdbfae;
+    --primary: #8b6b4f; --primary-deep: #70543d; --primary-soft: #f1e6d9; --on-primary: #ffffff;
+    --accent: #d9b99b; --accent-soft: #f7ece0; --accent-ink: #684a32; --on-accent: #2b2019;
+    --danger: #a8463f; --danger-soft: #fbe9e5; --success: #5f7a52; --success-soft: #edf3e7;
+    --warning: #866013; --warning-soft: #fff3d8; --info: #6f6155; --info-soft: #f2ece6;
+    --highlighter: #e1c7ab; --coral: #a8463f; --mint: #5f7a52; --lilac: #a17a8e;
+    --shadow-paper: 0 14px 36px rgba(60,45,30,.16); --shadow-card: 0 4px 14px rgba(60,45,30,.10);
+    --glow-1: rgba(139,107,79,.20); --glow-2: rgba(217,185,155,.30);
+    --header-bg: rgba(237,232,225,.87); --nav-bg: rgba(250,247,242,.92);
+    --texture: .16; --on-ink: #faf7f2; --lamp: #d9b99b; --lamp-soft: rgba(217,185,155,.32);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
+  html[data-theme="forest"] {
+    --bg: #0d1712; --surface: #14231b; --surface-2: #1a2c22; --surface-3: #23382b;
+    --ink: #e6f1e8; --ink-soft: #c4d6c6; --muted: #8aa18f;
+    --line: #2a4032; --line-strong: #3c5945;
+    --primary: #7ec99a; --primary-deep: #a3e0b5; --primary-soft: #183327; --on-primary: #06150c;
+    --accent: #b7e4c4; --accent-soft: #1a382a; --accent-ink: #d5f5dd; --on-accent: #0b2114;
+    --danger: #ff8a8a; --danger-soft: #3a2020; --success: #7fe0ae; --success-soft: #173329;
+    --warning: #e6c06f; --warning-soft: #382f1c; --info: #8fd4e8; --info-soft: #182e35;
+    --highlighter: #7ec99a; --coral: #ff8a8a; --mint: #7fe0ae; --lilac: #b7a2e8;
+    --shadow-paper: 0 14px 36px rgba(0,0,0,.20); --shadow-card: 0 4px 14px rgba(0,0,0,.14);
+    --glow-1: rgba(126,201,154,.22); --glow-2: rgba(183,228,196,.10);
+    --header-bg: rgba(13,23,18,.88); --nav-bg: rgba(20,35,27,.92);
+    --texture: .09; --on-ink: #06150c; --lamp: #b7e4c4; --lamp-soft: rgba(183,228,196,.30);
+    --paper: var(--bg); --paper-deep: var(--surface-2);
+  }
   :root {
     --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
     --sans: "HarmonyOS Sans SC", "PingFang SC", "MiSans", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -367,7 +412,7 @@
     --glass-shadow: 0 24px 70px color-mix(in srgb, var(--ink) 16%, transparent);
   }
   html[data-theme="dai"], html[data-theme="jiang"], html[data-theme="moye"],
-  html[data-theme="yetao"], html[data-theme="obsidian"] {
+  html[data-theme="yetao"], html[data-theme="obsidian"], html[data-theme="forest"] {
     --glass-bg: color-mix(in srgb, var(--surface) 84%, transparent);
     --glass-line: color-mix(in srgb, #fff 12%, transparent);
     --glass-shine: color-mix(in srgb, #fff 20%, transparent);
@@ -778,14 +823,17 @@
     display: flex; align-items: center; gap: 10px;
     padding: 10px 12px;
     border-radius: 12px;
-    background: linear-gradient(100deg,
-      var(--accent-soft),
-      color-mix(in srgb, var(--primary-soft) 46%, var(--accent-soft))) !important;
-    border: 1px solid color-mix(in srgb, var(--accent) 70%, var(--primary)) !important;
-    color: var(--accent-ink) !important;
-    box-shadow: var(--shadow-card);
+    background: linear-gradient(105deg,
+      var(--primary) 0%,
+      color-mix(in srgb, var(--accent) 38%, var(--primary)) 62%,
+      color-mix(in srgb, var(--lilac) 34%, var(--primary)) 100%) !important;
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--primary)) !important;
+    color: var(--on-primary) !important;
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--primary) 28%, transparent),
+                inset 0 1px 0 rgba(255,255,255,.22);
   }
-  .today-strip .go { font-size: 11px; font-weight: 800; color: var(--accent-ink); }
+  .today-strip b, .today-strip .go { color: var(--on-primary) !important; }
+  .today-strip svg { color: var(--on-primary) !important; }
   .today-strip:hover { transform: translateY(-1px); }
 
   /* ---- 题目卡：像一张被放在桌上的题卡 ---- */
@@ -899,22 +947,24 @@
     margin: -1rem -1rem 0;
     padding: 1rem 1rem .95rem;
     border-radius: 18px 18px 4px 4px;
-    color: var(--on-primary);
+    color: #fff;
     background:
-      radial-gradient(120% 150% at 92% 0%, color-mix(in srgb, var(--accent) 52%, transparent), transparent 58%),
-      linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--lilac) 52%, var(--primary)) 72%, color-mix(in srgb, var(--accent) 36%, var(--primary)) 100%);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 10px 26px color-mix(in srgb, var(--primary) 18%, transparent);
+      radial-gradient(90% 140% at 92% -10%, color-mix(in srgb, var(--accent) 62%, transparent), transparent 56%),
+      radial-gradient(70% 120% at 0% 0%, color-mix(in srgb, var(--primary) 52%, transparent), transparent 62%),
+      linear-gradient(135deg, #070b14 0%, color-mix(in srgb, var(--primary) 26%, #070b14) 52%, color-mix(in srgb, var(--lilac) 24%, #070b14) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18),
+                0 14px 34px color-mix(in srgb, var(--primary) 28%, transparent);
     overflow: hidden;
   }
   .dash-hero::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(70% 100% at 15% 0%, rgba(255,255,255,.18), transparent 58%);
   }
-  .dash-hero .library-kicker { color: color-mix(in srgb, var(--on-primary) 68%, transparent); }
-  .dash-hero h3 { color: var(--on-primary) !important; }
-  .dash-hero p { color: color-mix(in srgb, var(--on-primary) 82%, transparent) !important; }
-  .dash-hero .lamp-whisper::before { background: var(--on-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--on-primary) 18%, transparent); }
-  .dash-hero .lamp-wrap { color: var(--on-primary); }
+  .dash-hero .library-kicker { color: color-mix(in srgb, #fff 62%, transparent); }
+  .dash-hero h3 { color: #fff !important; }
+  .dash-hero p { color: color-mix(in srgb, #fff 76%, transparent) !important; }
+  .dash-hero .lamp-whisper::before { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .dash-hero .lamp-wrap { color: #fff; }
   .dash-tape { z-index: 3; }
   @media (min-width: 640px) {
     .dash-hero { margin: -1.25rem -1.25rem 0; padding: 1.1rem 1.25rem 1rem; }
@@ -972,10 +1022,19 @@
   .dash-continue:hover .dash-continue-go i { transform: translateX(3px); }
   .dash-continue-empty { background: var(--surface); border-style: dashed; }
   .dash-stat {
-    min-width: 0; padding: 8px 10px; border-radius: 12px;
+    position: relative; overflow: hidden;
+    min-width: 0; padding: 9px 10px 8px; border-radius: 12px;
     background: color-mix(in srgb, var(--surface-2) 80%, transparent);
     border: 1px solid var(--line); text-align: left;
   }
+  .dash-stat::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    opacity: .9;
+  }
+  .dash-stat:nth-child(2)::before { background: linear-gradient(90deg, var(--lilac), var(--accent)); }
+  .dash-stat:nth-child(3)::before { background: linear-gradient(90deg, var(--warning), #ff9c74); }
+  .dash-stat:nth-child(4)::before { background: linear-gradient(90deg, var(--success), var(--lilac)); }
   .dash-stat:nth-child(1) {
     background: linear-gradient(145deg,
       color-mix(in srgb, var(--primary) 26%, var(--surface)),
@@ -2484,6 +2543,8 @@
                     <div class="flex items-center gap-1.5 text-xs font-semibold text-sky-800">
                       <svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true"><use href="#i-search"/></svg>
                       <span>联网查了 {{ m.search.searches }} 次</span>
+                      <span v-if="m.search.provider === 'tavily'"
+                            class="text-[9px] px-1.5 py-0.5 rounded-full bg-white/60 border border-sky-200">Tavily</span>
                     </div>
                     <ul v-if="m.search.sources && m.search.sources.length" class="mt-1 space-y-0.5">
                       <li v-for="(s, i) in m.search.sources" :key="i" class="text-[11px] leading-snug">
@@ -3681,7 +3742,7 @@ const app = createApp({
       soundOn: (function () { try { return localStorage.getItem('gcl_sound') === '1'; } catch (e) { return false; } })(),
       hapticsOn: (function () { try { return localStorage.getItem('gcl_haptics') !== '0'; } catch (e) { return true; } })(),
       themes: [
-        { id: 'fog',      name: '雾白', mood: '冷白电蓝 · 默认', bg: '#e9f2fb', surface: '#fbfdff', ink: '#14212b', primary: '#2f6fed', accent: '#8bd2fe' },
+        { id: 'fog',      name: '雾白', mood: '冷白电蓝 · 默认', bg: '#e9f2fb', surface: '#fbfdff', ink: '#14212b', primary: '#0a6cff', accent: '#64c8ff' },
         { id: 'xuan',     name: '宣纸', mood: '暖纸墨青', bg: '#f1ecdf', surface: '#fffaf0', ink: '#26312d', primary: '#2f5d50', accent: '#d8c39a' },
         { id: 'celadon',  name: '青瓷', mood: '天青竹绿 · 清冷', bg: '#e9f4f2', surface: '#fbfffd', ink: '#12312d', primary: '#2e7f75', accent: '#a8ddd3' },
         { id: 'sun',      name: '暖阳', mood: '茶金赭石 · 温厚', bg: '#f7eee0', surface: '#fffaf1', ink: '#3a2a1f', primary: '#b26a2e', accent: '#f1c778' },
@@ -3689,11 +3750,14 @@ const app = createApp({
         { id: 'ink',      name: '水墨', mood: '素纸单墨 · 极简', bg: '#f3f3f0', surface: '#fffefa', ink: '#1b1e21', primary: '#33383d', accent: '#c8c3b8' },
         { id: 'violet',   name: '紫棠', mood: '香雪紫影 · 柔润', bg: '#f5eff7', surface: '#fffaff', ink: '#32253b', primary: '#87519e', accent: '#dcc3e6' },
         { id: 'sand',     name: '暖砂', mood: '陶土暖白 · 克制的橙', bg: '#f7eee6', surface: '#fffaf4', ink: '#38261f', primary: '#b65f3c', accent: '#efc4a6' },
+        { id: 'green',    name: '护眼绿', mood: '豆沙绿 · 低刺激', bg: '#e6efe3', surface: '#f7fbf3', ink: '#1f2e22', primary: '#3f7a56', accent: '#a9d5b4' },
+        { id: 'warmgray', name: '暖灰', mood: '暖灰纸 · 柔和', bg: '#ede8e1', surface: '#faf7f2', ink: '#332b25', primary: '#8b6b4f', accent: '#d9b99b' },
         { id: 'dai',      name: '黛蓝', mood: '夜航深墨 · 护眼', bg: '#111a24', surface: '#192532', ink: '#e9f1f6', primary: '#76a9d8', accent: '#a7cbe6' },
         { id: 'jiang',    name: '绛夜', mood: '暗绛暖夜 · 醇厚', bg: '#1a1214', surface: '#24181d', ink: '#f3e8e3', primary: '#c97a6e', accent: '#e6a08c' },
         { id: 'moye',     name: '墨夜', mood: '暖黑夜墨 · 朱砂', bg: '#151310', surface: '#201c18', ink: '#f0e8dc', primary: '#b5523f', accent: '#e2a07a' },
         { id: 'yetao',    name: '夜陶', mood: '暖黑陶土 · 低光橙', bg: '#171412', surface: '#221c17', ink: '#efe4d5', primary: '#c17c4e', accent: '#d9a06d' },
-        { id: 'obsidian', name: '曜石', mood: '深空青蓝 · 冷冽', bg: '#0c1320', surface: '#131e2e', ink: '#eaf6ff', primary: '#5fc8e8', accent: '#8ee7ff' }
+        { id: 'obsidian', name: '曜石', mood: '深空青蓝 · 冷冽', bg: '#0c1320', surface: '#131e2e', ink: '#eaf6ff', primary: '#5fc8e8', accent: '#8ee7ff' },
+        { id: 'forest',   name: '深林', mood: '深绿夜 · 护眼', bg: '#0d1712', surface: '#14231b', ink: '#e6f1e8', primary: '#7ec99a', accent: '#b7e4c4' }
       ],
       authExpired: false,
       uploadPct: 0,
@@ -4097,7 +4161,7 @@ const app = createApp({
       const apply = () => {
         this.theme = id;
         document.documentElement.setAttribute('data-theme', id);
-        document.documentElement.style.colorScheme = (['dai','jiang','moye','yetao','obsidian'].indexOf(id) >= 0) ? 'dark' : 'light';
+        document.documentElement.style.colorScheme = (['dai','jiang','moye','yetao','obsidian','forest'].indexOf(id) >= 0) ? 'dark' : 'light';
         try {
           localStorage.setItem('gcl_theme', id);
           document.cookie = 'gcl_theme=' + encodeURIComponent(id) + '; path=/; max-age=31536000; SameSite=Lax';
