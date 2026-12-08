@@ -314,6 +314,18 @@ def main():
     json_req(user2, "GET", f"/media/origin/{mid}", expect=404)
     json_req(user2, "GET", f"/media/orig/../../main.py", expect=404)
 
+    # 旋转照片：原图/去红笔图一起转，并换 URL 版本号绕开图片缓存
+    before_img = Image.open(io.BytesIO(user1.get(BASE + target["orig_url"]).content))
+    before_size = before_img.size
+    rot = json_req(user1, "POST", f"/api/mistakes/{mid}/rotate", json={"degrees": 90})
+    check("rotate mistake", rot.get("ok") and rot.get("item", {}).get("img_rev") == 1
+          and "?v=1" in rot["item"]["orig_url"], rot)
+    after_img = Image.open(io.BytesIO(user1.get(BASE + rot["item"]["orig_url"]).content))
+    check("rotate swaps dimensions", after_img.size == (before_size[1], before_size[0]),
+          {"before": before_size, "after": after_img.size})
+    json_req(user2, "POST", f"/api/mistakes/{mid}/rotate", expect=404, json={"degrees": 90})
+    json_req(user1, "POST", f"/api/mistakes/{mid}/rotate", expect=400, json={"degrees": 45})
+
     # due scheduling
     with sqlite3.connect(DB) as c:
         c.execute("UPDATE mistakes SET review_due_at='2020-01-01' WHERE id=?", (mid,))

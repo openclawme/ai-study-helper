@@ -734,7 +734,15 @@
         "连续好几天了，小灯有点佩服你。": "Several days in a row—Little Lamp is impressed.",
         "这周问得有点多，先自己试一步，再问小灯。": "You have asked a lot this week. Try one step yourself before asking Little Lamp.",
         "不用一次做完，先挑一道最想弄懂的。": "No need to finish it all. Start with the one you most want to understand.",
-        "今天清空啦": "All clear today"
+        "今天清空啦": "All clear today",
+        "改分类": "Edit tags",
+        "向左旋转 90°": "Rotate left 90°",
+        "向右旋转 90°": "Rotate right 90°",
+        "向左旋转图片": "Rotate image left",
+        "向右旋转图片": "Rotate image right",
+        "图片已转正": "Image straightened",
+        "已旋转，但有": "Rotated, but some images could not be processed",
+        "待复习": "To review"
     },
     "patterns": [
         {
@@ -996,6 +1004,10 @@
         {
             "re": "^(\\d+) 天前$",
             "to": "{1} days ago"
+        },
+        {
+            "re": "^已旋转，但有 (\\d+) 张图没能处理$",
+            "to": "Rotated, but {1} images could not be processed"
         }
     ]
 }

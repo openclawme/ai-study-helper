@@ -280,6 +280,9 @@ def get_conn() -> sqlite3.Connection:
             # 老数据：全部按「今天就该复习」处理 —— 它们从没被复习过，本来就该先过一遍。
             conn.execute("UPDATE mistakes SET review_due_at=? WHERE review_due_at=''",
                          (datetime.now().strftime("%Y-%m-%d"),))
+        if "img_rev" not in cols:
+            # 旋转照片后让 /media/... 的 URL 变一下，绕开浏览器 24h 图片缓存
+            conn.execute("ALTER TABLE mistakes ADD COLUMN img_rev INTEGER NOT NULL DEFAULT 0")
         if "email" not in {r["name"] for r in conn.execute("PRAGMA table_info(users)")}:
             conn.execute("ALTER TABLE users ADD COLUMN email TEXT NOT NULL DEFAULT ''")
         # 管理后台要显示「最后登录」。老数据补不出来（以前没记），留空串，
@@ -433,7 +436,9 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             ai_status   TEXT    NOT NULL DEFAULT '',-- ok / no_key / error:xxx
             created_at  TEXT    NOT NULL,
             -- 非空 = 在回收站（存删除时间）。所有「正经」查询都必须带 deleted_at=''
-            deleted_at  TEXT    NOT NULL DEFAULT ''
+            deleted_at  TEXT    NOT NULL DEFAULT '',
+            -- 图片版本号：旋转照片后 +1，让浏览器不要拿旧缓存
+            img_rev     INTEGER NOT NULL DEFAULT 0
         )
         """
     )
@@ -815,10 +820,12 @@ def row_to_item(row: sqlite3.Row) -> Dict[str, Any]:
     d = dict(row)
     # 走按归属鉴权的路由，不再直接暴露 /static 路径（见 serve_media 的说明）
     mid = d.get("id")
-    d["orig_url"] = f"/media/origin/{mid}" if d.get("orig_path") else ""
-    d["clean_url"] = f"/media/clean/{mid}" if d.get("clean_path") else ""
+    rev = int(d.get("img_rev") or 0)
+    v = f"?v={rev}" if rev else ""
+    d["orig_url"] = f"/media/origin/{mid}{v}" if d.get("orig_path") else ""
+    d["clean_url"] = f"/media/clean/{mid}{v}" if d.get("clean_path") else ""
     # 列表卡片用缩略图，详情页仍用大图
-    d["thumb_url"] = (f"/media/thumb/{mid}"
+    d["thumb_url"] = (f"/media/thumb/{mid}{v}"
                       if (d.get("clean_path") or d.get("orig_path")) else "")
     d["ai_ok"] = str(d.get("ai_status", "")).startswith("ok")
     d["kind"] = norm_kind(d.get("kind"))
@@ -7342,6 +7349,11 @@ class SubjectReq(BaseModel):
     kind: Optional[str] = None
 
 
+class RotateReq(BaseModel):
+    # 90 = 顺时针 90°，-90 = 逆时针 90°，180 = 转半圈
+    degrees: int = 90
+
+
 @app.patch("/api/mistakes/{mid}")
 def update_mistake(mid: int, req: SubjectReq):
     """
@@ -7369,6 +7381,50 @@ def update_mistake(mid: int, req: SubjectReq):
         args.append(mid)
         conn.execute(f"UPDATE mistakes SET {', '.join(sets)} WHERE id=?", args)
     return {"ok": True, "id": mid, "subject": req.subject, "kind": req.kind}
+
+
+@app.post("/api/mistakes/{mid}/rotate")
+def rotate_mistake(mid: int, req: RotateReq):
+    """把原图和去红笔图一起旋转 90°，并让缩略图重新生成。
+
+    手机拍卷子经常横着拍。只在浏览器里 CSS 旋转不够：导出 PDF、列表缩略图、
+    换设备再看都还是歪的，所以这里直接改磁盘上的像素，并给 URL 加版本号
+    绕开浏览器 24 小时的图片缓存。
+    """
+    if req.degrees not in (90, -90, 180):
+        raise HTTPException(400, "degrees 只能是 90 / -90 / 180")
+    with closing(get_conn()) as conn, conn:
+        row = conn.execute(
+            "SELECT orig_path, clean_path FROM mistakes"
+            " WHERE id=? AND user_id=? AND deleted_at=''",
+            (mid, current_uid())).fetchone()
+        if not row:
+            raise HTTPException(404, "错题不存在")
+        rotated = 0
+        errors = []
+        for col, label in (("orig_path", "原图"), ("clean_path", "去红笔图")):
+            rel = row[col]
+            if not rel:
+                continue
+            path = os.path.join(STATIC_DIR, rel)
+            if not os.path.exists(path):
+                errors.append(label + "文件不存在")
+                continue
+            try:
+                with Image.open(path) as im:
+                    im = ImageOps.exif_transpose(im)
+                    im = im.rotate(-int(req.degrees), expand=True)
+                    im.convert("RGB").save(path, "JPEG", quality=JPEG_QUALITY)
+                rotated += 1
+            except Exception as e:
+                errors.append(label + "旋转失败：" + str(e)[:80])
+        if not rotated:
+            raise HTTPException(400, "这道题没有可旋转的图片")
+        conn.execute("UPDATE mistakes SET img_rev=img_rev+1 WHERE id=?", (mid,))
+        drop_thumb(mid)
+        fresh = conn.execute("SELECT * FROM mistakes WHERE id=?", (mid,)).fetchone()
+    return {"ok": True, "item": row_to_item(fresh),
+            "rotated": rotated, "file_errors": errors}
 
 
 # ---------------------------- 路由：删除 / 回收站 -----------------------------

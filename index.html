@@ -655,15 +655,6 @@
     width: 38px; height: 4px; border-radius: 99px; background: var(--line-strong);
     margin: 0 auto 10px; touch-action: none; cursor: grab;
   }
-  .today-pill {
-    background: var(--accent) !important;
-    color: var(--on-accent) !important;
-    border: 1px solid var(--accent) !important;
-    border-radius: 999px !important;
-    padding: 8px 12px !important;
-    box-shadow: var(--shadow-card);
-  }
-  .today-pill b { color: var(--on-accent); }
   .avatar-button {
     background: var(--surface) !important;
     border: 1px solid var(--line) !important;
@@ -983,24 +974,47 @@
   .detail-title { font-family: var(--serif); font-size: 20px; letter-spacing: .01em; color: var(--ink); }
   .detail-head {
     display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "main admin" "main actions";
-    gap: 7px 16px; align-items: start;
+    grid-template-areas: "main admin" "resources resources";
+    gap: 8px 16px; align-items: start;
   }
   .detail-head-main { grid-area: main; }
   .detail-head-admin {
-    grid-area: admin; display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap;
+    grid-area: admin; display: flex; justify-content: flex-end; gap: 5px; flex-wrap: wrap; align-items: center;
   }
-  .detail-head-actions {
-    grid-area: actions; display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap;
-    max-width: 330px;
+  .detail-head-resources {
+    grid-area: resources; display: flex; justify-content: center; align-items: stretch;
+    gap: 10px; padding-top: 2px;
   }
+  .detail-resource-btn {
+    flex: 0 1 240px; min-height: 42px; padding: 0 20px;
+    font-size: 12.5px; font-weight: 800; border-radius: 12px;
+    box-shadow: 0 5px 16px color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+  .detail-resource-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .detail-icon-btn {
+    width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-soft);
+    font-size: 17px; line-height: 1; transition: all var(--dur-fast);
+  }
+  .detail-icon-btn:hover:not(:disabled) { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
+  .detail-icon-btn:disabled { opacity: .45; cursor: wait; }
+  .detail-meta-edit {
+    display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px;
+    border-radius: 6px; font-size: 10px; font-weight: 700; color: var(--muted);
+    border: 1px dashed var(--line-strong); background: transparent;
+  }
+  .detail-meta-edit:hover { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
   @media (max-width: 1200px) {
     .detail-head {
-      grid-template-columns: 1fr;
-      grid-template-areas: "admin" "main" "actions";
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "main admin" "resources resources";
     }
-    .detail-head-main { order: 0; }
-    .detail-head-admin, .detail-head-actions { justify-content: flex-end; max-width: none; }
+  }
+  @media (max-width: 640px) {
+    .detail-head { grid-template-columns: 1fr; grid-template-areas: "admin" "main" "resources"; }
+    .detail-head-admin { justify-content: flex-end; }
+    .detail-head-resources { gap: 7px; }
+    .detail-resource-btn { flex: 1; min-height: 42px; padding: 0 8px; font-size: 11.5px; }
   }
   .detail-tabbar {
     background: var(--surface) !important;
@@ -1072,7 +1086,8 @@
     min-width: 36px; height: 30px; padding: 0 10px; border-radius: 999px;
     color: #fff; font-size: 12px; font-weight: 700; background: transparent;
   }
-  .zoom-toolbar button:hover { background: rgba(255,255,255,.14); }
+  .zoom-toolbar button:hover:not(:disabled) { background: rgba(255,255,255,.14); }
+  .zoom-toolbar button:disabled { opacity: .35; cursor: wait; }
   .zoom-toolbar span { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; opacity: .8; }
   .zoom-hint {
     position: absolute; left: 50%; bottom: calc(66px + env(safe-area-inset-bottom));
@@ -1503,6 +1518,12 @@
   <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
     <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>
   </symbol>
+  <symbol id="i-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>
+  </symbol>
+  <symbol id="i-rotate-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>
+  </symbol>
   <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
     <path d="M12 3.5 13.7 9l5.5 1.7-5.5 1.7L12 18l-1.7-5.6L4.8 10.7 10.3 9z"/><path d="M18.5 4v3"/><path d="M17 5.5h3"/>
   </symbol>
@@ -1552,14 +1573,6 @@
       <button class="theme-fab hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full shrink-0"
               @click="openThemes" aria-label="切换主题" title="切换主题">
         <svg class="w-4 h-4" aria-hidden="true"><use href="#i-palette"/></svg>
-      </button>
-
-      <!-- 今日复习：书桌上的黄色便签。手机端收进底栏，不挤标题。 -->
-      <button v-if="dueCount" @click="toggleDue"
-              class="today-pill hidden sm:inline-flex shrink-0 items-center gap-1.5 text-xs font-bold"
-              :class="dueOnly ? 'ring-2 theme-accent-ring' : ''">
-        今日复习
-        <span class="px-1.5 py-0.5 rounded-full theme-accent-soft theme-accent-ink text-[11px]">{{ dueCount }}</span>
       </button>
 
       <!-- 账号入口：头像菜单。 -->
@@ -1908,9 +1921,9 @@
          </div>
 
          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
-           <button class="dash-stat" @click="toggleDue(); closeDetail()">
-             <span>今日复习</span><b v-count="dueCount"></b>
-           </button>
+           <div class="dash-stat">
+             <span>待复习</span><b>{{ dueCount }}</b>
+           </div>
            <div class="dash-stat">
              <span>连续学习</span><b><span v-count="stats.streak_days || 0"></span> <i>天</i></b>
            </div>
@@ -1961,22 +1974,38 @@
           <div class="detail-head">
             <div class="detail-head-main min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
-                <select :value="current.kind" @change="changeKind(current, $event.target.value)"
-                        title="AI 判错了可以改：这道题是错题还是经典好题"
-                        class="text-xs font-bold px-2 py-0.5 rounded border-0 outline-none cursor-pointer"
-                        :class="kindMeta(current.kind).badge">
-                  <option v-for="(m, k) in kindMetaMap" :key="k" :value="k">{{ m.label }}</option>
-                </select>
-                <span v-if="current.graded"
-                      class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  已批改
-                </span>
-                <select :value="current.subject" @change="changeSubject(current, $event.target.value)"
-                        title="AI 识别有误时可以改"
-                        class="text-xs font-bold px-2 py-0.5 rounded border-0 outline-none cursor-pointer"
-                        :class="subjMeta(current.subject).cls">
-                  <option v-for="s in subjectList" :key="s" :value="s">{{ s }}</option>
-                </select>
+                <template v-if="!editMeta">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded"
+                        :class="kindMeta(current.kind).badge">{{ kindMeta(current.kind).label }}</span>
+                  <span v-if="current.graded"
+                        class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    已批改
+                  </span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded"
+                        :class="subjMeta(current.subject).cls">{{ current.subject }}</span>
+                  <button class="detail-meta-edit" @click="editMeta = true" title="修改题型或科目">
+                    <svg class="w-3 h-3" aria-hidden="true"><use href="#i-pen"/></svg>
+                    改分类
+                  </button>
+                </template>
+                <template v-else>
+                  <select :value="current.kind" @change="changeKind(current, $event.target.value)"
+                          title="AI 判错了可以改：这道题是错题还是经典好题"
+                          class="text-xs font-bold px-2 py-0.5 rounded border-0 outline-none cursor-pointer"
+                          :class="kindMeta(current.kind).badge">
+                    <option v-for="(m, k) in kindMetaMap" :key="k" :value="k">{{ m.label }}</option>
+                  </select>
+                  <select :value="current.subject" @change="changeSubject(current, $event.target.value)"
+                          title="AI 识别有误时可以改"
+                          class="text-xs font-bold px-2 py-0.5 rounded border-0 outline-none cursor-pointer"
+                          :class="subjMeta(current.subject).cls">
+                    <option v-for="s in subjectList" :key="s" :value="s">{{ s }}</option>
+                  </select>
+                  <button class="detail-meta-edit" @click="editMeta = false" title="完成修改">
+                    <svg class="w-3 h-3" aria-hidden="true"><use href="#i-check"/></svg>
+                    完成
+                  </button>
+                </template>
                 <h2 class="detail-title text-base sm:text-lg font-bold break-all">
                   {{ current.tag || kindMeta(current.kind).placeholder }}
                 </h2>
@@ -1989,6 +2018,12 @@
             </div>
 
             <div class="detail-head-admin">
+              <button v-if="current.orig_url || current.clean_url" class="detail-icon-btn"
+                      @click="rotateCurrent(-90)" :disabled="rotating"
+                      title="向左旋转 90°" aria-label="向左旋转图片"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button>
+              <button v-if="current.orig_url || current.clean_url" class="detail-icon-btn"
+                      @click="rotateCurrent(90)" :disabled="rotating"
+                      title="向右旋转 90°" aria-label="向右旋转图片"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-rotate-cw"/></svg></button>
               <button class="btn btn-danger text-[11px] py-1.5 px-2.5 shrink-0" @click="removeItem(current)">删除</button>
               <button class="btn btn-ghost text-[11px] py-1.5 px-2.5 shrink-0"
                       @click="closeDetail" :title="current ? '关闭，回到 AI 自由问答' : ''">
@@ -1998,13 +2033,12 @@
               </button>
             </div>
 
-            <div class="detail-head-actions">
+            <div class="detail-head-resources">
               <a :href="biliLink(current)" target="_blank" rel="noopener"
                  :title="'搜索词：' + current.subject + ' ' + (current.tag || '中考') + ' 压轴 技巧'"
-                 class="btn text-[11px] py-1.5 px-2.5" style="background:#fb7299;color:#fff"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-play"/></svg> B站·压轴技巧</a>
+                 class="btn detail-resource-btn" style="background:#fb7299;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-play"/></svg> B站·压轴技巧</a>
               <a :href="smarteduLink(current)" target="_blank" rel="noopener"
-                 class="btn text-[11px] py-1.5 px-2.5" style="background:#0e7490;color:#fff"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-cap"/></svg> 智慧教育平台</a>
-              <button class="btn btn-ghost text-[11px] py-1.5 px-2.5" @click="copyText(current.clean_text)"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-copy"/></svg> 复制纯净题干</button>
+                 class="btn detail-resource-btn" style="background:#0e7490;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-cap"/></svg> 智慧教育平台</a>
             </div>
           </div>
         </div>
@@ -3130,10 +3164,12 @@
       <button @click="zoomBy(-0.5)" aria-label="缩小">−</button>
       <span>{{ Math.round(zoomScale * 100) }}%</span>
       <button @click="zoomBy(0.5)" aria-label="放大">＋</button>
+      <button @click="rotateCurrent(-90)" :disabled="rotating" title="向左旋转 90°" aria-label="向左旋转图片"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button>
+      <button @click="rotateCurrent(90)" :disabled="rotating" title="向右旋转 90°" aria-label="向右旋转图片"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-rotate-cw"/></svg></button>
       <button @click="resetZoom">还原</button>
       <button @click="closeZoom">关闭</button>
     </div>
-    <p class="zoom-hint">双指缩放 · 双击放大 · 拖拽移动</p>
+    <p class="zoom-hint">双指缩放 · 双击放大 · 拖拽移动 · 可旋转</p>
   </div>
 
   <!-- 清空今日复习时的一小把纸屑：只庆祝一下，不打断操作 -->
@@ -3603,6 +3639,8 @@ const app = createApp({
       /* 只看今天该复习的（间隔重复的入口）。与科目/题型筛选正交。 */
       dueOnly: false,
       variantMarking: false,
+      editMeta: false,
+      rotating: false,
       order: 'time_desc',
       searchTimer: null,
       stats: { total: 0, by_subject: {} },
@@ -3856,6 +3894,8 @@ const app = createApp({
       this.showAllAsks = false;
       this.compareMode = false;
       this.comparePos = 50;
+      this.editMeta = false;
+      this.rotating = false;
       this.closeZoom();
       // 上一条线程的流式状态跟我们没关系了，别让它把新线程的输入框一直禁用着
       this.chatSending = false;
@@ -5682,6 +5722,38 @@ const app = createApp({
         try { document.execCommand('copy'); this.notify('已复制纯净题干'); }
         catch (e2) { this.notify('复制失败，请长按图片或手动选择文字', 'error'); }
         ta.remove();
+      }
+    },
+
+    async rotateCurrent(degrees) {
+      if (!this.current || this.rotating) return;
+      this.rotating = true;
+      this.haptic(8);
+      const wasZoomed = this.zoomed;
+      const wasOrig = !!(wasZoomed && wasZoomed.indexOf('/origin/') >= 0);
+      try {
+        const r = this.guard(await fetch('/api/mistakes/' + this.current.id + '/rotate', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ degrees: degrees })
+        }));
+        let d = null; try { d = await r.json(); } catch (e) {}
+        if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        const item = d.item;
+        const i = this.items.findIndex(x => x.id === item.id);
+        if (i >= 0) this.items.splice(i, 1, item);
+        this.current = item;
+        if (wasZoomed) {
+          this.zoomed = wasOrig ? (item.orig_url || item.clean_url) : (item.clean_url || item.orig_url);
+          this.resetZoom();
+        }
+        const errs = (d.file_errors || []).length;
+        this.notify(errs ? '已旋转，但有 ' + errs + ' 张图没能处理' : '图片已转正',
+                    errs ? 'error' : 'ok');
+        if (!errs) this.sound('done');
+      } catch (e) {
+        this.notify('旋转失败：' + netErrMsg(e), 'error');
+      } finally {
+        this.rotating = false;
       }
     },
 
