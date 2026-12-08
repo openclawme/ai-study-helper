@@ -94,7 +94,24 @@ async function clickText(p, sel, text) {
   check('desktop upload visible', desktop.uploadVisible, desktop);
   check('desktop lamp + daily ritual', desktop.lamps > 0 && desktop.questChips === 3, desktop);
   check('desktop title math rendered', desktop.mathRendered, desktop);
+  const dash = await d.p.evaluate(() => ({
+    ring: !!document.querySelector('.dash-ring'),
+    continueCard: !!document.querySelector('.dash-continue'),
+    weekGoal: !!document.querySelector('.week-goal'),
+    badge: !!document.querySelector('.badge-chip'),
+    subjectPill: !!document.querySelector('article .q-subj'),
+    emptyCards: document.querySelectorAll('.chat-empty-card').length
+  }));
+  check('desktop dashboard desk', dash.ring && dash.continueCard && dash.weekGoal && dash.badge && dash.subjectPill, dash);
+  check('chat empty prompt cards', dash.emptyCards === 3, dash);
   check('no check-answer chat chip', await d.p.evaluate(() => !document.body.innerText.includes('检查答案')), null);
+
+  // keyboard `/` focuses the library search
+  await d.p.keyboard.press('Slash');
+  await sleep(120);
+  const slashFocus = await d.p.evaluate(() => document.activeElement === document.querySelector('input[type=search]'));
+  check('slash focuses search', slashFocus, null);
+  await d.p.keyboard.press('Escape');
 
   // 宽屏不应把内容锁在 1600px 里、两侧留出大片空白
   const w = await openPage(browser, cookie, 1920, 1080);
@@ -122,7 +139,23 @@ async function clickText(p, sel, text) {
   // theme picker: 13 themes, live switch, dark contrast, persistence
   await d.p.click('button[aria-label="切换主题"]');
   await sleep(300);
+  await d.p.screenshot({ path: OUT + '/desktop-themes.png' });
   check('theme picker has 13 themes', await d.p.evaluate(() => document.querySelectorAll('.theme-card').length === 13), null);
+  const themeTools = await d.p.evaluate(() => ({
+    stars: document.querySelectorAll('.theme-fav').length,
+    auto: !!document.querySelector('.theme-auto-btn')
+  }));
+  check('theme favorite + auto controls', themeTools.stars === 13 && themeTools.auto, themeTools);
+  await d.p.evaluate(() => document.querySelector('.theme-fav')?.click());
+  await sleep(100);
+  check('theme favorite saves', await d.p.evaluate(() => {
+    try { return JSON.parse(localStorage.getItem('gcl_theme_favs') || '[]').length === 1; } catch (e) { return false; }
+  }), null);
+  await d.p.evaluate(() => document.querySelector('.theme-auto-btn')?.click());
+  await sleep(100);
+  check('theme auto saves', await d.p.evaluate(() => localStorage.getItem('gcl_theme_auto') === '1'), null);
+  await d.p.evaluate(() => document.querySelector('.theme-auto-btn')?.click());
+  await sleep(100);
   await clickText(d.p, 'button.theme-card', '墨夜');
   await sleep(300);
   const darkTheme = await d.p.evaluate(() => ({
@@ -151,7 +184,20 @@ async function clickText(p, sel, text) {
     return { visible: !!first, text: first ? first.closest('div').innerText : '' };
   });
   check('desktop account menu', menu.visible && menu.text.includes('当前账号') && menu.text.includes('退出登录'), menu);
-  await d.p.evaluate(() => document.querySelector('.fixed.inset-0.z-40')?.click());
+  await clickText(d.p, 'button', '界面偏好');
+  await sleep(250);
+  await d.p.screenshot({ path: OUT + '/desktop-prefs.png' });
+  const prefs = await d.p.evaluate(() => ({
+    rows: document.querySelectorAll('.pref-row').length,
+    decor: !!document.querySelector('.desk-decor')
+  }));
+  check('prefs panel', prefs.rows === 4 && prefs.decor, prefs);
+  await d.p.evaluate(() => document.querySelectorAll('.pref-row input')[0]?.click());
+  await sleep(120);
+  check('decor can be turned off', await d.p.evaluate(() => !document.querySelector('.desk-decor')), null);
+  await d.p.evaluate(() => document.querySelectorAll('.pref-row input')[0]?.click());
+  await sleep(120);
+  await clickText(d.p, 'button', '完成');
   await sleep(200);
 
   await clickText(d.p, 'button', '上传题目');
@@ -161,9 +207,10 @@ async function clickText(p, sel, text) {
     open: document.body.innerText.includes('小灯要怎么帮你？'),
     modes: [...document.querySelectorAll('button')].filter(b => ['经典题', '错题', '批改作业'].includes(b.textContent.trim())).length,
     hasPhoto: document.body.innerText.includes('拍照 / 图片'),
-    hasFile: document.body.innerText.includes('选文件')
+    hasFile: document.body.innerText.includes('选文件'),
+    drop: !!document.querySelector('.upload-drop')
   }));
-  check('desktop upload modal', modal.open && modal.modes === 3 && modal.hasPhoto && modal.hasFile, modal);
+  check('desktop upload modal', modal.open && modal.modes === 3 && modal.hasPhoto && modal.hasFile && modal.drop, modal);
   await d.p.evaluate(() => {
     const b = [...document.querySelectorAll('button')].find(x => x.getAttribute('aria-label') === '关闭');
     if (b) b.click();
@@ -196,6 +243,30 @@ async function clickText(p, sel, text) {
   await sleep(500);
   const reset = await d.p.evaluate(() => document.querySelector('[data-detail-scroll]').scrollTop);
   check('detail scroll reset', reset === 0, { reset });
+
+  // 原图/纯净题：滑块对比 + 放大/缩放
+  await cards[0].click();
+  await sleep(500);
+  const hasCompare = await d.p.evaluate(() => !!document.querySelector('.compare-toggle'));
+  check('compare toggle available', hasCompare, null);
+  if (hasCompare) {
+    await clickText(d.p, 'button', '滑块对比');
+    await sleep(250);
+    check('compare slider renders', await d.p.evaluate(() => !!document.querySelector('.compare-stage')), null);
+    await d.p.screenshot({ path: OUT + '/desktop-compare.png' });
+    await d.p.evaluate(() => document.querySelector('.compare-stage > img')?.click());
+    await sleep(300);
+    check('image zoom opens', await d.p.evaluate(() => !!document.querySelector('.zoom-stage')), null);
+    await d.p.evaluate(() => [...document.querySelectorAll('.zoom-toolbar button')].find(b => b.textContent.trim() === '＋')?.click());
+    await sleep(120);
+    const zoomed = await d.p.evaluate(() => document.querySelector('.zoom-stage img')?.style.transform || '');
+    check('image zoom scales', /scale\(2\.5\)|scale\(2\.0\)|scale\(1\.5\)/.test(zoomed), zoomed);
+    await d.p.evaluate(() => [...document.querySelectorAll('.zoom-toolbar button')].find(b => b.textContent.trim() === '关闭')?.click());
+    await sleep(150);
+    check('image zoom closes', await d.p.evaluate(() => !document.querySelector('.zoom-stage')), null);
+    await clickText(d.p, 'button', '并排看');
+    await sleep(100);
+  }
 
   await d.p.setViewport({ width: 1366, height: 600 });
   await d.p.reload({ waitUntil: 'networkidle2' });
@@ -283,6 +354,7 @@ async function clickText(p, sel, text) {
     focused: document.activeElement === document.querySelector('.mobile-search-sheet input')
   }));
   check('mobile search popup opens', searchSheet.open && searchSheet.focused, searchSheet);
+  await m.p.screenshot({ path: OUT + '/mobile-search.png' });
   await m.p.evaluate(() => [...document.querySelectorAll('.mobile-search-sheet button')].find(b => b.innerText.includes('完成'))?.click());
   await sleep(200);
 
@@ -349,12 +421,46 @@ async function clickText(p, sel, text) {
   check('English filters', en.filters.includes('Graded2') && en.filters.includes('Classic1'), en);
   check('English no overflow', !en.overflowX, en);
   check('English header localized', !/[\u3400-\u9fff]/.test(en.headerText || ''), en);
+  const enDesk = await openPage(browser, cookie, 1366, 850, 'en-US');
+  const enDeskText = await enDesk.p.evaluate(() => [
+    ...document.querySelectorAll('.dash-stat span, .week-goal > span:first-child, .dash-continue-go, .badge-chip')
+  ].map(x => x.innerText.replace(/\s+/g, ' ').trim()).join(' | '));
+  check('English dashboard labels localized', !/[\u3400-\u9fff]/.test(enDeskText), enDeskText);
+  await enDesk.p.close();
   await e.p.click('button[aria-label="Account menu"]');
   await sleep(250);
   const enMenu = await e.p.evaluate(() => document.querySelector('.menu-item')?.closest('div')?.innerText || '');
   check('English menu quota', /Questions \d+ · Chats \d+ · Animations \d+/.test(enMenu), enMenu);
   await e.p.screenshot({ path: OUT + '/mobile-en-menu.png' });
   await e.p.close();
+
+  // ================= 拖拽上传（新交互） =================
+  const u = await openPage(browser, cookie, 1366, 850, 'zh-CN');
+  await clickText(u.p, 'button', '上传题目');
+  await sleep(300);
+  const dropEvent = await u.p.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 320; c.height = 200;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 320, 200);
+    ctx.fillStyle = '#246'; ctx.font = '20px sans-serif'; ctx.fillText('drop test', 30, 80);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    const file = new File([blob], 'design-test.png', { type: 'image/png' });
+    const dt = new DataTransfer(); dt.items.add(file);
+    const el = document.querySelector('.upload-drop');
+    let seen = 0;
+    el.addEventListener('drop', ev => { seen = (ev.dataTransfer && ev.dataTransfer.files || []).length; }, { once: true });
+    el.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    return { seen, dtFiles: dt.files.length, sheet: !!document.querySelector('.upload-sheet') };
+  });
+  await sleep(300);
+  const drop = await u.p.evaluate(() => ({
+    preview: !!document.querySelector('.upload-preview-item'),
+    uploading: !!document.querySelector('.upload-progress')
+  }));
+  check('upload drop shows preview', drop.preview, { ...drop, ...dropEvent });
+  await u.p.screenshot({ path: OUT + '/desktop-upload-progress.png' });
+  await sleep(1200);
+  check('upload drop starts processing', await u.p.evaluate(() => !document.querySelector('.upload-sheet') || !!document.querySelector('.upload-progress')), null);
+  await u.p.close();
 
   // ================= login page =================
   const l = await browser.newPage();

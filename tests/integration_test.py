@@ -302,6 +302,9 @@ def main():
     stats = json_req(user1, "GET", "/api/stats")
     check("stats total", stats["total"] == 5 and stats["trash"] == 0, stats)
     check("stats graded", stats["by_kind"]["graded"] >= 1, stats["by_kind"])
+    check("stats rhythm fields",
+          stats.get("week_added", 0) >= 5 and stats.get("streak_days", 0) >= 1
+          and stats.get("week_active_days", 0) >= 1 and "mastered" in stats, stats)
 
     target = next(x for x in items if x.get("orig_url"))
     mid = target["id"]

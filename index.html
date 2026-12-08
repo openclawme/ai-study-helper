@@ -14,6 +14,10 @@
       var q = new URLSearchParams(location.search).get('theme');
       var c = (document.cookie.match(/(?:^|; )gcl_theme=([^;]*)/) || [])[1];
       t = q || localStorage.getItem('gcl_theme') || (c ? decodeURIComponent(c) : '');
+      if (!q && localStorage.getItem('gcl_theme_auto') === '1') {
+        var h = new Date().getHours();
+        t = (h >= 7 && h < 18) ? 'fog' : 'moye';
+      }
     } catch (e) {}
     if (valid.indexOf(t) < 0) t = 'fog';
     document.documentElement.setAttribute('data-theme', t);
@@ -166,6 +170,7 @@
     --warning: #8a5f0f; --warning-soft: #fff4d8; --info: #2e6f9e; --info-soft: #e8f4fe;
     --highlighter: #a9d8ff; --coral: #b73440; --mint: #0f7b65; --lilac: #8b7cf6;
     --shadow-paper: 0 14px 36px rgba(25,45,70,.16); --shadow-card: 0 4px 14px rgba(25,45,70,.10);
+    --glow-1: rgba(47,111,237,.16); --glow-2: rgba(159,211,255,.30);
     --header-bg: rgba(238,244,248,.88); --nav-bg: rgba(252,253,255,.92);
     --texture: .15; --on-ink: #f7fbff; --lamp: #b9ddff; --lamp-soft: rgba(159,211,255,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
@@ -180,6 +185,7 @@
     --warning: #886111; --warning-soft: #fff3d8; --info: #486c75; --info-soft: #edf4f4;
     --highlighter: #e0cfa5; --coral: #a83b3a; --mint: #2d755a; --lilac: #8b7c9b;
     --shadow-paper: 0 14px 36px rgba(55,45,30,.16); --shadow-card: 0 4px 14px rgba(55,45,30,.10);
+    --glow-1: rgba(47,93,80,.14); --glow-2: rgba(216,195,154,.26);
     --header-bg: rgba(241,236,223,.88); --nav-bg: rgba(255,250,240,.92);
     --texture: .18; --on-ink: #fdf7e9; --lamp: #e0cfa5; --lamp-soft: rgba(216,195,154,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
@@ -194,6 +200,7 @@
     --warning: #866015; --warning-soft: #fff3d9; --info: #3b7481; --info-soft: #eaf4f6;
     --highlighter: #a8ddd3; --coral: #b34248; --mint: #23745f; --lilac: #7b9b91;
     --shadow-paper: 0 14px 36px rgba(20,60,55,.16); --shadow-card: 0 4px 14px rgba(20,60,55,.10);
+    --glow-1: rgba(46,127,117,.15); --glow-2: rgba(168,221,211,.28);
     --header-bg: rgba(233,244,242,.88); --nav-bg: rgba(251,255,253,.92);
     --texture: .14; --on-ink: #f4fffb; --lamp: #a8ddd3; --lamp-soft: rgba(168,221,211,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
@@ -208,6 +215,7 @@
     --warning: #8a5f16; --warning-soft: #fff3d8; --info: #8a6a45; --info-soft: #f5efe7;
     --highlighter: #f1c778; --coral: #a8463f; --mint: #667a3f; --lilac: #a68395;
     --shadow-paper: 0 14px 36px rgba(70,50,30,.16); --shadow-card: 0 4px 14px rgba(70,50,30,.10);
+    --glow-1: rgba(178,106,46,.15); --glow-2: rgba(241,199,120,.30);
     --header-bg: rgba(247,238,224,.88); --nav-bg: rgba(255,250,241,.92);
     --texture: .17; --on-ink: #fff8ea; --lamp: #f1c778; --lamp-soft: rgba(241,199,120,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
@@ -222,6 +230,7 @@
     --warning: #826014; --warning-soft: #fff3d9; --info: #3f6f91; --info-soft: #eaf3f8;
     --highlighter: #c9d7e8; --coral: #af3f47; --mint: #2d7563; --lilac: #8b7cf6;
     --shadow-paper: 0 14px 36px rgba(35,45,60,.16); --shadow-card: 0 4px 14px rgba(35,45,60,.10);
+    --glow-1: rgba(76,111,168,.12); --glow-2: rgba(201,215,232,.30);
     --header-bg: rgba(242,243,245,.88); --nav-bg: rgba(255,255,255,.92);
     --texture: .11; --on-ink: #ffffff; --lamp: #c9d7e8; --lamp-soft: rgba(201,215,232,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
@@ -236,6 +245,7 @@
     --warning: #806119; --warning-soft: #fff3dc; --info: #52636b; --info-soft: #edf1f2;
     --highlighter: #d8d3c8; --coral: #a53f44; --mint: #3f6d5c; --lilac: #8b8680;
     --shadow-paper: 0 14px 36px rgba(30,30,25,.16); --shadow-card: 0 4px 14px rgba(30,30,25,.10);
+    --glow-1: rgba(51,56,61,.09); --glow-2: rgba(200,195,184,.22);
     --header-bg: rgba(243,243,240,.88); --nav-bg: rgba(255,254,250,.92);
     --texture: .12; --on-ink: #fffefa; --lamp: #d8d3c8; --lamp-soft: rgba(200,195,184,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
@@ -250,6 +260,7 @@
     --warning: #806018; --warning-soft: #fff3d9; --info: #6f709a; --info-soft: #f0eff8;
     --highlighter: #dcc3e6; --coral: #a94a5a; --mint: #4e7b6c; --lilac: #9b78b0;
     --shadow-paper: 0 14px 36px rgba(60,35,70,.16); --shadow-card: 0 4px 14px rgba(60,35,70,.10);
+    --glow-1: rgba(135,81,158,.15); --glow-2: rgba(220,195,230,.28);
     --header-bg: rgba(245,239,247,.88); --nav-bg: rgba(255,250,255,.92);
     --texture: .14; --on-ink: #fffaff; --lamp: #dcc3e6; --lamp-soft: rgba(220,195,230,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
@@ -264,6 +275,7 @@
     --warning: #866013; --warning-soft: #fff3d8; --info: #8a674e; --info-soft: #f5eee7;
     --highlighter: #efc4a6; --coral: #a73f3a; --mint: #5f7a52; --lilac: #a27d8e;
     --shadow-paper: 0 14px 36px rgba(70,45,30,.16); --shadow-card: 0 4px 14px rgba(70,45,30,.10);
+    --glow-1: rgba(182,95,60,.13); --glow-2: rgba(239,196,166,.28);
     --header-bg: rgba(247,238,230,.88); --nav-bg: rgba(255,250,244,.92);
     --texture: .17; --on-ink: #fffaf4; --lamp: #efc4a6; --lamp-soft: rgba(239,196,166,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
@@ -278,6 +290,7 @@
     --warning: #e6bd69; --warning-soft: #382e1c; --info: #86c9ff; --info-soft: #1b2d3f;
     --highlighter: #76a9d8; --coral: #ff8a91; --mint: #6fd3b1; --lilac: #b7a2e8;
     --shadow-paper: 0 14px 36px rgba(0,0,0,.16); --shadow-card: 0 4px 14px rgba(0,0,0,.10);
+    --glow-1: rgba(118,169,216,.22); --glow-2: rgba(167,203,230,.10);
     --header-bg: rgba(17,26,36,.88); --nav-bg: rgba(25,37,50,.92);
     --texture: .09; --on-ink: #0b1722; --lamp: #a7cbe6; --lamp-soft: rgba(167,203,230,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
@@ -292,6 +305,7 @@
     --warning: #e3b56d; --warning-soft: #392b1c; --info: #9ac8e8; --info-soft: #21303a;
     --highlighter: #c97a6e; --coral: #ff7d7a; --mint: #74c9a6; --lilac: #b7a2e8;
     --shadow-paper: 0 14px 36px rgba(0,0,0,.16); --shadow-card: 0 4px 14px rgba(0,0,0,.10);
+    --glow-1: rgba(201,122,110,.24); --glow-2: rgba(230,160,140,.10);
     --header-bg: rgba(26,18,20,.88); --nav-bg: rgba(36,24,29,.92);
     --texture: .08; --on-ink: #1b0e0d; --lamp: #e6a08c; --lamp-soft: rgba(230,160,140,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
@@ -306,6 +320,7 @@
     --warning: #d7a35b; --warning-soft: #392d1d; --info: #9ab9c7; --info-soft: #25332f;
     --highlighter: #b5523f; --coral: #e87862; --mint: #8bbd8e; --lilac: #b7a2e8;
     --shadow-paper: 0 14px 36px rgba(0,0,0,.16); --shadow-card: 0 4px 14px rgba(0,0,0,.10);
+    --glow-1: rgba(181,82,63,.24); --glow-2: rgba(226,160,122,.10);
     --header-bg: rgba(21,19,16,.88); --nav-bg: rgba(32,28,24,.92);
     --texture: .07; --on-ink: #1c0f0b; --lamp: #e2a07a; --lamp-soft: rgba(226,160,122,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
@@ -320,6 +335,7 @@
     --warning: #d9a25c; --warning-soft: #3a2d1c; --info: #b9b1a0; --info-soft: #302e27;
     --highlighter: #c17c4e; --coral: #e58a63; --mint: #98bf88; --lilac: #b7a2e8;
     --shadow-paper: 0 14px 36px rgba(0,0,0,.16); --shadow-card: 0 4px 14px rgba(0,0,0,.10);
+    --glow-1: rgba(193,124,78,.22); --glow-2: rgba(217,160,109,.09);
     --header-bg: rgba(23,20,18,.88); --nav-bg: rgba(34,28,23,.92);
     --texture: .07; --on-ink: #1c110b; --lamp: #d9a06d; --lamp-soft: rgba(217,160,109,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
@@ -334,6 +350,7 @@
     --warning: #e6c06f; --warning-soft: #382f1c; --info: #8ee7ff; --info-soft: #182e3b;
     --highlighter: #5fc8e8; --coral: #ff8194; --mint: #63d5b2; --lilac: #b7a2e8;
     --shadow-paper: 0 14px 36px rgba(0,0,0,.16); --shadow-card: 0 4px 14px rgba(0,0,0,.10);
+    --glow-1: rgba(95,200,232,.20); --glow-2: rgba(142,231,255,.09);
     --header-bg: rgba(12,19,32,.88); --nav-bg: rgba(19,30,46,.92);
     --texture: .09; --on-ink: #07151d; --lamp: #8ee7ff; --lamp-soft: rgba(142,231,255,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
@@ -341,6 +358,20 @@
   :root {
     --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
     --sans: "HarmonyOS Sans SC", "PingFang SC", "MiSans", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+    --dur-fast: .16s; --dur-base: .28s; --dur-slow: .45s;
+    --glass-bg: color-mix(in srgb, var(--surface) 74%, transparent);
+    --glass-line: color-mix(in srgb, var(--ink) 12%, transparent);
+    --glass-shine: color-mix(in srgb, #fff 52%, transparent);
+    --glass-shadow: 0 24px 70px color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+  html[data-theme="dai"], html[data-theme="jiang"], html[data-theme="moye"],
+  html[data-theme="yetao"], html[data-theme="obsidian"] {
+    --glass-bg: color-mix(in srgb, var(--surface) 84%, transparent);
+    --glass-line: color-mix(in srgb, #fff 12%, transparent);
+    --glass-shine: color-mix(in srgb, #fff 20%, transparent);
+    --glass-shadow: 0 24px 70px rgba(0,0,0,.42);
   }
   html { background: var(--bg); }
   body {
@@ -362,6 +393,107 @@
     z-index: 0;
   }
   #app { position: relative; z-index: 1; }
+
+  /* ---- 晨光：两层极慢的色光，给毛玻璃一点可透的东西 ---- */
+  body::after {
+    content: "";
+    position: fixed; inset: -18%;
+    pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(34% 30% at 22% 18%, var(--glow-1), transparent 66%),
+      radial-gradient(30% 28% at 80% 10%, var(--glow-2), transparent 68%),
+      radial-gradient(26% 26% at 62% 82%, var(--glow-1), transparent 72%);
+    filter: blur(30px);
+    opacity: .78;
+    animation: aurora-drift 26s ease-in-out infinite alternate;
+  }
+  @keyframes aurora-drift {
+    0%   { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+    50%  { transform: translate3d(1.5%, 1.5%, 0) scale(1.04); }
+    100% { transform: translate3d(2.5%, -1%, 0) scale(1.02); }
+  }
+  @media (max-width: 640px) {
+    body::after { filter: blur(19px); opacity: .62; }
+  }
+
+  /* ---- 玻璃：只给浮层，不给正文；背后有光，玻璃才成立 ---- */
+  .glass-panel, .desk-menu, .theme-sheet, .upload-sheet {
+    background: var(--surface);
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-line) !important;
+    box-shadow:
+      inset 0 1px 0 var(--glass-shine),
+      0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent),
+      var(--glass-shadow) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    backdrop-filter: blur(26px) saturate(180%);
+  }
+  .desk-header, .bottom-nav, .chat-dock, .mobile-search-sheet, .avatar-button {
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+  }
+  .desk-header { box-shadow: inset 0 1px 0 var(--glass-shine), var(--shadow-card) !important; }
+  .bottom-nav { box-shadow: inset 0 1px 0 var(--glass-shine), 0 -10px 34px color-mix(in srgb, var(--ink) 10%, transparent) !important; }
+  .desk-menu .menu-item { background: transparent !important; }
+  .desk-menu .menu-item:hover { background: color-mix(in srgb, var(--surface) 58%, transparent) !important; }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-panel, .desk-menu, .theme-sheet, .upload-sheet { background: var(--surface) !important; }
+  }
+
+  /* ---- 统一交互反馈：按下像真的按到了东西 ---- */
+  .btn, .chip, .desk-mini-btn, .theme-card, .question-card, .today-strip,
+  .mobile-search-btn, .avatar-button, .bottom-nav button, .mode-card {
+    transition: transform var(--dur-fast) var(--ease-out),
+                box-shadow var(--dur-fast) var(--ease-out),
+                background-color var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out),
+                color var(--dur-fast) var(--ease-out) !important;
+  }
+  .btn:active:not(:disabled), .desk-mini-btn:active, .chip:active,
+  .theme-card:active, .question-card:active, .today-strip:active,
+  .mobile-search-btn:active, .avatar-button:active, .mode-card:active,
+  .bottom-nav button:active { transform: scale(.975); }
+  .btn-primary:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+
+  /* ---- 弹层进场：从触发点附近长出来，而不是凭空出现 ---- */
+  .modal-fade { animation: modal-fade var(--dur-base) var(--ease-out) both; }
+  .sheet-pop { animation: sheet-pop var(--dur-slow) var(--ease-spring) both; }
+  .scale-pop { animation: scale-pop var(--dur-base) var(--ease-spring) both; }
+  @keyframes modal-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes sheet-pop {
+    from { opacity: 0; transform: translateY(26px) scale(.985); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes scale-pop {
+    from { opacity: 0; transform: scale(.94) translateY(-4px); }
+    to   { opacity: 1; transform: none; }
+  }
+  .msg-in { animation: msg-in var(--dur-base) var(--ease-out) both; }
+  @keyframes msg-in {
+    from { opacity: 0; transform: translateY(7px) scale(.99); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ---- 列表骨架：加载时像纸页在翻，不是一句干等的文字 ---- */
+  .skeleton {
+    position: relative; overflow: hidden;
+    background: var(--surface-2) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 16px;
+    min-height: 92px;
+  }
+  .skeleton::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(100deg, transparent 20%,
+                color-mix(in srgb, var(--surface) 72%, transparent) 46%, transparent 72%);
+    transform: translateX(-100%);
+    animation: shimmer 1.35s ease-in-out infinite;
+  }
+  @keyframes shimmer { to { transform: translateX(100%); } }
+  .skeleton-line { height: 10px; border-radius: 99px; background: var(--surface-3); }
+  .skeleton-line.w60 { width: 60%; }
+  .skeleton-line.w90 { width: 90%; }
+  .skeleton-thumb { width: 66px; height: 66px; border-radius: 10px; background: var(--surface-3); flex: 0 0 auto; }
 
   /* ---- 纸张卡片：少一点边框，多一点纸的层次 ---- */
   .shell-card {
@@ -491,9 +623,16 @@
   .mobile-search-btn:hover, .mobile-search-btn.on { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
   .search-dot { position:absolute; top:7px; right:7px; width:5px; height:5px; border-radius:50%; background:var(--primary); }
   .mobile-search-sheet {
-    position: absolute; left: 12px; right: 12px; top: calc(14px + env(safe-area-inset-top));
-    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
-    padding: 14px; box-shadow: var(--shadow-paper);
+    position: absolute; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+    background: var(--glass-bg); border: 1px solid var(--glass-line); border-radius: 22px;
+    padding: 10px 14px 14px; box-shadow: inset 0 1px 0 var(--glass-shine), var(--glass-shadow);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    backdrop-filter: blur(26px) saturate(180%);
+    transition: transform .22s var(--ease-out);
+  }
+  .sheet-grip {
+    width: 38px; height: 4px; border-radius: 99px; background: var(--line-strong);
+    margin: 0 auto 10px; touch-action: none; cursor: grab;
   }
   .today-pill {
     background: var(--accent) !important;
@@ -514,13 +653,16 @@
   .avatar-button:hover { background: var(--surface) !important; }
   .avatar-circle { background: var(--primary) !important; color: var(--on-primary) !important; }
   .desk-menu {
-    background: var(--surface) !important;
-    border: 1px solid var(--line) !important;
-    box-shadow: var(--shadow-paper) !important;
+    /* 菜单里有文字，玻璃不能太透；保留一点背景色和 blur 就够了 */
+    background: color-mix(in srgb, var(--surface) 97%, transparent) !important;
+    border: 1px solid var(--glass-line) !important;
+    box-shadow: inset 0 1px 0 var(--glass-shine), var(--glass-shadow) !important;
     border-radius: 18px !important;
+    -webkit-backdrop-filter: blur(30px) saturate(150%);
+    backdrop-filter: blur(30px) saturate(150%);
   }
-  .desk-menu .menu-item { background: var(--surface) !important; color: var(--ink-soft) !important; }
-  .desk-menu .menu-item:hover { background: var(--surface-2) !important; }
+  .desk-menu .menu-item { background: transparent !important; color: var(--ink-soft) !important; }
+  .desk-menu .menu-item:hover { background: color-mix(in srgb, var(--surface) 58%, transparent) !important; }
   .desk-menu .menu-item svg { color: var(--muted) !important; }
   .desk-menu .menu-item-danger { color: var(--danger) !important; }
 
@@ -619,10 +761,17 @@
   .question-card::before {
     content: "";
     position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-    background: var(--coral);
+    background: var(--subj, var(--coral));
+    opacity: .9;
   }
-  .question-card[data-kind="classic"]::before { background: var(--warning); }
-  .question-card[data-graded="1"]::before { background: var(--mint); }
+  /* 科目色带：扫列表时比题型更快认出「这是哪一科」 */
+  .question-card[data-subject="语文"] { --subj: var(--danger); }
+  .question-card[data-subject="数学"] { --subj: var(--primary); }
+  .question-card[data-subject="英语"] { --subj: var(--success); }
+  .question-card[data-subject="物理"] { --subj: var(--lilac); }
+  .question-card[data-subject="化学"] { --subj: var(--warning); }
+  .question-card[data-subject="历史"] { --subj: var(--coral); }
+  .question-card[data-subject="道德与法治"] { --subj: var(--info); }
   .question-card::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit;
     pointer-events: none; opacity: 0; z-index: 0;
@@ -634,6 +783,11 @@
   .question-card > * { position: relative; z-index: 1; }
   .question-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-paper) !important; border-color: var(--line-strong) !important; }
   .question-card.is-current { ring: 0; border-color: var(--primary) !important; box-shadow: 0 0 0 3px var(--primary-soft), var(--shadow-paper) !important; }
+  .question-card { animation: card-in .42s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 36ms); }
+  @keyframes card-in {
+    from { opacity: 0; transform: translateY(10px) scale(.995); }
+    to   { opacity: 1; transform: none; }
+  }
   .q-thumb {
     width: 66px !important; height: 66px !important;
     border-radius: 10px !important;
@@ -650,6 +804,21 @@
     flex: 0 0 auto;
   }
   .q-meta { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .q-subj {
+    display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto;
+    font-size: 9.5px; font-weight: 800; letter-spacing: .03em;
+    padding: 1px 5px; border-radius: 5px;
+    color: color-mix(in srgb, var(--subj, var(--muted)) 78%, var(--ink));
+    background: color-mix(in srgb, var(--subj, var(--muted)) 14%, transparent);
+  }
+  .q-subj::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+  .q-subj[data-subject="语文"] { --subj: var(--danger); }
+  .q-subj[data-subject="数学"] { --subj: var(--primary); }
+  .q-subj[data-subject="英语"] { --subj: var(--success); }
+  .q-subj[data-subject="物理"] { --subj: var(--lilac); }
+  .q-subj[data-subject="化学"] { --subj: var(--warning); }
+  .q-subj[data-subject="历史"] { --subj: var(--coral); }
+  .q-subj[data-subject="道德与法治"] { --subj: var(--info); }
   .q-title { font-size: 14px; line-height: 1.62; color: var(--ink); font-weight: 650; }
   .q-title p { margin: 0; display: inline; }
   .q-title .katex { font-size: 1em; }
@@ -669,6 +838,106 @@
   }
   .question-card[data-kind="classic"] .q-kind-tab { background: var(--warning-soft); color: var(--warning); }
   .question-card[data-graded="1"] .q-kind-tab { background: var(--success-soft); color: var(--success); }
+
+  /* ---- 今日书桌：右栏空状态不再是一块空白 ---- */
+  .desk-dashboard::before {
+    content: ""; position: absolute; width: 260px; height: 260px; right: -90px; top: -120px;
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, var(--glow-2), transparent 68%);
+    opacity: .65;
+  }
+  .dash-tape {
+    position: absolute; top: -8px; left: 34px; width: 74px; height: 18px;
+    background: color-mix(in srgb, var(--accent) 42%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    transform: rotate(-3deg); opacity: .7; pointer-events: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,.04);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  }
+  .dashboard-grid { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; }
+  .dash-ring-wrap {
+    position: relative; display: grid; place-items: center;
+    min-height: 112px; border-radius: 18px;
+    background: linear-gradient(160deg, var(--surface), var(--primary-soft));
+    border: 1px solid var(--line); box-shadow: var(--shadow-card);
+    transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+  }
+  .dash-ring-wrap:hover { transform: translateY(-2px); box-shadow: var(--shadow-paper); }
+  .dash-ring { width: 88px; height: 88px; transform: rotate(-90deg); overflow: visible; }
+  .dash-ring circle { fill: none; stroke-width: 7; }
+  .dash-ring-bg { stroke: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
+  .dash-ring-fg {
+    stroke: var(--primary); stroke-linecap: round;
+    stroke-dasharray: 213.63;
+    transition: stroke-dashoffset .9s var(--ease-out);
+    filter: drop-shadow(0 2px 5px color-mix(in srgb, var(--primary) 28%, transparent));
+  }
+  .dash-ring-label {
+    position: absolute; inset: 0; display: grid; place-content: center; text-align: center;
+    line-height: 1.05; pointer-events: none;
+  }
+  .dash-ring-label b { font-size: 22px; font-weight: 900; letter-spacing: -.04em; color: var(--ink); }
+  .dash-ring-label b i { font-size: 10px; font-style: normal; font-weight: 800; color: var(--muted); }
+  .dash-ring-label small { display: block; font-size: 9.5px; color: var(--muted); margin-top: 3px; }
+  .dash-continue {
+    display: flex; flex-direction: column; justify-content: center; gap: 5px;
+    min-width: 0; padding: 12px 14px; border-radius: 16px; text-align: left;
+    background: linear-gradient(110deg, var(--surface), color-mix(in srgb, var(--primary-soft) 72%, var(--surface)));
+    border: 1px solid var(--line); box-shadow: var(--shadow-card);
+    transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+  }
+  .dash-continue:hover { transform: translateY(-2px); border-color: var(--primary); }
+  .dash-continue-top { display: flex; align-items: center; gap: 7px; }
+  .dash-continue-time { font-size: 10px; color: var(--muted); }
+  .dash-continue-title {
+    display: block; font-size: 13px; line-height: 1.55; color: var(--ink); font-weight: 650;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .dash-continue-title p { margin: 0; display: inline; }
+  .dash-continue-go { font-size: 10.5px; font-weight: 800; color: var(--primary); }
+  .dash-continue-go i { font-style: normal; transition: transform .2s; display: inline-block; }
+  .dash-continue:hover .dash-continue-go i { transform: translateX(3px); }
+  .dash-continue-empty { background: var(--surface); border-style: dashed; }
+  .dash-stat {
+    min-width: 0; padding: 8px 10px; border-radius: 12px;
+    background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+    border: 1px solid var(--line); text-align: left;
+  }
+  .dash-stat span { display: block; font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+  .dash-stat b { display: block; margin-top: 1px; font-size: 19px; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .dash-stat b i { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--muted); margin-left: 1px; }
+  .week-goal {
+    display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--muted);
+  }
+  .week-goal b { color: var(--primary); font-variant-numeric: tabular-nums; }
+  .week-goal > i {
+    flex: 1; height: 5px; border-radius: 99px; background: var(--surface-3);
+    overflow: hidden; font-style: normal;
+  }
+  .week-goal > i em {
+    display: block; height: 100%; border-radius: inherit;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transition: width .8s var(--ease-out);
+  }
+  .week-goal-note { opacity: .75; white-space: nowrap; }
+  @media (max-width: 640px) { .week-goal-note { display: none; } }
+  .badge-chip {
+    display: inline-flex; align-items: center; gap: 3px; padding: 4px 7px;
+    border-radius: 999px; font-size: 10px; font-weight: 700;
+    color: var(--muted); background: var(--surface-2); border: 1px dashed var(--line-strong);
+  }
+  .badge-chip.earned {
+    color: color-mix(in srgb, var(--primary) 82%, var(--ink));
+    background: var(--primary-soft); border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);
+  }
+  @media (max-width: 640px) {
+    .dashboard-grid { grid-template-columns: 88px minmax(0, 1fr); }
+    .dash-ring-wrap { min-height: 96px; border-radius: 14px; }
+    .dash-ring { width: 72px; height: 72px; }
+    .dash-ring-label b { font-size: 18px; }
+    .dash-continue { padding: 10px 11px; }
+    .desk-dashboard .dash-stat b { font-size: 17px; }
+  }
 
   /* ---- 空状态：小灯在等你 ---- */
   .empty-desk { padding: 34px 20px 30px; text-align: center; }
@@ -693,6 +962,74 @@
   .detail-tabbar button { border-bottom: 2px solid transparent !important; color: var(--muted) !important; }
   .detail-tabbar button[class*="text-indigo-600"] { color: var(--primary) !important; border-bottom-color: var(--primary) !important; background: var(--primary-soft) !important; }
   .analysis-sheet { border-left: 4px solid var(--highlighter) !important; }
+  .compare-toggle {
+    display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto;
+    font-size: 10.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
+    color: var(--primary); background: var(--primary-soft); border: 1px solid transparent;
+    transition: all var(--dur-fast);
+  }
+  .compare-toggle:hover { border-color: var(--primary); }
+  .compare-stage {
+    position: relative; overflow: hidden; border-radius: 14px;
+    border: 1px solid var(--line); background: #fff;
+    touch-action: pan-y; user-select: none;
+  }
+  .compare-img { display: block; width: 100%; max-height: 70vh; object-fit: contain; background: #fff; }
+  .compare-overlay { position: absolute; inset: 0; overflow: hidden; }
+  .compare-overlay .compare-img { width: 100%; height: 100%; object-fit: contain; }
+  .compare-divider {
+    position: absolute; top: 0; bottom: 0; width: 2px; background: var(--primary);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.7), 0 0 18px color-mix(in srgb, var(--primary) 50%, transparent);
+    transform: translateX(-1px); pointer-events: none;
+  }
+  .compare-knob {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--primary); color: var(--on-primary); border: 2px solid #fff;
+    box-shadow: 0 4px 14px rgba(0,0,0,.25);
+  }
+  .compare-knob svg { transform: rotate(-90deg); width: 14px; height: 14px; }
+  .compare-range {
+    position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0;
+    cursor: ew-resize; margin: 0;
+  }
+  .compare-tag {
+    position: absolute; top: 8px; font-size: 9.5px; font-weight: 800; letter-spacing: .04em;
+    padding: 3px 7px; border-radius: 999px; color: #fff; background: rgba(15,23,42,.55);
+    backdrop-filter: blur(8px); pointer-events: none;
+  }
+  .compare-tag.left { left: 8px; }
+  .compare-tag.right { right: 8px; }
+  .zoom-stage {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    overflow: hidden; touch-action: none; cursor: grab;
+  }
+  .zoom-stage:active { cursor: grabbing; }
+  .zoom-stage img {
+    max-width: 92vw; max-height: 80vh; object-fit: contain;
+    border-radius: 10px; user-select: none; -webkit-user-drag: none;
+    transform-origin: center center; will-change: transform;
+    transition: transform .08s linear;
+  }
+  .zoom-toolbar {
+    position: absolute; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); display: flex; align-items: center; gap: 2px;
+    padding: 5px; border-radius: 999px;
+    background: rgba(20,26,34,.72); border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 8px 30px rgba(0,0,0,.35); backdrop-filter: blur(16px);
+    color: #fff; font-size: 11px;
+  }
+  .zoom-toolbar button {
+    min-width: 36px; height: 30px; padding: 0 10px; border-radius: 999px;
+    color: #fff; font-size: 12px; font-weight: 700; background: transparent;
+  }
+  .zoom-toolbar button:hover { background: rgba(255,255,255,.14); }
+  .zoom-toolbar span { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; opacity: .8; }
+  .zoom-hint {
+    position: absolute; left: 50%; bottom: calc(66px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); color: rgba(255,255,255,.5); font-size: 10px;
+    white-space: nowrap; pointer-events: none;
+  }
   .analysis-sheet .rich strong, .rich strong {
     color: var(--ink) !important;
     background: linear-gradient(transparent 58%, color-mix(in srgb, var(--highlighter) 55%, transparent) 58%);
@@ -706,11 +1043,66 @@
   /* ---- 对话：页边批注，不像客服窗口 ---- */
   .companion-head { background: linear-gradient(100deg, var(--primary-soft), var(--surface)) !important; border-bottom: 1px solid var(--line) !important; }
   .companion-name { font-family: var(--serif); font-weight: 800; color: var(--ink); }
-  .chat-bubble-ai { background: var(--surface) !important; border: 1px solid var(--line) !important; border-radius: 4px 16px 16px 16px !important; box-shadow: var(--shadow-card); }
-  .chat-bubble-user { background: var(--primary) !important; color: var(--on-primary) !important; border-radius: 16px 4px 16px 16px !important; }
+  .chat-bubble-ai {
+    background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--surface-2) 68%, var(--surface))) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 4px 16px 16px 16px !important; box-shadow: var(--shadow-card);
+  }
+  .chat-bubble-user {
+    background: linear-gradient(135deg, var(--primary), var(--primary-deep)) !important;
+    color: var(--on-primary) !important;
+    border-radius: 16px 4px 16px 16px !important;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+  .typing-dots { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; }
+  .typing-dots i {
+    width: 4px; height: 4px; border-radius: 50%; background: var(--primary);
+    animation: typing-bounce 1s ease-in-out infinite;
+  }
+  .typing-dots i:nth-child(2) { animation-delay: .15s; }
+  .typing-dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes typing-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-3px); opacity: 1; } }
+  .chat-chip {
+    background: color-mix(in srgb, var(--surface) 78%, transparent) !important;
+    border-color: var(--line) !important; color: var(--ink-soft) !important;
+    box-shadow: 0 1px 0 var(--glass-shine);
+  }
+  .chat-chip:hover:not(:disabled) {
+    color: var(--primary) !important; border-color: var(--primary) !important;
+    background: var(--primary-soft) !important; transform: translateY(-1px);
+  }
+  .chat-empty-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px; margin-top: 16px; text-align: left;
+  }
+  .chat-empty-card {
+    display: flex; align-items: flex-start; gap: 6px; padding: 10px 9px;
+    border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink-soft); font-size: 10.5px; line-height: 1.45; text-align: left;
+    box-shadow: var(--shadow-card); transition: transform var(--dur-fast), border-color var(--dur-fast), background var(--dur-fast);
+  }
+  .chat-empty-card svg { color: var(--primary); margin-top: 1px; }
+  .chat-empty-card:hover { transform: translateY(-2px); border-color: var(--primary); background: var(--primary-soft); }
+  @media (max-width: 640px) {
+    .chat-empty-grid { grid-template-columns: 1fr; }
+    .chat-empty-card { padding: 8px 10px; }
+  }
   .sticky-ask { background: var(--accent-soft) !important; border: 1px solid var(--accent) !important; color: var(--accent-ink) !important; border-radius: 8px !important; box-shadow: var(--shadow-card); }
-  .chat-dock { background: var(--surface) !important; border-top: 1px solid var(--line) !important; box-shadow: 0 -6px 20px var(--shadow-color, rgba(0,0,0,.12)) !important; }
-  .theme-sheet { background: var(--surface) !important; border: 1px solid var(--line); box-shadow: var(--shadow-paper); }
+  .chat-dock {
+    background: var(--glass-bg) !important;
+    border-top: 1px solid var(--glass-line) !important;
+    box-shadow: inset 0 1px 0 var(--glass-shine),
+                0 -10px 34px color-mix(in srgb, var(--ink) 10%, transparent) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+  }
+  .theme-sheet {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-line);
+    box-shadow: inset 0 1px 0 var(--glass-shine), var(--glass-shadow);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    backdrop-filter: blur(26px) saturate(180%);
+  }
   .theme-sheet-title { font-family: var(--serif); font-size: 23px; font-weight: 800; color: var(--ink); margin-top: 2px; }
   .theme-card {
     position: relative; text-align: left; padding: 6px 6px 8px; border-radius: 14px;
@@ -719,6 +1111,50 @@
   }
   .theme-card:hover { transform: translateY(-2px); border-color: var(--line-strong); }
   .theme-card.on { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .theme-fav {
+    position: absolute; top: 6px; left: 6px; z-index: 3;
+    width: 20px; height: 20px; border-radius: 50%;
+    display: grid; place-items: center; color: var(--muted);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    border: 1px solid var(--line); cursor: pointer;
+    transition: color var(--dur-fast), transform var(--dur-fast), background var(--dur-fast);
+  }
+  .theme-fav svg { fill: none; transition: fill var(--dur-fast); }
+  .theme-fav:hover { transform: scale(1.12); color: var(--warning); }
+  .theme-fav.on { color: var(--warning); background: var(--warning-soft); border-color: var(--warning); }
+  .theme-fav.on svg { fill: currentColor; }
+  .theme-auto-btn {
+    display: inline-flex; align-items: center; gap: 4px; padding: 6px 9px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2);
+    color: var(--muted); font-size: 11px; font-weight: 700; transition: all var(--dur-fast);
+  }
+  .theme-auto-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+  .theme-auto-btn.on { color: var(--primary); background: var(--primary-soft); border-color: var(--primary); }
+  .pref-row {
+    display: flex; align-items: center; gap: 10px; padding: 11px 12px;
+    border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .pref-row b { display: block; font-size: 12.5px; color: var(--ink); }
+  .pref-row small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .pref-icon {
+    width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+    background: var(--primary-soft); color: var(--primary); flex: 0 0 auto;
+  }
+  .pref-icon svg { width: 16px; height: 16px; }
+  .pref-row input[type="checkbox"] {
+    appearance: none; width: 38px; height: 22px; border-radius: 99px;
+    background: var(--surface-3); border: 1px solid var(--line-strong);
+    position: relative; cursor: pointer; transition: background .2s, border-color .2s;
+    flex: 0 0 auto;
+  }
+  .pref-row input[type="checkbox"]::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.22);
+    transition: transform .22s var(--ease-spring);
+  }
+  .pref-row input[type="checkbox"]:checked { background: var(--primary); border-color: var(--primary); }
+  .pref-row input[type="checkbox"]:checked::after { transform: translateX(16px); }
   .theme-preview { display:flex; align-items:center; gap:5px; height:66px; border-radius:10px; padding:8px; border:1px solid rgba(0,0,0,.04); }
   .theme-mini-surface { width:36px; height:36px; border-radius:9px; display:grid; place-items:center; font-family:var(--serif); font-weight:800; font-size:15px; box-shadow:0 2px 6px rgba(0,0,0,.08); }
   .theme-mini-dot { width:9px; height:9px; border-radius:50%; }
@@ -726,8 +1162,44 @@
   .theme-name { display:block; font-size:11.5px; font-weight:800; color:var(--ink); margin:6px 2px 0; }
   .theme-mood { display:block; font-size:9.5px; color:var(--muted); margin:1px 2px 0; }
   .theme-check { position:absolute; top:8px; right:8px; width:18px; height:18px; border-radius:50%; background:var(--primary); color:var(--on-primary); display:grid; place-items:center; }
-  .upload-sheet { background: var(--surface) !important; border: 1px solid var(--line); }
+  .upload-sheet {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-line);
+    box-shadow: inset 0 1px 0 var(--glass-shine), var(--glass-shadow);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    backdrop-filter: blur(26px) saturate(180%);
+  }
   .upload-sheet .mode-card { font-family: var(--sans); }
+  .upload-drop {
+    align-items: center; justify-content: center; gap: 8px;
+    margin-top: 12px; padding: 14px 12px; border-radius: 14px;
+    border: 1.5px dashed var(--line-strong); color: var(--muted);
+    background: color-mix(in srgb, var(--surface-2) 64%, transparent);
+    font-size: 11.5px; text-align: center;
+    transition: border-color .2s, background .2s, color .2s, transform .2s;
+  }
+  .upload-drop.on { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); transform: scale(1.01); }
+  .upload-drop kbd { font: inherit; font-size: 10px; padding: 1px 4px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface); }
+  .upload-preview-grid { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .upload-preview-item {
+    width: 64px; flex: 0 0 64px; border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--line); background: var(--surface-2);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; padding: 5px; color: var(--muted);
+  }
+  .upload-preview-item img { width: 100%; height: 42px; object-fit: cover; border-radius: 6px; }
+  .upload-preview-item span { width: 100%; font-size: 8.5px; line-height: 1.2; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .upload-progress { display: flex; align-items: center; gap: 10px; }
+  .upload-ring {
+    width: 46px; height: 46px; border-radius: 50%; flex: 0 0 46px;
+    display: grid; place-items: center;
+    background: conic-gradient(var(--primary) calc(var(--pct) * 3.6deg), var(--surface-3) 0);
+    position: relative;
+  }
+  .upload-ring::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--surface); }
+  .upload-ring span { position: relative; z-index: 1; font-size: 11px; font-weight: 900; color: var(--ink); }
+  .upload-ring span i { font-style: normal; font-size: 7px; color: var(--muted); }
+  .upload-progress-bar { background: linear-gradient(90deg, var(--primary), var(--accent)) !important; }
   /* 所有弹窗都回到“纸”上，避免打开回收站/导出时突然变成冷白后台 */
   .fixed .bg-white { background: var(--surface) !important; }
   .fixed .bg-white h3 { font-family: var(--serif); color: var(--ink); }
@@ -740,10 +1212,11 @@
     height: calc(60px + env(safe-area-inset-bottom));
     padding: 5px 12px env(safe-area-inset-bottom);
     display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
-    background: var(--nav-bg);
-    border-top: 1px solid var(--line);
-    backdrop-filter: blur(18px) saturate(1.1);
-    box-shadow: 0 -8px 24px var(--shadow-color, rgba(0,0,0,.12));
+    background: var(--glass-bg);
+    border-top: 1px solid var(--glass-line);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: inset 0 1px 0 var(--glass-shine), 0 -10px 34px color-mix(in srgb, var(--ink) 12%, transparent);
   }
   .bottom-nav button {
     border: 0; background: transparent; color: var(--muted);
@@ -753,12 +1226,20 @@
   }
   .bottom-nav button svg { width: 20px; height: 20px; }
   .bottom-nav button.on { color: var(--primary); }
+  .bottom-nav button.on svg { transform: translateY(-1px); filter: drop-shadow(0 3px 7px color-mix(in srgb, var(--primary) 40%, transparent)); }
   .bottom-nav .nav-upload {
     width: 46px; height: 46px; border-radius: 15px;
     margin: -22px auto 0;
-    background: var(--primary); color: #fff;
-    box-shadow: var(--shadow-paper);
+    background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 38%, transparent),
+                inset 0 1px 0 rgba(255,255,255,.35);
     display: grid; place-items: center;
+    position: relative;
+  }
+  .bottom-nav .nav-upload::after {
+    content: ""; position: absolute; inset: -6px; border-radius: 20px;
+    background: radial-gradient(circle, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%);
+    z-index: -1;
   }
   .bottom-nav .nav-upload svg { width: 22px; height: 22px; }
   .bottom-nav .nav-upload:active { transform: scale(.94); }
@@ -768,8 +1249,17 @@
   @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .stamp-in { animation: stamp-in .32s cubic-bezier(.2,1.4,.4,1) both; }
   @keyframes stamp-in { from { opacity:0; transform:scale(1.35) rotate(-6deg); } to { opacity:1; transform:none; } }
+  /* ---- 主题切换：从选中的色卡位置圆形扩散 ---- */
+  ::view-transition-old(root) { animation: theme-fade-out .42s var(--ease-out) both; }
+  ::view-transition-new(root) { animation: theme-reveal .55s var(--ease-out) both; }
+  @keyframes theme-fade-out { to { opacity: 0; } }
+  @keyframes theme-reveal {
+    from { clip-path: circle(0 at var(--theme-x, 50vw) var(--theme-y, 40vh)); }
+    to   { clip-path: circle(150vmax at var(--theme-x, 50vw) var(--theme-y, 40vh)); }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
   }
 
   /* 手机端：把底栏留出来，避免内容被遮住 */
@@ -946,6 +1436,9 @@
   <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
     <path d="M10.3 3.9 2.4 17.4A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3.1L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>
   </symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>
+  </symbol>
   <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
     <path d="M12 3.5 13.7 9l5.5 1.7-5.5 1.7L12 18l-1.7-5.6L4.8 10.7 10.3 9z"/><path d="M18.5 4v3"/><path d="M17 5.5h3"/>
   </symbol>
@@ -962,7 +1455,7 @@
 
   <!-- ======================= 顶部导航 + 科目滚动条 ======================= -->
   <header class="desk-header sticky top-0 z-30 shrink-0">
-    <div class="desk-decor" aria-hidden="true">
+    <div v-if="decorOn" class="desk-decor" aria-hidden="true">
       <svg viewBox="0 0 260 150" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="204" cy="30" r="46" opacity=".30"/>
         <circle cx="204" cy="30" r="70" opacity=".14"/>
@@ -1021,7 +1514,7 @@
         <div v-if="showAccountMenu" class="fixed inset-0 z-40" @click="showAccountMenu = false"></div>
         <transition name="fade">
           <div v-if="showAccountMenu"
-               class="desk-menu absolute right-0 top-full mt-2 w-64 z-50 overflow-hidden">
+               class="desk-menu scale-pop absolute right-0 top-full mt-2 w-64 z-50 overflow-hidden">
             <div class="px-4 py-3 theme-bg border-b theme-line">
               <p class="text-[11px] theme-muted">当前账号</p>
               <p class="font-bold text-sm truncate theme-ink">{{ me }}</p>
@@ -1053,6 +1546,11 @@
               <svg aria-hidden="true"><use href="#i-palette"/></svg>
               <span class="flex-1">主题</span>
               <span class="text-[11px] theme-muted">{{ currentTheme.name }}</span>
+            </button>
+            <button class="menu-item" @click="showAccountMenu = false; showPrefs = true">
+              <svg aria-hidden="true"><use href="#i-sparkle"/></svg>
+              <span class="flex-1">界面偏好</span>
+              <span class="text-[11px] theme-muted">动效 / 声音</span>
             </button>
             <div class="border-t theme-line"></div>
             <button class="menu-item menu-item-danger" @click="showAccountMenu = false; logout()">
@@ -1102,7 +1600,7 @@
       <!-- 搜索 + 今天 + 筛选 -->
       <div class="desk-toolbar space-y-2">
         <div class="relative hidden md:block">
-          <input v-model="search" @input="onSearchInput" type="search"
+          <input ref="desktopSearchInput" v-model="search" @input="onSearchInput" type="search"
                  placeholder="搜索考点、题干关键词…"
                  class="desk-search w-full pl-9 pr-8 py-2.5 text-sm outline-none">
           <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden="true"><use href="#i-search"/></svg>
@@ -1193,9 +1691,15 @@
 
       <!-- 题目卡片流：一张张放在桌上的题卡 -->
       <div class="space-y-2.5 fade-up">
-        <div v-if="loading" class="shell-card p-7 text-center theme-muted text-sm">
-          <span class="lamp-wrap inline-grid w-8 h-8 align-middle mr-1"><svg aria-hidden="true"><use href="#i-lamp"/></svg></span>
-          小灯正在翻你的本子…
+        <div v-if="loading" class="space-y-2.5" aria-label="正在加载题目">
+          <div v-for="n in 3" :key="n" class="skeleton p-3 flex gap-3">
+            <div class="skeleton-thumb"></div>
+            <div class="flex-1 min-w-0 space-y-2 pt-1">
+              <div class="skeleton-line w60"></div>
+              <div class="skeleton-line w90"></div>
+              <div class="skeleton-line w60"></div>
+            </div>
+          </div>
         </div>
 
         <div v-else-if="!items.length" class="shell-card empty-desk">
@@ -1214,10 +1718,12 @@
           </button>
         </div>
 
-        <article v-for="it in items" :key="it.id"
+        <article v-for="(it, idx) in items" :key="it.id"
                  @click="manageMode ? toggleSelect(it.id) : openDetail(it)"
                  :data-kind="it.kind"
+                 :data-subject="it.subject"
                  :data-graded="it.graded ? '1' : '0'"
+                 :style="{ '--i': idx }"
                  class="shell-card question-card p-3 cursor-pointer"
                  :class="manageMode && selectedIds.includes(it.id)
                    ? 'ring-2 theme-primary-ring theme-primary-soft'
@@ -1235,8 +1741,9 @@
           </div>
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-1.5 mb-1 min-w-0">
+              <span class="q-subj">{{ it.subject }}</span>
               <span class="q-meta truncate">
-                {{ it.subject }}<template v-if="it.tag"> · {{ it.tag }}</template>
+                <template v-if="it.tag">{{ it.tag }}</template>
               </span>
               <span class="flex-1"></span>
               <span v-if="it.due && !it.variant_result" class="q-status due shrink-0">该复习</span>
@@ -1289,47 +1796,93 @@
        </div>
 
        <!-- 空状态工作台：没选中题目时，右栏不是一块空白聊天框，
-            而是小灯守着的一张书桌。 -->
-       <div v-if="!current" class="shell-card p-5 relative overflow-hidden">
+            而是「今日书桌」—— 进度、继续上次、本周节奏和三个动作。 -->
+       <div v-if="!current" class="shell-card p-4 sm:p-5 relative overflow-hidden desk-dashboard">
+         <span v-if="decorOn" class="dash-tape" aria-hidden="true"></span>
          <div class="flex items-start gap-3">
            <div class="flex-1 min-w-0">
-             <p class="library-kicker">YOUR DESK</p>
-             <h3 class="font-bold text-xl theme-ink mt-1" style="font-family:var(--serif)">今天，先弄懂一道题。</h3>
-             <p class="text-xs theme-muted mt-2 leading-relaxed">
-               把卷子放在桌上，小灯会帮你拆题、找错因、陪你把它弄懂。
+             <p class="library-kicker">TODAY'S DESK</p>
+             <h3 class="font-bold text-xl theme-ink mt-1" style="font-family:var(--serif)">
+               {{ latestItem ? '接着上次，再弄懂一点。' : '今天，先弄懂一道题。' }}
+             </h3>
+             <p class="text-xs theme-muted mt-1.5 leading-relaxed">
+               {{ latestItem ? '书桌已经铺好，小灯记得你上次停在哪。' : '把卷子放在桌上，小灯会帮你拆题、找错因、陪你把它弄懂。' }}
              </p>
-             <div class="flex items-center gap-2 mt-4">
-               <button class="btn btn-primary text-xs py-2 px-3" @click="openUpload">
-                 <svg class="w-4 h-4" aria-hidden="true"><use href="#i-camera"/></svg> 放一道题
-               </button>
-               <button class="btn btn-ai text-xs py-2 px-3" @click="openGeneralChat">
-                 <svg class="w-4 h-4" aria-hidden="true"><use href="#i-message"/></svg> 问小灯
-               </button>
-             </div>
            </div>
-           <div class="lamp-wrap w-20 h-20 shrink-0 opacity-90"><svg aria-hidden="true"><use href="#i-lamp"/></svg></div>
+           <div class="lamp-wrap w-16 h-16 sm:w-20 sm:h-20 shrink-0 opacity-90"><svg aria-hidden="true"><use href="#i-lamp"/></svg></div>
          </div>
-         <div class="grid grid-cols-3 gap-2 mt-4">
-           <button class="rounded-xl theme-accent-soft border theme-accent-border px-2 py-2.5 text-left hover:brightness-[.98] transition"
-                   @click="toggleDue(); closeDetail()">
-             <span class="block text-[10.5px] theme-accent-ink">今日复习</span>
-             <b class="block text-xl theme-accent-ink leading-tight tabular-nums">{{ dueCount }}</b>
+
+         <div class="dashboard-grid mt-4 items-stretch">
+           <!-- 复习进度环 -->
+           <button class="dash-ring-wrap" @click="toggleDue(); closeDetail()" title="查看今天该复习的题">
+             <svg class="dash-ring" viewBox="0 0 88 88" aria-hidden="true">
+               <circle cx="44" cy="44" r="34" class="dash-ring-bg"></circle>
+               <circle cx="44" cy="44" r="34" class="dash-ring-fg"
+                       :style="{ strokeDashoffset: ringOffset }"></circle>
+             </svg>
+             <span class="dash-ring-label">
+               <b>{{ reviewPct }}<i>%</i></b>
+               <small>复习进度</small>
+             </span>
            </button>
-           <div class="rounded-xl theme-surface-2 border theme-line px-2 py-2.5">
-             <span class="block text-[10.5px] theme-muted">题库</span>
-             <b class="block text-xl theme-soft leading-tight tabular-nums">{{ stats.total || 0 }}</b>
+
+           <!-- 继续上次 / 空桌引导 -->
+           <button v-if="latestItem" class="dash-continue text-left" @click="openDetail(latestItem)">
+             <span class="dash-continue-top">
+               <span class="q-subj" :data-subject="latestItem.subject">{{ latestItem.subject }}</span>
+               <span class="dash-continue-time">{{ relTime(latestItem.created_at) }}</span>
+             </span>
+             <span class="dash-continue-title" v-rich="latestItem.title || '（暂无摘要）'"></span>
+             <span class="dash-continue-go">继续这道题 <i>→</i></span>
+           </button>
+           <button v-else class="dash-continue dash-continue-empty" @click="openUpload">
+             <span class="dash-continue-top"><span class="q-subj">第一道题</span></span>
+             <span class="dash-continue-title">拍一张卷子，让小灯帮你拆开。</span>
+             <span class="dash-continue-go">放一道题进来 <i>→</i></span>
+           </button>
+         </div>
+
+         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+           <button class="dash-stat" @click="toggleDue(); closeDetail()">
+             <span>今日复习</span><b v-count="dueCount"></b>
+           </button>
+           <div class="dash-stat">
+             <span>连续学习</span><b><span v-count="stats.streak_days || 0"></span> <i>天</i></b>
            </div>
-           <div class="rounded-xl theme-primary-soft border theme-primary-border px-2 py-2.5">
-             <span class="block text-[10.5px] theme-primary">本周提问</span>
-             <b class="block text-xl theme-primary leading-tight tabular-nums">{{ stats.week_asked || 0 }}</b>
+           <div class="dash-stat">
+             <span>本周整理</span><b><span v-count="stats.week_added || 0"></span> <i>道</i></b>
+           </div>
+           <div class="dash-stat">
+             <span>已经弄懂</span><b><span v-count="stats.mastered || 0"></span> <i>道</i></b>
            </div>
          </div>
-         <p class="mt-4 text-[11px] theme-muted leading-relaxed border-l-2 theme-accent-border pl-3">
-           弄懂一道题，比刷十道题更接近“会”。
-         </p>
+
+         <div class="week-goal mt-2.5">
+           <span>本周节奏 <b>{{ stats.week_active_days || 0 }}/5</b> 天</span>
+           <i><em :style="{ width: weekGoalPct + '%' }"></em></i>
+           <span class="week-goal-note">{{ weekGoalPct >= 100 ? '满格，保持住' : '每天来一次就很好' }}</span>
+         </div>
+
+         <div class="flex items-center gap-2 mt-3 flex-wrap">
+           <button class="btn btn-primary text-xs py-2 px-3" @click="openUpload">
+             <svg class="w-4 h-4" aria-hidden="true"><use href="#i-camera"/></svg> 放一道题
+           </button>
+           <button class="btn btn-ai text-xs py-2 px-3" @click="openGeneralChat">
+             <svg class="w-4 h-4" aria-hidden="true"><use href="#i-message"/></svg> 问小灯
+           </button>
+           <button class="btn btn-ghost text-xs py-2 px-3" @click="openExport">
+             <svg class="w-4 h-4" aria-hidden="true"><use href="#i-file"/></svg> 导出 A4
+           </button>
+           <span class="flex-1"></span>
+           <span class="text-[11px] theme-muted hidden lg:inline">弄懂一道题，比刷十道题更接近“会”。</span>
+         </div>
+
          <div class="mt-3 flex flex-wrap gap-1.5">
            <span v-for="t in dailyTasks" :key="t.label" class="quest-chip" :class="t.done ? 'done' : ''">
              <b>{{ t.done ? '✓' : '○' }}</b> {{ t.label }}
+           </span>
+           <span v-for="b in visibleBadges" :key="b.label" class="badge-chip" :class="b.earned ? 'earned' : ''">
+             <svg class="w-3 h-3" aria-hidden="true"><use :href="'#i-' + b.icon"/></svg> {{ b.label }}
            </span>
          </div>
        </div>
@@ -1412,18 +1965,43 @@
         <!-- 版本A / 版本B 对照区 -->
         <div class="shell-card detail-sheet overflow-hidden">
           <!-- 分屏对比（电脑端复习主场） -->
-          <div v-if="view === 'split'" class="p-3 grid grid-cols-2 gap-3">
-            <div>
-              <p class="text-xs font-bold text-slate-500 mb-1.5">
+          <div v-if="view === 'split'" class="p-3">
+            <div v-if="current.orig_url && current.clean_url" class="flex items-center justify-between mb-2">
+              <p class="text-xs font-bold text-slate-500">
                 版本A · 原图{{ current.kind === 'classic' ? '（题目原貌）' : '（看错因、查卡点）' }}
               </p>
-              <img v-if="current.orig_url" :src="current.orig_url" class="w-full rounded-xl border border-slate-200 bg-white cursor-zoom-in" @click="zoom(current.orig_url)">
-              <p v-else class="text-xs text-slate-400">无原图</p>
+              <button class="compare-toggle" @click="compareMode = !compareMode">
+                <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-columns"/></svg>
+                {{ compareMode ? '并排看' : '滑块对比' }}
+              </button>
             </div>
-            <div>
-              <p class="text-xs font-bold text-slate-500 mb-1.5">版本B · 纯净题（考前重做）</p>
-              <img v-if="current.clean_url" :src="current.clean_url" class="w-full rounded-xl border border-slate-200 bg-white cursor-zoom-in" @click="zoom(current.clean_url)">
-              <p v-else class="text-xs text-slate-400">无图</p>
+
+            <!-- 滑块对比：左边原图、右边纯净题，拖动看红笔被去掉的过程 -->
+            <div v-if="compareMode && current.orig_url && current.clean_url" class="compare-stage">
+              <img :src="current.clean_url" alt="纯净题" class="compare-img" @click="zoom(current.clean_url)">
+              <div class="compare-overlay" :style="{ clipPath: 'inset(0 ' + (100 - comparePos) + '% 0 0)' }">
+                <img :src="current.orig_url" alt="原图" class="compare-img">
+              </div>
+              <div class="compare-divider" :style="{ left: comparePos + '%' }">
+                <span class="compare-knob"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+              </div>
+              <span class="compare-tag left">原图</span>
+              <span class="compare-tag right">纯净题</span>
+              <input v-model.number="comparePos" type="range" min="0" max="100" step="1"
+                     class="compare-range" aria-label="对比滑块">
+            </div>
+
+            <div v-else class="grid grid-cols-2 gap-3">
+              <div>
+                <p class="text-xs font-bold text-slate-500 mb-1.5">版本A · 原图</p>
+                <img v-if="current.orig_url" :src="current.orig_url" class="w-full rounded-xl border border-slate-200 bg-white cursor-zoom-in" @click="zoom(current.orig_url)">
+                <p v-else class="text-xs text-slate-400">无原图</p>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-500 mb-1.5">版本B · 纯净题（考前重做）</p>
+                <img v-if="current.clean_url" :src="current.clean_url" class="w-full rounded-xl border border-slate-200 bg-white cursor-zoom-in" @click="zoom(current.clean_url)">
+                <p v-else class="text-xs text-slate-400">无图</p>
+              </div>
             </div>
           </div>
 
@@ -1644,10 +2222,18 @@
                   七科的知识点、解题方法、复习计划、应试技巧都可以问。<br>
                   <span class="text-slate-300">想讨论某道错题，点左边那道题就行了。</span>
                 </p>
+                <div class="chat-empty-grid">
+                  <button v-for="(c, ci) in (current ? quickAsks : generalAsks).slice(0, 3)" :key="c.q"
+                          @click="c.prefill ? prefillAsk(c.q) : sendChat(c.q, c.mode)"
+                          class="chat-empty-card">
+                    <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use :href="'#i-' + ['bulb','message','sparkle'][ci]"/></svg>
+                    <span>{{ c.q }}</span>
+                  </button>
+                </div>
               </div>
 
               <div v-for="(m, i) in chatMsgs" :key="i"
-                   class="flex" :class="m.role === 'user' ? 'justify-end' : 'justify-start'">
+                   class="flex msg-in" :class="m.role === 'user' ? 'justify-end' : 'justify-start'">
                 <!-- 用户气泡 -->
                 <div v-if="m.role === 'user'"
                      class="max-w-[88%] chat-bubble-user px-3.5 py-2.5 text-sm whitespace-pre-wrap">
@@ -1686,8 +2272,8 @@
                   <div class="px-3.5 py-2.5 text-sm"
                        :class="m.error ? 'rounded-[14px] rounded-bl-sm bg-rose-50 text-rose-700 border border-rose-200'
                                        : 'chat-bubble-ai'">
-                    <div v-if="m.streaming && !m.content" class="text-slate-400 text-xs">
-                      <span class="spin">⏳</span> 小灯正在看图…
+                    <div v-if="m.streaming && !m.content" class="text-slate-400 text-xs flex items-center gap-2">
+                      <span class="typing-dots"><i></i><i></i><i></i></span> 小灯正在想…
                     </div>
                     <div v-else-if="m.streaming" class="whitespace-pre-wrap">{{ m.content }}<span
                          class="inline-block w-[7px] h-[15px] bg-indigo-500 align-text-bottom ml-0.5 animate-pulse"></span></div>
@@ -1771,7 +2357,7 @@
             </button>
             <button v-for="c in visibleSuggestions" :key="c.q"
                     @click="c.prefill ? prefillAsk(c.q) : sendChat(c.q, c.mode)" :disabled="chatSending"
-                    class="shrink-0 text-xs px-3 py-1.5 rounded-full border transition"
+                    class="chat-chip shrink-0 text-xs px-3 py-1.5 rounded-full border transition"
                     :class="chatSending
                       ? 'border-slate-100 text-slate-300 cursor-not-allowed'
                       : (c.mode === 'full'
@@ -2103,9 +2689,9 @@
 
   <!-- ==================== 主题选择：像挑一块手表表盘 ==================== -->
   <div v-if="showThemes"
-       class="fixed inset-0 z-[85] bg-black/35 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
+       class="fixed inset-0 z-[85] bg-black/35 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 modal-fade"
        @click.self="showThemes = false">
-    <div class="theme-sheet w-full sm:max-w-3xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col">
+    <div class="theme-sheet w-full sm:max-w-3xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col sheet-pop">
       <div class="flex items-start gap-3 px-5 sm:px-6 pt-5 pb-3">
         <div class="flex-1 min-w-0">
           <p class="library-kicker">WATCH FACE · DESK THEME</p>
@@ -2118,11 +2704,18 @@
       </div>
       <div class="px-4 sm:px-6 pb-2 overflow-y-auto flex-1 min-h-0">
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-          <button v-for="t in themes" :key="t.id"
-                  @click="setTheme(t.id)"
+          <button v-for="t in sortedThemes" :key="t.id"
+                  @click="setTheme(t.id, $event)"
                   class="theme-card"
                   :class="theme === t.id ? 'on' : ''"
                   :aria-label="'切换到' + t.name">
+            <span class="theme-fav" :class="{ on: themeFavorites.includes(t.id) }"
+                  role="button" tabindex="0"
+                  :aria-label="themeFavorites.includes(t.id) ? '取消收藏' : '收藏主题'"
+                  @click.stop="toggleFavorite(t.id)"
+                  @keydown.enter.prevent.stop="toggleFavorite(t.id)">
+              <svg class="w-3 h-3" aria-hidden="true"><use href="#i-star"/></svg>
+            </span>
             <span class="theme-preview" :style="{ background: t.bg }">
               <i class="theme-mini-surface" :style="{ background: t.surface, color: t.ink }">Aa</i>
               <i class="theme-mini-dot" :style="{ background: t.primary }"></i>
@@ -2136,18 +2729,68 @@
           </button>
         </div>
       </div>
-      <div class="px-5 sm:px-6 py-4 flex items-center gap-2 border-t theme-line">
-        <p class="text-[11px] theme-muted flex-1">当前：{{ currentTheme.name }} · {{ currentTheme.mood }}</p>
+      <div class="px-5 sm:px-6 py-4 flex items-center gap-2 flex-wrap border-t theme-line">
+        <p class="text-[11px] theme-muted flex-1 min-w-[120px]">当前：{{ currentTheme.name }} · {{ currentTheme.mood }}</p>
+        <button class="theme-auto-btn" :class="{ on: themeAuto }" @click="setThemeAuto(!themeAuto)">
+          <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-calendar"/></svg>
+          跟随晨昏
+        </button>
         <button class="btn btn-primary text-xs py-2 px-4" @click="showThemes = false">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 界面偏好 ==================== -->
+  <div v-if="showPrefs"
+       class="fixed inset-0 z-[86] bg-black/35 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 modal-fade"
+       @click.self="showPrefs = false">
+    <div class="theme-sheet w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col sheet-pop">
+      <div class="flex items-start gap-3 px-5 pt-5 pb-3">
+        <div class="flex-1 min-w-0">
+          <p class="library-kicker">FEEL & FEEDBACK</p>
+          <h3 class="theme-sheet-title">让桌面更像你的</h3>
+          <p class="text-xs theme-muted mt-1">动效和声音都可以关掉，不会影响学习和数据。</p>
+        </div>
+        <button @click="showPrefs = false" class="w-9 h-9 rounded-full theme-surface-2 theme-soft grid place-items-center" aria-label="关闭">
+          <svg class="w-4 h-4" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="px-5 pb-4 space-y-2 overflow-y-auto">
+        <label class="pref-row">
+          <span class="pref-icon"><svg aria-hidden="true"><use href="#i-palette"/></svg></span>
+          <span class="flex-1"><b>桌面装饰</b><small>顶栏的纸鹤与光斑</small></span>
+          <input type="checkbox" :checked="decorOn" @change="setPref('decorOn', $event.target.checked)">
+        </label>
+        <label class="pref-row">
+          <span class="pref-icon"><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span>
+          <span class="flex-1"><b>轻触反馈</b><small>点按时的轻微震动（支持的手机）</small></span>
+          <input type="checkbox" :checked="hapticsOn" @change="setPref('hapticsOn', $event.target.checked)">
+        </label>
+        <label class="pref-row">
+          <span class="pref-icon"><svg aria-hidden="true"><use href="#i-play"/></svg></span>
+          <span class="flex-1"><b>提示音</b><small>完成时一声很轻的“叮”</small></span>
+          <input type="checkbox" :checked="soundOn" @change="setPref('soundOn', $event.target.checked)">
+        </label>
+        <label class="pref-row">
+          <span class="pref-icon"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span>
+          <span class="flex-1"><b>跟随晨昏</b><small>白天雾白，夜里自动换到墨夜</small></span>
+          <input type="checkbox" :checked="themeAuto" @change="setThemeAuto($event.target.checked)">
+        </label>
+      </div>
+      <div class="px-5 py-4 border-t theme-line flex justify-end">
+        <button class="btn btn-primary text-xs py-2 px-4" @click="showPrefs = false">完成</button>
       </div>
     </div>
   </div>
 
   <!-- 手机端搜索：点筛选行末尾的图标弹出，不再常驻一行 -->
   <div v-if="showMobileSearch"
-       class="fixed inset-0 z-[90] bg-black/25 backdrop-blur-sm md:hidden"
+       class="fixed inset-0 z-[90] bg-black/25 backdrop-blur-sm md:hidden modal-fade"
        @click.self="closeMobileSearch">
-    <div class="mobile-search-sheet">
+    <div class="mobile-search-sheet sheet-pop"
+         :style="searchDragY ? { transform: 'translateY(' + searchDragY + 'px)' } : {}">
+      <div class="sheet-grip" @touchstart="startSearchDrag" @touchmove.prevent="moveSearchDrag"
+           @touchend="endSearchDrag" aria-hidden="true"></div>
       <div class="flex items-center gap-2">
         <div class="relative flex-1 min-w-0">
           <input ref="mobileSearchInput" v-model="search" @input="onSearchInput"
@@ -2168,9 +2811,9 @@
 
   <!-- ==================== 上传题目：弹窗 / 底部抽屉 ==================== -->
   <div v-if="showUpload"
-       class="fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
+       class="fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 modal-fade"
        @click.self="!uploading && (showUpload = false)">
-    <div class="upload-sheet w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col">
+    <div class="upload-sheet w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col sheet-pop">
       <div class="flex items-center gap-2 px-5 py-3.5 border-b theme-line">
         <span class="lamp-wrap w-7 h-7"><svg aria-hidden="true"><use href="#i-lamp"/></svg></span>
         <h3 class="font-bold theme-ink flex-1" style="font-family:var(--serif);font-size:18px">放一道题</h3>
@@ -2204,6 +2847,14 @@
           <p class="text-[12px] theme-soft leading-relaxed">{{ uploadModeDesc }}</p>
         </div>
 
+        <div class="upload-drop hidden sm:flex" :class="{ on: uploadDrag }"
+             @dragover.prevent="uploadDrag = true"
+             @dragleave.prevent="uploadDrag = false"
+             @drop.prevent="onUploadDrop">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#i-download"/></svg>
+          <span>把图片 / PDF 拖到这里，或按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴截图</span>
+        </div>
+
         <!-- 两个入口分开：图片只收 image/*，文档只收文档；混在一起会只剩相机。 -->
         <div class="flex gap-2 mt-4">
           <button class="btn btn-primary flex-1 py-4 text-base"
@@ -2225,6 +2876,15 @@
                accept=".pdf,.doc,.docx,.txt,.md,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
                class="hidden" @change="onFileChange">
 
+        <!-- 选中待处理的文件预览：先看见自己放进来了什么 -->
+        <div v-if="uploadPreview.length" class="upload-preview-grid mt-3">
+          <div v-for="(f, i) in uploadPreview" :key="i" class="upload-preview-item">
+            <img v-if="f.url" :src="f.url" alt="">
+            <svg v-else class="w-5 h-5" aria-hidden="true"><use href="#i-file"/></svg>
+            <span>{{ f.name }}</span>
+          </div>
+        </div>
+
         <p class="text-[11.5px] text-slate-500 mt-3 leading-relaxed">
           <b class="text-slate-700">图片</b>：一张图多道题会自动拆开，原图完整保留手写和红笔批改。<br>
           <b class="text-slate-700">文档</b>：PDF / Word / 纯文本，逐页拆成一道一道的题。
@@ -2235,11 +2895,17 @@
         </p>
 
         <transition name="fade">
-          <div v-if="uploading" class="mt-3">
-            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full bg-indigo-500 transition-all" :style="{ width: uploadPct + '%' }"></div>
+          <div v-if="uploading" class="upload-progress mt-3">
+            <div class="upload-ring" :style="{ '--pct': uploadPct }">
+              <span>{{ uploadPct }}<i>%</i></span>
             </div>
-            <p class="text-xs text-slate-500 mt-1.5">{{ uploadMsg }}</p>
+            <div class="flex-1 min-w-0">
+              <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full upload-progress-bar transition-all" :style="{ width: uploadPct + '%' }"></div>
+              </div>
+              <p class="text-[11.5px] text-slate-500 mt-1.5 truncate">{{ uploadMsg }}</p>
+            </div>
+            <button class="btn btn-ghost text-xs py-2 px-3 shrink-0" @click="cancelUpload">取消</button>
           </div>
         </transition>
         <p v-if="bgJobs.length" class="text-[11.5px] text-indigo-600 mt-2">
@@ -2386,14 +3052,28 @@
     </p>
   </div>
 
-  <!-- 图片放大查看 -->
-  <transition name="fade">
-    <div v-if="zoomed" @click="zoomed = null"
-         class="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 cursor-zoom-out">
-      <img :src="zoomed" class="max-w-full max-h-full object-contain rounded-xl">
-      <p class="absolute bottom-5 text-white/70 text-xs">点击任意处关闭</p>
+  <!-- 图片放大查看：滚轮 / 双指 / 双击 / 拖拽 -->
+  <div v-if="zoomed" class="fixed inset-0 z-[100] bg-black/92 modal-fade" @click.self="closeZoom">
+    <div class="zoom-stage"
+         @wheel.prevent="onZoomWheel"
+         @dblclick.stop="toggleZoomScale"
+         @click="onZoomTap"
+         @pointerdown="onZoomPointerDown"
+         @pointermove="onZoomPointerMove"
+         @pointerup="onZoomPointerUp"
+         @pointercancel="onZoomPointerUp">
+      <img :src="zoomed" alt="题目图片" draggable="false"
+           :style="{ transform: 'translate3d(' + zoomX + 'px,' + zoomY + 'px,0) scale(' + zoomScale + ')' }">
     </div>
-  </transition>
+    <div class="zoom-toolbar" @click.stop>
+      <button @click="zoomBy(-0.5)" aria-label="缩小">−</button>
+      <span>{{ Math.round(zoomScale * 100) }}%</span>
+      <button @click="zoomBy(0.5)" aria-label="放大">＋</button>
+      <button @click="resetZoom">还原</button>
+      <button @click="closeZoom">关闭</button>
+    </div>
+    <p class="zoom-hint">双指缩放 · 双击放大 · 拖拽移动</p>
+  </div>
 
   <!-- 全局轻提示 -->
   <transition name="fade">
@@ -2545,7 +3225,7 @@ const SUBJ_META = {
 // LaTeX 命令（用来判断一段文字到底是不是公式；普通中英文不会出现这些）
 /* 构建标记：面板和 console 里都会显示，方便确认浏览器跑的是哪一版代码
    （缓存问题排查过好几次，有个版本号就不用猜了）。 */
-var APP_BUILD = '2026-12-07 12:00';
+var APP_BUILD = '2026-12-08 12:00';
 console.log('AI学习助手 build:', APP_BUILD);
 
 var LATEX_CMD = new RegExp(
@@ -2794,8 +3474,18 @@ const app = createApp({
       showUpload: false,
       showAccountMenu: false,
       showThemes: false,
+      showPrefs: false,
       showMobileSearch: false,
+      searchDragY: 0, searchDragStart: 0,
       theme: document.documentElement.getAttribute('data-theme') || 'fog',
+      themeAuto: (function () { try { return localStorage.getItem('gcl_theme_auto') === '1'; } catch (e) { return false; } })(),
+      themeFavorites: (function () {
+        try { const v = JSON.parse(localStorage.getItem('gcl_theme_favs') || '[]'); return Array.isArray(v) ? v : []; }
+        catch (e) { return []; }
+      })(),
+      decorOn: (function () { try { return localStorage.getItem('gcl_decor') !== '0'; } catch (e) { return true; } })(),
+      soundOn: (function () { try { return localStorage.getItem('gcl_sound') === '1'; } catch (e) { return false; } })(),
+      hapticsOn: (function () { try { return localStorage.getItem('gcl_haptics') !== '0'; } catch (e) { return true; } })(),
       themes: [
         { id: 'fog',      name: '雾白', mood: '冷白电蓝 · 默认', bg: '#eff4f8', surface: '#fcfdff', ink: '#14212b', primary: '#2f6fed', accent: '#9fd3ff' },
         { id: 'xuan',     name: '宣纸', mood: '暖纸墨青', bg: '#f1ecdf', surface: '#fffaf0', ink: '#26312d', primary: '#2f5d50', accent: '#d8c39a' },
@@ -2814,6 +3504,10 @@ const app = createApp({
       authExpired: false,
       uploadPct: 0,
       uploadMsg: '',
+      uploadPreview: [],
+      uploadDrag: false,
+      _uploadAbort: null,
+      _uploadXhr: null,
       /* 上传模式：classic=经典题；mistake=错题；grade=批改（只标错误位置） */
       uploadMode: (function () {
         try {
@@ -2938,6 +3632,11 @@ const app = createApp({
       variantLoading: false,
       openAnalysis: false,
       zoomed: null,
+      zoomScale: 1, zoomX: 0, zoomY: 0,
+      zoomDragging: false, zoomStartX: 0, zoomStartY: 0, zoomBaseX: 0, zoomBaseY: 0,
+      zoomPointers: {},
+      zoomPinchStart: 0, zoomPinchScale: 1, zoomLastTap: 0,
+      compareMode: false, comparePos: 50,
       toast: '',
       toastType: 'ok',
       toastTimer: null,
@@ -2961,10 +3660,37 @@ const app = createApp({
     currentTheme() {
       return this.themes.find(t => t.id === this.theme) || this.themes[0];
     },
+    sortedThemes() {
+      const fav = this.themeFavorites;
+      return [...this.themes].sort((a, b) => (fav.includes(b.id) ? 1 : 0) - (fav.includes(a.id) ? 1 : 0));
+    },
+    weekGoalPct() {
+      return Math.min(100, Math.round(Number((this.stats || {}).week_active_days || 0) / 5 * 100));
+    },
     dueCount() {
       const st = this.stats || {};
       if (this.activeSubject === '全部') return Number(st.due || 0);
       return Number((st.due_by_subject || {})[this.activeSubject] || 0);
+    },
+    reviewPct() {
+      const total = Number(this.stats.total || 0);
+      if (!total) return 0;
+      return Math.max(0, Math.min(100, Math.round((total - Number(this.dueCount || 0)) / total * 100)));
+    },
+    ringOffset() { return (213.63 * (1 - this.reviewPct / 100)).toFixed(2); },
+    latestItem() { return this.items.length ? this.items[0] : null; },
+    badges() {
+      const st = this.stats || {};
+      return [
+        { label: '第一道题', icon: 'check', earned: Number(st.total || 0) >= 1 },
+        { label: '连续 3 天', icon: 'calendar', earned: Number(st.streak_days || 0) >= 3 },
+        { label: '弄懂 10 道', icon: 'bulb', earned: Number(st.mastered || 0) >= 10 },
+        { label: '本周 5 天', icon: 'sparkle', earned: Number(st.week_active_days || 0) >= 5 }
+      ];
+    },
+    visibleBadges() {
+      const earned = this.badges.filter(b => b.earned);
+      return earned.length ? earned : this.badges.slice(0, 1);
     },
     dailyTasks() {
       const st = this.stats || {};
@@ -3051,6 +3777,9 @@ const app = createApp({
       this.chatMsgs = [];
       this.chatInput = '';
       this.showAllAsks = false;
+      this.compareMode = false;
+      this.comparePos = 50;
+      this.closeZoom();
       // 上一条线程的流式状态跟我们没关系了，别让它把新线程的输入框一直禁用着
       this.chatSending = false;
       this.loadChat(nid);
@@ -3108,19 +3837,136 @@ const app = createApp({
 
     closeMobileSearch() {
       this.showMobileSearch = false;
+      this.searchDragY = 0;
     },
 
-    setTheme(id) {
+    onGlobalKey(e) {
+      const t = e.target || {};
+      const tag = (t.tagName || '').toLowerCase();
+      const typing = tag === 'input' || tag === 'textarea' || t.isContentEditable;
+      if (e.key === 'Escape') {
+        if (this.zoomed) { this.closeZoom(); return; }
+        if (this.showPrefs) { this.showPrefs = false; return; }
+        if (this.showThemes) { this.showThemes = false; return; }
+        if (this.showUpload && !this.uploading) { this.showUpload = false; return; }
+        if (this.showMobileSearch) { this.closeMobileSearch(); return; }
+        if (this.showAccountMenu) { this.showAccountMenu = false; return; }
+        if (this.showTrash) { this.showTrash = false; return; }
+        if (this.showExport) { this.showExport = false; return; }
+        if (this.showUploadHelp) { this.showUploadHelp = false; return; }
+        if (this.current && innerWidth < 768) this.closeDetail();
+        return;
+      }
+      if (!typing && e.key === '/') {
+        e.preventDefault();
+        if (innerWidth < 768) this.openMobileSearch();
+        else if (this.$refs.desktopSearchInput) this.$refs.desktopSearchInput.focus();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !this.chatSending && this.chatInput.trim()) {
+        e.preventDefault();
+        this.sendChat();
+      }
+    },
+
+    startSearchDrag(e) {
+      this.searchDragStart = e.touches && e.touches[0] ? e.touches[0].clientY : 0;
+    },
+    moveSearchDrag(e) {
+      const y = e.touches && e.touches[0] ? e.touches[0].clientY : 0;
+      this.searchDragY = Math.max(0, y - this.searchDragStart);
+    },
+    endSearchDrag() {
+      if (this.searchDragY > 70) this.closeMobileSearch();
+      else this.searchDragY = 0;
+    },
+
+    setTheme(id, event, opts) {
       if (!this.themes.some(t => t.id === id)) return;
-      this.theme = id;
-      document.documentElement.setAttribute('data-theme', id);
-      document.documentElement.style.colorScheme = (['dai','jiang','moye','yetao','obsidian'].indexOf(id) >= 0) ? 'dark' : 'light';
+      const apply = () => {
+        this.theme = id;
+        document.documentElement.setAttribute('data-theme', id);
+        document.documentElement.style.colorScheme = (['dai','jiang','moye','yetao','obsidian'].indexOf(id) >= 0) ? 'dark' : 'light';
+        try {
+          localStorage.setItem('gcl_theme', id);
+          document.cookie = 'gcl_theme=' + encodeURIComponent(id) + '; path=/; max-age=31536000; SameSite=Lax';
+        } catch (e) {}
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#eff4f8');
+        this.haptic(8);
+        return this.$nextTick();
+      };
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (document.startViewTransition && event && !reduce && !navigator.webdriver) {
+        document.documentElement.style.setProperty('--theme-x', (event.clientX || innerWidth / 2) + 'px');
+        document.documentElement.style.setProperty('--theme-y', (event.clientY || innerHeight / 3) + 'px');
+        try { document.startViewTransition(apply); } catch (err) { apply(); }
+      } else {
+        apply();
+      }
+      // 手动挑主题视为退出「跟随晨昏」
+      if (this.themeAuto && !(opts && opts.auto)) this.setThemeAuto(false, { silent: true });
+    },
+
+    toggleFavorite(id) {
+      const i = this.themeFavorites.indexOf(id);
+      if (i >= 0) this.themeFavorites.splice(i, 1);
+      else this.themeFavorites.unshift(id);
+      try { localStorage.setItem('gcl_theme_favs', JSON.stringify(this.themeFavorites)); } catch (e) {}
+      this.haptic(6);
+    },
+
+    setThemeAuto(on, opts) {
+      this.themeAuto = !!on;
+      try { localStorage.setItem('gcl_theme_auto', on ? '1' : '0'); } catch (e) {}
+      if (on) {
+        this.applyAutoTheme();
+        if (!(opts && opts.silent)) this.notify('已开启跟随晨昏：白天雾白，夜里墨夜');
+      }
+    },
+
+    applyAutoTheme() {
+      if (!this.themeAuto) return;
+      const h = new Date().getHours();
+      const id = (h >= 7 && h < 18) ? 'fog' : 'moye';
+      if (this.theme !== id) this.setTheme(id, null, { auto: true });
+    },
+
+    haptic(ms) {
+      if (!this.hapticsOn) return;
+      try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {}
+    },
+
+    sound(kind) {
+      if (!this.soundOn) return;
       try {
-        localStorage.setItem('gcl_theme', id);
-        document.cookie = 'gcl_theme=' + encodeURIComponent(id) + '; path=/; max-age=31536000; SameSite=Lax';
+        if (!this._audio) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this._audio = new AC();
+        }
+        const ctx = this._audio;
+        if (ctx.state === 'suspended') ctx.resume();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        const now = ctx.currentTime;
+        o.type = 'sine';
+        o.frequency.setValueAtTime(kind === 'error' ? 220 : (kind === 'done' ? 880 : 660), now);
+        if (kind === 'done') o.frequency.exponentialRampToValueAtTime(1320, now + .12);
+        g.gain.setValueAtTime(.0001, now);
+        g.gain.exponentialRampToValueAtTime(.035, now + .015);
+        g.gain.exponentialRampToValueAtTime(.0001, now + (kind === 'done' ? .22 : .1));
+        o.connect(g).connect(ctx.destination);
+        o.start(now); o.stop(now + .24);
       } catch (e) {}
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#eff4f8');
+    },
+
+    setPref(key, val) {
+      this[key] = !!val;
+      const map = { decorOn: 'gcl_decor', soundOn: 'gcl_sound', hapticsOn: 'gcl_haptics' };
+      try { if (map[key]) localStorage.setItem(map[key], val ? '1' : '0'); } catch (e) {}
+      if (key === 'hapticsOn' && val) this.haptic(12);
+      if (key === 'soundOn' && val) this.sound('done');
     },
 
     openUpload() {
@@ -3308,6 +4154,8 @@ const app = createApp({
       if (this.authExpired) return;          // 已跳登录页，不再弹错
       this.toast = msg;
       this.toastType = type;
+      this.sound(type === 'error' ? 'error' : 'done');
+      this.haptic(type === 'error' ? 16 : 8);
       clearTimeout(this.toastTimer);
       this.toastTimer = setTimeout(() => { this.toast = ''; }, type === 'error' ? 5200 : 2600);
     },
@@ -3777,8 +4625,10 @@ const app = createApp({
       fd.append('mode', this.uploadMode);
       const gradeMode = this.uploadMode === 'grade';
       let created = 0, ok = false;
+      const ac = new AbortController();
+      this._uploadAbort = ac;
       try {
-        const r = await fetch('/api/upload_doc', { method: 'POST', body: fd });
+        const r = await fetch('/api/upload_doc', { method: 'POST', body: fd, signal: ac.signal });
         if (r.status === 401) { this.authExpired = true; location.href = '/login'; return; }
         if (!r.ok) {
           let msg = 'HTTP ' + r.status;
@@ -3840,8 +4690,10 @@ const app = createApp({
           }
         }
       } catch (err) {
+        if (err && err.name === 'AbortError') return;
         this.notify('文档处理失败：' + err.message, 'error');
       } finally {
+        if (this._uploadAbort === ac) this._uploadAbort = null;
         this.uploading = false;
         this.uploadPct = 0;
         this.uploadMsg = '';
@@ -3853,16 +4705,62 @@ const app = createApp({
       }
     },
 
-    async onFileChange(e) {
+    onFileChange(e) {
       const files = Array.from(e.target.files || []);
       // 立刻清空，否则再选同一批文件不会触发 change
       e.target.value = '';
-      if (!files.length) return;
+      this.processFiles(files);
+    },
 
+    prepareUploadPreview(files) {
+      this.clearUploadPreview();
+      this.uploadPreview = files.slice(0, 8).map(f => ({
+        name: f.name || '截图',
+        url: /^image\//.test(f.type || '') ? URL.createObjectURL(f) : ''
+      }));
+    },
+
+    clearUploadPreview() {
+      clearTimeout(this._previewTimer);
+      (this.uploadPreview || []).forEach(f => { if (f.url) { try { URL.revokeObjectURL(f.url); } catch (e) {} } });
+      this.uploadPreview = [];
+    },
+
+    clearUploadPreviewSoon() {
+      clearTimeout(this._previewTimer);
+      this._previewTimer = setTimeout(() => this.clearUploadPreview(), 1200);
+    },
+
+    onUploadDrop(e) {
+      this.uploadDrag = false;
+      if (this.uploading) return;
+      this.processFiles(Array.from((e.dataTransfer && e.dataTransfer.files) || []));
+    },
+
+    onPaste(e) {
+      if (!this.showUpload || this.uploading) return;
+      const items = (e.clipboardData && e.clipboardData.items) || [];
+      const files = [];
+      for (const it of items) {
+        if (it.kind === 'file') {
+          const f = it.getAsFile();
+          if (f) files.push(f);
+        }
+      }
+      if (files.length) {
+        e.preventDefault();
+        this.processFiles(files);
+      }
+    },
+
+    async processFiles(files) {
+      if (!files || !files.length || this.uploading) return;
+      this._uploadCancelled = false;
       if (files.length > 20) {
         this.notify('一次最多 20 个文件，这次只处理前 20 个', 'error');
-        files.length = 20;
+        files = files.slice(0, 20);
       }
+      this.prepareUploadPreview(files);
 
       // 文档（PDF/Word/文本）走另一条链路：要逐页拆题，一份可能几分钟。
       // 图片链路有上传进度条，手机上更友好。两条路都可能一次选多个。
@@ -3871,14 +4769,27 @@ const app = createApp({
 
       // 文档：**逐份**处理。一份卷子几分钟，同时塞几份会完全看不出进度。
       for (let i = 0; i < docs.length; i++) {
+        if (this._uploadCancelled) break;
         if (!this.quotaGuard('q')) return;
         const tag = docs.length > 1 ? `（第 ${i + 1}/${docs.length} 份）` : '';
         await this.uploadDocument(docs[i], tag);
         this.loadQuota();
-        if (this.authExpired) return;
+        if (this.authExpired || this._uploadCancelled) break;
       }
 
-      if (imgs.length) await this.uploadImages(imgs);
+      if (imgs.length && !this._uploadCancelled) await this.uploadImages(imgs);
+      if (!this.uploading) this.clearUploadPreviewSoon();
+    },
+
+    cancelUpload() {
+      this._uploadCancelled = true;
+      try { if (this._uploadAbort) this._uploadAbort.abort(); } catch (e) {}
+      try { if (this._uploadXhr) this._uploadXhr.abort(); } catch (e) {}
+      this.uploading = false;
+      this.uploadPct = 0;
+      this.uploadMsg = '';
+      this.clearUploadPreviewSoon();
+      this.notify('已取消这次上传');
     },
 
     /* 批量图片：**串行**压缩 + 提交，提交后立即返回，不在这里等 AI。
@@ -3891,18 +4802,20 @@ const app = createApp({
       this.uploading = true;
       try {
         for (let i = 0; i < n; i++) {
+          if (this._uploadCancelled) break;
           if (!this.quotaGuard('q')) return;
           const tag = n > 1 ? `第 ${i + 1}/${n} 张：` : '';
           this.uploadPct = 0;
           this.uploadMsg = tag + '正在压缩并提交…';
           try {
             const blob = await this.compress(files[i]);
+            if (this._uploadCancelled) break;
             const res = await this.doUpload(blob, tag);
             if (!res.job_id) throw new Error('后台任务创建失败');
             this.bgJobs.push({ id: res.job_id, label: tag });
             submitted++;
           } catch (err) {
-            if (this.authExpired) return;
+            if (this.authExpired || this._uploadCancelled) break;
             if (err && err.status === 402) {
               await this.loadQuota();
               this.openPaywall('q');
@@ -3916,9 +4829,11 @@ const app = createApp({
         this.uploadPct = 0;
         this.uploadMsg = '';
       }
+      if (this._uploadCancelled) return;
       if (submitted) {
         this.showUpload = false;   // 已交给后台，回到列表看进度
         this.notify(`已提交 ${submitted} 张，后台处理中；你可以继续用，好了会自动出现`);
+        this.sound('done');
         this.pollBgJobs();
         this.loadQuota();
       }
@@ -3980,6 +4895,7 @@ const app = createApp({
         fd.append('subject', this.activeSubject === '全部' ? '数学' : this.activeSubject);
         fd.append('mode', this.uploadMode);
         const xhr = new XMLHttpRequest();
+        this._uploadXhr = xhr;
         xhr.open('POST', '/api/upload');
         xhr.timeout = 180000;
         xhr.upload.onprogress = (ev) => {
@@ -3992,6 +4908,7 @@ const app = createApp({
           this.uploadMsg = label + '已提交，后台处理中…';
         };
         xhr.onload = () => {
+          if (this._uploadXhr === xhr) this._uploadXhr = null;
           this.uploadPct = 100;
           if (xhr.status === 401) {
             this.authExpired = true;
@@ -4008,8 +4925,18 @@ const app = createApp({
             reject(err);
           }
         };
-        xhr.onerror = () => reject(new Error('网络错误，请确认手机与电脑在同一 WiFi'));
-        xhr.ontimeout = () => reject(new Error('请求超时（提交较慢，可稍后在列表中查看）'));
+        xhr.onerror = () => {
+          if (this._uploadXhr === xhr) this._uploadXhr = null;
+          reject(new Error('网络错误，请确认手机与电脑在同一 WiFi'));
+        };
+        xhr.onabort = () => {
+          if (this._uploadXhr === xhr) this._uploadXhr = null;
+          reject(new Error('已取消'));
+        };
+        xhr.ontimeout = () => {
+          if (this._uploadXhr === xhr) this._uploadXhr = null;
+          reject(new Error('请求超时（提交较慢，可稍后在列表中查看）'));
+        };
         xhr.send(fd);
       });
     },
@@ -4661,7 +5588,73 @@ const app = createApp({
       }
     },
 
-    zoom(url) { this.zoomed = url; }
+    zoom(url) {
+      this.zoomed = url;
+      this.resetZoom();
+    },
+    closeZoom() {
+      this.zoomed = null;
+      this.resetZoom();
+    },
+    resetZoom() {
+      this.zoomScale = 1; this.zoomX = 0; this.zoomY = 0;
+      this.zoomDragging = false; this.zoomPointers = {};
+      this.zoomPinchStart = 0; this.zoomPinchScale = 1;
+    },
+    clampZoom(v) { return Math.min(4, Math.max(1, Math.round(v * 100) / 100)); },
+    zoomBy(delta) {
+      const next = this.clampZoom(this.zoomScale + delta);
+      this.zoomScale = next;
+      if (next === 1) { this.zoomX = 0; this.zoomY = 0; }
+      this.haptic(6);
+    },
+    toggleZoomScale() {
+      if (this.zoomScale > 1) { this.zoomScale = 1; this.zoomX = 0; this.zoomY = 0; }
+      else this.zoomScale = 2;
+      this.haptic(8);
+    },
+    onZoomTap(e) {
+      if (e && e.target === e.currentTarget && this.zoomScale === 1) { this.closeZoom(); return; }
+      const now = Date.now();
+      if (now - (this.zoomLastTap || 0) < 320) this.toggleZoomScale();
+      this.zoomLastTap = now;
+    },
+    onZoomWheel(e) {
+      const delta = e.deltaY > 0 ? -0.25 : 0.25;
+      this.zoomBy(delta);
+    },
+    onZoomPointerDown(e) {
+      this.zoomPointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+      const pts = Object.values(this.zoomPointers);
+      if (pts.length === 1) {
+        this.zoomDragging = this.zoomScale > 1;
+        this.zoomStartX = e.clientX; this.zoomStartY = e.clientY;
+        this.zoomBaseX = this.zoomX; this.zoomBaseY = this.zoomY;
+      } else if (pts.length === 2) {
+        this.zoomDragging = false;
+        this.zoomPinchStart = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        this.zoomPinchScale = this.zoomScale;
+      }
+    },
+    onZoomPointerMove(e) {
+      if (!this.zoomPointers[e.pointerId]) return;
+      this.zoomPointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      const pts = Object.values(this.zoomPointers);
+      if (pts.length >= 2) {
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        this.zoomScale = this.clampZoom(this.zoomPinchScale * dist / this.zoomPinchStart);
+        if (this.zoomScale === 1) { this.zoomX = 0; this.zoomY = 0; }
+      } else if (this.zoomDragging && this.zoomScale > 1) {
+        this.zoomX = this.zoomBaseX + (e.clientX - this.zoomStartX);
+        this.zoomY = this.zoomBaseY + (e.clientY - this.zoomStartY);
+      }
+    },
+    onZoomPointerUp(e) {
+      delete this.zoomPointers[e.pointerId];
+      if (Object.keys(this.zoomPointers).length < 2) this.zoomPinchStart = 0;
+      if (!Object.keys(this.zoomPointers).length) this.zoomDragging = false;
+    }
   },
 
   mounted() {
@@ -4685,7 +5678,13 @@ const app = createApp({
     document.addEventListener('touchstart', this._armExit, { passive: true, capture: true });
     this._glowHandler = (e) => this.onCardGlow(e);
     document.addEventListener('pointermove', this._glowHandler, { passive: true });
+    this._pasteHandler = (e) => this.onPaste(e);
+    document.addEventListener('paste', this._pasteHandler);
+    this._keyHandler = (e) => this.onGlobalKey(e);
+    document.addEventListener('keydown', this._keyHandler);
     document.addEventListener('pointerdown', this._armExit, { passive: true, capture: true });
+    if (this.themeAuto) setTimeout(() => this.applyAutoTheme(), 300);
+    this._autoThemeTimer = setInterval(() => this.applyAutoTheme(), 10 * 60 * 1000);
     // 必须在捕获阶段、passive:false，preventDefault 才能挡住原生边缘手势
     document.addEventListener('touchstart', this.onEdgeTouchStart, { passive: false, capture: true });
     document.addEventListener('touchmove', this.onEdgeTouchMove, { passive: true, capture: true });
@@ -4696,8 +5695,12 @@ const app = createApp({
 
   beforeUnmount() {
     clearTimeout(this.exitToastTimer);
+    clearTimeout(this._previewTimer);
+    clearInterval(this._autoThemeTimer);
     document.removeEventListener('touchstart', this._armExit, true);
     if (this._glowHandler) document.removeEventListener('pointermove', this._glowHandler);
+    if (this._pasteHandler) document.removeEventListener('paste', this._pasteHandler);
+    if (this._keyHandler) document.removeEventListener('keydown', this._keyHandler);
     document.removeEventListener('pointerdown', this._armExit, true);
     document.removeEventListener('touchstart', this.onEdgeTouchStart, true);
     document.removeEventListener('touchmove', this.onEdgeTouchMove, true);
@@ -4711,6 +5714,27 @@ const app = createApp({
 app.directive('rich', {
   mounted(el, binding) { paintRich(el, binding.value); },
   updated(el, binding) { if (binding.value !== binding.oldValue) paintRich(el, binding.value); }
+});
+
+/* v-count：数字从旧值滚到新值。只动 textContent，不参与布局动画。 */
+function animateNumber(el, value) {
+  const target = Number(value) || 0;
+  const from = Number(el.getAttribute('data-v') || 0);
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || from === target) { el.textContent = String(target); el.setAttribute('data-v', target); return; }
+  const start = performance.now(), dur = 420;
+  const tick = (now) => {
+    const t = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = String(Math.round(from + (target - from) * eased));
+    if (t < 1) requestAnimationFrame(tick);
+    else el.setAttribute('data-v', target);
+  };
+  requestAnimationFrame(tick);
+}
+app.directive('count', {
+  mounted(el, binding) { el.setAttribute('data-v', '0'); animateNumber(el, binding.value); },
+  updated(el, binding) { if (binding.value !== binding.oldValue) animateNumber(el, binding.value); }
 });
 
 (async function () {

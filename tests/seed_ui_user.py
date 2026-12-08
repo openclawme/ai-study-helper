@@ -47,12 +47,41 @@ def main():
             ("物理", "电路分析", "两个电阻串联接在 $6V$ 电源上，求电流。",
              "**批改结果**：全对。", "classic", 1, "2026-12-04 16:45:00"),
         ]
+        first_id = None
         for subj, tag, title, analysis, kind, graded, created in rows:
-            conn.execute(
+            cur = conn.execute(
                 "INSERT INTO mistakes(subject,tag,title,clean_text,analysis,kind,"
                 "created_at,user_id,graded,ai_status) VALUES(?,?,?,?,?,?,?,?,?,?)",
                 (subj, tag, title, title, analysis, kind, created, uid, graded, "ok"),
             )
+            if first_id is None:
+                first_id = cur.lastrowid
+
+        # 给第一道题配一张小测试图，用来回归「原图 / 去红笔 / 滑块对比 / 放大」。
+        try:
+            from PIL import Image, ImageDraw
+            origin_dir = TEST_DIR / "static" / "origin"
+            clean_dir = TEST_DIR / "static" / "clean"
+            origin_dir.mkdir(parents=True, exist_ok=True)
+            clean_dir.mkdir(parents=True, exist_ok=True)
+            for dst, bg, label in (
+                (origin_dir / "uitest_orig.jpg", (246, 243, 235), "ORIGINAL"),
+                (clean_dir / "uitest_clean.jpg", (255, 255, 255), "CLEAN"),
+            ):
+                img = Image.new("RGB", (720, 480), bg)
+                d = ImageDraw.Draw(img)
+                d.rectangle((40, 40, 680, 440), outline=(60, 70, 80), width=3)
+                d.text((70, 70), label, fill=(40, 50, 60))
+                d.text((70, 130), "y = x^2 - 2x - 3", fill=(30, 40, 50))
+                d.text((70, 180), "vertex / axis of symmetry", fill=(30, 40, 50))
+                d.line((70, 260, 650, 260), fill=(180, 60, 60), width=3)
+                img.save(dst, quality=88)
+            conn.execute(
+                "UPDATE mistakes SET orig_path=?, clean_path=? WHERE id=?",
+                ("origin/uitest_orig.jpg", "clean/uitest_clean.jpg", first_id),
+            )
+        except Exception as e:
+            print("warning: could not seed UI test images:", e)
     print(f"seeded uitest id={uid} questions=5 in {DB}")
 
 

@@ -6720,6 +6720,42 @@ def stats():
             (uid, _today())).fetchall()
     due_by_subject = {r["subject"]: r["n"] for r in due_rows}
     due_count = sum(due_by_subject.values())
+    # ── 学习节奏：连续天数 / 本周活跃 / 本周新增 / 已弄懂 ──────────────
+    # 只做轻量聚合，不新增表；首页的周报卡直接从这几个数派生。
+    week_ago_date = (datetime.now() - timedelta(days=6)).strftime("%Y-%m-%d")
+    with closing(get_conn()) as c3:
+        week_added = c3.execute(
+            "SELECT COUNT(*) AS n FROM mistakes"
+            " WHERE user_id=? AND deleted_at='' AND substr(created_at,1,10) >= ?",
+            (uid, week_ago_date)).fetchone()["n"]
+        week_reviewed = c3.execute(
+            "SELECT COUNT(*) AS n FROM mistakes"
+            " WHERE user_id=? AND deleted_at='' AND variant_done_at <> ''"
+            " AND substr(variant_done_at,1,10) >= ?",
+            (uid, week_ago_date)).fetchone()["n"]
+        mastered = c3.execute(
+            "SELECT COUNT(*) AS n FROM mistakes"
+            " WHERE user_id=? AND deleted_at='' AND variant_result='right'",
+            (uid,)).fetchone()["n"]
+        activity_rows = c3.execute(
+            "SELECT DISTINCT d FROM ("
+            "  SELECT substr(created_at,1,10) AS d FROM mistakes"
+            "   WHERE user_id=? AND deleted_at=''"
+            "  UNION ALL"
+            "  SELECT substr(created_at,1,10) AS d FROM chats WHERE user_id=?"
+            ") WHERE d <> '' ORDER BY d DESC",
+            (uid, uid)).fetchall()
+    active_days = [r["d"] for r in activity_rows]
+    active_set = set(active_days)
+    today = datetime.now().date()
+    cursor_day = today
+    if cursor_day.strftime("%Y-%m-%d") not in active_set:
+        cursor_day = cursor_day - timedelta(days=1)
+    streak_days = 0
+    while cursor_day.strftime("%Y-%m-%d") in active_set:
+        streak_days += 1
+        cursor_day = cursor_day - timedelta(days=1)
+    week_active_days = sum(1 for d in active_days if d >= week_ago_date)
     by_kind = {k: 0 for k in KINDS}
     by_kind["graded"] = graded_total
     for r in krows:
@@ -6737,7 +6773,9 @@ def stats():
             "by_subject": {r["subject"]: r["n"] for r in rows},
             "by_kind": by_kind, "by_subject_kind": by_subject_kind,
             "due": due_count, "due_by_subject": due_by_subject,
-            "week_asked": asked}
+            "week_asked": asked, "week_added": week_added,
+            "week_reviewed": week_reviewed, "mastered": mastered,
+            "streak_days": streak_days, "week_active_days": week_active_days}
 
 
 # ---------------------------- 路由：题目图片（按归属鉴权）--------------------

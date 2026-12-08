@@ -82,7 +82,7 @@ tests/.artifacts/test-report.json
 ...
 ```
 
-## 4. 十套主题检查
+## 4. 十三套主题检查
 
 ```bash
 cd tests
