@@ -165,6 +165,30 @@ async function clickText(p, sel, text) {
     text: getComputedStyle(document.querySelector('.q-title')).color
   }));
   check('dark theme applies', darkTheme.theme === 'moye' && darkTheme.bg === 'rgb(21, 19, 16)' && darkTheme.text !== 'rgb(32, 36, 44)', darkTheme);
+  await clickText(d.p, 'button', '完成');
+  await sleep(200);
+  await d.p.evaluate(() => {
+    const b = document.createElement('button');
+    b.id = 'dark-hover-test';
+    b.className = 'hover:bg-slate-50 text-slate-500 p-4';
+    b.textContent = 'hover test';
+    document.body.appendChild(b);
+  });
+  const cdp = await d.p.target().createCDPSession();
+  await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+  const doc = await cdp.send('DOM.getDocument');
+  const node = await cdp.send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#dark-hover-test' });
+  await cdp.send('CSS.forcePseudoState', { nodeId: node.nodeId, forcedPseudoClasses: ['hover'] });
+  const hoverStyle = await cdp.send('CSS.getComputedStyleForNode', { nodeId: node.nodeId });
+  const darkHover = {
+    bg: hoverStyle.computedStyle.find(x => x.name === 'background-color')?.value,
+    color: hoverStyle.computedStyle.find(x => x.name === 'color')?.value
+  };
+  const rgb = (darkHover.bg || '').match(/\d+/g)?.map(Number) || [];
+  const darkHoverOk = rgb.length >= 3 && (rgb[0] + rgb[1] + rgb[2]) / 3 < 100;
+  check('dark hover stays readable', darkHoverOk, darkHover);
+  await d.p.evaluate(() => document.querySelector('#dark-hover-test')?.remove());
+  await cdp.detach();
   await d.p.reload({ waitUntil: 'networkidle2' });
   await sleep(300);
   check('theme persists', await d.p.evaluate(() => document.documentElement.getAttribute('data-theme') === 'moye'), null);
@@ -234,10 +258,25 @@ async function clickText(p, sel, text) {
   const manageOff = await d.p.evaluate(() => document.querySelectorAll('article input[type=checkbox]').length);
   check('manage mode off', manageOff === 0, { manageOff });
 
-  // scroll reset + sticky tabs
+  // scroll reset + tabs跟着内容滚走
   const cards = await d.p.$$('article.shell-card');
   await cards[0].click();
   await sleep(650);
+  const detailHead = await d.p.evaluate(() => {
+    const main = document.querySelector('.detail-head-main');
+    const actions = document.querySelector('.detail-head-actions');
+    const admin = document.querySelector('.detail-head-admin');
+    const r = x => x ? x.getBoundingClientRect() : null;
+    const m = r(main), a = r(actions), ad = r(admin);
+    return {
+      mainWidth: m && Math.round(m.width),
+      actionsOnRight: !!(m && a && a.left >= m.right - 4),
+      adminOnRight: !!(m && ad && ad.left >= m.right - 4),
+      visibleSearchNote: document.body.innerText.includes('搜索词：'),
+      headerH: Math.round(document.querySelector('.detail-head').getBoundingClientRect().height)
+    };
+  });
+  check('detail header uses horizontal space', detailHead.mainWidth > 300 && detailHead.actionsOnRight && detailHead.adminOnRight && !detailHead.visibleSearchNote, detailHead);
   await d.p.evaluate(() => { document.querySelector('[data-detail-scroll]').scrollTop = 500; });
   await cards[1].click();
   await sleep(500);
@@ -276,13 +315,13 @@ async function clickText(p, sel, text) {
   await sleep(500);
   await d.p.evaluate(() => { document.querySelector('[data-detail-scroll]').scrollTop = 5000; });
   await sleep(300);
-  const sticky = await d.p.evaluate(() => {
+  const tabScroll = await d.p.evaluate(() => {
     const sc = document.querySelector('[data-detail-scroll]');
-    const tab = [...document.querySelectorAll('div')].find(x => /sticky/.test(x.className) && x.textContent.includes('对照'));
+    const tab = document.querySelector('.detail-tabbar');
     return { scrollTop: sc.scrollTop, delta: tab ? Math.round(tab.getBoundingClientRect().top - sc.getBoundingClientRect().top) : null };
   });
-  check('detail tabs sticky', sticky.delta === 0, sticky);
-  await d.p.screenshot({ path: OUT + '/desktop-detail-sticky.png' });
+  check('detail tabs scroll away', tabScroll.delta !== null && tabScroll.delta < -20, tabScroll);
+  await d.p.screenshot({ path: OUT + '/desktop-detail-scrolled.png' });
   check('desktop no console errors', d.errors.length === 0, d.errors);
   await d.p.close();
 
@@ -375,7 +414,7 @@ async function clickText(p, sel, text) {
   await m.p.screenshot({ path: OUT + '/mobile-detail.png' });
   const mDetail = await m.p.evaluate(() => {
     const sc = document.querySelector('[data-detail-scroll]');
-    const tab = [...document.querySelectorAll('div')].find(x => /sticky/.test(x.className) && x.textContent.includes('对照'));
+    const tab = document.querySelector('.detail-tabbar');
     return {
       scrollTop: sc.scrollTop,
       overflowX: document.documentElement.scrollWidth > innerWidth,
@@ -437,7 +476,7 @@ async function clickText(p, sel, text) {
   // ================= 拖拽上传（新交互） =================
   const u = await openPage(browser, cookie, 1366, 850, 'zh-CN');
   await clickText(u.p, 'button', '上传题目');
-  await sleep(300);
+  await sleep(450);
   const dropEvent = await u.p.evaluate(async () => {
     const c = document.createElement('canvas'); c.width = 320; c.height = 200;
     const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 320, 200);
@@ -451,11 +490,15 @@ async function clickText(p, sel, text) {
     el.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
     return { seen, dtFiles: dt.files.length, sheet: !!document.querySelector('.upload-sheet') };
   });
-  await sleep(300);
-  const drop = await u.p.evaluate(() => ({
-    preview: !!document.querySelector('.upload-preview-item'),
-    uploading: !!document.querySelector('.upload-progress')
-  }));
+  let drop = { preview: false, uploading: false };
+  for (let i = 0; i < 10; i++) {
+    await sleep(150);
+    drop = await u.p.evaluate(() => ({
+      preview: !!document.querySelector('.upload-preview-item'),
+      uploading: !!document.querySelector('.upload-progress')
+    }));
+    if (drop.preview || drop.uploading) break;
+  }
   check('upload drop shows preview', drop.preview, { ...drop, ...dropEvent });
   await u.p.screenshot({ path: OUT + '/desktop-upload-progress.png' });
   await sleep(1200);

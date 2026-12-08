@@ -727,7 +727,14 @@
         "版本A · 原图": "Version A · Original",
         "把图片 / PDF 拖到这里，或按 Ctrl + V 粘贴截图": "Drop images / PDFs here, or press Ctrl + V to paste a screenshot",
         "已取消这次上传": "Upload cancelled",
-        "已提交": "Submitted"
+        "已提交": "Submitted",
+        "小灯：": "Little Lamp: ",
+        "第一次来？先放一道题，小灯在这儿等你。": "First time here? Add a question—Little Lamp is waiting.",
+        "今天该复习的清空了，去玩一会儿吧。": "You cleared today’s review—go take a break.",
+        "连续好几天了，小灯有点佩服你。": "Several days in a row—Little Lamp is impressed.",
+        "这周问得有点多，先自己试一步，再问小灯。": "You have asked a lot this week. Try one step yourself before asking Little Lamp.",
+        "不用一次做完，先挑一道最想弄懂的。": "No need to finish it all. Start with the one you most want to understand.",
+        "今天清空啦": "All clear today"
     },
     "patterns": [
         {
