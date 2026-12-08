@@ -742,7 +742,9 @@
         "向右旋转图片": "Rotate image right",
         "图片已转正": "Image straightened",
         "已旋转，但有": "Rotated, but some images could not be processed",
-        "待复习": "To review"
+        "待复习": "To review",
+        "旋转图片": "Rotate image",
+        "旋转图片 90°": "Rotate image 90°"
     },
     "patterns": [
         {

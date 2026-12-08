@@ -425,12 +425,12 @@
       inset 0 1px 0 var(--glass-shine),
       0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent),
       var(--glass-shadow) !important;
-    -webkit-backdrop-filter: blur(26px) saturate(180%);
-    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(185%) brightness(1.03);
+    backdrop-filter: blur(28px) saturate(185%) brightness(1.03);
   }
   .desk-header, .bottom-nav, .chat-dock, .mobile-search-sheet, .avatar-button {
-    -webkit-backdrop-filter: blur(22px) saturate(170%);
-    backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%) brightness(1.03);
+    backdrop-filter: blur(30px) saturate(180%) brightness(1.03);
   }
   .desk-header { box-shadow: inset 0 1px 0 var(--glass-shine), var(--shadow-card) !important; }
   .bottom-nav { box-shadow: inset 0 1px 0 var(--glass-shine), 0 -10px 34px color-mix(in srgb, var(--ink) 10%, transparent) !important; }
@@ -539,13 +539,28 @@
     letter-spacing: .01em;
     transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease !important;
   }
-  .btn-primary { background: var(--primary) !important; color: var(--on-primary) !important; box-shadow: var(--shadow-card); }
-  .btn-primary:hover:not(:disabled) { background: var(--primary-deep) !important; transform: translateY(-1px); }
-  .btn-ai { background: var(--surface) !important; color: var(--primary) !important; border: 1.5px solid var(--primary-soft) !important; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--accent) 52%, var(--primary)) 100%) !important;
+    color: var(--on-primary) !important;
+    border-radius: 999px !important;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 28%, transparent),
+                0 7px 18px color-mix(in srgb, var(--primary) 22%, transparent) !important;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--primary-deep) 0%, color-mix(in srgb, var(--accent) 42%, var(--primary-deep)) 100%) !important;
+    transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 30%, transparent),
+                0 10px 24px color-mix(in srgb, var(--primary) 28%, transparent) !important;
+  }
+  .btn-ai {
+    background: color-mix(in srgb, var(--surface) 82%, transparent) !important;
+    color: var(--primary) !important; border: 1.5px solid var(--primary-soft) !important;
+    border-radius: 999px !important;
+  }
   .btn-ai:hover:not(:disabled) { background: var(--primary-soft) !important; border-color: var(--primary) !important; }
   .btn-ghost { background: var(--surface-2) !important; color: var(--ink-soft) !important; }
   .btn-ghost:hover:not(:disabled) { background: var(--surface-3) !important; }
-  .btn-danger { background: var(--danger-soft) !important; color: var(--danger) !important; }
+  .btn-danger { background: var(--danger-soft) !important; color: var(--danger) !important; border-radius: 999px !important; }
   .btn-danger:hover:not(:disabled) {
     background: color-mix(in srgb, var(--danger) 16%, var(--surface)) !important;
     border-color: color-mix(in srgb, var(--danger) 35%, transparent) !important;
@@ -647,8 +662,8 @@
     position: absolute; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
     background: var(--glass-bg); border: 1px solid var(--glass-line); border-radius: 22px;
     padding: 10px 14px 14px; box-shadow: inset 0 1px 0 var(--glass-shine), var(--glass-shadow);
-    -webkit-backdrop-filter: blur(26px) saturate(180%);
-    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(185%) brightness(1.03);
+    backdrop-filter: blur(28px) saturate(185%) brightness(1.03);
     transition: transform .22s var(--ease-out);
   }
   .sheet-grip {
@@ -886,7 +901,7 @@
   .dash-ring circle { fill: none; stroke-width: 7; }
   .dash-ring-bg { stroke: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
   .dash-ring-fg {
-    stroke: var(--primary); stroke-linecap: round;
+    stroke: url(#dashRingGrad); stroke-linecap: round;
     stroke-dasharray: 213.63;
     transition: stroke-dashoffset .9s var(--ease-out);
     filter: drop-shadow(0 2px 5px color-mix(in srgb, var(--primary) 28%, transparent));
@@ -971,50 +986,49 @@
 
   /* ---- 详情：一页摊开的错题本 ---- */
   .detail-sheet { background: var(--surface) !important; border: 1px solid var(--line) !important; border-radius: 18px !important; box-shadow: var(--shadow-card) !important; }
+  .detail-head-card { animation: fade-up .42s var(--ease-out) both; }
+  .desk-dashboard, .detail-head-card {
+    background-image: linear-gradient(135deg,
+      color-mix(in srgb, var(--primary-soft) 52%, transparent) 0%,
+      transparent 42%) !important;
+  }
+  .detail-sheet img { animation: image-in .5s var(--ease-out) both; }
+  @keyframes image-in {
+    from { opacity: 0; filter: blur(3px); transform: scale(.995); }
+    to { opacity: 1; filter: none; transform: none; }
+  }
   .detail-title { font-family: var(--serif); font-size: 20px; letter-spacing: .01em; color: var(--ink); }
   .detail-head {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "main admin" "resources resources";
-    gap: 8px 16px; align-items: start;
+    display: flex; align-items: flex-start; gap: 14px;
   }
-  .detail-head-main { grid-area: main; }
-  .detail-head-admin {
-    grid-area: admin; display: flex; justify-content: flex-end; gap: 5px; flex-wrap: wrap; align-items: center;
-  }
-  .detail-head-resources {
-    grid-area: resources; display: flex; justify-content: center; align-items: stretch;
-    gap: 10px; padding-top: 2px;
+  .detail-head-main { flex: 1; min-width: 0; }
+  .detail-head-side {
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 6px; flex-wrap: wrap; flex: 0 0 auto;
   }
   .detail-resource-btn {
-    flex: 0 1 240px; min-height: 42px; padding: 0 20px;
-    font-size: 12.5px; font-weight: 800; border-radius: 12px;
-    box-shadow: 0 5px 16px color-mix(in srgb, var(--ink) 10%, transparent);
+    min-height: 36px; padding: 0 14px;
+    font-size: 11.5px; font-weight: 800; border-radius: 999px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25),
+                0 4px 14px color-mix(in srgb, var(--ink) 9%, transparent);
   }
   .detail-resource-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
-  .detail-icon-btn {
-    width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center;
-    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-soft);
-    font-size: 17px; line-height: 1; transition: all var(--dur-fast);
-  }
-  .detail-icon-btn:hover:not(:disabled) { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
-  .detail-icon-btn:disabled { opacity: .45; cursor: wait; }
   .detail-meta-edit {
     display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px;
     border-radius: 6px; font-size: 10px; font-weight: 700; color: var(--muted);
     border: 1px dashed var(--line-strong); background: transparent;
   }
   .detail-meta-edit:hover { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
-  @media (max-width: 1200px) {
-    .detail-head {
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-areas: "main admin" "resources resources";
-    }
+  @media (max-width: 900px) {
+    .detail-head { flex-direction: column; gap: 10px; }
+    .detail-head-side { width: 100%; justify-content: flex-end; }
+    .detail-head-side .detail-resource-btn { flex: 1; justify-content: center; }
   }
   @media (max-width: 640px) {
-    .detail-head { grid-template-columns: 1fr; grid-template-areas: "admin" "main" "resources"; }
-    .detail-head-admin { justify-content: flex-end; }
-    .detail-head-resources { gap: 7px; }
-    .detail-resource-btn { flex: 1; min-height: 42px; padding: 0 8px; font-size: 11.5px; }
+    .detail-resource-btn {
+      padding: 0 8px; font-size: 10.5px; gap: 4px !important; white-space: nowrap;
+    }
+    .detail-resource-btn svg { width: 13px !important; height: 13px !important; }
   }
   .detail-tabbar {
     background: var(--surface) !important;
@@ -1022,6 +1036,13 @@
     border-radius: 14px !important;
     box-shadow: var(--shadow-card) !important;
   }
+  .detail-tab-rotate {
+    width: 46px !important; flex: 0 0 46px !important; display: grid !important; place-items: center;
+    border-right: 1px solid var(--line);
+    color: var(--muted) !important; background: color-mix(in srgb, var(--surface-2) 78%, transparent);
+  }
+  .detail-tab-rotate:hover:not(:disabled) { color: var(--primary) !important; background: var(--primary-soft) !important; }
+  .detail-tab-rotate:disabled { opacity: .45; cursor: wait; }
   .detail-tabbar button { border-bottom: 2px solid transparent !important; color: var(--muted) !important; }
   .detail-tabbar button[class*="text-indigo-600"] { color: var(--primary) !important; border-bottom-color: var(--primary) !important; background: var(--primary-soft) !important; }
   .analysis-sheet { border-left: 4px solid var(--highlighter) !important; }
@@ -1164,8 +1185,8 @@
     background: var(--glass-bg) !important;
     border: 1px solid var(--glass-line);
     box-shadow: inset 0 1px 0 var(--glass-shine), var(--glass-shadow);
-    -webkit-backdrop-filter: blur(26px) saturate(180%);
-    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(185%) brightness(1.03);
+    backdrop-filter: blur(28px) saturate(185%) brightness(1.03);
   }
   .theme-sheet-title { font-family: var(--serif); font-size: 23px; font-weight: 800; color: var(--ink); margin-top: 2px; }
   .theme-card {
@@ -1230,8 +1251,8 @@
     background: var(--glass-bg) !important;
     border: 1px solid var(--glass-line);
     box-shadow: inset 0 1px 0 var(--glass-shine), var(--glass-shadow);
-    -webkit-backdrop-filter: blur(26px) saturate(180%);
-    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(185%) brightness(1.03);
+    backdrop-filter: blur(28px) saturate(185%) brightness(1.03);
   }
   .upload-sheet .mode-card { font-family: var(--sans); }
   .upload-drop {
@@ -1894,6 +1915,12 @@
            <!-- 复习进度环 -->
            <button class="dash-ring-wrap" @click="toggleDue(); closeDetail()" title="查看今天该复习的题">
              <svg class="dash-ring" viewBox="0 0 88 88" aria-hidden="true">
+               <defs>
+                 <linearGradient id="dashRingGrad" x1="0" y1="0" x2="1" y2="1">
+                   <stop offset="0" stop-color="var(--primary)"/>
+                   <stop offset="1" stop-color="var(--accent)"/>
+                 </linearGradient>
+               </defs>
                <circle cx="44" cy="44" r="34" class="dash-ring-bg"></circle>
                <circle cx="44" cy="44" r="34" class="dash-ring-fg"
                        :style="{ strokeDashoffset: ringOffset }"></circle>
@@ -2017,13 +2044,12 @@
               </p>
             </div>
 
-            <div class="detail-head-admin">
-              <button v-if="current.orig_url || current.clean_url" class="detail-icon-btn"
-                      @click="rotateCurrent(-90)" :disabled="rotating"
-                      title="向左旋转 90°" aria-label="向左旋转图片"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button>
-              <button v-if="current.orig_url || current.clean_url" class="detail-icon-btn"
-                      @click="rotateCurrent(90)" :disabled="rotating"
-                      title="向右旋转 90°" aria-label="向右旋转图片"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-rotate-cw"/></svg></button>
+            <div class="detail-head-side">
+              <a :href="biliLink(current)" target="_blank" rel="noopener"
+                 :title="'搜索词：' + current.subject + ' ' + (current.tag || '中考') + ' 压轴 技巧'"
+                 class="btn detail-resource-btn" style="background:#fb7299;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-play"/></svg> B站·压轴技巧</a>
+              <a :href="smarteduLink(current)" target="_blank" rel="noopener"
+                 class="btn detail-resource-btn" style="background:#0e7490;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-cap"/></svg> 智慧教育平台</a>
               <button class="btn btn-danger text-[11px] py-1.5 px-2.5 shrink-0" @click="removeItem(current)">删除</button>
               <button class="btn btn-ghost text-[11px] py-1.5 px-2.5 shrink-0"
                       @click="closeDetail" :title="current ? '关闭，回到 AI 自由问答' : ''">
@@ -2032,21 +2058,18 @@
                 <span class="hidden md:inline">关闭</span>
               </button>
             </div>
-
-            <div class="detail-head-resources">
-              <a :href="biliLink(current)" target="_blank" rel="noopener"
-                 :title="'搜索词：' + current.subject + ' ' + (current.tag || '中考') + ' 压轴 技巧'"
-                 class="btn detail-resource-btn" style="background:#fb7299;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-play"/></svg> B站·压轴技巧</a>
-              <a :href="smarteduLink(current)" target="_blank" rel="noopener"
-                 class="btn detail-resource-btn" style="background:#0e7490;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-cap"/></svg> 智慧教育平台</a>
-            </div>
           </div>
         </div>
 
         <!-- 版本切换：跟着内容滚走，不吸顶。吸顶会长期占住一条高度，
              而真正需要切版本时人已经在图片附近，滚回去的成本很低。 -->
         <div class="shell-card detail-tabbar overflow-hidden">
-          <div class="flex border-b theme-line theme-surface/95 backdrop-blur">
+          <div class="flex items-stretch border-b theme-line theme-surface/95 backdrop-blur">
+            <button v-if="current.orig_url || current.clean_url"
+                    class="detail-tab-rotate shrink-0" @click="rotateCurrent(90)"
+                    :disabled="rotating" title="旋转图片 90°" aria-label="旋转图片">
+              <svg class="w-4 h-4" :class="rotating ? 'spin' : ''" aria-hidden="true"><use href="#i-rotate-cw"/></svg>
+            </button>
             <button v-for="t in viewTabs" :key="t.k"
                     @click="view = t.k"
                     class="flex-1 min-w-0 py-2.5 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5"
@@ -3164,12 +3187,10 @@
       <button @click="zoomBy(-0.5)" aria-label="缩小">−</button>
       <span>{{ Math.round(zoomScale * 100) }}%</span>
       <button @click="zoomBy(0.5)" aria-label="放大">＋</button>
-      <button @click="rotateCurrent(-90)" :disabled="rotating" title="向左旋转 90°" aria-label="向左旋转图片"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button>
-      <button @click="rotateCurrent(90)" :disabled="rotating" title="向右旋转 90°" aria-label="向右旋转图片"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-rotate-cw"/></svg></button>
       <button @click="resetZoom">还原</button>
       <button @click="closeZoom">关闭</button>
     </div>
-    <p class="zoom-hint">双指缩放 · 双击放大 · 拖拽移动 · 可旋转</p>
+    <p class="zoom-hint">双指缩放 · 双击放大 · 拖拽移动</p>
   </div>
 
   <!-- 清空今日复习时的一小把纸屑：只庆祝一下，不打断操作 -->

@@ -264,40 +264,43 @@ async function clickText(p, sel, text) {
   await sleep(650);
   const detailHead = await d.p.evaluate(() => {
     const main = document.querySelector('.detail-head-main');
-    const resources = document.querySelector('.detail-head-resources');
-    const admin = document.querySelector('.detail-head-admin');
-    const card = document.querySelector('.detail-head-card');
+    const side = document.querySelector('.detail-head-side');
     const r = x => x ? x.getBoundingClientRect() : null;
-    const m = r(main), a = r(resources), ad = r(admin), c = r(card);
+    const m = r(main), sd = r(side);
+    const resource = document.querySelector('.detail-head-side .detail-resource-btn');
+    const rs = r(resource);
     return {
       mainWidth: m && Math.round(m.width),
-      actionsOnRight: !!(m && a && a.left > m.left),
-      adminOnRight: !!(m && ad && ad.left >= m.right - 4),
+      sideOnRight: !!(m && sd && sd.left >= m.right - 4),
+      resourcesOnInfoRow: !!(m && rs && Math.abs(rs.top - m.top) < 20),
       visibleSearchNote: document.body.innerText.includes('搜索词：'),
       hasCopy: document.body.innerText.includes('复制纯净题干'),
-      resourceBtns: document.querySelectorAll('.detail-head-resources .btn').length,
-      resourcesCentered: !!(a && c && Math.abs((a.left + a.right) / 2 - (c.left + c.right) / 2) < 12),
+      resourceBtns: document.querySelectorAll('.detail-head-side .detail-resource-btn').length,
+      tabRotate: !!document.querySelector('.detail-tab-rotate'),
       metaSelects: document.querySelectorAll('.detail-head-main select').length,
       editBtn: !!document.querySelector('.detail-head-main .detail-meta-edit'),
       headerH: Math.round(document.querySelector('.detail-head').getBoundingClientRect().height)
     };
   });
-  check('detail header uses horizontal space', detailHead.mainWidth > 300 && detailHead.adminOnRight && !detailHead.visibleSearchNote, detailHead);
-  check('detail resources centered, no copy', detailHead.resourceBtns === 2 && detailHead.resourcesCentered && !detailHead.hasCopy, detailHead);
+  check('detail header one row', detailHead.mainWidth > 300 && detailHead.sideOnRight && detailHead.resourcesOnInfoRow && !detailHead.visibleSearchNote, detailHead);
+  check('detail resources in info row, no copy', detailHead.resourceBtns === 2 && !detailHead.hasCopy, detailHead);
+  check('rotate sits before view tabs', detailHead.tabRotate, detailHead);
   check('detail metadata not filter-like', detailHead.metaSelects === 0 && detailHead.editBtn, detailHead);
   await d.p.evaluate(() => document.querySelector('.detail-meta-edit')?.click());
   await sleep(150);
   check('detail classification editable', await d.p.evaluate(() => document.querySelectorAll('.detail-head-main select').length === 2), null);
   await d.p.evaluate(() => [...document.querySelectorAll('.detail-meta-edit')].find(b => b.textContent.includes('完成'))?.click());
   await sleep(150);
-  // 旋转照片：URL 版本号应变化，图片真正重新加载
+  // 旋转照片：URL 版本号应变化，图片真正重新加载；转 4 次恢复原方向
   const imgBefore = await d.p.evaluate(() => document.querySelector('.detail-sheet img')?.getAttribute('src') || '');
-  await d.p.click('button[aria-label="向右旋转图片"]');
+  await d.p.click('.detail-tab-rotate');
   await sleep(900);
   const imgAfter = await d.p.evaluate(() => document.querySelector('.detail-sheet img')?.getAttribute('src') || '');
   check('image rotation updates media', imgBefore && imgAfter !== imgBefore && /[?&]v=1\b/.test(imgAfter), { imgBefore, imgAfter });
-  await d.p.click('button[aria-label="向左旋转图片"]');
-  await sleep(900);
+  for (let i = 0; i < 3; i++) {
+    await d.p.click('.detail-tab-rotate');
+    await sleep(800);
+  }
   await d.p.evaluate(() => { document.querySelector('[data-detail-scroll]').scrollTop = 500; });
   await cards[1].click();
   await sleep(500);
