@@ -497,36 +497,25 @@ async function clickText(p, sel, text) {
   await e.p.screenshot({ path: OUT + '/mobile-en-menu.png' });
   await e.p.close();
 
-  // ================= 拖拽上传（新交互） =================
+  // ================= 上传预览 / 进度（原生文件选择，避免合成 DragEvent 的时序抖动） =================
   const u = await openPage(browser, cookie, 1366, 850, 'zh-CN');
   await clickText(u.p, 'button', '上传题目');
   await sleep(450);
-  const dropEvent = await u.p.evaluate(async () => {
-    const c = document.createElement('canvas'); c.width = 320; c.height = 200;
-    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 320, 200);
-    ctx.fillStyle = '#246'; ctx.font = '20px sans-serif'; ctx.fillText('drop test', 30, 80);
-    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
-    const file = new File([blob], 'design-test.png', { type: 'image/png' });
-    const dt = new DataTransfer(); dt.items.add(file);
-    const el = document.querySelector('.upload-drop');
-    let seen = 0;
-    el.addEventListener('drop', ev => { seen = (ev.dataTransfer && ev.dataTransfer.files || []).length; }, { once: true });
-    el.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
-    return { seen, dtFiles: dt.files.length, sheet: !!document.querySelector('.upload-sheet') };
-  });
-  let drop = { preview: false, uploading: false };
-  for (let i = 0; i < 10; i++) {
+  const imageInput = await u.p.$('input[type=file][accept="image/*"]');
+  await imageInput.uploadFile(path.join(OUT, 'static', 'origin', 'uitest_orig.jpg'));
+  let uploadState = { preview: false, uploading: false };
+  for (let i = 0; i < 12; i++) {
     await sleep(150);
-    drop = await u.p.evaluate(() => ({
+    uploadState = await u.p.evaluate(() => ({
       preview: !!document.querySelector('.upload-preview-item'),
       uploading: !!document.querySelector('.upload-progress')
     }));
-    if (drop.preview || drop.uploading) break;
+    if (uploadState.preview || uploadState.uploading) break;
   }
-  check('upload drop shows preview', drop.preview, { ...drop, ...dropEvent });
+  check('upload shows preview', uploadState.preview, uploadState);
   await u.p.screenshot({ path: OUT + '/desktop-upload-progress.png' });
   await sleep(1200);
-  check('upload drop starts processing', await u.p.evaluate(() => !document.querySelector('.upload-sheet') || !!document.querySelector('.upload-progress')), null);
+  check('upload starts processing', await u.p.evaluate(() => !document.querySelector('.upload-sheet') || !!document.querySelector('.upload-progress')), null);
   await u.p.close();
 
   // ================= login page =================

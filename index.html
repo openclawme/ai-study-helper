@@ -23,7 +23,7 @@
     document.documentElement.setAttribute('data-theme', t);
     document.documentElement.style.colorScheme = (['dai','jiang','moye','yetao','obsidian'].indexOf(t) >= 0) ? 'dark' : 'light';
     var meta = document.querySelector('meta[name="theme-color"]');
-    var m = {fog:'#eff4f8',xuan:'#f1ecdf',celadon:'#e9f4f2',sun:'#f7eee0',moon:'#f2f3f5',ink:'#f3f3f0',violet:'#f5eff7',sand:'#f7eee6',dai:'#111a24',jiang:'#1a1214',moye:'#151310',yetao:'#171412',obsidian:'#0c1320'};
+    var m = {fog:'#e9f2fb',xuan:'#f1ecdf',celadon:'#e9f4f2',sun:'#f7eee0',moon:'#f2f3f5',ink:'#f3f3f0',violet:'#f5eff7',sand:'#f7eee6',dai:'#111a24',jiang:'#1a1214',moye:'#151310',yetao:'#171412',obsidian:'#0c1320'};
     if (meta) meta.setAttribute('content', m[t] || '#eef2f7');
   })();
 </script>
@@ -161,17 +161,17 @@
   /* 13 套主题：雾白为默认，其他主题按“宣纸/青瓷/暖阳…”的东方色谱延展。
      每套都定义完整语义色，文字、卡片、图标、图表会一起切换。 */
   :root, html[data-theme="fog"] {
-    --bg: #eff4f8; --surface: #fcfdff; --surface-2: #f4f8fb; --surface-3: #e8eff5;
-    --ink: #14212b; --ink-soft: #43525f; --muted: #768593;
-    --line: #dbe5ee; --line-strong: #c7d5e2;
-    --primary: #2f6fed; --primary-deep: #1f57c9; --primary-soft: #e6efff; --on-primary: #ffffff;
-    --accent: #9fd3ff; --accent-soft: #e4f4ff; --accent-ink: #135a87; --on-accent: #15202a;
+    --bg: #e9f2fb; --surface: #fbfdff; --surface-2: #edf4fc; --surface-3: #dcebf8;
+    --ink: #14212b; --ink-soft: #43525f; --muted: #6f8190;
+    --line: #d5e4f2; --line-strong: #bcd2e7;
+    --primary: #2f6fed; --primary-deep: #1f57c9; --primary-soft: #e2eeff; --on-primary: #ffffff;
+    --accent: #8bd2fe; --accent-soft: #dff3ff; --accent-ink: #135a87; --on-accent: #15202a;
     --danger: #b73440; --danger-soft: #fdebed; --success: #0f7b65; --success-soft: #e4f7f1;
     --warning: #8a5f0f; --warning-soft: #fff4d8; --info: #2e6f9e; --info-soft: #e8f4fe;
     --highlighter: #a9d8ff; --coral: #b73440; --mint: #0f7b65; --lilac: #8b7cf6;
     --shadow-paper: 0 14px 36px rgba(25,45,70,.16); --shadow-card: 0 4px 14px rgba(25,45,70,.10);
-    --glow-1: rgba(47,111,237,.16); --glow-2: rgba(159,211,255,.30);
-    --header-bg: rgba(238,244,248,.88); --nav-bg: rgba(252,253,255,.92);
+    --glow-1: rgba(47,111,237,.24); --glow-2: rgba(139,210,254,.36);
+    --header-bg: rgba(233,242,251,.87); --nav-bg: rgba(251,253,255,.90);
     --texture: .15; --on-ink: #f7fbff; --lamp: #b9ddff; --lamp-soft: rgba(159,211,255,.32);
     --paper: var(--bg); --paper-deep: var(--surface-2);
   }
@@ -400,11 +400,11 @@
     position: fixed; inset: -18%;
     pointer-events: none; z-index: 0;
     background:
-      radial-gradient(34% 30% at 22% 18%, var(--glow-1), transparent 66%),
-      radial-gradient(30% 28% at 80% 10%, var(--glow-2), transparent 68%),
-      radial-gradient(26% 26% at 62% 82%, var(--glow-1), transparent 72%);
-    filter: blur(30px);
-    opacity: .78;
+      radial-gradient(38% 34% at 16% 6%, color-mix(in srgb, var(--primary) 30%, transparent), transparent 66%),
+      radial-gradient(34% 32% at 92% 12%, color-mix(in srgb, var(--lilac) 28%, transparent), transparent 68%),
+      radial-gradient(30% 30% at 70% 92%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%);
+    filter: blur(34px) saturate(1.15);
+    opacity: 1;
     animation: aurora-drift 26s ease-in-out infinite alternate;
   }
   @keyframes aurora-drift {
@@ -514,7 +514,9 @@
 
   /* ---- 纸张卡片：少一点边框，多一点纸的层次 ---- */
   .shell-card {
-    background: var(--surface) !important;
+    background: linear-gradient(155deg,
+      color-mix(in srgb, var(--surface) 84%, var(--primary-soft)) 0%,
+      var(--surface) 58%) !important;
     border: 1px solid var(--line) !important;
     border-radius: 18px !important;
     box-shadow: var(--shadow-card) !important;
@@ -589,8 +591,8 @@
   }
   .chip:hover { color: var(--ink) !important; background: var(--surface-2) !important; }
   .chip.on {
-    color: var(--ink) !important;
-    background: var(--surface) !important;
+    color: var(--primary) !important;
+    background: linear-gradient(180deg, var(--primary-soft), var(--surface)) !important;
     border-bottom-color: var(--primary) !important;
     box-shadow: var(--shadow-card);
   }
@@ -598,6 +600,10 @@
   /* ---- 顶栏：像书桌上方的一块软木板，而不是紫色横幅 ---- */
   .desk-header {
     background: var(--header-bg) !important;
+    background-image: linear-gradient(105deg,
+      color-mix(in srgb, var(--primary) 20%, transparent) 0%,
+      transparent 40%,
+      color-mix(in srgb, var(--accent) 24%, transparent) 100%) !important;
     position: relative;
     color: var(--ink) !important;
     border-bottom: 1px solid var(--line);
@@ -617,8 +623,9 @@
   .desk-brand-mark {
     width: 42px; height: 42px; border-radius: 14px;
     display: grid; place-items: center;
-    background: var(--primary); color: var(--on-primary);
-    box-shadow: var(--shadow-paper);
+    background: linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--accent) 48%, var(--lilac)) 100%);
+    color: var(--on-primary);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.32), var(--shadow-paper);
     flex: 0 0 auto;
   }
   .desk-appname {
@@ -758,8 +765,8 @@
   .kind-grid button:hover { background: var(--surface-2) !important; color: var(--ink) !important; }
   .kind-grid button[class*="border-indigo-500"],
   .kind-grid button[class*="active"] {
-    background: var(--surface) !important;
-    color: var(--ink) !important;
+    background: linear-gradient(180deg, var(--primary-soft), var(--surface)) !important;
+    color: var(--primary) !important;
     border-bottom-color: var(--primary) !important;
     box-shadow: var(--shadow-card);
   }
@@ -771,8 +778,10 @@
     display: flex; align-items: center; gap: 10px;
     padding: 10px 12px;
     border-radius: 12px;
-    background: linear-gradient(100deg, var(--accent-soft), var(--accent-soft)) !important;
-    border: 1px solid var(--accent) !important;
+    background: linear-gradient(100deg,
+      var(--accent-soft),
+      color-mix(in srgb, var(--primary-soft) 46%, var(--accent-soft))) !important;
+    border: 1px solid color-mix(in srgb, var(--accent) 70%, var(--primary)) !important;
     color: var(--accent-ink) !important;
     box-shadow: var(--shadow-card);
   }
@@ -785,7 +794,9 @@
     display: flex;
     gap: 12px;
     padding: 12px 12px 12px 14px !important;
-    background: var(--surface) !important;
+    background: linear-gradient(152deg,
+      color-mix(in srgb, var(--subj, var(--coral)) 22%, var(--surface)) 0%,
+      var(--surface) 54%) !important;
     border: 1px solid var(--line) !important;
     border-radius: 16px !important;
     box-shadow: var(--shadow-card) !important;
@@ -815,7 +826,10 @@
   }
   .question-card:hover::after { opacity: 1; }
   .question-card > * { position: relative; z-index: 1; }
-  .question-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-paper) !important; border-color: var(--line-strong) !important; }
+  .question-card:hover {
+    transform: translateY(-2px); box-shadow: var(--shadow-paper) !important;
+    border-color: color-mix(in srgb, var(--subj, var(--line-strong)) 42%, var(--line-strong)) !important;
+  }
   .question-card.is-current { ring: 0; border-color: var(--primary) !important; box-shadow: 0 0 0 3px var(--primary-soft), var(--shadow-paper) !important; }
   .question-card { animation: card-in .42s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 36ms); }
   @keyframes card-in {
@@ -880,6 +894,31 @@
     background: radial-gradient(circle, var(--glow-2), transparent 68%);
     opacity: .65;
   }
+  .dash-hero {
+    position: relative; z-index: 1;
+    margin: -1rem -1rem 0;
+    padding: 1rem 1rem .95rem;
+    border-radius: 18px 18px 4px 4px;
+    color: var(--on-primary);
+    background:
+      radial-gradient(120% 150% at 92% 0%, color-mix(in srgb, var(--accent) 52%, transparent), transparent 58%),
+      linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--lilac) 52%, var(--primary)) 72%, color-mix(in srgb, var(--accent) 36%, var(--primary)) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 10px 26px color-mix(in srgb, var(--primary) 18%, transparent);
+    overflow: hidden;
+  }
+  .dash-hero::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(70% 100% at 15% 0%, rgba(255,255,255,.18), transparent 58%);
+  }
+  .dash-hero .library-kicker { color: color-mix(in srgb, var(--on-primary) 68%, transparent); }
+  .dash-hero h3 { color: var(--on-primary) !important; }
+  .dash-hero p { color: color-mix(in srgb, var(--on-primary) 82%, transparent) !important; }
+  .dash-hero .lamp-whisper::before { background: var(--on-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--on-primary) 18%, transparent); }
+  .dash-hero .lamp-wrap { color: var(--on-primary); }
+  .dash-tape { z-index: 3; }
+  @media (min-width: 640px) {
+    .dash-hero { margin: -1.25rem -1.25rem 0; padding: 1.1rem 1.25rem 1rem; }
+  }
   .dash-tape {
     position: absolute; top: -8px; left: 34px; width: 74px; height: 18px;
     background: color-mix(in srgb, var(--accent) 42%, transparent);
@@ -937,6 +976,30 @@
     background: color-mix(in srgb, var(--surface-2) 80%, transparent);
     border: 1px solid var(--line); text-align: left;
   }
+  .dash-stat:nth-child(1) {
+    background: linear-gradient(145deg,
+      color-mix(in srgb, var(--primary) 26%, var(--surface)),
+      color-mix(in srgb, var(--primary-soft) 68%, var(--surface)));
+    border-color: color-mix(in srgb, var(--primary) 18%, var(--line));
+  }
+  .dash-stat:nth-child(2) {
+    background: linear-gradient(145deg,
+      color-mix(in srgb, var(--lilac) 24%, var(--surface)),
+      color-mix(in srgb, var(--accent-soft) 68%, var(--surface)));
+    border-color: color-mix(in srgb, var(--lilac) 18%, var(--line));
+  }
+  .dash-stat:nth-child(3) {
+    background: linear-gradient(145deg,
+      color-mix(in srgb, var(--warning) 22%, var(--surface)),
+      color-mix(in srgb, var(--warning-soft) 76%, var(--surface)));
+    border-color: color-mix(in srgb, var(--warning) 18%, var(--line));
+  }
+  .dash-stat:nth-child(4) {
+    background: linear-gradient(145deg,
+      color-mix(in srgb, var(--success) 22%, var(--surface)),
+      color-mix(in srgb, var(--success-soft) 76%, var(--surface)));
+    border-color: color-mix(in srgb, var(--success) 18%, var(--line));
+  }
   .dash-stat span { display: block; font-size: 9.5px; color: var(--muted); white-space: nowrap; }
   .dash-stat b { display: block; margin-top: 1px; font-size: 19px; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
   .dash-stat b i { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--muted); margin-left: 1px; }
@@ -989,8 +1052,9 @@
   .detail-head-card { animation: fade-up .42s var(--ease-out) both; }
   .desk-dashboard, .detail-head-card {
     background-image: linear-gradient(135deg,
-      color-mix(in srgb, var(--primary-soft) 52%, transparent) 0%,
-      transparent 42%) !important;
+      color-mix(in srgb, var(--primary-soft) 80%, transparent) 0%,
+      transparent 44%,
+      color-mix(in srgb, var(--accent-soft) 54%, transparent) 100%) !important;
   }
   .detail-sheet img { animation: image-in .5s var(--ease-out) both; }
   @keyframes image-in {
@@ -1298,6 +1362,10 @@
     padding: 5px 12px env(safe-area-inset-bottom);
     display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
     background: var(--glass-bg);
+    background-image: linear-gradient(100deg,
+      color-mix(in srgb, var(--primary) 14%, transparent),
+      transparent 42%,
+      color-mix(in srgb, var(--accent) 18%, transparent));
     border-top: 1px solid var(--glass-line);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
     backdrop-filter: blur(24px) saturate(180%);
@@ -1897,18 +1965,20 @@
             而是「今日书桌」—— 进度、继续上次、本周节奏和三个动作。 -->
        <div v-if="!current" class="shell-card p-4 sm:p-5 relative overflow-hidden desk-dashboard">
          <span v-if="decorOn" class="dash-tape" aria-hidden="true"></span>
-         <div class="flex items-start gap-3">
-           <div class="flex-1 min-w-0">
-             <p class="library-kicker">TODAY'S DESK</p>
-             <h3 class="font-bold text-xl theme-ink mt-1" style="font-family:var(--serif)">
-               {{ latestItem ? '接着上次，再弄懂一点。' : '今天，先弄懂一道题。' }}
-             </h3>
-             <p class="text-xs theme-muted mt-1.5 leading-relaxed">
-               <span class="lamp-whisper">小灯：{{ lampWhisper }}</span>
-             </p>
+         <div class="dash-hero">
+           <div class="flex items-start gap-3">
+             <div class="flex-1 min-w-0">
+               <p class="library-kicker">TODAY'S DESK</p>
+               <h3 class="font-bold text-xl mt-1" style="font-family:var(--serif)">
+                 {{ latestItem ? '接着上次，再弄懂一点。' : '今天，先弄懂一道题。' }}
+               </h3>
+               <p class="text-xs mt-1.5 leading-relaxed">
+                 <span class="lamp-whisper">小灯：{{ lampWhisper }}</span>
+               </p>
+             </div>
+             <div class="lamp-wrap w-16 h-16 sm:w-20 sm:h-20 shrink-0 opacity-90"
+                  :class="(dueCount === 0 && stats.total) ? 'lamp-happy' : ''"><svg aria-hidden="true"><use href="#i-lamp"/></svg></div>
            </div>
-           <div class="lamp-wrap w-16 h-16 sm:w-20 sm:h-20 shrink-0 opacity-90"
-                :class="(dueCount === 0 && stats.total) ? 'lamp-happy' : ''"><svg aria-hidden="true"><use href="#i-lamp"/></svg></div>
          </div>
 
          <div class="dashboard-grid mt-4 items-stretch">
@@ -3611,7 +3681,7 @@ const app = createApp({
       soundOn: (function () { try { return localStorage.getItem('gcl_sound') === '1'; } catch (e) { return false; } })(),
       hapticsOn: (function () { try { return localStorage.getItem('gcl_haptics') !== '0'; } catch (e) { return true; } })(),
       themes: [
-        { id: 'fog',      name: '雾白', mood: '冷白电蓝 · 默认', bg: '#eff4f8', surface: '#fcfdff', ink: '#14212b', primary: '#2f6fed', accent: '#9fd3ff' },
+        { id: 'fog',      name: '雾白', mood: '冷白电蓝 · 默认', bg: '#e9f2fb', surface: '#fbfdff', ink: '#14212b', primary: '#2f6fed', accent: '#8bd2fe' },
         { id: 'xuan',     name: '宣纸', mood: '暖纸墨青', bg: '#f1ecdf', surface: '#fffaf0', ink: '#26312d', primary: '#2f5d50', accent: '#d8c39a' },
         { id: 'celadon',  name: '青瓷', mood: '天青竹绿 · 清冷', bg: '#e9f4f2', surface: '#fbfffd', ink: '#12312d', primary: '#2e7f75', accent: '#a8ddd3' },
         { id: 'sun',      name: '暖阳', mood: '茶金赭石 · 温厚', bg: '#f7eee0', surface: '#fffaf1', ink: '#3a2a1f', primary: '#b26a2e', accent: '#f1c778' },
@@ -4033,7 +4103,7 @@ const app = createApp({
           document.cookie = 'gcl_theme=' + encodeURIComponent(id) + '; path=/; max-age=31536000; SameSite=Lax';
         } catch (e) {}
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#eff4f8');
+        if (meta) meta.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#e9f2fb');
         this.haptic(8);
         return this.$nextTick();
       };
