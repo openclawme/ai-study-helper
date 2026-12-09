@@ -477,6 +477,28 @@
     -webkit-backdrop-filter: blur(30px) saturate(180%) brightness(1.03);
     backdrop-filter: blur(30px) saturate(180%) brightness(1.03);
   }
+  /* 液态玻璃：鼠标经过时，表面高光跟着走，而不是一块静止的模糊 */
+  .desk-header, .desk-menu, .theme-sheet, .upload-sheet,
+  .mobile-search-sheet, .chat-dock, .detail-head-card {
+    --gx: 28%; --gy: 0%;
+    position: relative; isolation: isolate;
+  }
+  .desk-header::after, .desk-menu::after, .theme-sheet::after,
+  .upload-sheet::after, .mobile-search-sheet::after,
+  .chat-dock::after, .detail-head-card::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    pointer-events: none; z-index: 3; opacity: .38;
+    background: radial-gradient(240px circle at var(--gx) var(--gy),
+      rgba(255,255,255,.26), transparent 62%);
+    mix-blend-mode: screen;
+    transition: opacity .25s var(--ease-out), background .1s linear;
+  }
+  .desk-header::after { opacity: .28; }
+  @media (hover: none) {
+    .desk-header::after, .desk-menu::after, .theme-sheet::after,
+    .upload-sheet::after, .mobile-search-sheet::after,
+    .chat-dock::after, .detail-head-card::after { display: none; }
+  }
   .desk-header { box-shadow: inset 0 1px 0 var(--glass-shine), var(--shadow-card) !important; }
   .bottom-nav { box-shadow: inset 0 1px 0 var(--glass-shine), 0 -10px 34px color-mix(in srgb, var(--ink) 10%, transparent) !important; }
   .desk-menu .menu-item { background: transparent !important; }
@@ -564,7 +586,7 @@
       var(--surface) 58%) !important;
     border: 1px solid var(--line) !important;
     border-radius: 18px !important;
-    box-shadow: var(--shadow-card) !important;
+    box-shadow: inset 0 1px 0 var(--glass-shine), var(--shadow-card) !important;
   }
   .shell-card:hover { border-color: var(--line-strong) !important; }
   .paper-sheet {
@@ -847,7 +869,7 @@
       var(--surface) 54%) !important;
     border: 1px solid var(--line) !important;
     border-radius: 16px !important;
-    box-shadow: var(--shadow-card) !important;
+    box-shadow: inset 0 1px 0 var(--glass-shine), var(--shadow-card) !important;
     overflow: hidden;
     transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease !important;
   }
@@ -956,9 +978,28 @@
                 0 14px 34px color-mix(in srgb, var(--primary) 28%, transparent);
     overflow: hidden;
   }
+  .dash-hero { --gx: 24%; --gy: 0%; }
+  .dash-hero::before {
+    content: ""; position: absolute; width: 250px; height: 250px;
+    right: -52px; top: -112px; border-radius: 50%; pointer-events: none;
+    background: conic-gradient(from 205deg,
+      transparent 0 55%,
+      color-mix(in srgb, var(--accent) 72%, transparent) 59% 64%,
+      transparent 68% 100%);
+    -webkit-mask: radial-gradient(circle, transparent 57%, #000 58% 100%);
+    mask: radial-gradient(circle, transparent 57%, #000 58% 100%);
+    opacity: .72; animation: liquid-orbit 28s linear infinite;
+  }
   .dash-hero::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(70% 100% at 15% 0%, rgba(255,255,255,.18), transparent 58%);
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background:
+      radial-gradient(260px circle at var(--gx) var(--gy), rgba(255,255,255,.24), transparent 60%),
+      linear-gradient(112deg, transparent 30%, rgba(255,255,255,.055) 48%, transparent 62%);
+  }
+  .dash-hero > * { position: relative; z-index: 2; }
+  @keyframes liquid-orbit {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
   }
   .dash-hero .library-kicker { color: color-mix(in srgb, #fff 62%, transparent); }
   .dash-hero h3 { color: #fff !important; }
@@ -1107,7 +1148,7 @@
   .quest-chip.done b { color:var(--success); }
 
   /* ---- 详情：一页摊开的错题本 ---- */
-  .detail-sheet { background: var(--surface) !important; border: 1px solid var(--line) !important; border-radius: 18px !important; box-shadow: var(--shadow-card) !important; }
+  .detail-sheet { background: var(--surface) !important; border: 1px solid var(--line) !important; border-radius: 18px !important; box-shadow: inset 0 1px 0 var(--glass-shine), var(--shadow-card) !important; }
   .detail-head-card { animation: fade-up .42s var(--ease-out) both; }
   .desk-dashboard, .detail-head-card {
     background-image: linear-gradient(135deg,
@@ -4251,11 +4292,20 @@ const app = createApp({
     },
 
     onCardGlow(e) {
-      const el = e.target && e.target.closest && e.target.closest('.question-card');
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      const t = e.target;
+      if (!t || !t.closest) return;
+      const card = t.closest('.question-card');
+      if (card) {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      }
+      const glass = t.closest('.desk-header, .desk-menu, .theme-sheet, .upload-sheet, .mobile-search-sheet, .chat-dock, .detail-head-card, .dash-hero');
+      if (glass) {
+        const g = glass.getBoundingClientRect();
+        glass.style.setProperty('--gx', Math.round((e.clientX - g.left) / Math.max(1, g.width) * 100) + '%');
+        glass.style.setProperty('--gy', Math.round((e.clientY - g.top) / Math.max(1, g.height) * 100) + '%');
+      }
     },
 
     goHome() {
