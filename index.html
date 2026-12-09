@@ -1239,15 +1239,54 @@
     transform: translateX(-50%); color: rgba(255,255,255,.5); font-size: 10px;
     white-space: nowrap; pointer-events: none;
   }
+  /* AI 回答的排版：正文用次级墨色，强调用主题色，不再铺水彩笔底色 */
+  .chat-bubble-ai .rich, .analysis-sheet .rich { color: var(--ink-soft); }
   .analysis-sheet .rich strong, .rich strong {
-    color: var(--ink) !important;
-    background: linear-gradient(transparent 58%, color-mix(in srgb, var(--highlighter) 55%, transparent) 58%);
-    padding: 0 1px;
+    color: var(--primary) !important;
+    background: none !important;
+    padding: 0;
     font-weight: 800;
   }
-  .rich blockquote { border-left-color: var(--line-strong) !important; color: var(--ink-soft) !important; background: var(--surface-2); border-radius: 0 10px 10px 0; padding: 8px 12px; }
-  .rich code { background: var(--surface-2) !important; color: var(--ink-soft); }
-  .rich th { background: var(--surface-2); }
+  .rich h1, .rich h2, .rich h3 {
+    color: var(--ink) !important;
+    font-family: var(--serif);
+    letter-spacing: .01em;
+    line-height: 1.4;
+    margin: .95em 0 .35em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rich h1::before, .rich h2::before, .rich h3::before {
+    content: ""; width: 4px; height: 1.05em; border-radius: 99px;
+    background: linear-gradient(180deg, var(--primary), var(--accent));
+    flex: 0 0 auto;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+  .rich li::marker { color: var(--primary); font-weight: 800; }
+  .rich blockquote {
+    border-left: 3px solid var(--primary) !important;
+    color: var(--ink-soft) !important;
+    background: var(--primary-soft) !important;
+    border-radius: 0 12px 12px 0;
+    padding: 10px 12px;
+    margin: .7em 0;
+  }
+  .rich code {
+    background: var(--surface-2) !important;
+    color: var(--primary) !important;
+    border: 1px solid var(--line);
+    padding: 1px 6px;
+    border-radius: 6px;
+  }
+  .rich a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+  .rich th {
+    background: var(--primary-soft) !important;
+    color: var(--ink) !important;
+    font-weight: 800;
+  }
+  .rich tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+  .rich p { margin: .55em 0; }
 
   /* ---- 对话：页边批注，不像客服窗口 ---- */
   .companion-head { background: linear-gradient(100deg, var(--primary-soft), var(--surface)) !important; border-bottom: 1px solid var(--line) !important; }
