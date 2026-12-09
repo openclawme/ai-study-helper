@@ -1473,7 +1473,7 @@
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
     height: calc(60px + env(safe-area-inset-bottom));
     padding: 5px 12px env(safe-area-inset-bottom);
-    display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+    display: grid; grid-template-columns: repeat(3, 1fr); align-items: center;
     background: var(--glass-bg);
     background-image: linear-gradient(100deg,
       color-mix(in srgb, var(--primary) 14%, transparent),
@@ -3354,10 +3354,6 @@
 
   <!-- 手机底栏：把「今天 / 题库 / 上传 / AI / 我的」变成真正的 App 动作 -->
   <nav v-if="!current && !mobileChat && !showAccountMenu" class="bottom-nav md:hidden" aria-label="主导航">
-    <button @click="goHome" :class="{ on: navActive === 'today' }" aria-label="回到今天">
-      <svg aria-hidden="true"><use href="#i-calendar"/></svg>
-      今天
-    </button>
     <button @click="focusLibrary" :class="{ on: navActive === 'library' }" aria-label="题库">
       <svg aria-hidden="true"><use href="#i-book"/></svg>
       题库
@@ -3368,10 +3364,6 @@
     <button @click="openGeneralChat" :class="{ on: navActive === 'ai' }" aria-label="问 AI">
       <svg aria-hidden="true"><use href="#i-message"/></svg>
       问 AI
-    </button>
-    <button @click="openAccountFromNav" :class="{ on: navActive === 'me' }" aria-label="我的账号">
-      <svg aria-hidden="true"><use href="#i-user"/></svg>
-      我的
     </button>
   </nav>
 
@@ -4257,21 +4249,10 @@ const app = createApp({
       }
     },
 
-    goHome() {
-      this.navActive = 'today';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    },
-
     focusLibrary() {
       this.navActive = 'library';
       const el = document.getElementById('library');
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    },
-
-    openAccountFromNav() {
-      this.navActive = 'me';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      this.showAccountMenu = true;
     },
 
     toggleManage() {

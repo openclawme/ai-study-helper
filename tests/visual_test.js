@@ -375,7 +375,7 @@ async function clickText(p, sel, text) {
   check('mobile filters >= 42', mobile.filterHeights.every(h => h >= 42), mobile);
   check('mobile no horizontal overflow', !mobile.overflowX, mobile);
   check('mobile upload FAB', mobile.fab, mobile);
-  check('mobile bottom nav', mobile.nav.length === 5 && mobile.nav.includes('问 AI') && mobile.nav.includes('我的'), mobile);
+  check('mobile bottom nav', mobile.nav.length === 3 && mobile.nav.includes('题库') && mobile.nav.includes('问 AI'), mobile);
 
   await m.p.click('button[aria-label="账号菜单"]');
   await sleep(250);
@@ -396,11 +396,6 @@ async function clickText(p, sel, text) {
   await m.p.evaluate(() => document.querySelector('.fixed.inset-0.z-40')?.click());
   await sleep(200);
 
-  await m.p.click('button[aria-label="我的账号"]');
-  await sleep(250);
-  check('mobile nav opens account', await m.p.evaluate(() => !!document.querySelector('.menu-item')), null);
-  await m.p.evaluate(() => document.querySelector('.fixed.inset-0.z-40')?.click());
-  await sleep(200);
   await m.p.click('button[aria-label="问 AI"]');
   await sleep(350);
   check('mobile nav opens companion', await m.p.evaluate(() => document.body.innerText.includes('问小灯学习问题')), null);

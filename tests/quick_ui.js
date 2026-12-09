@@ -117,7 +117,7 @@ async function openPage(browser, cookie, width, height) {
     overflowX: document.documentElement.scrollWidth > innerWidth
   }));
   check('mobile shell', mobile.title === '我的AI学习助手' && mobile.cards > 0
-        && mobile.nav === 5 && mobile.searchBtn && !mobile.overflowX, mobile);
+        && mobile.nav === 3 && mobile.searchBtn && !mobile.overflowX, mobile);
   await m.p.click('.mobile-search-btn');
   await sleep(220);
   const search = await m.p.evaluate(() => ({
