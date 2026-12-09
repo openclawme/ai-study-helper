@@ -1,0 +1,141 @@
+/*
+ * 快速 UI 回归：桌面首页 + 详情 + 手机首页 + 主题切换 + 手机搜索。
+ * 默认开发/小改动只跑这一套；完整 API/UI/主题/线上冒烟只在明确要求时跑。
+ *
+ * 前提：隔离测试服务已在 8011 运行，且已执行 seed_ui_user.py。
+ */
+const puppeteer = require('puppeteer-core');
+const fs = require('fs');
+const path = require('path');
+
+const CHROME = process.env.CHROME_PATH || '/usr/bin/chromium';
+const BASE = process.env.GCL_TEST_BASE || 'http://127.0.0.1:8011';
+const OUT = process.env.GCL_TEST_OUT || path.join(__dirname, '.artifacts');
+const USER = process.env.GCL_TEST_USER || 'uitest';
+const PASS = process.env.GCL_TEST_PASS || 'TestPass123!';
+fs.mkdirSync(OUT, { recursive: true });
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const results = [];
+function check(name, ok, detail) {
+  results.push({ name, ok: !!ok, detail });
+  if (!ok) throw new Error('FAIL ' + name + ': ' + JSON.stringify(detail));
+}
+
+async function loginCookie() {
+  const r = await fetch(BASE + '/api/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: USER, password: PASS })
+  });
+  if (!r.ok) throw new Error('login ' + r.status + '（先运行 seed_ui_user.py）');
+  const [name, value] = r.headers.getSetCookie()[0].split(';')[0].split('=');
+  return { name, value };
+}
+
+async function openPage(browser, cookie, width, height) {
+  const p = await browser.newPage();
+  await p.setViewport({ width, height, deviceScaleFactor: 1 });
+  await p.setCookie({ name: cookie.name, value: cookie.value, domain: '127.0.0.1', path: '/' });
+  const errors = [];
+  p.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  p.on('console', m => {
+    if (m.type() === 'error' && !/favicon/.test(m.text())) errors.push('console: ' + m.text());
+  });
+  await p.goto(BASE + '/', { waitUntil: 'networkidle2' });
+  await p.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
+  await p.setCookie({ name: 'gcl_lang', value: 'zh-CN', domain: '127.0.0.1', path: '/' });
+  await p.reload({ waitUntil: 'networkidle2' });
+  await p.waitForSelector('header h1', { timeout: 10000 });
+  await sleep(450);
+  return { p, errors };
+}
+
+(async () => {
+  const started = Date.now();
+  const cookie = await loginCookie();
+  const browser = await puppeteer.launch({
+    executablePath: CHROME,
+    args: ['--no-sandbox', '--disable-dev-shm-usage'],
+    protocolTimeout: 60000
+  });
+
+  const d = await openPage(browser, cookie, 1366, 850);
+  const desktop = await d.p.evaluate(() => ({
+    title: document.querySelector('header h1')?.textContent.trim(),
+    cards: document.querySelectorAll('article.shell-card').length,
+    overflowX: document.documentElement.scrollWidth > innerWidth,
+    hero: !!document.querySelector('.dash-hero'),
+    lean: document.querySelectorAll('.dash-stat, .week-goal, .badge-chip').length === 0,
+    upload: [...document.querySelectorAll('button')].some(b => (b.textContent || '').includes('上传题目'))
+  }));
+  check('desktop shell', desktop.title === '我的AI学习助手' && desktop.cards >= 5
+        && !desktop.overflowX && desktop.upload, desktop);
+  check('desktop lean desk', desktop.hero && desktop.lean, desktop);
+  await d.p.screenshot({ path: path.join(OUT, 'quick-desktop.png') });
+
+  // 主题面板：数量与切换
+  await d.p.click('button[aria-label="切换主题"]');
+  await sleep(250);
+  const themeCount = await d.p.evaluate(() => document.querySelectorAll('.theme-card').length);
+  check('theme picker count', themeCount === 16, { themeCount });
+  await d.p.evaluate(() => {
+    const b = [...document.querySelectorAll('button.theme-card')].find(x => x.innerText.includes('墨夜'));
+    if (b) b.click();
+  });
+  await sleep(300);
+  const dark = await d.p.evaluate(() => document.documentElement.getAttribute('data-theme'));
+  check('theme switches', dark === 'moye', { dark });
+  await d.p.evaluate(() => {
+    const b = [...document.querySelectorAll('button.theme-card')].find(x => x.innerText.includes('雾白'));
+    if (b) b.click();
+  });
+  await sleep(200);
+  await d.p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '完成')?.click());
+  await sleep(150);
+
+  // 详情头部 + 旋转入口
+  const cards = await d.p.$$('article.shell-card');
+  await cards[0].click();
+  await sleep(500);
+  const detail = await d.p.evaluate(() => ({
+    head: !!document.querySelector('.detail-head'),
+    tabs: !!document.querySelector('.detail-tabbar'),
+    rotate: !!document.querySelector('.detail-tab-rotate'),
+    overflowX: document.documentElement.scrollWidth > innerWidth
+  }));
+  check('desktop detail', detail.head && detail.tabs && detail.rotate && !detail.overflowX, detail);
+  await d.p.screenshot({ path: path.join(OUT, 'quick-detail.png') });
+  check('desktop console', d.errors.length === 0, d.errors);
+  await d.p.close();
+
+  const m = await openPage(browser, cookie, 390, 844);
+  const mobile = await m.p.evaluate(() => ({
+    title: document.querySelector('header h1')?.textContent.trim(),
+    cards: document.querySelectorAll('article.shell-card').length,
+    nav: document.querySelectorAll('.bottom-nav button').length,
+    searchBtn: !!document.querySelector('.mobile-search-btn'),
+    overflowX: document.documentElement.scrollWidth > innerWidth
+  }));
+  check('mobile shell', mobile.title === '我的AI学习助手' && mobile.cards > 0
+        && mobile.nav === 5 && mobile.searchBtn && !mobile.overflowX, mobile);
+  await m.p.click('.mobile-search-btn');
+  await sleep(220);
+  const search = await m.p.evaluate(() => ({
+    open: !!document.querySelector('.mobile-search-sheet'),
+    focused: document.activeElement === document.querySelector('.mobile-search-sheet input')
+  }));
+  check('mobile search', search.open && search.focused, search);
+  await m.p.screenshot({ path: path.join(OUT, 'quick-mobile.png') });
+  check('mobile console', m.errors.length === 0, m.errors);
+  await m.p.close();
+
+  await browser.close();
+  const report = { ok: true, tests: results.length, ms: Date.now() - started, results };
+  fs.writeFileSync(path.join(OUT, 'quick-report.json'), JSON.stringify(report, null, 2));
+  console.log(JSON.stringify(report, null, 2));
+})().catch(e => {
+  console.error(e.stack || e);
+  fs.writeFileSync(path.join(OUT, 'quick-report.json'),
+    JSON.stringify({ ok: false, error: e.message, results }, null, 2));
+  process.exit(1);
+});

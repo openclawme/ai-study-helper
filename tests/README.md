@@ -34,7 +34,21 @@ python3 tests/api_test_server.py > tests/.artifacts/server.log 2>&1 &
 
 不会调用真实 DeepSeek，也不会给真实手机号/邮箱发验证码。
 
-## 2. 全功能 API 测试
+## 2. 默认：快速 UI 回归
+
+日常小改只跑这一套，约 20–40 秒，覆盖桌面首页、书桌、主题切换、详情、手机首页、手机搜索和前端报错。
+
+```bash
+python3 tests/seed_ui_user.py
+cd tests
+node quick_ui.js
+```
+
+报告写入 `tests/.artifacts/quick-report.json`。
+
+> 只有明确要求“完整回归 / 全功能测试”时，才继续跑下面的 API、完整 UI、主题和线上冒烟。
+
+## 3. 全功能 API 测试
 
 ```bash
 python3 tests/integration_test.py
@@ -50,7 +64,7 @@ tests/.artifacts/integration-report.json
 
 如果重复运行，请先停掉测试服务、清空 `tests/.artifacts/` 后重新启动；测试脚本假定是全新数据库。
 
-## 3. 桌面 / 手机 UI 测试
+## 4. 桌面 / 手机 UI 测试
 
 先给隔离数据库造一个 UI 演示账号：
 
@@ -82,7 +96,7 @@ tests/.artifacts/test-report.json
 ...
 ```
 
-## 4. 十六套主题检查
+## 5. 十六套主题检查
 
 ```bash
 cd tests
@@ -95,7 +109,7 @@ node theme_audit.js
 tests/.artifacts/theme-audit.json
 ```
 
-## 5. 线上冒烟测试
+## 6. 线上冒烟测试
 
 只访问公开页面，不创建账号、不修改数据：
 

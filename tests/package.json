@@ -3,6 +3,7 @@
   "private": true,
   "description": "Headless browser regression tests for My AI Study Helper",
   "scripts": {
+    "test:quick": "node quick_ui.js",
     "test:ui": "node visual_test.js",
     "test:prod": "node production_smoke.js",
     "test:themes": "node theme_audit.js"
