@@ -1087,47 +1087,6 @@
   .dash-continue-go i { font-style: normal; transition: transform .2s; display: inline-block; }
   .dash-continue:hover .dash-continue-go i { transform: translateX(3px); }
   .dash-continue-empty { background: var(--surface); border-style: dashed; }
-  .dash-stat {
-    position: relative; overflow: hidden;
-    min-width: 0; padding: 9px 10px 8px; border-radius: 12px;
-    background: color-mix(in srgb, var(--glass-bg) 86%, transparent) !important;
-    border: 1px solid var(--glass-line);
-    box-shadow: inset 0 1px 0 var(--glass-shine),
-                0 8px 22px color-mix(in srgb, var(--ink) 6%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(165%);
-    backdrop-filter: blur(18px) saturate(165%);
-  }
-  .dash-stat span { display: block; font-size: 9.5px; color: var(--muted); white-space: nowrap; }
-  .dash-stat b { display: block; margin-top: 1px; font-size: 19px; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .dash-stat:first-child b { color: var(--primary); }
-
-  .dash-stat b i { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--muted); margin-left: 1px; }
-  .week-goal {
-    display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--muted);
-  }
-  .week-goal b { color: var(--primary); font-variant-numeric: tabular-nums; }
-  .week-dots { display: inline-flex; align-items: center; gap: 4px; margin-left: 2px; }
-  .week-dots i {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: var(--surface-3); border: 1px solid var(--line-strong);
-    transition: background .25s var(--ease-out), box-shadow .25s var(--ease-out);
-  }
-  .week-dots i.on {
-    background: linear-gradient(135deg, var(--primary), var(--accent));
-    border-color: transparent;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 14%, transparent);
-  }
-  .week-goal-note { opacity: .75; white-space: nowrap; }
-  @media (max-width: 640px) { .week-goal-note { display: none; } }
-  .badge-chip {
-    display: inline-flex; align-items: center; gap: 3px; padding: 4px 7px;
-    border-radius: 999px; font-size: 10px; font-weight: 700;
-    color: var(--muted); background: var(--surface-2); border: 1px dashed var(--line-strong);
-  }
-  .badge-chip.earned {
-    color: color-mix(in srgb, var(--primary) 82%, var(--ink));
-    background: var(--primary-soft); border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);
-  }
   @media (min-width: 768px) {
     .question-card {
       background: linear-gradient(152deg,
@@ -1141,7 +1100,6 @@
     .dash-ring { width: 72px; height: 72px; }
     .dash-ring-label b { font-size: 18px; }
     .dash-continue { padding: 10px 11px; }
-    .desk-dashboard .dash-stat b { font-size: 17px; }
   }
 
   /* ---- 空状态：小灯在等你 ---- */
@@ -1149,12 +1107,6 @@
   .empty-desk .lamp-wrap { width: 92px; height: 92px; margin: 0 auto 12px; }
   .empty-desk h3 { font-family: var(--serif); font-size: 20px; font-weight: 800; color: var(--ink); margin: 0 0 6px; }
   .empty-desk p { font-size: 12px; line-height: 1.75; color: var(--muted); margin: 0; }
-  .quest-chip { display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:999px;
-                background:var(--surface-2); color:var(--muted); font-size:11px; font-weight:700; }
-  .quest-chip b { font-size:10px; color:var(--muted); }
-  .quest-chip.done { background:var(--success-soft); color:var(--success); }
-  .quest-chip.done b { color:var(--success); }
-
   /* ---- 详情：一页摊开的错题本 ---- */
   .detail-sheet { background: var(--surface) !important; border: 1px solid var(--line) !important; border-radius: 18px !important; box-shadow: inset 0 1px 0 var(--glass-shine), var(--shadow-card) !important; }
   .detail-head-card { animation: fade-up .42s var(--ease-out) both; }
@@ -2084,8 +2036,8 @@
          <span class="text-sm font-bold text-slate-600 truncate">AI 学习问答</span>
        </div>
 
-       <!-- 空状态工作台：没选中题目时，右栏不是一块空白聊天框，
-            而是「今日书桌」—— 进度、继续上次、本周节奏和三个动作。 -->
+       <!-- 空状态工作台：没选中题目时，右栏只保留一张安静的玻璃书桌：
+            复习进度和「继续上次」。统计、任务和快捷动作都收走，避免占地方。 -->
        <div v-if="!current" class="relative desk-dashboard">
          <span v-if="decorOn" class="dash-tape" aria-hidden="true"></span>
          <div class="dash-hero">
@@ -2141,51 +2093,6 @@
            </button>
          </div>
 
-         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
-           <div class="dash-stat">
-             <span>待复习</span><b>{{ dueCount }}</b>
-           </div>
-           <div class="dash-stat">
-             <span>连续学习</span><b><span v-count="stats.streak_days || 0"></span> <i>天</i></b>
-           </div>
-           <div class="dash-stat">
-             <span>本周整理</span><b><span v-count="stats.week_added || 0"></span> <i>道</i></b>
-           </div>
-           <div class="dash-stat">
-             <span>已经弄懂</span><b><span v-count="stats.mastered || 0"></span> <i>道</i></b>
-           </div>
-         </div>
-
-         <div class="week-goal mt-2.5">
-           <span>本周节奏 <b>{{ stats.week_active_days || 0 }}/5</b> 天</span>
-           <span class="week-dots" aria-hidden="true">
-             <i v-for="n in 5" :key="n" :class="{ on: n <= (stats.week_active_days || 0) }"></i>
-           </span>
-           <span class="week-goal-note">{{ weekGoalPct >= 100 ? '满格，保持住' : '每天来一次就很好' }}</span>
-         </div>
-
-         <div class="flex items-center gap-2 mt-3 flex-wrap">
-           <button class="btn btn-primary text-xs py-2 px-3" @click="openUpload">
-             <svg class="w-4 h-4" aria-hidden="true"><use href="#i-camera"/></svg> 放一道题
-           </button>
-           <button class="btn btn-ai text-xs py-2 px-3" @click="openGeneralChat">
-             <svg class="w-4 h-4" aria-hidden="true"><use href="#i-message"/></svg> 问小灯
-           </button>
-           <button class="btn btn-ghost text-xs py-2 px-3" @click="openExport">
-             <svg class="w-4 h-4" aria-hidden="true"><use href="#i-file"/></svg> 导出 A4
-           </button>
-           <span class="flex-1"></span>
-           <span class="text-[11px] theme-muted hidden lg:inline">弄懂一道题，比刷十道题更接近“会”。</span>
-         </div>
-
-         <div class="mt-3 flex flex-wrap gap-1.5">
-           <span v-for="t in dailyTasks" :key="t.label" class="quest-chip" :class="t.done ? 'done' : ''">
-             <b>{{ t.done ? '✓' : '○' }}</b> {{ t.label }}
-           </span>
-           <span v-for="b in visibleBadges" :key="b.label" class="badge-chip" :class="b.earned ? 'earned' : ''">
-             <svg class="w-3 h-3" aria-hidden="true"><use :href="'#i-' + b.icon"/></svg> {{ b.label }}
-           </span>
-         </div>
          </div>
        </div>
 
@@ -3994,9 +3901,6 @@ const app = createApp({
       const fav = this.themeFavorites;
       return [...this.themes].sort((a, b) => (fav.includes(b.id) ? 1 : 0) - (fav.includes(a.id) ? 1 : 0));
     },
-    weekGoalPct() {
-      return Math.min(100, Math.round(Number((this.stats || {}).week_active_days || 0) / 5 * 100));
-    },
     dueCount() {
       const st = this.stats || {};
       if (this.activeSubject === '全部') return Number(st.due || 0);
@@ -4017,27 +3921,6 @@ const app = createApp({
     },
     ringOffset() { return (213.63 * (1 - this.reviewPct / 100)).toFixed(2); },
     latestItem() { return this.items.length ? this.items[0] : null; },
-    badges() {
-      const st = this.stats || {};
-      return [
-        { label: '第一道题', icon: 'check', earned: Number(st.total || 0) >= 1 },
-        { label: '连续 3 天', icon: 'calendar', earned: Number(st.streak_days || 0) >= 3 },
-        { label: '弄懂 10 道', icon: 'bulb', earned: Number(st.mastered || 0) >= 10 },
-        { label: '本周 5 天', icon: 'sparkle', earned: Number(st.week_active_days || 0) >= 5 }
-      ];
-    },
-    visibleBadges() {
-      const earned = this.badges.filter(b => b.earned);
-      return earned.length ? earned : this.badges.slice(0, 1);
-    },
-    dailyTasks() {
-      const st = this.stats || {};
-      return [
-        { label: '清空今日复习', done: !this.dueCount },
-        { label: '问小灯一个为什么', done: Number(st.week_asked || 0) > 0 },
-        { label: '整理一道题', done: Number(st.total || 0) > 0 }
-      ];
-    },
     uploadModeLabel() {
       return { classic: '经典题', mistake: '错题', grade: '批改作业' }[this.uploadMode] || '错题';
     },

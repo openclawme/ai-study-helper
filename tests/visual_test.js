@@ -92,17 +92,17 @@ async function clickText(p, sel, text) {
   check('desktop filter height >= 42', desktop.filterHeights.every(h => h >= 42), desktop);
   check('desktop no horizontal overflow', !desktop.overflowX, desktop);
   check('desktop upload visible', desktop.uploadVisible, desktop);
-  check('desktop lamp + daily ritual', desktop.lamps > 0 && desktop.questChips === 3, desktop);
+  check('desktop lamp present', desktop.lamps > 0, desktop);
   check('desktop title math rendered', desktop.mathRendered, desktop);
   const dash = await d.p.evaluate(() => ({
     ring: !!document.querySelector('.dash-ring'),
     continueCard: !!document.querySelector('.dash-continue'),
-    weekGoal: !!document.querySelector('.week-goal'),
-    badge: !!document.querySelector('.badge-chip'),
     subjectPill: !!document.querySelector('article .q-subj'),
-    emptyCards: document.querySelectorAll('.chat-empty-card').length
+    emptyCards: document.querySelectorAll('.chat-empty-card').length,
+    removedStats: document.querySelectorAll('.dash-stat, .week-goal, .badge-chip, .quest-chip').length
   }));
-  check('desktop dashboard desk', dash.ring && dash.continueCard && dash.weekGoal && dash.badge && dash.subjectPill, dash);
+  check('desktop dashboard desk', dash.ring && dash.continueCard && dash.subjectPill, dash);
+  check('desktop dashboard stays lean', dash.removedStats === 0, dash);
   check('chat empty prompt cards', dash.emptyCards === 3, dash);
   check('no check-answer chat chip', await d.p.evaluate(() => !document.body.innerText.includes('检查答案')), null);
 
@@ -129,10 +129,9 @@ async function clickText(p, sel, text) {
   await clickText(d.p, 'button', '英语');
   await sleep(450);
   const dueEn = await d.p.evaluate(() => ({
-    strip: document.querySelector('.today-strip')?.innerText.replace(/\s+/g, ' ').trim(),
-    dashboard: document.querySelector('.dash-stat')?.innerText.replace(/\s+/g, ' ').trim()
+    strip: document.querySelector('.today-strip')?.innerText.replace(/\s+/g, ' ').trim()
   }));
-  check('subject due count switches', /1/.test(dueEn.strip || '') && /1/.test(dueEn.dashboard || ''), dueEn);
+  check('subject due count switches', /1/.test(dueEn.strip || ''), dueEn);
   await clickText(d.p, 'button', '全部');
   await sleep(450);
 
@@ -486,7 +485,7 @@ async function clickText(p, sel, text) {
   check('English header localized', !/[\u3400-\u9fff]/.test(en.headerText || ''), en);
   const enDesk = await openPage(browser, cookie, 1366, 850, 'en-US');
   const enDeskText = await enDesk.p.evaluate(() => [
-    ...document.querySelectorAll('.dash-stat span, .week-goal > span:first-child, .dash-continue-go, .badge-chip')
+    ...document.querySelectorAll('.dash-ring-label small, .dash-continue-go')
   ].map(x => x.innerText.replace(/\s+/g, ' ').trim()).join(' | '));
   check('English dashboard labels localized', !/[\u3400-\u9fff]/.test(enDeskText), enDeskText);
   await enDesk.p.close();
