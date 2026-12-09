@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "我的AI学习助手",
-  "short_name": "AI学习助手",
+  "name": "我的AI错题本",
+  "short_name": "AI错题本",
   "description": "错题、经典题拍张照就能录入，AI 一步一步讲到你懂。",
   "lang": "zh-CN",
   "dir": "ltr",

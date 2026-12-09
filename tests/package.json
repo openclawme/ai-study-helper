@@ -1,7 +1,7 @@
 {
   "name": "ai-study-helper-tests",
   "private": true,
-  "description": "Headless browser regression tests for My AI Study Helper",
+  "description": "Headless browser regression tests for My AI Mistake Notebook",
   "scripts": {
     "test:quick": "node quick_ui.js",
     "test:ui": "node visual_test.js",

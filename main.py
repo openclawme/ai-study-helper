@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 ===============================================================================
- 我的AI学习助手（初三 7 科 AI 错题本）——  后端服务 (main.py)
+ 我的AI错题本（初三 7 科 AI 错题本）——  后端服务 (main.py)
 ===============================================================================
  技术栈：Python 3.10+ / FastAPI / Uvicorn / openai SDK / SQLite / OpenCV / reportlab
  AI 后端：DeepSeek 官方 API，模型 deepseek-flash（V4.1 Flash，原生多模态，文本+图片 -> 文本）
@@ -202,7 +202,12 @@ PRIVACY_PAGE_FILE = os.path.join(STATIC_DIR, "privacy.html")
 PRIVACY_EN_PAGE_FILE = os.path.join(STATIC_DIR, "privacy-en.html")
 I18N_DIR = os.path.join(STATIC_DIR, "i18n")
 
-SUBJECTS = ["语文", "数学", "英语", "物理", "化学", "历史", "道德与法治"]
+SUBJECTS = ["语文", "数学", "英语", "物理", "化学", "历史", "道法"]
+
+
+def _canon_subject(s: str) -> str:
+    """旧数据/旧标签里的「道德与法治」统一成「道法」。"""
+    return "道法" if s == "道德与法治" else s
 
 # ── 额度与 Windows Store 内购 ─────────────────────────────────────────────
 # 账号、额度和会员状态是全局的：网页版和 Store 版登录同一个账号，共享同一份额度。
@@ -349,6 +354,8 @@ def get_conn() -> sqlite3.Connection:
     _create_admin_tables(conn)
     _create_sms_tables(conn)
     _create_store_tables(conn)
+    # 科目显示名统一：旧库里的「道德与法治」迁移为「道法」
+    conn.execute("UPDATE mistakes SET subject='道法' WHERE subject='道德与法治'")
     conn.commit()
     return conn
 
@@ -1051,7 +1058,7 @@ _GRADE_JSON_HINT = """
 }
 """
 
-_WHO = """你是深耕中国初三中考 7 科（语文、数学、英语、物理、化学、历史、道德与法治）二十年的资深教研员，
+_WHO = """你是深耕中国初三中考 7 科（语文、数学、英语、物理、化学、历史、道法，即道德与法治）二十年的资深教研员，
 同时是专业的中考文字提取器。用户上传的内容上可能有：
 印刷体原题、学生黑笔手写过程、老师红笔批改痕迹（勾叉、分数、订正）。
 
@@ -3237,19 +3244,19 @@ LOGIN_PAGE = """<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#20242c">
-<title>我的AI学习助手 · 错题要弄懂，好题要留住</title>
+<title>我的AI错题本 · 错题要弄懂，好题要留住</title>
 <script src="/i18n.js"></script>
 <meta name="description" content="错题、经典题拍张照就能录入：自动整理干净，AI 一步一步讲到你懂，同类变式题练到会。每个账号只看到自己的题目、照片和对话。">
-<meta property="og:title" content="我的AI学习助手">
+<meta property="og:title" content="我的AI错题本">
 <meta property="og:description" content="错题要弄懂，好题要留住。拍张照就能录入，AI 讲到懂。">
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="application-name" content="我的AI学习助手">
+<meta name="application-name" content="我的AI错题本">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="AI学习助手">
+<meta name="apple-mobile-web-app-title" content="AI错题本">
 <script src="/pwa.js" defer></script>
 <style>
   *{box-sizing:border-box}
@@ -3461,7 +3468,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
           </g>
         </svg>
       </span>
-      我的AI学习助手
+      我的AI错题本
     </div>
 
     <div class="login-lamp" aria-hidden="true">
@@ -4040,7 +4047,7 @@ GENERAL_CHAT_ID = 0
 # 所以不能套用「先点破卡点」那一套（没卡点可点）。
 _GENERAL_ROLE = r"""你是一位耐心、细致的初三中考**全科**辅导老师，学生随时来找你提问。
 
-你能回答初三七科（语文、数学、英语、物理、化学、历史、道德与法治）范围内的任何学习问题：
+你能回答初三七科（语文、数学、英语、物理、化学、历史、道法）范围内的任何学习问题：
 知识点讲解、解题方法、复习规划、应试技巧、记忆方法、心态调整等，都可以。
 
 注意：这一次你没有看到任何题目照片，学生也没指定是哪道题。
@@ -4649,7 +4656,7 @@ async def lifespan(app: FastAPI):
     lines = [
         "",
         "=" * 66,
-        "  我的AI学习助手  已启动",
+        "  我的AI错题本  已启动",
         "=" * 66,
         f"  本机     ：http://127.0.0.1:8000",
         f"  局域网   ：http://{ip}:8000",
@@ -4692,7 +4699,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="我的AI学习助手", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="我的AI错题本", version="1.0.0", lifespan=lifespan)
 # 说明：前端与后端同源部署，不需要 CORS。公网服务上开 allow_origins=["*"]
 # 只会白白扩大攻击面（配合 Cookie 认证还可能被跨站利用），故不启用。
 # ⚠️ 这里原本是 app.mount("/static", StaticFiles(...))。
@@ -4909,10 +4916,10 @@ def _send_code(to: str, username: str, code: str, purpose: str) -> Tuple[bool, s
         "你的{what}验证码是：\n\n    {code}\n\n"
         "{minutes} 分钟内有效，只能使用一次。\n"
         "如果不是你本人操作，忽略这封邮件即可，你的账号不会有任何变化。\n\n"
-        "—— 我的AI学习助手",
+        "—— 我的AI错题本",
         what=what, code=code, minutes=VERIFY_TTL_MIN,
     )
-    subject = _trf("【我的AI学习助手】{what}验证码：{code}", what=what, code=code)
+    subject = _trf("【我的AI错题本】{what}验证码：{code}", what=what, code=code)
     return send_mail(to, subject, body)
 
 
@@ -7030,9 +7037,9 @@ def _process_upload_job(job_id: str, image_path: str, subject: str,
             total = len(problems)
             for i, p in enumerate(problems, 1):
                 tag = p["tag"]
-                m = re.match(r"^\s*(语文|数学|英语|物理|化学|历史|道德与法治)\s*[-－—]", tag or "")
-                final_subject = m.group(1) if m else subject
-                if fixed_from is None and m and m.group(1) != subject:
+                m = re.match(r"^\s*(语文|数学|英语|物理|化学|历史|道法|道德与法治)\s*[-－—]", tag or "")
+                final_subject = _canon_subject(m.group(1)) if m else subject
+                if fixed_from is None and m and _canon_subject(m.group(1)) != subject:
                     fixed_from = subject
                 forced_kind = upload_mode if upload_mode in ("mistake", "classic") else p["kind"]
                 it, clean_ok = _persist_item(
@@ -7054,9 +7061,9 @@ def _process_upload_job(job_id: str, image_path: str, subject: str,
             if upload_mode in ("mistake", "classic"):
                 ai["kind"] = upload_mode
             final_subject, fixed_from = subject, None
-            m = re.match(r"^\s*(语文|数学|英语|物理|化学|历史|道德与法治)\s*[-－—]", ai["tag"] or "")
-            if m and m.group(1) != subject:
-                final_subject, fixed_from = m.group(1), subject
+            m = re.match(r"^\s*(语文|数学|英语|物理|化学|历史|道法|道德与法治)\s*[-－—]", ai["tag"] or "")
+            if m and _canon_subject(m.group(1)) != subject:
+                final_subject, fixed_from = _canon_subject(m.group(1)), subject
             it, clean_ok = _persist_item(raw_image=norm_bytes, ai=ai,
                                          subject=final_subject, source="照片",
                                          graded=is_grade)
@@ -7281,8 +7288,8 @@ async def upload_doc(request: Request, file: UploadFile = File(...),
                         img = (crop_page(page["raw"], p.get("top"), p.get("bottom"))
                                if DOC_AUTO_CROP else page["raw"])
                     tag = p["tag"]
-                    m = re.match(r"^\s*(语文|数学|英语|物理|化学|历史|道德与法治)\s*[-－—]", tag or "")
-                    subj = m.group(1) if m else subject
+                    m = re.match(r"^\s*(语文|数学|英语|物理|化学|历史|道法|道德与法治)\s*[-－—]", tag or "")
+                    subj = _canon_subject(m.group(1)) if m else subject
                     forced_kind = upload_mode if upload_mode in ("mistake", "classic") else p["kind"]
                     try:
                         it, _ = _persist_item(

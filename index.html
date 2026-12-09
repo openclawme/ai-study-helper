@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#20242c">
-<title>我的AI学习助手</title>
+<title>我的AI错题本</title>
 <script>
   /* 主题要在首屏绘制前落到 <html> 上，避免先闪一下默认色再变色。 */
   (function () {
@@ -34,9 +34,9 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="application-name" content="我的AI学习助手">
+<meta name="application-name" content="我的AI错题本">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="AI学习助手">
+<meta name="apple-mobile-web-app-title" content="AI错题本">
 <script src="/pwa.js" defer></script>
 
 <!-- Tailwind CSS (CDN) -->
@@ -900,7 +900,7 @@
   .question-card[data-subject="物理"] { --subj: var(--lilac); }
   .question-card[data-subject="化学"] { --subj: var(--warning); }
   .question-card[data-subject="历史"] { --subj: var(--coral); }
-  .question-card[data-subject="道德与法治"] { --subj: var(--info); }
+  .question-card[data-subject="道法"] { --subj: var(--info); }
   .question-card::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit;
     pointer-events: none; opacity: 0; z-index: 0;
@@ -950,7 +950,7 @@
   .q-subj[data-subject="物理"] { --subj: var(--lilac); }
   .q-subj[data-subject="化学"] { --subj: var(--warning); }
   .q-subj[data-subject="历史"] { --subj: var(--coral); }
-  .q-subj[data-subject="道德与法治"] { --subj: var(--info); }
+  .q-subj[data-subject="道法"] { --subj: var(--info); }
   .q-title { font-size: 14px; line-height: 1.62; color: var(--ink); font-weight: 650; }
   .q-title p { margin: 0; display: inline; }
   .q-title .katex { font-size: 1em; }
@@ -1533,7 +1533,8 @@
     main { padding-bottom: calc(86px + env(safe-area-inset-bottom)) !important; }
     .kind-grid button { font-size: 11px !important; padding-left: 4px !important; padding-right: 4px !important; }
     .desk-header { position: sticky; -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); }
-    .bottom-nav { -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); }
+    .bottom-nav { z-index: 45; -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); }
+    .detail-panel { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
     .library-title { font-size: 21px; }
     .question-card { border-radius: 14px !important; }
   }
@@ -1765,7 +1766,7 @@
       <div class="desk-brand-mark">
         <svg class="w-7 h-7" aria-hidden="true"><use href="#i-lamp"/></svg>
       </div>
-      <h1 class="desk-appname flex-1 min-w-0 truncate">我的AI学习助手</h1>
+      <h1 class="desk-appname flex-1 min-w-0 truncate">我的AI错题本</h1>
 
       <button class="btn btn-primary hidden sm:inline-flex shrink-0 items-center gap-1.5 py-2 px-3 text-xs"
               @click="openUpload">
@@ -2045,7 +2046,7 @@
            底部输入区**不在滚动容器里**，所以天然不跟着滚 —— 不再依赖 sticky。
            之前用 sticky bottom-0 是错的：sticky 只能在包含块范围内上移，
            而它位于详情最底部、包含块只有两百多像素高，最多挪一小段就卡住了。 -->
-      <section class="fixed inset-0 z-40 theme-bg
+      <section class="detail-panel fixed inset-0 z-40 theme-bg
                       md:static md:inset-auto md:z-auto md:bg-transparent md:flex-1 md:min-w-0
                       flex flex-col"
                :class="(current || mobileChat) ? 'flex' : 'hidden md:flex'">
@@ -2058,22 +2059,6 @@
       <!-- 这里原来是 md:sticky md:top-[104px]。容器比视口还高时，sticky 会把它钉住，
            底部（正好是聊天区）就永远滚不到 —— 去掉，改由外层 section 自己滚。 -->
       <div class="space-y-3 pb-6 md:pb-4">
-
-       <!-- 自由问答态的返回条。**只在没选中错题时出现，且只在手机端**：
-            右栏在手机上是 fixed 全屏层，而带「返回」的那张详情头部卡属于
-            「选中了错题」的分支——没有这条，从「问 AI 学习问题」进来之后
-            就再也回不到错题列表了，人直接被关在里面。
-            桌面端右栏一直可见，不需要返回。 -->
-       <div v-if="!current"
-            class="sticky top-0 z-20 md:hidden flex items-center gap-2 px-3 py-2
-                   theme-bg">
-         <button class="btn btn-ghost px-3 py-1.5 text-xs shrink-0 bg-white border border-slate-200"
-                 @click="closeDetail">
-           <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-x"/></svg>
-           返回
-         </button>
-         <span class="text-sm font-bold text-slate-600 truncate">AI 学习问答</span>
-       </div>
 
        <!-- 空状态工作台：没选中题目时，右栏只保留一张安静的玻璃书桌：
             复习进度和「继续上次」。统计、任务和快捷动作都收走，避免占地方。 -->
@@ -2194,11 +2179,10 @@
               <a :href="smarteduLink(current)" target="_blank" rel="noopener"
                  class="btn detail-resource-btn" style="background:#0e7490;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-cap"/></svg> 智慧教育平台</a>
               <button class="btn btn-danger text-[11px] py-1.5 px-2.5 shrink-0" @click="removeItem(current)">删除</button>
-              <button class="btn btn-ghost text-[11px] py-1.5 px-2.5 shrink-0"
+              <button class="btn btn-ghost text-[11px] py-1.5 px-2.5 shrink-0 hidden md:inline-flex"
                       @click="closeDetail" :title="current ? '关闭，回到 AI 自由问答' : ''">
                 <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-x"/></svg>
-                <span class="md:hidden">返回</span>
-                <span class="hidden md:inline">关闭</span>
+                <span>关闭</span>
               </button>
             </div>
           </div>
@@ -3353,7 +3337,7 @@
   </transition>
 
   <!-- 手机底栏：把「今天 / 题库 / 上传 / AI / 我的」变成真正的 App 动作 -->
-  <nav v-if="!current && !mobileChat && !showAccountMenu" class="bottom-nav md:hidden" aria-label="主导航">
+  <nav v-if="!showAccountMenu" class="bottom-nav md:hidden" aria-label="主导航">
     <button @click="focusLibrary" :class="{ on: navActive === 'library' }" aria-label="题库">
       <svg aria-hidden="true"><use href="#i-book"/></svg>
       题库
@@ -3385,7 +3369,7 @@ if (!window.Vue) {
   throw new Error('Vue CDN blocked');
 }
 
-const SUBJECTS = ['语文', '数学', '英语', '物理', '化学', '历史', '道德与法治'];
+const SUBJECTS = ['语文', '数学', '英语', '物理', '化学', '历史', '道法'];
 /* 「自由问答」线程的 id：没选中任何错题时，AI 对话走这条线程。
    mistakes 表的自增 id 从 1 开始，0 永远空着，正好拿来当哨兵值。
    必须和 main.py 的 GENERAL_CHAT_ID 保持一致。 */
@@ -3466,7 +3450,7 @@ const SUBJ_META = {
   '物理':      { cls: 'bg-violet-100 text-violet-700' },
   '化学':      { cls: 'bg-amber-100 text-amber-700' },
   '历史':      { cls: 'bg-orange-100 text-orange-700' },
-  '道德与法治': { cls: 'bg-cyan-100 text-cyan-700' }
+  '道法': { cls: 'bg-cyan-100 text-cyan-700' }
 };
 
 /* ================= Markdown + LaTeX 渲染管线 =================
@@ -3487,7 +3471,7 @@ const SUBJ_META = {
 /* 构建标记：面板和 console 里都会显示，方便确认浏览器跑的是哪一版代码
    （缓存问题排查过好几次，有个版本号就不用猜了）。 */
 var APP_BUILD = '2026-12-08 12:00';
-console.log('AI学习助手 build:', APP_BUILD);
+console.log('AI错题本 build:', APP_BUILD);
 
 var LATEX_CMD = new RegExp(
   '\\\\(?:frac|dfrac|tfrac|sqrt|text|mathrm|mathbf|mathit|operatorname|' +
@@ -3792,7 +3776,7 @@ const app = createApp({
       exporting: false,
       /* 归档科目由 AI 从图片识别（后端看 tag 前缀），认得不对可以在详情页改。
          上传前不再需要用户手选，所以这里只有一份可选列表给「改科目」用。 */
-      subjectList: ['语文', '数学', '英语', '物理', '化学', '历史', '道德与法治'],
+      subjectList: ['语文', '数学', '英语', '物理', '化学', '历史', '道法'],
       /* 整理：搜索 + 排序 + 题型筛选 */
       search: '',
       /* '' = 全部题型。错题和经典题在同一个列表里，靠这个筛。 */
@@ -4251,8 +4235,11 @@ const app = createApp({
 
     focusLibrary() {
       this.navActive = 'library';
-      const el = document.getElementById('library');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (this.current || this.mobileChat) this.closeDetail();
+      this.$nextTick(() => {
+        const el = document.getElementById('library');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     },
 
     toggleManage() {

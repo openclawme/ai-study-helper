@@ -66,11 +66,13 @@ async function openPage(browser, cookie, width, height) {
     overflowX: document.documentElement.scrollWidth > innerWidth,
     hero: !!document.querySelector('.dash-hero'),
     lean: document.querySelectorAll('.dash-stat, .week-goal, .badge-chip').length === 0,
+    subjects: [...document.querySelectorAll('.subject-tabs .chip')].map(x => x.innerText.trim()),
     upload: [...document.querySelectorAll('button')].some(b => (b.textContent || '').includes('上传题目'))
   }));
-  check('desktop shell', desktop.title === '我的AI学习助手' && desktop.cards >= 5
+  check('desktop shell', desktop.title === '我的AI错题本' && desktop.cards >= 5
         && !desktop.overflowX && desktop.upload, desktop);
   check('desktop lean desk', desktop.hero && desktop.lean, desktop);
+  check('subject renamed', desktop.subjects.includes('道法') && !desktop.subjects.includes('道德与法治'), desktop.subjects);
   await d.p.screenshot({ path: path.join(OUT, 'quick-desktop.png') });
 
   // 主题面板：数量与切换
@@ -101,9 +103,10 @@ async function openPage(browser, cookie, width, height) {
     head: !!document.querySelector('.detail-head'),
     tabs: !!document.querySelector('.detail-tabbar'),
     rotate: !!document.querySelector('.detail-tab-rotate'),
+    back: document.body.innerText.includes('返回'),
     overflowX: document.documentElement.scrollWidth > innerWidth
   }));
-  check('desktop detail', detail.head && detail.tabs && detail.rotate && !detail.overflowX, detail);
+  check('desktop detail', detail.head && detail.tabs && detail.rotate && !detail.overflowX && !detail.back, detail);
   await d.p.screenshot({ path: path.join(OUT, 'quick-detail.png') });
   check('desktop console', d.errors.length === 0, d.errors);
   await d.p.close();
@@ -116,7 +119,7 @@ async function openPage(browser, cookie, width, height) {
     searchBtn: !!document.querySelector('.mobile-search-btn'),
     overflowX: document.documentElement.scrollWidth > innerWidth
   }));
-  check('mobile shell', mobile.title === '我的AI学习助手' && mobile.cards > 0
+  check('mobile shell', mobile.title === '我的AI错题本' && mobile.cards > 0
         && mobile.nav === 3 && mobile.searchBtn && !mobile.overflowX, mobile);
   await m.p.click('.mobile-search-btn');
   await sleep(220);
@@ -125,7 +128,22 @@ async function openPage(browser, cookie, width, height) {
     focused: document.activeElement === document.querySelector('.mobile-search-sheet input')
   }));
   check('mobile search', search.open && search.focused, search);
+  await m.p.evaluate(() => [...document.querySelectorAll('.mobile-search-sheet button')].find(b => b.innerText.includes('完成'))?.click());
+  await sleep(180);
   await m.p.screenshot({ path: path.join(OUT, 'quick-mobile.png') });
+
+  const mCards = await m.p.$$('article.shell-card');
+  await mCards[0].click();
+  await sleep(500);
+  const mobileDetail = await m.p.evaluate(() => ({
+    nav: getComputedStyle(document.querySelector('.bottom-nav')).display !== 'none',
+    back: document.body.innerText.includes('返回')
+  }));
+  check('mobile detail keeps nav', mobileDetail.nav && !mobileDetail.back, mobileDetail);
+  await m.p.click('button[aria-label="题库"]');
+  await sleep(300);
+  check('nav returns to library', await m.p.evaluate(() => !!document.querySelector('article.shell-card')), null);
+
   check('mobile console', m.errors.length === 0, m.errors);
   await m.p.close();
 

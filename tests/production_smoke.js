@@ -71,7 +71,7 @@ function check(name, ok, detail) {
     hint: document.querySelector('.hint')?.innerText.trim(),
     overflowX: document.documentElement.scrollWidth > innerWidth
   }));
-  check('English production login', eInfo.heading === 'My AI Study Helper' && eInfo.forgot === 'Forgot password?' && eInfo.placeholder === 'Username' && !eInfo.overflowX, eInfo);
+  check('English production login', eInfo.heading === 'My AI Mistake Notebook' && eInfo.forgot === 'Forgot password?' && eInfo.placeholder === 'Username' && !eInfo.overflowX, eInfo);
   await e.p.screenshot({ path: OUT + '/prod-mobile-login-en.png' });
   await e.p.close();
 

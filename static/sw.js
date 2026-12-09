@@ -1,5 +1,5 @@
 /*
- * 我的AI学习助手 — PWA Service Worker
+ * 我的AI错题本 — PWA Service Worker
  *
  * 只缓存「页面壳」和 CDN 静态资源。
  * /api/、/media/、/anim/、/admin/、/paper/ 等动态或个人数据一律不缓存：
@@ -9,7 +9,7 @@
  * 更新策略：页面导航网络优先；静态资源 stale-while-revalidate。
  * 新版本由 /pwa.js 提示用户点「刷新」，不静默替换正在用的页面。
  */
-const SHELL_CACHE = 'gcl-shell-v3';
+const SHELL_CACHE = 'gcl-shell-v4';
 const RUNTIME_CACHE = 'gcl-runtime-v1';
 
 const SHELL_ASSETS = [

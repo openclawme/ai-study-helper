@@ -84,7 +84,7 @@ async function clickText(p, sel, text) {
       libraryW: Math.round(document.querySelector('#library').getBoundingClientRect().width)
     };
   });
-  check('desktop header', desktop.h1 === '我的AI学习助手', desktop);
+  check('desktop header', desktop.h1 === '我的AI错题本', desktop);
   check('desktop header compact', desktop.headerH < 120 && !desktop.redundant, desktop);
   check('desktop uses full width', desktop.mainLeft <= 24 && desktop.mainRight <= 24 && desktop.libraryW >= 430, desktop);
   check('desktop 5 cards', desktop.cards === 5, desktop);
@@ -369,7 +369,7 @@ async function clickText(p, sel, text) {
       redundant: !!document.querySelector('.desk-greeting, .app-kind')
     };
   });
-  check('mobile header full', mobile.h1 === '我的AI学习助手' && mobile.h1Width > 70, mobile);
+  check('mobile header full', mobile.h1 === '我的AI错题本' && mobile.h1Width > 70, mobile);
   check('mobile header compact', mobile.headerH < 120 && !mobile.redundant, mobile);
   check('mobile list above 520', mobile.firstCardTop < 520, mobile);
   check('mobile filters >= 42', mobile.filterHeights.every(h => h >= 42), mobile);
@@ -399,7 +399,7 @@ async function clickText(p, sel, text) {
   await m.p.click('button[aria-label="问 AI"]');
   await sleep(350);
   check('mobile nav opens companion', await m.p.evaluate(() => document.body.innerText.includes('问小灯学习问题')), null);
-  await clickText(m.p, 'button', '返回');
+  await m.p.click('button[aria-label="题库"]');
   await sleep(250);
   check('mobile nav returns', await m.p.evaluate(() => !!document.querySelector('.bottom-nav')), null);
   check('no exit toast after UI close', await m.p.evaluate(() => !document.body.innerText.includes('再滑一次退出')), null);
@@ -438,10 +438,11 @@ async function clickText(p, sel, text) {
       overflowX: document.documentElement.scrollWidth > innerWidth,
       tabs: tab ? tab.innerText.replace(/\s+/g, ' ').trim() : '',
       tabOverflow: tab ? tab.scrollWidth > tab.clientWidth + 1 : null,
+      bottomNav: !!document.querySelector('.bottom-nav'),
       hasBack: document.body.innerText.includes('返回')
     };
   });
-  check('mobile detail top', mDetail.scrollTop === 0 && mDetail.hasBack, mDetail);
+  check('mobile detail top', mDetail.scrollTop === 0 && mDetail.bottomNav && !mDetail.hasBack, mDetail);
   check('mobile detail no overflow', !mDetail.overflowX, mDetail);
   check('mobile detail tab labels fit', mDetail.tabs.includes('对照') && mDetail.tabs.includes('纯净题') && !mDetail.tabOverflow, mDetail);
   check('mobile no console errors', m.errors.length === 0, m.errors);
@@ -473,7 +474,7 @@ async function clickText(p, sel, text) {
     headerText: document.querySelector('header')?.innerText.replace(/\s+/g, ' ').trim(),
     overflowX: document.documentElement.scrollWidth > innerWidth
   }));
-  check('English header', en.h1 === 'My AI Study Helper', en);
+  check('English header', en.h1 === 'My AI Mistake Notebook', en);
   check('English actions', en.upload && en.ask && en.manage, en);
   check('English filters', en.filters.includes('Graded2') && en.filters.includes('Classic1'), en);
   check('English no overflow', !en.overflowX, en);
