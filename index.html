@@ -116,6 +116,8 @@
   .rich pre, .rich code { white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
   .rich img, .rich svg, .rich canvas, .rich iframe { max-width: 100%; }
   .rich .katex-display { overflow-x: auto; overflow-y: hidden; }
+  /* AI 回复里的 Markdown 分隔线（---）不画粗横线，只留间距 */
+  .rich hr { display: none; }
   .rich a { word-break: break-all; }
   /* ============ 桌面端：页面本身永不滚动 ============
      不用 Tailwind 的 h-screen，因为它是 `100vh`。vh 有一堆已知坑：
@@ -970,40 +972,19 @@
   .question-card[data-graded="1"] .q-kind-tab { background: var(--success-soft); color: var(--success); }
 
   /* ---- 今日书桌：右栏空状态不再是一块空白 ---- */
-  .desk-dashboard {
-    background-color: color-mix(in srgb, var(--surface) 76%, transparent) !important;
-    border-color: var(--glass-line) !important;
+  .desk-dashboard { position: relative; }
+  .dash-body-card {
+    position: relative;
+    margin-top: 12px;
+    padding: 15px 16px 16px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--glass-bg) 88%, transparent) !important;
+    border: 1px solid color-mix(in srgb, #fff 16%, var(--glass-line));
     box-shadow: inset 0 1px 0 var(--glass-shine),
-                0 20px 55px color-mix(in srgb, var(--ink) 10%, transparent) !important;
-    -webkit-backdrop-filter: blur(32px) saturate(180%) brightness(.68);
-    backdrop-filter: blur(32px) saturate(180%) brightness(.68);
-  }
-  @media (min-width: 768px) {
-    html[data-theme] .desk-dashboard {
-      --surface: color-mix(in srgb, #08111e 78%, var(--primary) 22%);
-      --surface-2: color-mix(in srgb, #0b1726 76%, var(--primary) 24%);
-      --surface-3: color-mix(in srgb, #102035 72%, var(--primary) 28%);
-      --ink: #f4f9ff;
-      --ink-soft: #c6d5e5;
-      --muted: #8ba0b8;
-      --line: rgba(255,255,255,.12);
-      --line-strong: rgba(255,255,255,.24);
-      --primary-soft: rgba(41,151,255,.16);
-      --accent-soft: rgba(117,193,237,.12);
-      --success-soft: rgba(99,201,80,.16);
-      --warning-soft: rgba(230,192,111,.16);
-      --glass-bg: rgba(255,255,255,.055);
-      --glass-line: rgba(255,255,255,.13);
-      --glass-shine: rgba(255,255,255,.18);
-      color: var(--ink) !important;
-      background-color: rgba(6, 16, 30, .90) !important;
-      background-image:
-        radial-gradient(75% 70% at 86% 12%, color-mix(in srgb, var(--primary) 24%, transparent), transparent 64%),
-        radial-gradient(60% 55% at 10% 90%, color-mix(in srgb, var(--lilac) 18%, transparent), transparent 68%) !important;
-      border-color: rgba(255,255,255,.14) !important;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.14),
-                  0 30px 70px rgba(4,10,20,.28) !important;
-    }
+                inset 0 0 0 1px color-mix(in srgb, #fff 6%, transparent),
+                0 20px 48px color-mix(in srgb, var(--ink) 9%, transparent);
+    -webkit-backdrop-filter: blur(34px) saturate(190%) brightness(1.04);
+    backdrop-filter: blur(34px) saturate(190%) brightness(1.04);
   }
   .desk-dashboard::before {
     content: ""; position: absolute; width: 260px; height: 260px; right: -90px; top: -120px;
@@ -1013,9 +994,9 @@
   }
   .dash-hero {
     position: relative; z-index: 1;
-    margin: -1rem -1rem 0;
-    padding: 1rem 1rem .95rem;
-    border-radius: 18px 18px 4px 4px;
+    margin: 0;
+    padding: 1.1rem 1.25rem 1rem;
+    border-radius: 18px;
     color: #fff;
     background:
       radial-gradient(90% 140% at 92% -10%, color-mix(in srgb, var(--accent) 62%, transparent), transparent 56%),
@@ -1054,9 +1035,6 @@
   .dash-hero .lamp-whisper::before { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
   .dash-hero .lamp-wrap { color: #fff; }
   .dash-tape { z-index: 3; }
-  @media (min-width: 640px) {
-    .dash-hero { margin: -1.25rem -1.25rem 0; padding: 1.1rem 1.25rem 1rem; }
-  }
   .dash-tape {
     position: absolute; top: -8px; left: 34px; width: 74px; height: 18px;
     background: color-mix(in srgb, var(--accent) 42%, transparent);
@@ -1180,7 +1158,7 @@
   /* ---- 详情：一页摊开的错题本 ---- */
   .detail-sheet { background: var(--surface) !important; border: 1px solid var(--line) !important; border-radius: 18px !important; box-shadow: inset 0 1px 0 var(--glass-shine), var(--shadow-card) !important; }
   .detail-head-card { animation: fade-up .42s var(--ease-out) both; }
-  .desk-dashboard, .detail-head-card {
+  .detail-head-card {
     background-image: linear-gradient(135deg,
       color-mix(in srgb, var(--primary-soft) 80%, transparent) 0%,
       transparent 44%,
@@ -2108,7 +2086,7 @@
 
        <!-- 空状态工作台：没选中题目时，右栏不是一块空白聊天框，
             而是「今日书桌」—— 进度、继续上次、本周节奏和三个动作。 -->
-       <div v-if="!current" class="shell-card p-4 sm:p-5 relative overflow-hidden desk-dashboard">
+       <div v-if="!current" class="relative desk-dashboard">
          <span v-if="decorOn" class="dash-tape" aria-hidden="true"></span>
          <div class="dash-hero">
            <div class="flex items-start gap-3">
@@ -2126,7 +2104,8 @@
            </div>
          </div>
 
-         <div class="dashboard-grid mt-4 items-stretch">
+         <div class="dash-body-card">
+         <div class="dashboard-grid mt-0 items-stretch">
            <!-- 复习进度环 -->
            <button class="dash-ring-wrap" @click="toggleDue(); closeDetail()" title="查看今天该复习的题">
              <svg class="dash-ring" viewBox="0 0 88 88" aria-hidden="true">
@@ -2206,6 +2185,7 @@
            <span v-for="b in visibleBadges" :key="b.label" class="badge-chip" :class="b.earned ? 'earned' : ''">
              <svg class="w-3 h-3" aria-hidden="true"><use :href="'#i-' + b.icon"/></svg> {{ b.label }}
            </span>
+         </div>
          </div>
        </div>
 
