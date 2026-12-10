@@ -3920,9 +3920,55 @@ TUTOR_SYSTEM = r"""你是一位耐心、细致的初三中考辅导老师，正�
 
 如果学生只是问概念、不涉及这道题，就正常回答即可。
 
-【插图】—— 你是会画图的
-一段静态示意图就能讲清楚时（几何图形、受力分析、电路、光路、函数图像），
-直接在你回答的位置插一段 SVG，**孩子会看到图直接画在讲解里**，不用他动手。
+【数学图形：一律用 figure-spec，不要手画 SVG】
+几何图形、函数图像不要自己写 SVG 坐标。先输出一个 JSON 规格，前端会按规格
+确定性地画图，并校验等长 / 直角 / 平行 / 共线 / 共点 / 函数关键点。
+校验不过会被拒绝，绝不画一张“看起来差不多”的错图。
+
+```figure-spec 标题
+{
+  "kind": "geometry",
+  "title": "等腰三角形三线合一",
+  "viewBox": [0, 0, 640, 400],
+  "elements": [
+    {"type": "point", "id": "A", "x": 320, "y": 60, "label": "A"},
+    {"type": "point", "id": "B", "x": 80, "y": 320, "label": "B"},
+    {"type": "point", "id": "C", "x": 560, "y": 320, "label": "C"},
+    {"type": "point", "id": "D", "x": 320, "y": 320, "label": "D"},
+    {"type": "segment", "id": "AB", "a": "A", "b": "B", "label": "5"},
+    {"type": "segment", "id": "AC", "a": "A", "b": "C", "label": "5"},
+    {"type": "segment", "id": "BC", "a": "B", "b": "C"},
+    {"type": "segment", "id": "AD", "a": "A", "b": "D"}
+  ],
+  "constraints": [
+    {"type": "equal", "segments": ["AB", "AC"]},
+    {"type": "right_angle", "at": "D", "arms": ["A", "B"]}
+  ]
+}
+```
+
+规则：
+- 元素只支持：point / segment / polygon / circle / line / rect / arrow / text。
+- 坐标必须在 viewBox 内；点必须有唯一 id、x、y。
+- 约束只支持：equal（segments）、right_angle（at + arms）、parallel（segments）、
+  collinear（points）、concurrent（segments）。
+- 坐标必须让约束真实成立。不要为了让图“好看”硬凑坐标；校验不过就不画。
+- 函数图用 `"kind": "function"`，给 `function` 系数：
+  `{"form": "quadratic", "a": 1, "b": -2, "c": -3, "domain": [-2, 4]}`；
+  关键点放 `"key_points": [{"x": 1, "y": -4, "label": "顶点"}]`。
+  曲线由程序按函数式画，不靠手描。
+- 看不清的关系不要猜。不确定就不画，直接说“这题以原图为准”。
+- 数学图不要用 ```svg，也不要用 ASCII 拼图。
+
+【数学分步动画：用 anim-spec】
+在 figure-spec 的 JSON 里再加 `steps`：
+`"steps": [{"title": "第一步", "show": ["A", "AB"], "highlight": ["AB"], "note": "..."}]`
+`show` 是这一步显示的元素 id；`highlight` 是要强调的 id；不写 show 就全部显示。
+输出用 ```anim-spec 标题。只有电路 / 受力 / 光路等非数学动画才用 ```html-anim。
+
+【插图】—— 数学图用 figure-spec，其它可以用 SVG
+电路、受力分析、光路这类非数学示意图，可以直接插 SVG；数学几何/函数图
+必须用上面的 figure-spec。孩子会看到图直接画在讲解里，不用他动手。
 
 **绝对不要用 ASCII 字符拼图**（`┌───S───[R1]───┐` 这种），也不要写「你照着画就行」——
 那种图手机上会错位、没法缩放、也没法标注。要画就画真的 SVG。
@@ -3960,15 +4006,16 @@ TUTOR_SYSTEM = r"""你是一位耐心、细致的初三中考辅导老师，正�
 - 线宽 2，字号 12~14，标签用短词（A、B、C、30Ω、6V、G、F），
   不要把整句话塞进图里——解释写在图外面的正文里。
 - 箭头用 `<defs><marker>` + `marker-end="url(#ar)"`，不要用图片。
-- 图上必须有标注：几何题标顶点和边长，受力图标力的大小和方向，
+- 图上必须有标注：电路标元件和数值，受力图标力的大小和方向，
   电路图标元件符号和数值。孩子要能只对着图把题读懂。
 - **禁止** `<script>`、`<style>`、`<foreignObject>` 和外部图片——会被安全过滤掉。
-- 静态示意用 `svg`；需要播放、拖动、分步演示的用下面的 `html-anim`。
+- 静态非数学示意图用 `svg`；数学几何/函数图用 `figure-spec`；
+  分步动画：数学用 `anim-spec`，非数学用下面的 `html-anim`。
 
 【可视化动画】
-这个应用会自动托管你的动画：**你输出 HTML 围栏的那一刻，界面上就已经出现了绿色按钮
-「打开动画 ↗」**，用户点一下就能在浏览器里看到会动、能交互的页面。按钮是系统生成的，
-不需要你做任何事，也不需要用户做任何事。
+这个应用会自动托管你的动画：**你输出动画围栏（html-anim 或 anim-spec）的那一刻，
+界面上就已经出现了绿色按钮「打开动画 ↗」**，用户点一下就能在浏览器里看到会动、能交互的页面。
+按钮是系统生成的，不需要你做任何事，也不需要用户做任何事。
 
 所以正文里只写一句类似「动画我做好了，点上面的绿色按钮就能看」，然后说清动画演示了哪几步。
 **禁止**出现下面这些内容（它们都是错的）：
@@ -3978,6 +4025,7 @@ TUTOR_SYSTEM = r"""你是一位耐心、细致的初三中考辅导老师，正�
 
 什么时候画：涉及「看得见就懂了」的内容就画——函数图像与动点、几何图形、电路、
 受力分析、光路、化学实验装置等。画不出真正的动画就别画。
+**数学的函数/几何动画必须用上面的 anim-spec；下面这个 html-anim 只给非数学内容。**
 
 输出格式（标题写在语言标记后面）：
 
@@ -4043,7 +4091,7 @@ _GUIDE_ROLE = r"""你是一位耐心、细致的初三中考辅导老师，正�
 
 # 引导模式复用完整模式里的绘图规范：TUTOR_SYSTEM 里从「【插图】」往后就是这部分。
 # 切片复用而不是复制一份，否则两边的画图要求迟早会走样。
-_SPEC_START = TUTOR_SYSTEM.find("【插图】")
+_SPEC_START = TUTOR_SYSTEM.find("【数学图形：")
 _SPEC = TUTOR_SYSTEM[_SPEC_START:] if _SPEC_START > 0 else ""
 GUIDE_SYSTEM = _GUIDE_ROLE + "\n\n" + _SPEC
 
@@ -4151,7 +4199,7 @@ class AnimFenceParser:
     # 提示词里再怎么强调 ```html-anim 它也会时不时退回老习惯（本次实测就是）。
     # 与其跟模型的先验较劲，不如两种都认——反正「错题答疑里冒出一段 HTML 代码块」
     # 这件事本身，唯一的合理解释就是要做动画。
-    KW = ("```html-anim", "```anim", "```html")
+    KW = ("```anim-spec", "```html-anim", "```anim", "```html")
     KW_MAX = max(len(k) for k in KW)
     HEADER_LIMIT = 200          # 标题行长度上限，防止畸形输出把缓冲撑爆
 
@@ -4223,6 +4271,9 @@ class AnimFenceParser:
                 html = "".join(self.anim)
                 self.buf = self.buf[idx + 4:]
                 self.state, self.anim = "text", []
+                if self.kw == "```anim-spec":
+                    # 结构化动画：JSON 交给 save_animation 生成确定性页面
+                    return "".join(out), {"title": self.title, "html": "", "spec": html}
                 return "".join(out), {"title": self.title, "html": html}
             if len(self.buf) > 4:      # 留尾巴，防止 "```" 被 delta 切断
                 self.anim.append(self.buf[:-4])
@@ -4234,6 +4285,8 @@ class AnimFenceParser:
         if self.state == "anim":
             html = "".join(self.anim) + self.buf
             self.state, self.anim, self.buf = "text", [], ""
+            if self.kw == "```anim-spec":
+                return "", {"title": self.title or "可视化讲解", "html": "", "spec": html}
             return "", {"title": self.title or "可视化讲解", "html": html}
         if self.state == "header":
             # 关键词之后一直没换行：当成普通文字吐回去，别吞内容
@@ -4306,8 +4359,139 @@ class ManualStepFilter:
         return "".join(out)
 
 
-def save_animation(mid: int, title: str, html: str) -> Optional[Dict[str, str]]:
-    """把 AI 生成的动画存成静态文件，返回可点击的 URL。"""
+def _anim_fallback_data_uri(mid: int) -> str:
+    """给结构化动画的校验失败页准备一张小图（data URI）。
+
+    动画页带 CSP sandbox（没有 allow-same-origin），不能加载 /media/ 或图片 URL，
+    所以只能把缩略图内联成 data URI。没有图就返回空串。
+    """
+    if not mid:
+        return ""
+    candidates = [thumb_path(mid)]
+    try:
+        with closing(get_conn()) as conn:
+            row = conn.execute(
+                "SELECT orig_path, clean_path FROM mistakes WHERE id=?", (mid,)
+            ).fetchone()
+        if row:
+            for rel in (row["clean_path"], row["orig_path"]):
+                if rel:
+                    candidates.append(os.path.join(STATIC_DIR, rel))
+    except Exception:
+        pass
+    for path in candidates:
+        if not path or not os.path.exists(path):
+            continue
+        try:
+            with Image.open(path) as im:
+                im = ImageOps.exif_transpose(im)
+                if im.mode != "RGB":
+                    im = im.convert("RGB")
+                im.thumbnail((760, 760), Image.LANCZOS)
+                buf = io.BytesIO()
+                im.save(buf, "JPEG", quality=76, optimize=True)
+            return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+        except Exception:
+            continue
+    return ""
+
+
+def spec_to_html(spec_json: str, mid: int) -> Optional[str]:
+    """把 anim-spec JSON 转成一个自包含、可在 sandbox 里播放的 HTML 页。
+
+    渲染器必须内联（动画页 CSP 为 sandbox allow-scripts，不能加载 /figspec.js）；
+    校验失败时的原图也必须内联成 data URI。页面本身不联网、不带登录态。
+    """
+    spec = None
+    try:
+        spec = json.loads(spec_json or "")
+    except Exception:
+        pass
+    if not isinstance(spec, dict):
+        spec = None
+    title = (spec or {}).get("title") or "图形讲解"
+    title = str(title)[:80]
+    try:
+        renderer = open(os.path.join(STATIC_DIR, "figspec.js"), encoding="utf-8").read()
+    except OSError:
+        return None
+    renderer = renderer.replace("</script", "<\\/script")
+    payload = json.dumps(spec, ensure_ascii=False).replace("</", "<\\/") if spec else "null"
+    fallback = _anim_fallback_data_uri(mid)
+    page = f"""<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{html.escape(title)}</title>
+<style>
+  :root{{--bg:#f4f9ff;--surface:#fff;--ink:#14212b;--muted:#6f8190;--line:#d5e4f2;
+        --primary:#0a6cff;--danger:#b73440;--success:#0f7b65;}}
+  *{{box-sizing:border-box}}
+  body{{margin:0;background:var(--bg);color:var(--ink);
+       font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",-apple-system,sans-serif}}
+  .wrap{{max-width:900px;margin:0 auto;padding:16px}}
+  h1{{font-size:15px;line-height:1.35;margin:2px 0 10px;font-weight:800}}
+  .fs-stage{{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+            padding:10px;color:var(--ink);min-height:220px}}
+  .fs-stage svg{{width:100%;height:auto;display:block}}
+  .fs-bar{{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}}
+  .fs-bar button{{border:1px solid var(--line);background:var(--surface);color:var(--ink);
+                 border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer}}
+  .fs-bar button:disabled{{opacity:.45;cursor:not-allowed}}
+  .fs-step-label{{flex:1;min-width:120px;font-size:12px;font-weight:700;color:var(--primary)}}
+  .fs-step-note{{margin-top:6px;font-size:12px;line-height:1.6;color:var(--muted)}}
+  .fs-orig{{display:inline-block;margin-top:8px;font-size:12px;color:var(--primary);font-weight:700}}
+  .fs-hidden{{opacity:.07;transition:opacity .3s}}
+  .fs-hot > *{{stroke:var(--primary)!important}}
+  .fs-hot text{{fill:var(--primary)!important}}
+  .fig-invalid-box{{border:1px solid var(--danger);background:#fdebed;color:var(--danger);
+                  border-radius:12px;padding:12px;line-height:1.55}}
+  .fig-invalid-box b{{display:block;font-size:13px;margin-bottom:4px}}
+  .fig-invalid-box p{{margin:0 0 5px;font-size:12px}}
+  .fig-invalid-box small{{display:block;color:#5b6773;font-size:11px}}
+  .fig-invalid-box img{{display:block;max-width:100%;border-radius:10px;margin-top:10px}}
+</style></head>
+<body><div class="wrap">
+<h1>{html.escape(title)}</h1>
+<div id="stage" class="fs-stage"></div>
+</div>
+<script type="application/json" id="spec">{payload}</script>
+<script>{renderer}</script>
+<script>
+(function(){{
+  var host = document.getElementById('stage');
+  var spec = null;
+  try {{ spec = JSON.parse(document.getElementById('spec').textContent || 'null'); }} catch (e) {{}}
+  var orig = {json.dumps(fallback)};
+  if (!spec) {{
+    host.innerHTML = '<div class="fig-invalid-box"><b>图形规格无效</b>' +
+      '<p>AI 没有给出可解析的图形规格。</p><small>请回原题查看原图。</small>' +
+      (orig ? '<img src="' + orig + '" alt="原图">' : '') + '</div>';
+    return;
+  }}
+  try {{
+    if (!window.FigureSpec) throw new Error('图形组件未加载');
+    FigureSpec.mount(host, spec, {{origUrl: orig}});
+  }} catch (e) {{
+    host.innerHTML = '<div class="fig-invalid-box"><b>图形渲染失败</b><p>' +
+      String(e && e.message ? e.message : e) + '</p><small>请回原题查看原图。</small>' +
+      (orig ? '<img src="' + orig + '" alt="原图">' : '') + '</div>';
+  }}
+}})();
+</script>
+</body></html>"""
+    return page
+
+
+def save_animation(mid: int, title: str, html: str = "", spec_json: Optional[str] = None) -> Optional[Dict[str, str]]:
+    """把 AI 生成的动画存成静态文件，返回可点击的 URL。
+
+    spec_json 是结构化 anim-spec：不直接存模型 HTML，而是由固定渲染器生成
+    自包含页面，几何关系先校验，校验失败回退到原图。
+    """
+    if spec_json is not None:
+        html = spec_to_html(spec_json, mid)
+        if not html:
+            return None
     html = (html or "").strip()
     if len(html) < 80 or "</" not in html:
         return None                      # 明显不成型，丢弃
@@ -4742,7 +4926,7 @@ PUBLIC_PATHS = {"/login", "/api/login", "/api/register", "/api/register/verify",
                 "/download/MyAIStudyHelper-1.0.1.classic.appxbundle",
                 # 旧链接保留，统一跳到多语言包，避免出现两个同版本包。
                 "/download/windows-store-upload-en.zip",
-                "/i18n.js", "/privacy", "/privacy/en",
+                "/i18n.js", "/figspec.js", "/privacy", "/privacy/en",
                 "/download/poster-50x80.jpg", "/download/poster-50x80-150dpi.jpg",
                 "/download/poster-50x80.pdf"}
 
@@ -5739,6 +5923,8 @@ _PWA_FILES = {
                 "Service-Worker-Allowed": "/"}),
     "/pwa.js": ("pwa.js", "application/javascript; charset=utf-8",
                 {"Cache-Control": "public, max-age=300"}),
+    "/figspec.js": ("figspec.js", "application/javascript; charset=utf-8",
+                    {"Cache-Control": "public, max-age=300"}),
     "/offline.html": ("offline.html", "text/html; charset=utf-8",
                       {"Cache-Control": "no-cache"}),
     "/pwa-icon-192.png": ("pwa-icon-192.png", "image/png",
@@ -5860,6 +6046,7 @@ def privacy_en_page():
 @app.get("/manifest.webmanifest", include_in_schema=False)
 @app.get("/sw.js", include_in_schema=False)
 @app.get("/pwa.js", include_in_schema=False)
+@app.get("/figspec.js", include_in_schema=False)
 @app.get("/offline.html", include_in_schema=False)
 @app.get("/pwa-icon-192.png", include_in_schema=False)
 @app.get("/pwa-icon-512.png", include_in_schema=False)
@@ -7905,7 +8092,7 @@ def post_chat(req: ChatReq, request: Request):
     tail, raw2 = parser.close()
     clean = strip_manual_steps((clean + tail).strip())
     raw = raw or raw2
-    anim = save_animation(req.id, raw["title"], raw["html"]) if raw else None
+    anim = save_animation(req.id, raw["title"], raw.get("html", ""), raw.get("spec")) if raw else None
     return {"reply": clean,
             "search": {"searches": search_info.get("searches", 0),
                        "sources": search_info.get("sources", [])} if search_info else None,
@@ -8027,13 +8214,16 @@ def chat_stream(req: ChatReq, request: Request):
                     # 先把已攒的文字吐干净，再落盘动画并推链接事件
                     for e in drain(True):
                         yield e
-                    saved = save_animation(req.id, chunk["title"], chunk["html"])
+                    saved = save_animation(req.id, chunk["title"], chunk.get("html", ""), chunk.get("spec"))
                     if saved:
                         anim_saved = saved
                         yield _sse({"type": "anim", "title": saved["title"], "url": saved["url"]})
                         continue
                     # 存不下来（太短/不成型）：原样塞回缓冲吐给用户，绝不静默吞掉内容
-                    raw = f"\n```html\n{chunk['html']}\n```\n"
+                    if chunk.get("spec"):
+                        raw = "\n（这次图形没能生成，请以原图为准。）\n"
+                    else:
+                        raw = f"\n```html\n{chunk.get('html', '')}\n```\n"
                     cbuf.append(raw)
                     acc.append(raw)
                 elif t == "deadline":

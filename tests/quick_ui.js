@@ -79,7 +79,24 @@ async function openPage(browser, cookie, width, height) {
       return { w: rb.width, h: rb.height, tw: rt.width, th: rt.height,
                top: rb.top - rt.top, bottom: rb.bottom - rt.bottom };
     })(),
-    upload: [...document.querySelectorAll('button')].some(b => (b.textContent || '').includes('上传题目'))
+    upload: [...document.querySelectorAll('button')].some(b => (b.textContent || '').includes('上传题目')),
+    figureSpec: (() => {
+      try {
+        const s = {
+          kind: 'geometry', viewBox: [0, 0, 640, 400],
+          elements: [
+            { type: 'point', id: 'A', x: 320, y: 60 },
+            { type: 'point', id: 'B', x: 80, y: 320 },
+            { type: 'point', id: 'C', x: 560, y: 320 },
+            { type: 'segment', id: 'AB', a: 'A', b: 'B' },
+            { type: 'segment', id: 'AC', a: 'A', b: 'C' }
+          ],
+          constraints: [{ type: 'equal', segments: ['AB', 'AC'] }]
+        };
+        const r = window.FigureSpec.render(s);
+        return { errors: r.errors, svg: r.html.includes('<svg'), badge: r.html.includes('已按条件校验') };
+      } catch (e) { return { errors: [String(e)] }; }
+    })()
   }));
   check('desktop shell', desktop.title === '我的AI错题本' && desktop.cards >= 5
         && !desktop.overflowX && desktop.upload, desktop);
@@ -92,6 +109,8 @@ async function openPage(browser, cookie, width, height) {
         && Math.abs(desktop.sendBox.h - desktop.sendBox.th) < 1
         && Math.abs(desktop.sendBox.top) < 1 && Math.abs(desktop.sendBox.bottom) < 1,
         desktop.sendBox);
+  check('figure spec renderer', desktop.figureSpec && desktop.figureSpec.errors.length === 0
+        && desktop.figureSpec.svg && desktop.figureSpec.badge, desktop.figureSpec);
   await d.p.screenshot({ path: path.join(OUT, 'quick-desktop.png') });
 
   // 主题面板：数量与切换
