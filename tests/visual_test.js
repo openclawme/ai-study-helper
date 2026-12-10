@@ -164,7 +164,7 @@ async function clickText(p, sel, text) {
     text: getComputedStyle(document.querySelector('.q-title')).color
   }));
   check('dark theme applies', darkTheme.theme === 'moye' && darkTheme.bg === 'rgb(21, 19, 16)' && darkTheme.text !== 'rgb(32, 36, 44)', darkTheme);
-  await clickText(d.p, 'button', '完成');
+  await d.p.click('.theme-sheet button[aria-label="关闭"]');
   await sleep(200);
   await d.p.evaluate(() => {
     const b = document.createElement('button');
@@ -195,7 +195,7 @@ async function clickText(p, sel, text) {
   await sleep(250);
   await clickText(d.p, 'button.theme-card', '雾白');
   await sleep(200);
-  await clickText(d.p, 'button', '完成');
+  await d.p.click('.theme-sheet button[aria-label="关闭"]');
   await sleep(200);
   check('theme restores', await d.p.evaluate(() => document.documentElement.getAttribute('data-theme') === 'fog'), null);
 
@@ -375,7 +375,7 @@ async function clickText(p, sel, text) {
   check('mobile filters >= 42', mobile.filterHeights.every(h => h >= 42), mobile);
   check('mobile no horizontal overflow', !mobile.overflowX, mobile);
   check('mobile upload FAB', mobile.fab, mobile);
-  check('mobile bottom nav', mobile.nav.length === 3 && mobile.nav.includes('题库') && mobile.nav.includes('问 AI'), mobile);
+  check('mobile bottom nav', mobile.nav.length === 3 && mobile.nav.includes('题库') && mobile.nav.includes('问小灯'), mobile);
 
   await m.p.click('button[aria-label="账号菜单"]');
   await sleep(250);
@@ -396,7 +396,7 @@ async function clickText(p, sel, text) {
   await m.p.evaluate(() => document.querySelector('.fixed.inset-0.z-40')?.click());
   await sleep(200);
 
-  await m.p.click('button[aria-label="问 AI"]');
+  await m.p.click('button[aria-label="问小灯"]');
   await sleep(350);
   check('mobile nav opens companion', await m.p.evaluate(() => document.body.innerText.includes('问小灯学习问题')), null);
   await m.p.click('button[aria-label="题库"]');

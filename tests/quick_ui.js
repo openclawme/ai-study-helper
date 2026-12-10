@@ -52,6 +52,9 @@ async function openPage(browser, cookie, width, height) {
 
 (async () => {
   const started = Date.now();
+  const loginHtml = await (await fetch(BASE + '/login')).text();
+  check('login fog default', loginHtml.includes('--paper:#e9f2fb') && !loginHtml.includes('--paper:#f6f1e7'),
+        null);
   const cookie = await loginCookie();
   const browser = await puppeteer.launch({
     executablePath: CHROME,
@@ -67,12 +70,28 @@ async function openPage(browser, cookie, width, height) {
     hero: !!document.querySelector('.dash-hero'),
     lean: document.querySelectorAll('.dash-stat, .week-goal, .badge-chip').length === 0,
     subjects: [...document.querySelectorAll('.subject-tabs .chip')].map(x => x.innerText.trim()),
+    kinds: [...document.querySelectorAll('.kind-grid button')].map(b => b.querySelector('span')?.textContent.trim()),
+    sendBox: (() => {
+      const b = [...document.querySelectorAll('.chat-send-btn')].find(x => x.getBoundingClientRect().width > 0);
+      const t = b && b.parentElement.querySelector('textarea');
+      if (!b || !t) return null;
+      const rb = b.getBoundingClientRect(), rt = t.getBoundingClientRect();
+      return { w: rb.width, h: rb.height, tw: rt.width, th: rt.height,
+               top: rb.top - rt.top, bottom: rb.bottom - rt.bottom };
+    })(),
     upload: [...document.querySelectorAll('button')].some(b => (b.textContent || '').includes('上传题目'))
   }));
   check('desktop shell', desktop.title === '我的AI错题本' && desktop.cards >= 5
         && !desktop.overflowX && desktop.upload, desktop);
   check('desktop lean desk', desktop.hero && desktop.lean, desktop);
   check('subject renamed', desktop.subjects.includes('道法') && !desktop.subjects.includes('道德与法治'), desktop.subjects);
+  check('kind tabs short labels', desktop.kinds.includes('全部') && desktop.kinds.includes('批改')
+        && !desktop.kinds.includes('全部题型') && !desktop.kinds.includes('批改结果'), desktop.kinds);
+  check('send button is an input-height square', desktop.sendBox
+        && Math.abs(desktop.sendBox.w - desktop.sendBox.h) < 1
+        && Math.abs(desktop.sendBox.h - desktop.sendBox.th) < 1
+        && Math.abs(desktop.sendBox.top) < 1 && Math.abs(desktop.sendBox.bottom) < 1,
+        desktop.sendBox);
   await d.p.screenshot({ path: path.join(OUT, 'quick-desktop.png') });
 
   // 主题面板：数量与切换
@@ -87,12 +106,16 @@ async function openPage(browser, cookie, width, height) {
   await sleep(300);
   const dark = await d.p.evaluate(() => document.documentElement.getAttribute('data-theme'));
   check('theme switches', dark === 'moye', { dark });
+  const themeConfirm = await d.p.evaluate(() => ({
+    confirm: [...document.querySelectorAll('.theme-sheet button')].some(b => b.textContent.trim() === '完成')
+  }));
+  check('theme applies without confirm', !themeConfirm.confirm, themeConfirm);
   await d.p.evaluate(() => {
     const b = [...document.querySelectorAll('button.theme-card')].find(x => x.innerText.includes('雾白'));
     if (b) b.click();
   });
   await sleep(200);
-  await d.p.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '完成')?.click());
+  await d.p.click('.theme-sheet button[aria-label="关闭"]');
   await sleep(150);
 
   // 详情头部 + 旋转入口
@@ -104,9 +127,14 @@ async function openPage(browser, cookie, width, height) {
     tabs: !!document.querySelector('.detail-tabbar'),
     rotate: !!document.querySelector('.detail-tab-rotate'),
     back: document.body.innerText.includes('返回'),
+    bili: document.querySelector('a[href*="search.bilibili.com"]')?.href || '',
+    smartedu: document.querySelector('a[href*="basic.smartedu.cn"]')?.href || '',
     overflowX: document.documentElement.scrollWidth > innerWidth
   }));
   check('desktop detail', detail.head && detail.tabs && detail.rotate && !detail.overflowX && !detail.back, detail);
+  check('focused study search', decodeURIComponent(detail.bili).includes('讲解')
+        && !decodeURIComponent(detail.bili).includes('压轴 技巧')
+        && !decodeURIComponent(detail.smartedu).includes('中考 压轴'), detail);
   await d.p.screenshot({ path: path.join(OUT, 'quick-detail.png') });
   check('desktop console', d.errors.length === 0, d.errors);
   await d.p.close();
@@ -116,11 +144,19 @@ async function openPage(browser, cookie, width, height) {
     title: document.querySelector('header h1')?.textContent.trim(),
     cards: document.querySelectorAll('article.shell-card').length,
     nav: document.querySelectorAll('.bottom-nav button').length,
+    navLabels: [...document.querySelectorAll('.bottom-nav button')].map(b => b.innerText.trim()),
     searchBtn: !!document.querySelector('.mobile-search-btn'),
     overflowX: document.documentElement.scrollWidth > innerWidth
   }));
   check('mobile shell', mobile.title === '我的AI错题本' && mobile.cards > 0
-        && mobile.nav === 3 && mobile.searchBtn && !mobile.overflowX, mobile);
+        && mobile.nav === 3 && mobile.navLabels.includes('问小灯') && mobile.searchBtn && !mobile.overflowX, mobile);
+  await m.p.click('button[aria-label="账号菜单"]');
+  await sleep(200);
+  const menuOpened = await m.p.evaluate(() => !!document.querySelector('.desk-menu'));
+  await m.p.mouse.click(14, 28);
+  await sleep(450);
+  const menuClosed = await m.p.evaluate(() => !document.querySelector('.desk-menu'));
+  check('account menu dismisses outside', menuOpened && menuClosed, { menuOpened, menuClosed });
   await m.p.click('.mobile-search-btn');
   await sleep(220);
   const search = await m.p.evaluate(() => ({

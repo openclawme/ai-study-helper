@@ -91,7 +91,7 @@
         "点错了？撤销": "Wrong one? Undo",
         "11 位手机号": "11-digit phone number",
         "AI 学习问答": "AI Q&A",
-        "B站·压轴技巧": "Bilibili · Challenge techniques",
+        "B站·讲解": "Bilibili · Explanations",
         "⑤ 排序与标题": "⑤ Sort & title",
         "多题一页，省纸": "Multiple questions per page to save paper",
         "拍照 / 图片": "Photo / image",
@@ -107,7 +107,7 @@
         "正在看：今天该复习": "Viewing: Due today",
         "每题一页，留足空间": "One question per page, with room to work",
         "输入你的用户名确认": "Type your username to confirm",
-        "问 AI 学习问题": "Ask AI a study question",
+        "问小灯学习问题": "Ask Little Lamp a study question",
         "Android 权限": "Android permissions",
         "按时间（新 → 旧）": "Newest first",
         "按时间（旧 → 新）": "Oldest first",
@@ -597,7 +597,7 @@
         "隐藏密码": "Hide password",
         "显示": "Show",
         "隐藏": "Hide",
-        "问 AI": "Ask AI",
+        "选中即生效": "Applies instantly",
         "：一张图多道题会自动拆开，原图完整保留手写和红笔批改。": ": multiple questions in one image are split automatically; handwriting and red-pen marks are preserved.",
         "：PDF / Word / 纯文本，逐页拆成一道一道的题。": ": PDF / Word / plain text, split into questions page by page.",
         "先说说卡在哪一步？": "First, where did you get stuck?",
@@ -783,8 +783,8 @@
             "to": "{1} due for review today"
         },
         {
-            "re": "^本周问 AI (\\d+) 次$",
-            "to": "{1} AI questions this week"
+            "re": "^本周问小灯 (\\d+) 次$",
+            "to": "{1} questions to Little Lamp this week"
         },
         {
             "re": "^全选本页（(\\d+)）$",
@@ -899,8 +899,8 @@
             "to": "{1} questions"
         },
         {
-            "re": "^全部题型 (\\d+)$",
-            "to": "All types {1}"
+            "re": "^全部 (\\d+)$",
+            "to": "All {1}"
         },
         {
             "re": "^错题 (\\d+)$",

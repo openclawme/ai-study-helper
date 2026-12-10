@@ -1344,6 +1344,14 @@
     -webkit-backdrop-filter: blur(24px) saturate(180%);
     backdrop-filter: blur(24px) saturate(180%);
   }
+  /* 发送/停止：圆角方形，随输入框一起拉伸到同高，底边自然对齐 */
+  .chat-send-btn {
+    width: 58px;
+    min-width: 58px;
+    padding: 0;
+    border-radius: 16px;
+    align-self: stretch;
+  }
   .theme-sheet {
     background: var(--glass-bg) !important;
     border: 1px solid color-mix(in srgb, #fff 18%, var(--glass-line));
@@ -1780,7 +1788,7 @@
       </button>
 
       <!-- 账号入口：头像菜单。 -->
-      <div v-if="me" class="relative shrink-0">
+      <div v-if="me" class="relative shrink-0" ref="accountMenu">
         <button @click="showAccountMenu = !showAccountMenu"
                 class="avatar-button flex items-center gap-2 pl-1 pr-2 py-1 transition"
                 aria-label="账号菜单" :aria-expanded="showAccountMenu">
@@ -1792,7 +1800,6 @@
                aria-hidden="true"><use href="#i-chevron"/></svg>
         </button>
 
-        <div v-if="showAccountMenu" class="fixed inset-0 z-40" @click="showAccountMenu = false"></div>
         <transition name="fade">
           <div v-if="showAccountMenu"
                class="desk-menu scale-pop absolute right-0 top-full mt-2 w-64 z-50 overflow-hidden">
@@ -1803,7 +1810,7 @@
                 共 {{ stats.total || items.length }} 道 · 今日复习 {{ dueCount }} 道
               </p>
               <p v-if="stats.week_asked" class="text-[11px] theme-muted mt-0.5">
-                本周问 AI {{ stats.week_asked }} 次
+                本周问小灯 {{ stats.week_asked }} 次
               </p>
             </div>
             <button v-if="storeMode" class="menu-item"
@@ -2174,9 +2181,10 @@
 
             <div class="detail-head-side">
               <a :href="biliLink(current)" target="_blank" rel="noopener"
-                 :title="'搜索词：' + current.subject + ' ' + (current.tag || '中考') + ' 压轴 技巧'"
-                 class="btn detail-resource-btn" style="background:#fb7299;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-play"/></svg> B站·压轴技巧</a>
+                 :title="'B站搜索：' + studyKeyword(current) + ' 讲解'"
+                 class="btn detail-resource-btn" style="background:#fb7299;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-play"/></svg> B站·讲解</a>
               <a :href="smarteduLink(current)" target="_blank" rel="noopener"
+                 :title="'智慧教育平台搜索：' + studyKeyword(current)"
                  class="btn detail-resource-btn" style="background:#0e7490;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-cap"/></svg> 智慧教育平台</a>
               <button class="btn btn-danger text-[11px] py-1.5 px-2.5 shrink-0" @click="removeItem(current)">删除</button>
               <button class="btn btn-ghost text-[11px] py-1.5 px-2.5 shrink-0 hidden md:inline-flex"
@@ -2644,7 +2652,7 @@
           </div>
         </div>
 
-        <div class="px-3 pt-1 flex gap-2 items-end safe-bottom">
+        <div class="px-3 pt-1 flex gap-2 items-stretch safe-bottom">
           <textarea v-model="chatInput" rows="2" :disabled="chatSending"
                     @keydown.enter.exact.prevent="sendChat()"
                     placeholder="问点什么…（Enter 发送，Shift+Enter 换行）"
@@ -2652,15 +2660,15 @@
           <!-- AI 正在输出时，发送按钮就地变成「停止」——
                模型偶尔会想很久或答偏，用户必须能自己掐断，
                而不是只能刷新页面（刷新会连已生成的内容一起丢掉）。 -->
-          <button v-if="chatSending" class="btn px-4 py-2.5 text-sm shrink-0"
-                  style="background:#e11d48;color:#fff" @click="stopChat" title="停止生成">
-            <svg class="w-4 h-4" aria-hidden="true"><use href="#i-x"/></svg>
-            <span>停止</span>
+          <button v-if="chatSending" class="btn chat-send-btn shrink-0"
+                  style="background:#e11d48;color:#fff" @click="stopChat"
+                  title="停止生成" aria-label="停止生成">
+            <svg class="w-5 h-5" aria-hidden="true"><use href="#i-x"/></svg>
           </button>
-          <button v-else class="btn btn-primary px-4 py-2.5 text-sm shrink-0"
-                  :disabled="!chatInput.trim()" @click="sendChat()">
-            <svg class="w-4 h-4" aria-hidden="true"><use href="#i-send"/></svg>
-            <span>发送</span>
+          <button v-else class="btn btn-primary chat-send-btn shrink-0"
+                  :disabled="!chatInput.trim()" @click="sendChat()"
+                  title="发送" aria-label="发送">
+            <svg class="w-5 h-5" aria-hidden="true"><use href="#i-send"/></svg>
           </button>
         </div>
         
@@ -2977,12 +2985,11 @@
         </div>
       </div>
       <div class="px-5 sm:px-6 py-4 flex items-center gap-2 flex-wrap border-t theme-line">
-        <p class="text-[11px] theme-muted flex-1 min-w-[120px]">当前：{{ currentTheme.name }} · {{ currentTheme.mood }}</p>
+        <p class="text-[11px] theme-muted flex-1 min-w-[120px]">当前：{{ currentTheme.name }} · {{ currentTheme.mood }} · 选中即生效</p>
         <button class="theme-auto-btn" :class="{ on: themeAuto }" @click="setThemeAuto(!themeAuto)">
           <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-calendar"/></svg>
           跟随晨昏
         </button>
-        <button class="btn btn-primary text-xs py-2 px-4" @click="showThemes = false">完成</button>
       </div>
     </div>
   </div>
@@ -3345,9 +3352,9 @@
     <button @click="openUpload" class="nav-upload" aria-label="上传题目">
       <svg aria-hidden="true"><use href="#i-camera"/></svg>
     </button>
-    <button @click="openGeneralChat" :class="{ on: navActive === 'ai' }" aria-label="问 AI">
+    <button @click="openGeneralChat" :class="{ on: navActive === 'ai' }" aria-label="问小灯">
       <svg aria-hidden="true"><use href="#i-message"/></svg>
-      问 AI
+      问小灯
     </button>
   </nav>
 
@@ -3817,7 +3824,7 @@ const app = createApp({
       /* 建议按钮先只露两个，其余收进「更多」——手机上底栏不该一进来就三行。 */
       showAllAsks: false,
       /* 手机端：没选中错题时右栏默认是隐藏的（它是 fixed inset-0 的全屏层）。
-         这个开关让它能单独被「问 AI 学习问题」这个入口拉起来。桌面端用不到。 */
+         这个开关让它能单独被「问小灯学习问题」这个入口拉起来。桌面端用不到。 */
       mobileChat: false,
       /* 手机端返回手势：打开详情/自由问答时往历史里压一层，
          左滑先关这一层回列表；没有内层时浏览器才会回上一页/退出。 */
@@ -3967,9 +3974,9 @@ const app = createApp({
                            .map(m => ({ title: m.anim.title, url: m.anim.url }));
     },
     kindTabs() {
-      return [{ k: '', label: '全部题型' }]
+      return [{ k: '', label: '全部' }]
         .concat(Object.keys(KIND_META).map(k => ({ k, label: KIND_META[k].label })))
-        .concat([{ k: 'graded', label: '批改结果' }]);
+        .concat([{ k: 'graded', label: '批改' }]);
     },
     /* 建议按钮随对话阶段切换：还没聊过 → 教他「怎么问」；聊过了 → 给「追问什么」。
        自由问答用的是另一套（见 generalAsks / generalFollowUps）。 */
@@ -4037,7 +4044,7 @@ const app = createApp({
   methods: {
     subjMeta(s) { return SUBJ_META[s] || { cls: 'bg-slate-100 text-slate-600' }; },
     kindMeta(k) { return KIND_META[k] || KIND_META.mistake; },
-    kindLabel(k) { return k === 'graded' ? '批改结果' : this.kindMeta(k).label; },
+    kindLabel(k) { return k === 'graded' ? '批改' : this.kindMeta(k).label; },
     /* 只允许 http(s) 链接：联网检索来源和历史对话都可能是外部数据，
        不能让 javascript: / data: 走到 href 里。 */
     safeHref(u) {
@@ -4836,7 +4843,7 @@ const app = createApp({
       // 完全没有守卫：等下一次真实触摸时再静默补上
     },
 
-    /* 手机端的「问 AI 学习问题」入口。桌面端右栏一直在，用不到这个。 */
+    /* 手机端的「问小灯学习问题」入口。桌面端右栏一直在，用不到这个。 */
     openGeneralChat() {
       this.navActive = 'ai';
       this.chatOpen = true;
@@ -5822,13 +5829,33 @@ const app = createApp({
       } finally { this.trashBusy = false; }
     },
 
+    studyKeyword(it) {
+      const subject = String(it.subject || '').trim();
+      const clean = (s) => String(s || '')
+        .replace(/[（(][^）)]*[）)]/g, ' ')      // 括号里的补充说明不进搜索词
+        .replace(/[、，,；;：:\/|]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      let core = clean(it.tag);
+      // AI 的 tag 常写成「数学-二次函数动点」，科目已经单独拼在前面，去重
+      if (subject && core.startsWith(subject)) {
+        core = core.slice(subject.length).replace(/^[\s\-—–－·・]+/, '');
+      }
+      core = core.replace(/^(中考|高考|期末|期中|月考)\s*/, '').trim();
+      // tag 太空（只有科目或一两个字）时退回 AI 写的一句话摘要
+      if (core.replace(/\s/g, '').length < 2) core = clean(it.title);
+      // 搜索词太长会把结果冲散，只保留最核心的一段
+      if (core.length > 24) core = core.slice(0, 24).trim();
+      return (subject + ' ' + core).trim();
+    },
     biliLink(it) {
+      // 不再硬塞「中考 压轴 技巧」：词越泛，B站越容易返回一堆不对题的视频
       return 'https://search.bilibili.com/all?keyword=' +
-        encodeURIComponent(((it.subject || '') + ' ' + (it.tag || '') + ' 中考 压轴 技巧').trim());
+        encodeURIComponent(this.studyKeyword(it) + ' 讲解');
     },
     smarteduLink(it) {
       return 'https://basic.smartedu.cn/search?keyword=' +
-        encodeURIComponent(((it.subject || '') + ' ' + (it.tag || '')).trim());
+        encodeURIComponent(this.studyKeyword(it));
     },
 
     async copyText(t) {
@@ -5973,6 +6000,14 @@ const app = createApp({
     document.addEventListener('paste', this._pasteHandler);
     this._keyHandler = (e) => this.onGlobalKey(e);
     document.addEventListener('keydown', this._keyHandler);
+    // 账号菜单点空白处自动收起。header 有 backdrop-filter，fixed 遮罩会被
+    // 限制在 header 盒子里，点页面下方并不会触发，所以改用文档级监听。
+    this._menuOutside = (e) => {
+      if (!this.showAccountMenu) return;
+      const root = this.$refs.accountMenu;
+      if (!root || !root.contains(e.target)) this.showAccountMenu = false;
+    };
+    document.addEventListener('pointerdown', this._menuOutside, true);
     document.addEventListener('pointerdown', this._armExit, { passive: true, capture: true });
     if (this.themeAuto) setTimeout(() => this.applyAutoTheme(), 300);
     this._autoThemeTimer = setInterval(() => this.applyAutoTheme(), 10 * 60 * 1000);
@@ -5992,6 +6027,7 @@ const app = createApp({
     if (this._glowHandler) document.removeEventListener('pointermove', this._glowHandler);
     if (this._pasteHandler) document.removeEventListener('paste', this._pasteHandler);
     if (this._keyHandler) document.removeEventListener('keydown', this._keyHandler);
+    if (this._menuOutside) document.removeEventListener('pointerdown', this._menuOutside, true);
     document.removeEventListener('pointerdown', this._armExit, true);
     document.removeEventListener('touchstart', this.onEdgeTouchStart, true);
     document.removeEventListener('touchmove', this.onEdgeTouchMove, true);
