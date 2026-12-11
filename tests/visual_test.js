@@ -229,8 +229,8 @@ async function clickText(p, sel, text) {
   const modal = await d.p.evaluate(() => ({
     open: document.body.innerText.includes('小灯要怎么帮你？'),
     modes: [...document.querySelectorAll('button')].filter(b => ['经典题', '错题', '批改作业'].includes(b.textContent.trim())).length,
-    hasPhoto: document.body.innerText.includes('拍照 / 图片'),
-    hasFile: document.body.innerText.includes('选文件'),
+    hasPhoto: document.body.innerText.includes('相册多选') && document.body.innerText.includes('拍照'),
+    hasFile: document.body.innerText.includes('文件'),
     drop: !!document.querySelector('.upload-drop')
   }));
   check('desktop upload modal', modal.open && modal.modes === 3 && modal.hasPhoto && modal.hasFile && modal.drop, modal);

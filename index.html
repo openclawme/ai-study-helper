@@ -2947,8 +2947,8 @@
         </button>
       </div>
       <div class="flex-1 overflow-y-auto px-5 py-4 space-y-3 text-[13px] leading-relaxed text-slate-600">
-        <p><b class="text-slate-800">照片 / 图片</b>：点「拍照 / 图片」，手机上可选「拍照」或「从相册选择」。</p>
-        <p><b class="text-slate-800">文档 / 微信文件</b>：点「选文件」，只打开文档选择器（PDF / Word / 文本）。如果微信里点「选文件」只出现拍照/相册，可以先把聊天里的文件保存到手机/存储到文件，再回来选；或点微信右上角 ··· → 在浏览器打开。</p>
+        <p><b class="text-slate-800">照片 / 图片</b>：点「相册多选」一次选多张；点「拍照」一次拍一张，拍完可在预览里「继续添加」。</p>
+        <p><b class="text-slate-800">文档 / 微信文件</b>：点「文件」，只打开文档选择器（PDF / Word / 文本）。如果微信里点「文件」只出现拍照/相册，可以先把聊天里的文件保存到手机/存储到文件，再回来选；或点微信右上角 ··· → 在浏览器打开。</p>
         <div class="rounded-xl bg-slate-50 p-3">
           <p class="font-semibold text-slate-800 mb-1">iPhone 权限</p>
           <p>设置 → 微信 / 浏览器 → 照片、相机、文件 → 允许。若「文件」App 里找不到聊天文件，先在微信里保存到「文件」。</p>
@@ -2959,7 +2959,7 @@
         </div>
         <div class="rounded-xl bg-slate-50 p-3">
           <p class="font-semibold text-slate-800 mb-1">电脑浏览器</p>
-          <p>点地址栏左侧的图标 → 网站设置 → 相机 / 文件 → 允许。图片点「图片」，文档点「选文件」。</p>
+          <p>点地址栏左侧的图标 → 网站设置 → 相机 / 文件 → 允许。图片点「相册多选」，文档点「文件」。</p>
         </div>
       </div>
       <div class="px-5 py-3 border-t border-slate-100 flex justify-end">
@@ -3187,22 +3187,30 @@
           <span>把图片 / PDF 拖到这里，或按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴截图</span>
         </div>
 
-        <!-- 两个入口分开：图片只收 image/*，文档只收文档；混在一起会只剩相机。 -->
-        <div class="flex gap-2 mt-4">
-          <button class="btn btn-primary flex-1 py-4 text-base"
+        <!-- 三个入口分开：相册支持多选；拍照是单张；文档单独收。 -->
+        <div class="grid grid-cols-3 gap-2 mt-4">
+          <button class="btn btn-primary flex-col gap-1 py-3 text-xs"
+                  :disabled="uploading" @click="triggerPick('gallery')">
+            <svg class="w-5 h-5" aria-hidden="true"><use href="#i-image"/></svg>
+            <span>相册多选</span>
+          </button>
+          <button class="btn btn-ai flex-col gap-1 py-3 text-xs"
                   :disabled="uploading" @click="triggerPick('cam')">
             <svg class="w-5 h-5" aria-hidden="true"><use href="#i-camera"/></svg>
-            <span>拍照 / 图片</span>
+            <span>拍照</span>
           </button>
-          <button class="btn btn-ai py-4 text-base"
-                  :class="uploading ? '' : 'flex-1'"
+          <button class="btn btn-ai flex-col gap-1 py-3 text-xs"
                   :disabled="uploading" @click="triggerPick('file')">
             <svg class="w-5 h-5" aria-hidden="true"><use href="#i-file"/></svg>
-            <span v-if="!uploading">选文件</span>
-            <span v-else><span class="spin">⏳</span> 处理中…</span>
+            <span>文件</span>
           </button>
         </div>
-        <input ref="camInput" type="file" accept="image/*" multiple
+        <p class="text-[10.5px] theme-muted mt-2 text-center">
+          相册可一次选多张；拍照一次一张，拍完可以在预览里「继续添加」。
+        </p>
+        <input ref="camInput" type="file" accept="image/*" capture="environment"
+               class="hidden" @change="onFileChange">
+        <input ref="galleryInput" type="file" accept="image/*" multiple="multiple"
                class="hidden" @change="onFileChange">
         <input ref="fileInput" type="file" multiple
                accept=".pdf,.doc,.docx,.txt,.md,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
@@ -3226,11 +3234,17 @@
             <span>{{ f.name }}</span>
           </div>
         </div>
-        <button v-if="pendingImageCount && !uploading" class="btn btn-primary w-full mt-3 py-3"
-                @click="startPendingUpload">
-          <svg class="w-4 h-4" aria-hidden="true"><use href="#i-check"/></svg>
-          上传 {{ pendingImageCount }} 张图片
-        </button>
+        <div v-if="pendingImageCount && !uploading" class="flex gap-2 mt-3">
+          <button class="btn btn-ghost py-3 px-3 text-xs shrink-0"
+                  @click="triggerPick('gallery', true)">
+            <svg class="w-4 h-4" aria-hidden="true"><use href="#i-image"/></svg>
+            继续添加
+          </button>
+          <button class="btn btn-primary flex-1 py-3" @click="startPendingUpload">
+            <svg class="w-4 h-4" aria-hidden="true"><use href="#i-check"/></svg>
+            上传 {{ pendingImageCount }} 张图片
+          </button>
+        </div>
         <p v-if="pendingImageCount" class="text-[10.5px] theme-muted mt-1.5 text-center">
           点图片上的「裁剪」，只保留这道题；不裁也可以直接上传。
         </p>
@@ -3936,6 +3950,7 @@ const app = createApp({
       uploadDrag: false,
       cropper: { open: false, index: -1, url: '', rect: null, imgRect: null, drag: null, busy: false },
       _keepUploadForImages: false,
+      _appendPick: false,
       _uploadAbort: null,
       _uploadXhr: null,
       /* 上传模式：classic=经典题；mistake=错题；grade=批改（只标错误位置） */
@@ -5060,12 +5075,13 @@ const app = createApp({
     },
 
     /* ---------------- 上传 ---------------- */
-    /* which: 'cam' = 拍照（只收图片，系统才会给相机入口）
-              'file' = 选文件（图片 + PDF + Word + 文本） */
-    triggerPick(which) {
-      const el = this.$refs[which === 'cam' ? 'camInput' : 'fileInput'];
+    /* which: 'gallery' = 相册多选；'cam' = 拍照（单张）；'file' = 文档 */
+    triggerPick(which, append) {
+      const ref = { cam: 'camInput', gallery: 'galleryInput', file: 'fileInput' }[which];
+      const el = this.$refs[ref || 'galleryInput'];
       if (!el) return;
       el.value = '';          // 清空，否则连续选同一个文件不会触发 change
+      this._appendPick = !!append;
       el.click();
     },
 
@@ -5168,7 +5184,33 @@ const app = createApp({
       const files = Array.from(e.target.files || []);
       // 立刻清空，否则再选同一批文件不会触发 change
       e.target.value = '';
+      if (this._appendPick) {
+        this._appendPick = false;
+        this.appendImageFiles(files);
+        return;
+      }
       this.processFiles(files);
+    },
+
+    appendImageFiles(files) {
+      const imgs = files.filter(f => /^image\//.test(f.type || ''));
+      if (!imgs.length) {
+        this.notify('只能继续添加图片；文档请重新选择', 'error');
+        return;
+      }
+      const room = Math.max(0, 20 - this.uploadPreview.length);
+      if (imgs.length > room) {
+        this.notify('一次最多 20 个文件，这次只添加前 ' + room + ' 张', 'error');
+      }
+      const add = imgs.slice(0, room).map(f => ({
+        file: f,
+        name: f.name || '截图',
+        url: URL.createObjectURL(f),
+        isImage: true,
+        cropped: false
+      }));
+      this.uploadPreview = this.uploadPreview.concat(add);
+      if (add.length) this.notify('已添加 ' + add.length + ' 张，继续裁剪或上传');
     },
 
     prepareUploadPreview(files) {
