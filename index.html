@@ -1472,13 +1472,40 @@
   .upload-drop kbd { font: inherit; font-size: 10px; padding: 1px 4px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface); }
   .upload-preview-grid { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
   .upload-preview-item {
-    width: 64px; flex: 0 0 64px; border-radius: 10px; overflow: hidden;
+    width: 72px; flex: 0 0 72px; border-radius: 10px; overflow: hidden;
     border: 1px solid var(--line); background: var(--surface-2);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 3px; padding: 5px; color: var(--muted);
   }
-  .upload-preview-item img { width: 100%; height: 42px; object-fit: cover; border-radius: 6px; }
+  .upload-preview-item img { width: 100%; height: 48px; object-fit: cover; border-radius: 6px; }
   .upload-preview-item span { width: 100%; font-size: 8.5px; line-height: 1.2; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .upload-preview-thumb { position: relative; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+  .upload-crop-badge {
+    position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%);
+    display: inline-flex; align-items: center; gap: 2px; padding: 1px 5px;
+    border-radius: 999px; background: rgba(8, 15, 25, .78); color: #fff;
+    font-size: 8px; font-weight: 700; white-space: nowrap; pointer-events: none;
+  }
+  .upload-crop-badge svg { width: 9px; height: 9px; }
+  .crop-stage {
+    position: relative; width: 100%; height: min(56vh, 520px); padding: 16px;
+    background: #0b1320; border-radius: 14px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    touch-action: none; user-select: none;
+  }
+  .crop-stage > img { max-width: 100%; max-height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+  .crop-box {
+    position: absolute; border: 2px solid #fff; cursor: move; touch-action: none;
+    box-shadow: 0 0 0 9999px rgba(5, 10, 18, .66);
+  }
+  .crop-handle {
+    position: absolute; width: 22px; height: 22px; padding: 0; border-radius: 50%;
+    background: #fff; border: 2px solid var(--primary); box-shadow: 0 2px 7px rgba(0,0,0,.35);
+  }
+  .crop-handle.nw { left: -12px; top: -12px; cursor: nwse-resize; }
+  .crop-handle.ne { right: -12px; top: -12px; cursor: nesw-resize; }
+  .crop-handle.sw { left: -12px; bottom: -12px; cursor: nesw-resize; }
+  .crop-handle.se { right: -12px; bottom: -12px; cursor: nwse-resize; }
   .upload-progress { display: flex; align-items: center; gap: 10px; }
   .upload-ring {
     width: 46px; height: 46px; border-radius: 50%; flex: 0 0 46px;
@@ -1730,6 +1757,9 @@
   <symbol id="i-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
     <circle cx="12" cy="12" r="8.5" opacity=".22"/>
     <path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/>
+  </symbol>
+  <symbol id="i-crop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 3v13a2 2 0 0 0 2 2h13"/><path d="M3 6h13a2 2 0 0 1 2 2v13"/>
   </symbol>
   <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
@@ -3154,17 +3184,35 @@
                accept=".pdf,.doc,.docx,.txt,.md,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
                class="hidden" @change="onFileChange">
 
-        <!-- 选中待处理的文件预览：先看见自己放进来了什么 -->
+        <!-- 选中待处理的文件预览：先看见自己放进来了什么；图片可直接裁剪 -->
         <div v-if="uploadPreview.length" class="upload-preview-grid mt-3">
           <div v-for="(f, i) in uploadPreview" :key="i" class="upload-preview-item">
-            <img v-if="f.url" :src="f.url" alt="">
-            <svg v-else class="w-5 h-5" aria-hidden="true"><use href="#i-file"/></svg>
+            <button v-if="f.isImage" type="button" class="upload-preview-thumb"
+                    @click="openCropper(i)" :aria-label="'裁剪 ' + f.name"
+                    :title="f.cropped ? '再裁一次' : '裁剪这张图'">
+              <img v-if="f.url" :src="f.url" alt="">
+              <span class="upload-crop-badge">
+                <svg aria-hidden="true"><use href="#i-crop"/></svg>{{ f.cropped ? '已裁剪' : '裁剪' }}
+              </span>
+            </button>
+            <template v-else>
+              <img v-if="f.url" :src="f.url" alt="">
+              <svg v-else class="w-5 h-5" aria-hidden="true"><use href="#i-file"/></svg>
+            </template>
             <span>{{ f.name }}</span>
           </div>
         </div>
+        <button v-if="pendingImageCount && !uploading" class="btn btn-primary w-full mt-3 py-3"
+                @click="startPendingUpload">
+          <svg class="w-4 h-4" aria-hidden="true"><use href="#i-check"/></svg>
+          上传 {{ pendingImageCount }} 张图片
+        </button>
+        <p v-if="pendingImageCount" class="text-[10.5px] theme-muted mt-1.5 text-center">
+          点图片上的「裁剪」，只保留这道题；不裁也可以直接上传。
+        </p>
 
         <p class="text-[11.5px] text-slate-500 mt-3 leading-relaxed">
-          <b class="text-slate-700">图片</b>：一张图多道题会自动拆开，原图完整保留手写和红笔批改。<br>
+          <b class="text-slate-700">图片</b>：可先裁剪只保留这道题；一张图多道题会自动拆开，原图完整保留手写和红笔批改。<br>
           <b class="text-slate-700">文档</b>：PDF / Word / 纯文本，逐页拆成一道一道的题。
         </p>
         <p class="text-[11.5px] text-slate-500 mt-1.5">
@@ -3190,6 +3238,57 @@
           <svg class="bg-status-icon spin" aria-hidden="true"><use href="#i-loader"/></svg>
           <span>后台处理中 {{ bgJobs.length }} 张，处理完会自动出现在列表…</span>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 上传前裁剪：只在客户端处理，不加重服务器 ==================== -->
+  <div v-if="cropper.open"
+       class="fixed inset-0 z-[96] bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 modal-fade">
+    <div class="theme-bg w-full sm:max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[94vh] flex flex-col sheet-pop">
+      <div class="flex items-center gap-2 px-5 py-3.5 border-b theme-line">
+        <span class="w-8 h-8 rounded-full grid place-items-center theme-primary-soft theme-primary">
+          <svg class="w-4 h-4" aria-hidden="true"><use href="#i-crop"/></svg>
+        </span>
+        <div class="flex-1 min-w-0">
+          <h3 class="font-bold theme-ink" style="font-family:var(--serif);font-size:18px">裁剪这道题</h3>
+          <p class="text-[11px] theme-muted mt-0.5">拖四角调整范围，只留下要拍的题。</p>
+        </div>
+        <button @click="cancelCrop" class="theme-muted p-1" aria-label="关闭裁剪">
+          <svg class="w-5 h-5" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="p-3 sm:p-5 overflow-y-auto">
+        <div ref="cropStage" class="crop-stage">
+          <img ref="cropImg" :src="cropper.url" alt="待裁剪图片"
+               draggable="false" @load="measureCropper(false)">
+          <div v-if="cropper.rect" class="crop-box"
+               :style="{ left: cropper.rect.x + 'px', top: cropper.rect.y + 'px',
+                         width: cropper.rect.w + 'px', height: cropper.rect.h + 'px' }"
+               @pointerdown.prevent="startCropDrag($event, 'move')">
+            <button type="button" class="crop-handle nw" aria-label="左上角"
+                    @pointerdown.stop.prevent="startCropDrag($event, 'nw')"></button>
+            <button type="button" class="crop-handle ne" aria-label="右上角"
+                    @pointerdown.stop.prevent="startCropDrag($event, 'ne')"></button>
+            <button type="button" class="crop-handle sw" aria-label="左下角"
+                    @pointerdown.stop.prevent="startCropDrag($event, 'sw')"></button>
+            <button type="button" class="crop-handle se" aria-label="右下角"
+                    @pointerdown.stop.prevent="startCropDrag($event, 'se')"></button>
+          </div>
+        </div>
+        <p class="text-[11px] theme-muted mt-2.5 leading-relaxed">
+          裁剪只改变上传的图片，不会动服务器上的原题；裁完可以继续调整。
+        </p>
+      </div>
+      <div class="px-5 py-3.5 border-t theme-line flex items-center gap-2">
+        <button class="btn btn-ghost text-xs py-2 px-3" @click="resetCrop" :disabled="!cropper.rect">重置</button>
+        <span class="flex-1"></span>
+        <button class="btn btn-ghost text-xs py-2 px-3" @click="cancelCrop">用原图</button>
+        <button class="btn btn-primary text-xs py-2 px-4" @click="applyCrop" :disabled="cropper.busy">
+          <span v-if="cropper.busy" class="spin">⏳</span>
+          <svg v-else class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-check"/></svg>
+          {{ cropper.busy ? '处理中…' : '完成裁剪' }}
+        </button>
       </div>
     </div>
   </div>
@@ -3811,6 +3910,8 @@ const app = createApp({
       uploadMsg: '',
       uploadPreview: [],
       uploadDrag: false,
+      cropper: { open: false, index: -1, url: '', rect: null, imgRect: null, drag: null, busy: false },
+      _keepUploadForImages: false,
       _uploadAbort: null,
       _uploadXhr: null,
       /* 上传模式：classic=经典题；mistake=错题；grade=批改（只标错误位置） */
@@ -3983,6 +4084,9 @@ const app = createApp({
       if (!total) return 0;
       return Math.max(0, Math.min(100, Math.round((total - Number(this.dueCount || 0)) / total * 100)));
     },
+    pendingImageCount() {
+      return (this.uploadPreview || []).filter(f => f.isImage && f.file).length;
+    },
     lampWhisper() {
       const st = this.stats || {};
       if (!Number(st.total || 0)) return '第一次来？先放一道题，小灯在这儿等你。';
@@ -4083,6 +4187,12 @@ const app = createApp({
     },
     mobileChat() {
       this.syncOverlayHistory();
+    },
+    showUpload(v) {
+      if (!v && !this.uploading) {
+        this.closeCropper();
+        this.clearUploadPreview();
+      }
     },
     uploadMode(v) {
       try { localStorage.setItem('gcl_upload_mode', v); } catch (e) {}
@@ -4271,6 +4381,10 @@ const app = createApp({
     openUpload() {
       this.showAccountMenu = false;
       this.mobileChat = false;   // 从空状态工作台打开时，上传完直接回列表
+      if (!this.uploading) {
+        this.closeCropper();
+        this.clearUploadPreview();
+      }
       this.showUpload = true;
     },
 
@@ -5018,9 +5132,11 @@ const app = createApp({
         this.uploadMsg = '';
         await this.loadList();
         await this.loadStats();
-        if (ok) this.showUpload = false;
-        // 全部是新题，直接跳到刚入库的最后一道，省得用户再去列表里翻
-        if (ok && created && this.items.length) this.openDetail(this.items[0]);
+        if (ok && !this._keepUploadForImages) {
+          this.showUpload = false;
+          // 全部是新题，直接跳到刚入库的最后一道，省得用户再去列表里翻
+          if (created && this.items.length) this.openDetail(this.items[0]);
+        }
       }
     },
 
@@ -5033,13 +5149,20 @@ const app = createApp({
 
     prepareUploadPreview(files) {
       this.clearUploadPreview();
-      this.uploadPreview = files.slice(0, 8).map(f => ({
-        name: f.name || '截图',
-        url: /^image\//.test(f.type || '') ? URL.createObjectURL(f) : ''
-      }));
+      this.uploadPreview = files.map(f => {
+        const isImage = /^image\//.test(f.type || '');
+        return {
+          file: f,
+          name: f.name || '截图',
+          url: isImage ? URL.createObjectURL(f) : '',
+          isImage,
+          cropped: false
+        };
+      });
     },
 
     clearUploadPreview() {
+      if (this.cropper.open) this.closeCropper();
       clearTimeout(this._previewTimer);
       (this.uploadPreview || []).forEach(f => { if (f.url) { try { URL.revokeObjectURL(f.url); } catch (e) {} } });
       this.uploadPreview = [];
@@ -5048,6 +5171,181 @@ const app = createApp({
     clearUploadPreviewSoon() {
       clearTimeout(this._previewTimer);
       this._previewTimer = setTimeout(() => this.clearUploadPreview(), 1200);
+    },
+
+    /* ── 上传前裁剪（纯客户端）────────────────────────────────────
+       图片在预览里停住，用户拖四角只框住要拍的题；确认后用 canvas
+       裁出一张新 JPEG，替换待上传文件。服务器只收到裁好的图。 */
+    openCropper(i) {
+      const item = (this.uploadPreview || [])[i];
+      if (!item || !item.isImage || !item.file) return;
+      this.closeCropper();
+      this.cropper = {
+        open: true, index: i, url: URL.createObjectURL(item.file),
+        rect: null, imgRect: null, drag: null, busy: false
+      };
+      this._cropResize = () => this.measureCropper(true);
+      window.addEventListener('resize', this._cropResize);
+    },
+
+    closeCropper() {
+      this.endCropDrag();
+      if (this._cropResize) {
+        window.removeEventListener('resize', this._cropResize);
+        this._cropResize = null;
+      }
+      if (this.cropper.url) {
+        try { URL.revokeObjectURL(this.cropper.url); } catch (e) {}
+      }
+      this.cropper = { open: false, index: -1, url: '', rect: null, imgRect: null, drag: null, busy: false };
+    },
+
+    measureCropper(keep) {
+      if (!this.cropper.open) return;
+      const img = this.$refs.cropImg, stage = this.$refs.cropStage;
+      if (!img || !stage) return;
+      const ir = img.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      const box = { x: ir.left - sr.left, y: ir.top - sr.top, w: ir.width, h: ir.height };
+      if (box.w < 20 || box.h < 20) return;
+      const prev = this.cropper.imgRect, old = this.cropper.rect;
+      if (keep && prev && old) {
+        const sx = box.w / prev.w, sy = box.h / prev.h;
+        this.cropper.rect = {
+          x: box.x + (old.x - prev.x) * sx, y: box.y + (old.y - prev.y) * sy,
+          w: old.w * sx, h: old.h * sy
+        };
+      } else {
+        this.cropper.rect = { x: box.x, y: box.y, w: box.w, h: box.h };
+      }
+      this.cropper.imgRect = box;
+    },
+
+    resetCrop() {
+      if (this.cropper.imgRect) this.cropper.rect = { ...this.cropper.imgRect };
+    },
+
+    cancelCrop() {
+      this.closeCropper();
+    },
+
+    startCropDrag(e, mode) {
+      if (!this.cropper.open || !this.cropper.rect || !this.cropper.imgRect || this.cropper.busy) return;
+      const stage = this.$refs.cropStage;
+      if (!stage) return;
+      e.preventDefault();
+      const sr = stage.getBoundingClientRect();
+      this.cropper.drag = {
+        mode, sx: e.clientX, sy: e.clientY,
+        stage: sr, rect: { ...this.cropper.rect }
+      };
+      this._cropMove = (ev) => this.moveCropDrag(ev);
+      this._cropUp = () => this.endCropDrag();
+      window.addEventListener('pointermove', this._cropMove);
+      window.addEventListener('pointerup', this._cropUp, { once: true });
+    },
+
+    moveCropDrag(e) {
+      const d = this.cropper.drag;
+      if (!d) return;
+      const b = this.cropper.imgRect, r0 = d.rect, MIN = 24;
+      const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      let x = r0.x, y = r0.y, w = r0.w, h = r0.h;
+      if (d.mode === 'move') {
+        x = clamp(r0.x + dx, b.x, b.x + b.w - r0.w);
+        y = clamp(r0.y + dy, b.y, b.y + b.h - r0.h);
+      } else {
+        if (d.mode.indexOf('w') >= 0) {
+          x = clamp(r0.x + dx, b.x, r0.x + r0.w - MIN);
+          w = r0.x + r0.w - x;
+        }
+        if (d.mode.indexOf('e') >= 0) {
+          w = clamp(r0.w + dx, MIN, b.x + b.w - r0.x);
+        }
+        if (d.mode.indexOf('n') >= 0) {
+          y = clamp(r0.y + dy, b.y, r0.y + r0.h - MIN);
+          h = r0.y + r0.h - y;
+        }
+        if (d.mode.indexOf('s') >= 0) {
+          h = clamp(r0.h + dy, MIN, b.y + b.h - r0.y);
+        }
+      }
+      this.cropper.rect = { x, y, w, h };
+    },
+
+    endCropDrag() {
+      if (this._cropMove) window.removeEventListener('pointermove', this._cropMove);
+      if (this._cropUp) window.removeEventListener('pointerup', this._cropUp);
+      this._cropMove = null;
+      this._cropUp = null;
+      if (this.cropper.drag) this.cropper.drag = null;
+    },
+
+    async loadCropBitmap(file) {
+      if (window.createImageBitmap) {
+        try {
+          return await createImageBitmap(file, { imageOrientation: 'from-image' });
+        } catch (e) {}
+      }
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const im = new Image();
+        im.onload = () => { URL.revokeObjectURL(url); resolve(im); };
+        im.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
+        im.src = url;
+      });
+    },
+
+    async applyCrop() {
+      const idx = this.cropper.index, item = (this.uploadPreview || [])[idx];
+      const ir = this.cropper.imgRect, r = this.cropper.rect;
+      if (!item || !item.file || !ir || !r || this.cropper.busy) return;
+      this.cropper.busy = true;
+      try {
+        const bmp = await this.loadCropBitmap(item.file);
+        const iw = bmp.width || bmp.naturalWidth, ih = bmp.height || bmp.naturalHeight;
+        let sx = (r.x - ir.x) / ir.w * iw;
+        let sy = (r.y - ir.y) / ir.h * ih;
+        let sw = r.w / ir.w * iw;
+        let sh = r.h / ir.h * ih;
+        sx = Math.max(0, Math.min(iw - 1, sx));
+        sy = Math.max(0, Math.min(ih - 1, sy));
+        sw = Math.max(1, Math.min(iw - sx, sw));
+        sh = Math.max(1, Math.min(ih - sy, sh));
+        const maxEdge = 2400;
+        const scale = Math.min(1, maxEdge / Math.max(sw, sh));
+        const outW = Math.max(1, Math.round(sw * scale));
+        const outH = Math.max(1, Math.round(sh * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = outW; canvas.height = outH;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, outW, outH);
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
+        if (!blob) throw new Error('浏览器无法生成裁剪图');
+        const base = (item.name || '题图').replace(/\.[^.]+$/, '');
+        const file = new File([blob], base + '-crop.jpg', { type: 'image/jpeg' });
+        if (item.url) { try { URL.revokeObjectURL(item.url); } catch (e) {} }
+        item.file = file;
+        item.name = file.name;
+        item.url = URL.createObjectURL(file);
+        item.cropped = true;
+        this.closeCropper();
+        this.notify('已裁剪，点「上传」提交');
+      } catch (e) {
+        this.notify('裁剪失败：' + (e && e.message ? e.message : e), 'error');
+      } finally {
+        this.cropper.busy = false;
+      }
+    },
+
+    async startPendingUpload() {
+      if (this.uploading) return;
+      const files = (this.uploadPreview || []).filter(f => f.isImage && f.file).map(f => f.file);
+      if (!files.length) return;
+      this.closeCropper();
+      await this.uploadImages(files);
+      // 上传成功会关掉上传弹窗；失败/额度不足则保留预览，方便重试
+      if (!this.showUpload) this.clearUploadPreviewSoon();
     },
 
     onUploadDrop(e) {
@@ -5075,6 +5373,7 @@ const app = createApp({
     async processFiles(files) {
       if (!files || !files.length || this.uploading) return;
       this._uploadCancelled = false;
+      this._keepUploadForImages = false;
       if (files.length > 20) {
         this.notify('一次最多 20 个文件，这次只处理前 20 个', 'error');
         files = files.slice(0, 20);
@@ -5087,16 +5386,33 @@ const app = createApp({
       const imgs = files.filter(f => !docKindOf(f.name));
 
       // 文档：**逐份**处理。一份卷子几分钟，同时塞几份会完全看不出进度。
+      // 如果同一批里还有图片，先别关上传弹窗——图片还要走裁剪。
+      this._keepUploadForImages = imgs.length > 0;
       for (let i = 0; i < docs.length; i++) {
         if (this._uploadCancelled) break;
-        if (!this.quotaGuard('q')) return;
+        if (!this.quotaGuard('q')) { this._keepUploadForImages = false; return; }
         const tag = docs.length > 1 ? `（第 ${i + 1}/${docs.length} 份）` : '';
         await this.uploadDocument(docs[i], tag);
         this.loadQuota();
         if (this.authExpired || this._uploadCancelled) break;
       }
+      this._keepUploadForImages = false;
 
-      if (imgs.length && !this._uploadCancelled) await this.uploadImages(imgs);
+      if (this._uploadCancelled) {
+        if (!this.uploading) this.clearUploadPreviewSoon();
+        return;
+      }
+      if (imgs.length) {
+        // 图片先停在预览里：用户可以逐张裁剪，再点「上传」。
+        // 单张图直接弹出裁剪框；多张图在缩略图上点「裁剪」。
+        if (!docs.length && imgs.length === 1) {
+          this.$nextTick(() => {
+            const idx = this.uploadPreview.findIndex(f => f.isImage);
+            if (idx >= 0) this.openCropper(idx);
+          });
+        }
+        return;
+      }
       if (!this.uploading) this.clearUploadPreviewSoon();
     },
 
