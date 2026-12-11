@@ -1496,10 +1496,24 @@
   .upload-drop kbd { font: inherit; font-size: 10px; padding: 1px 4px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface); }
   .upload-preview-grid { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
   .upload-preview-item {
+    position: relative;
     width: 72px; flex: 0 0 72px; border-radius: 10px; overflow: hidden;
     border: 1px solid var(--line); background: var(--surface-2);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 3px; padding: 5px; color: var(--muted);
+  }
+  .upload-preview-item.is-selected { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+  .upload-pick {
+    position: absolute; top: 4px; left: 4px; z-index: 3;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: rgba(255,255,255,.92); border: 1px solid var(--line);
+    display: grid; place-items: center;
+  }
+  .upload-pick input { width: 13px; height: 13px; margin: 0; accent-color: var(--primary); }
+  .upload-merge-badge {
+    position: absolute; top: 4px; right: 4px; z-index: 3;
+    padding: 1px 5px; border-radius: 999px;
+    background: var(--primary); color: #fff; font-size: 8px; font-weight: 800;
   }
   .upload-preview-item img { width: 100%; height: 48px; object-fit: cover; border-radius: 6px; }
   .upload-preview-item span { width: 100%; font-size: 8.5px; line-height: 1.2; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3218,7 +3232,12 @@
 
         <!-- 选中待处理的文件预览：先看见自己放进来了什么；图片可直接裁剪 -->
         <div v-if="uploadPreview.length" class="upload-preview-grid mt-3">
-          <div v-for="(f, i) in uploadPreview" :key="i" class="upload-preview-item">
+          <div v-for="(f, i) in uploadPreview" :key="i" class="upload-preview-item"
+               :class="{ 'is-selected': f.selected }">
+            <label v-if="f.isImage" class="upload-pick" :title="'选择这张图用于合并'">
+              <input type="checkbox" v-model="f.selected" :aria-label="'选择 ' + f.name">
+            </label>
+            <span v-if="f.single" class="upload-merge-badge">一道题</span>
             <button v-if="f.isImage" type="button" class="upload-preview-thumb"
                     @click="openCropper(i)" :aria-label="'裁剪 ' + f.name"
                     :title="f.cropped ? '再裁一次' : '裁剪这张图'">
@@ -3234,13 +3253,19 @@
             <span>{{ f.name }}</span>
           </div>
         </div>
-        <button v-if="pendingImageCount && !uploading" class="btn btn-primary w-full mt-3 py-3"
+        <button v-if="selectedImageCount >= 2 && !uploading" class="btn btn-ai w-full mt-3 py-2.5"
+                :disabled="merging" @click="mergeSelectedImages">
+          <span v-if="merging" class="spin">⏳</span>
+          <svg v-else class="w-4 h-4" aria-hidden="true"><use href="#i-columns"/></svg>
+          {{ merging ? '正在合并…' : ('合并选中的 ' + selectedImageCount + ' 张为一道题') }}
+        </button>
+        <button v-if="pendingImageCount && !uploading" class="btn btn-primary w-full mt-2 py-3"
                 @click="startPendingUpload">
           <svg class="w-4 h-4" aria-hidden="true"><use href="#i-check"/></svg>
           上传 {{ pendingImageCount }} 张图片
         </button>
         <p v-if="pendingImageCount" class="text-[10.5px] theme-muted mt-1.5 text-center">
-          点图片上的「裁剪」，只保留这道题；不裁也可以直接上传。
+          长题或跨页：勾选多张 → 「合并为一道题」，再按一道题识别；单张也可以直接裁。
         </p>
 
         <p class="text-[11.5px] text-slate-500 mt-3 leading-relaxed">
@@ -3943,6 +3968,7 @@ const app = createApp({
       uploadPreview: [],
       uploadDrag: false,
       cropper: { open: false, index: -1, url: '', rect: null, imgRect: null, drag: null, busy: false },
+      merging: false,
       _keepUploadForImages: false,
       _uploadAbort: null,
       _uploadXhr: null,
@@ -4118,6 +4144,9 @@ const app = createApp({
     },
     pendingImageCount() {
       return (this.uploadPreview || []).filter(f => f.isImage && f.file).length;
+    },
+    selectedImageCount() {
+      return (this.uploadPreview || []).filter(f => f.isImage && f.selected).length;
     },
     lampWhisper() {
       const st = this.stats || {};
@@ -5201,7 +5230,9 @@ const app = createApp({
         name: f.name || '截图',
         url: URL.createObjectURL(f),
         isImage: true,
-        cropped: false
+        cropped: false,
+        selected: false,
+        single: false
       }));
       this.uploadPreview = this.uploadPreview.concat(add);
       if (add.length) this.notify('已添加 ' + add.length + ' 张，继续裁剪或上传');
@@ -5216,7 +5247,9 @@ const app = createApp({
           name: f.name || '截图',
           url: isImage ? URL.createObjectURL(f) : '',
           isImage,
-          cropped: false
+          cropped: false,
+          selected: false,
+          single: false
         };
       });
     },
@@ -5398,12 +5431,77 @@ const app = createApp({
       }
     },
 
+    async mergeSelectedImages() {
+      if (this.uploading || this.merging) return;
+      const items = (this.uploadPreview || []).filter(f => f.isImage && f.selected && f.file);
+      if (items.length < 2) return;
+      if (items.length > 4) {
+        this.notify('一次最多合并 4 张，请少选几张', 'error');
+        return;
+      }
+      this.merging = true;
+      try {
+        const bitmaps = await Promise.all(items.map(f => this.loadCropBitmap(f.file)));
+        const parts = bitmaps.map(b => {
+          const w = b.width || b.naturalWidth || 1;
+          const h = b.height || b.naturalHeight || 1;
+          const s = w > 1400 ? 1400 / w : 1;
+          return { b, w: Math.max(1, Math.round(w * s)), h: Math.max(1, Math.round(h * s)) };
+        });
+        const gap = 18;
+        const rawH = parts.reduce((sum, p) => sum + p.h, 0) + gap * (parts.length - 1);
+        const scale = rawH > 9000 ? 9000 / rawH : 1;
+        const maxW = Math.max.apply(null, parts.map(p => p.w));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(maxW * scale));
+        canvas.height = Math.max(1, Math.round(rawH * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(scale, scale);
+        let y = 0;
+        parts.forEach((p, i) => {
+          ctx.drawImage(p.b, 0, y, p.w, p.h);
+          y += p.h;
+          if (i < parts.length - 1) {
+            ctx.fillStyle = '#d7dee8';
+            ctx.fillRect(0, y + gap / 2 - 1, maxW, 2);
+            ctx.fillStyle = '#fff';
+            y += gap;
+          }
+        });
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.9));
+        if (!blob) throw new Error('浏览器无法生成合并图');
+        const file = new File([blob], '合并题-' + items.length + '张.jpg', { type: 'image/jpeg' });
+        const newItem = {
+          file, name: file.name, url: URL.createObjectURL(file),
+          isImage: true, cropped: false, selected: false, single: true
+        };
+        const first = items[0];
+        const selected = new Set(items);
+        const next = [];
+        this.uploadPreview.forEach(f => {
+          if (f === first) next.push(newItem);
+          if (!selected.has(f)) next.push(f);
+        });
+        items.forEach(f => { if (f.url) { try { URL.revokeObjectURL(f.url); } catch (e) {} } });
+        this.uploadPreview = next;
+        this.notify('已合并 ' + items.length + ' 张为一道题');
+      } catch (e) {
+        this.notify('合并失败：' + (e && e.message ? e.message : e), 'error');
+      } finally {
+        this.merging = false;
+      }
+    },
+
     async startPendingUpload() {
       if (this.uploading) return;
-      const files = (this.uploadPreview || []).filter(f => f.isImage && f.file).map(f => f.file);
-      if (!files.length) return;
+      const entries = (this.uploadPreview || [])
+        .filter(f => f.isImage && f.file)
+        .map(f => ({ file: f.file, single: !!f.single }));
+      if (!entries.length) return;
       this.closeCropper();
-      await this.uploadImages(files);
+      await this.uploadImages(entries);
       // 上传成功会关掉上传弹窗；失败/额度不足则保留预览，方便重试
       if (!this.showUpload) this.clearUploadPreviewSoon();
     },
@@ -5492,13 +5590,16 @@ const app = createApp({
         for (let i = 0; i < n; i++) {
           if (this._uploadCancelled) break;
           if (!this.quotaGuard('q')) return;
+          const entry = files[i];
+          const file = entry.file || entry;
+          const single = !!entry.single;
           const tag = n > 1 ? `第 ${i + 1}/${n} 张：` : '';
           this.uploadPct = 0;
           this.uploadMsg = tag + '正在压缩并提交…';
           try {
-            const blob = await this.compress(files[i]);
+            const blob = await this.compress(file);
             if (this._uploadCancelled) break;
-            const res = await this.doUpload(blob, tag);
+            const res = await this.doUpload(blob, tag, single);
             if (!res.job_id) throw new Error('后台任务创建失败');
             this.bgJobs.push({ id: res.job_id, label: tag });
             submitted++;
@@ -5509,7 +5610,7 @@ const app = createApp({
               this.openPaywall('q');
               return;
             }
-            failed.push((files[i].name || `第 ${i + 1} 张`) + '：' + err.message);
+            failed.push((file.name || `第 ${i + 1} 张`) + '：' + err.message);
           }
         }
       } finally {
@@ -5575,13 +5676,14 @@ const app = createApp({
       this._bgTimer = setTimeout(tick, 1500);
     },
 
-    doUpload(blob, label = '') {
+    doUpload(blob, label = '', single = false) {
       return new Promise((resolve, reject) => {
         const fd = new FormData();
         fd.append('file', blob, 'photo.jpg');
         // 只是个提示：后端以 AI 从 tag 认出的科目为准（认错可在详情页改）
         fd.append('subject', this.activeSubject === '全部' ? '数学' : this.activeSubject);
         fd.append('mode', this.uploadMode);
+        if (single) fd.append('single', '1');
         const xhr = new XMLHttpRequest();
         this._uploadXhr = xhr;
         xhr.open('POST', '/api/upload');

@@ -7206,16 +7206,17 @@ def _job_update(job_id: str, **kw) -> None:
 
 
 def _process_upload_job(job_id: str, image_path: str, subject: str,
-                        upload_mode: str = "auto") -> None:
+                        upload_mode: str = "auto", single: bool = False) -> None:
     try:
         with open(image_path, "rb") as f:
             norm_bytes = f.read()
         is_grade = (upload_mode == "grade")
         _job_update(job_id, status="processing",
-                    message="AI 正在批改这张图…" if is_grade
-                    else "AI 正在判断这张图里有几道题…")
+                    message=("AI 正在批改这张图…" if is_grade
+                             else ("AI 正在读这道题…" if single
+                                   else "AI 正在判断这张图里有几道题…")))
         problems = None
-        if api_key_ready():
+        if api_key_ready() and not single:
             try:
                 problems = call_split_page(
                     {"kind": "image", "raw": norm_bytes},
@@ -7275,11 +7276,11 @@ def _process_upload_job(job_id: str, image_path: str, subject: str,
 
 def _upload_worker() -> None:
     while True:
-        job_id, path, subject, upload_mode, ctx = _UPLOAD_QUEUE.get()
+        job_id, path, subject, upload_mode, ctx, single = _UPLOAD_QUEUE.get()
         receipt = None
         uid = 0
         try:
-            ctx.run(_process_upload_job, job_id, path, subject, upload_mode)
+            ctx.run(_process_upload_job, job_id, path, subject, upload_mode, single)
         except Exception as e:
             _job_update(job_id, status="error", error=f"{type(e).__name__}: {e}")
         finally:
@@ -7336,7 +7337,8 @@ def upload_job_status(job_id: str):
 
 @app.post("/api/upload")
 async def upload(request: Request, file: UploadFile = File(...),
-                 subject: str = Form("数学"), mode: str = Form("auto")):
+                 subject: str = Form("数学"), mode: str = Form("auto"),
+                 single: bool = Form(False)):
     """
     照片上传：只做校验、压缩、入队，立刻返回 job_id。
     AI 拆题/落库在后台队列里跑，前台不阻塞。
@@ -7380,12 +7382,12 @@ async def upload(request: Request, file: UploadFile = File(...),
             "message": "已收到，排队处理中…", "created_at": time.time(),
             "items": [], "split_count": 0, "clean_image_ok": False,
             "subject_fixed_from": None, "error": "", "progress": 0, "total": 0,
-            "quota": receipt, "mode": upload_mode,
+            "quota": receipt, "mode": upload_mode, "single": bool(single),
         }
     _ensure_upload_worker()
     _prune_upload_jobs()
     ctx = contextvars.copy_context()
-    _UPLOAD_QUEUE.put((job_id, job_path, subject, upload_mode, ctx))
+    _UPLOAD_QUEUE.put((job_id, job_path, subject, upload_mode, ctx, bool(single)))
     return {"ok": True, "job_id": job_id, "status": "queued",
             "message": "已收到，后台处理中；好了会自动出现在列表"}
 
