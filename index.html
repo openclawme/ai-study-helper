@@ -160,14 +160,38 @@
   .spin { animation: sp 1s linear infinite; display: inline-block; }
   @keyframes sp { to { transform: rotate(360deg); } }
   .bg-status {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 5px 11px 5px 9px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 14px 7px 10px; border-radius: 999px;
     background: var(--primary-soft); color: var(--primary);
-    border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);
-    font-size: 11.5px; font-weight: 800; line-height: 1.35;
-    box-shadow: inset 0 1px 0 var(--glass-shine);
+    border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+    font-size: 13px; font-weight: 800; line-height: 1.35;
+    box-shadow: inset 0 1px 0 var(--glass-shine),
+                0 2px 10px color-mix(in srgb, var(--primary) 16%, transparent);
   }
-  .bg-status-icon { width: 15px; height: 15px; flex: 0 0 auto; }
+  .bg-ripple {
+    position: relative; width: 22px; height: 22px; flex: 0 0 22px;
+    display: grid; place-items: center;
+  }
+  .bg-ripple::after {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 22%, transparent);
+  }
+  .bg-ripple i {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 1.8px solid currentColor; opacity: 0;
+    animation: bg-ripple 1.8s ease-out infinite;
+  }
+  .bg-ripple i:nth-child(2) { animation-delay: .6s; }
+  .bg-ripple i:nth-child(3) { animation-delay: 1.2s; }
+  @keyframes bg-ripple {
+    0%   { transform: scale(.25); opacity: .9; }
+    70%  { opacity: .25; }
+    100% { transform: scale(1.05); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bg-ripple i { animation: none; opacity: .45; }
+  }
 
   /* 手机端：禁止页面横向 overscroll 触发浏览器前进/后退；局部横滑容器保持可滑 */
   html, body { overscroll-behavior-x: none; }
@@ -1936,8 +1960,8 @@
                     md:overflow-y-auto md:pr-1">
 
       <div v-if="bgJobs.length" class="bg-status mx-1 -mt-1" role="status" aria-live="polite">
-        <svg class="bg-status-icon spin" aria-hidden="true"><use href="#i-loader"/></svg>
-        <span>小灯正在整理 {{ bgJobs.length }} 张，处理完会自动出现…</span>
+        <span class="bg-ripple" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>小灯正在整理 {{ bgJobs.length }} 张…</span>
       </div>
 
       <!-- 搜索 + 今天 + 筛选 -->
@@ -3235,8 +3259,8 @@
           </div>
         </transition>
         <div v-if="bgJobs.length" class="bg-status mt-2" role="status" aria-live="polite">
-          <svg class="bg-status-icon spin" aria-hidden="true"><use href="#i-loader"/></svg>
-          <span>后台处理中 {{ bgJobs.length }} 张，处理完会自动出现在列表…</span>
+          <span class="bg-ripple" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>后台处理中 {{ bgJobs.length }} 张…</span>
         </div>
       </div>
     </div>
