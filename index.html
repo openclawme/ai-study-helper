@@ -159,6 +159,15 @@
   .fade-enter-from, .fade-leave-to { opacity: 0; }
   .spin { animation: sp 1s linear infinite; display: inline-block; }
   @keyframes sp { to { transform: rotate(360deg); } }
+  .bg-status {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 11px 5px 9px; border-radius: 999px;
+    background: var(--primary-soft); color: var(--primary);
+    border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);
+    font-size: 11.5px; font-weight: 800; line-height: 1.35;
+    box-shadow: inset 0 1px 0 var(--glass-shine);
+  }
+  .bg-status-icon { width: 15px; height: 15px; flex: 0 0 auto; }
 
   /* 手机端：禁止页面横向 overscroll 触发浏览器前进/后退；局部横滑容器保持可滑 */
   html, body { overscroll-behavior-x: none; }
@@ -1718,6 +1727,10 @@
   <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
     <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M3 10h18"/>
   </symbol>
+  <symbol id="i-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="12" cy="12" r="8.5" opacity=".22"/>
+    <path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/>
+  </symbol>
   <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
   </symbol>
@@ -1892,9 +1905,10 @@
     <section id="library" class="library-col shrink-0 space-y-3 pb-28 md:pb-2
                     md:overflow-y-auto md:pr-1">
 
-      <p v-if="bgJobs.length" class="text-[11.5px] theme-primary px-1 -mt-1">
-        小灯正在整理 {{ bgJobs.length }} 张，处理完会自动出现…
-      </p>
+      <div v-if="bgJobs.length" class="bg-status mx-1 -mt-1" role="status" aria-live="polite">
+        <svg class="bg-status-icon spin" aria-hidden="true"><use href="#i-loader"/></svg>
+        <span>小灯正在整理 {{ bgJobs.length }} 张，处理完会自动出现…</span>
+      </div>
 
       <!-- 搜索 + 今天 + 筛选 -->
       <div class="desk-toolbar space-y-2">
@@ -3173,9 +3187,10 @@
             <button class="btn btn-ghost text-xs py-2 px-3 shrink-0" @click="cancelUpload">取消</button>
           </div>
         </transition>
-        <p v-if="bgJobs.length" class="text-[11.5px] text-indigo-600 mt-2">
-          后台处理中 {{ bgJobs.length }} 张，处理完会自动出现在列表…
-        </p>
+        <div v-if="bgJobs.length" class="bg-status mt-2" role="status" aria-live="polite">
+          <svg class="bg-status-icon spin" aria-hidden="true"><use href="#i-loader"/></svg>
+          <span>后台处理中 {{ bgJobs.length }} 张，处理完会自动出现在列表…</span>
+        </div>
       </div>
     </div>
   </div>
