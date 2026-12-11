@@ -2450,8 +2450,7 @@
                   : '让 AI 把这道题的解法画成「会动的图」：关键步骤一步步演示，能点「上一步 / 下一步」慢慢看，结论直接标在画面上。函数图像、几何动点、电路、受力分析、光路、化学实验装置这类题尤其好用。' }}
             </p>
             <button class="btn btn-primary text-xs" :disabled="animBusy" @click="genAnim">
-              <span v-if="animBusy" class="spin">⏳</span>
-              <svg v-else class="w-4 h-4" aria-hidden="true"><use href="#i-play"/></svg>
+              <svg v-if="!animBusy" class="w-4 h-4" aria-hidden="true"><use href="#i-play"/></svg>
               {{ animBusy ? '正在画…（通常 1~3 分钟，最多 10 分钟）'
                           : (chatAnims.length ? '再画一个' : '生成动画讲解') }}
             </button>
@@ -2525,9 +2524,9 @@
                        class="rounded-[14px] border border-slate-200 bg-white/70 overflow-hidden">
                     <button @click="m.showReasoning = !m.showReasoning"
                             class="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-slate-500 hover:bg-slate-50 transition">
-                      <svg class="w-3.5 h-3.5" :class="m.streaming ? 'spin' : ''" aria-hidden="true"><use href="#i-bulb"/></svg>
+                      <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-bulb"/></svg>
                       <span class="flex-1 text-left">
-                        {{ m.streaming ? '小灯正在想…' : ('思考过程 · ' + m.reasoning.length + ' 字') }}
+                        {{ m.streaming ? '思考过程 · 进行中' : ('思考过程 · ' + m.reasoning.length + ' 字') }}
                       </span>
                       <span class="text-slate-400">{{ m.showReasoning ? '收起 ▲' : '展开 ▼' }}</span>
                     </button>
@@ -2551,7 +2550,8 @@
                        :class="m.error ? 'rounded-[14px] rounded-bl-sm bg-rose-50 text-rose-700 border border-rose-200'
                                        : 'chat-bubble-ai'">
                     <div v-if="m.streaming && !m.content" class="text-slate-400 text-xs flex items-center gap-2">
-                      <span class="typing-dots"><i></i><i></i><i></i></span> 小灯正在想…
+                      <span class="typing-dots"><i></i><i></i><i></i></span>
+                      {{ animBusy ? '小灯正在画动画…' : '小灯正在想…' }}
                     </div>
                     <div v-else-if="m.streaming" class="whitespace-pre-wrap">{{ m.content }}<span
                          class="inline-block w-[7px] h-[15px] bg-indigo-500 align-text-bottom ml-0.5 animate-pulse"></span></div>
@@ -2631,9 +2631,8 @@
                     :class="animBusy
                       ? 'border-slate-100 text-slate-300 cursor-not-allowed'
                       : 'theme-success-border theme-success theme-success-soft'">
-              <span v-if="animBusy" class="spin">⏳</span>
-              <svg v-else class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-play"/></svg>
-              动画讲解
+              <svg v-if="!animBusy" class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-play"/></svg>
+              {{ animBusy ? '生成中…' : '动画讲解' }}
             </button>
             <button v-for="c in visibleSuggestions" :key="c.q"
                     @click="c.prefill ? prefillAsk(c.q) : sendChat(c.q, c.mode)" :disabled="chatSending"
