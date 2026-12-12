@@ -216,7 +216,7 @@ def _canon_subject(s: str) -> str:
 # QUOTA_ENFORCED=0 只用于临时压测/回滚，正式环境保持 1。
 QUOTA_ENFORCED = os.getenv("QUOTA_ENFORCED", "1").strip().lower() in ("1", "true", "yes", "on")
 STORE_PLAN_QUOTAS: Dict[str, Dict[str, int]] = {
-    "free":    {"q": 100, "chat": 20,  "anim": 2},
+    "free":    {"q": 500, "chat": 20,  "anim": 2},
     "pro":     {"q": 200, "chat": 200, "anim": 10},
     "pro_max": {"q": 500, "chat": 500, "anim": 25},
 }
@@ -667,7 +667,10 @@ def quota_snapshot(uid: int) -> Dict[str, Any]:
 def quota_take(uid: int, kind: str) -> Optional[Dict[str, Any]]:
     """
     扣 1 次额度。顺序：免费额度 -> 当月会员额度 -> 加量包。
-    返回 {"kind","source","period"} 作为退款凭证；没额度返回 None。
+
+    额度用完**不拦截**：返回 source="over" 的凭证，调用照常进行；
+    账号菜单根据 quota_snapshot 的 total 变成 0 来提示用户充值。
+    返回 {"kind","source","period"} 作为退款凭证。
     """
     if kind not in ("q", "chat", "anim"):
         raise ValueError(kind)
@@ -693,7 +696,8 @@ def quota_take(uid: int, kind: str) -> Optional[Dict[str, Any]]:
                 conn.commit()
                 return {"kind": kind, "source": "boost", "period": ""}
             conn.rollback()
-            return None
+            # 额度用完不拦截：不扣任何计数，返回 over 凭证，调用继续。
+            return {"kind": kind, "source": "over", "period": ""}
         except Exception:
             conn.rollback()
             raise
@@ -761,7 +765,7 @@ def quota_add_boost(uid: int, sku: Dict[str, Any]) -> None:
 
 def _grandfather_existing_users(conn: sqlite3.Connection) -> None:
     """
-    额度上线前的老账号一次性送 Pro 一年，避免某天打开突然只能免费 100 道。
+    额度上线前的老账号一次性送 Pro 一年，避免某天打开突然只能用免费额度。
     只跑一次：store_grandfathered 置 1 后不会再送。
     """
     if not quota_enforced():
@@ -4939,7 +4943,8 @@ async def auth_guard(request: Request, call_next):
     """
     path = request.url.path
     _locale_ctx.set(_request_locale(request))
-    if path in PUBLIC_PATHS or path.startswith("/i18n/locales/"):
+    if (path in PUBLIC_PATHS or path.startswith("/i18n/locales/")
+            or path.startswith("/download/defense/")):
         return await call_next(request)
 
     # ── 管理后台走**另一条**鉴权线，和用户会话完全隔离 ──────────────────
@@ -6074,6 +6079,28 @@ def pwa_file(request: Request):
 PAPER_DIR = os.environ.get("PAPER_DIR") or os.path.join(
     os.path.dirname(BASE_DIR), "paper")
 PAPER_FILE = os.path.join(PAPER_DIR, "论文.html")
+# 答辩胶片：给手机/别的电脑点开下载用。链接里带随机令牌，不是公开页面；
+# 令牌放在仓库外面，换掉 .download_token 就能让旧链接失效。
+DEFENSE_DIR = os.path.join(PAPER_DIR, "答辩2026")
+DEFENSE_TOKEN_FILE = os.path.join(DEFENSE_DIR, ".download_token")
+DEFENSE_FILES = {
+    "deck.pptx": (
+        os.path.join(DEFENSE_DIR, "答辩-新版.pptx"),
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "答辩-新版.pptx"),
+    "deck.pdf": (
+        os.path.join(DEFENSE_DIR, "答辩-新版.pdf"),
+        "application/pdf",
+        "答辩-新版.pdf"),
+    "qa.pdf": (
+        os.path.join(DEFENSE_DIR, "答辩问答-48问.pdf"),
+        "application/pdf",
+        "答辩问答-48问.pdf"),
+    "contact.jpg": (
+        os.path.join(DEFENSE_DIR, "shots", "deck-contact-final.jpg"),
+        "image/jpeg",
+        "答辩-胶片-缩略图.jpg"),
+}
 # 第42届市赛海报（50×80cm，公开下载；文件名按比赛要求）
 POSTER50_NAME = "南山区+高晨朗+写作业全对，考试就现原形？——帮手还是替身"
 POSTER50_JPG = os.path.join(PAPER_DIR, POSTER50_NAME + ".jpg")
@@ -6139,6 +6166,29 @@ def download_poster50(request: Request):
         raise HTTPException(404, "海报还没生成")
     return FileResponse(path, media_type=media, filename=filename,
                         headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/download/defense/{token}/{name}", include_in_schema=False)
+def download_defense(token: str, name: str):
+    """答辩胶片下载：链接里带随机令牌，方便手机/别的电脑点开，不是公开页面。"""
+    try:
+        with open(DEFENSE_TOKEN_FILE, encoding="utf-8") as f:
+            expected = f.read().strip()
+    except OSError:
+        raise HTTPException(404, "答辩下载链接未配置")
+    if not expected or not hmac.compare_digest(token, expected):
+        raise HTTPException(404)
+    item = DEFENSE_FILES.get(name)
+    if not item:
+        raise HTTPException(404)
+    path, media, filename = item
+    if not os.path.exists(path):
+        raise HTTPException(404, "文件还没生成")
+    return FileResponse(
+        path, media_type=media, filename=filename,
+        headers={"Cache-Control": "no-store, must-revalidate",
+                 "X-Robots-Tag": "noindex, nofollow"},
+    )
 
 
 @app.get("/paper", include_in_schema=False)

@@ -1881,7 +1881,7 @@
 
       <!-- 账号入口：头像菜单。 -->
       <div v-if="me" class="relative shrink-0" ref="accountMenu">
-        <button @click="showAccountMenu = !showAccountMenu"
+        <button @click="showAccountMenu = !showAccountMenu; showAccountMenu && loadQuota()"
                 class="avatar-button flex items-center gap-2 pl-1 pr-2 py-1 transition"
                 aria-label="账号菜单" :aria-expanded="showAccountMenu">
           <span class="avatar-circle w-8 h-8 rounded-full font-black text-sm grid place-items-center shrink-0">
@@ -1905,6 +1905,10 @@
                 本周问小灯 {{ stats.week_asked }} 次
               </p>
             </div>
+            <p v-if="quotaNotice"
+               class="px-4 py-2 text-[11px] leading-relaxed text-amber-700 bg-amber-50 border-b border-amber-200">
+              {{ quotaNotice }}
+            </p>
             <button v-if="storeMode" class="menu-item"
                     @click="showAccountMenu = false; openPaywall('')" :title="quotaText">
               <svg aria-hidden="true"><use href="#i-sparkle"/></svg>
@@ -2777,7 +2781,7 @@
         <div class="flex-1 min-w-0">
           <h3 class="text-lg font-bold text-slate-800">升级会员</h3>
           <p v-if="quota" class="text-xs text-slate-500 mt-1">当前剩余：{{ quotaText }}</p>
-          <p v-else class="text-xs text-slate-500 mt-1">免费额度用完后，开通会员继续使用 AI 功能。</p>
+          <p v-else class="text-xs text-slate-500 mt-1">额度用完后仍可继续使用；开通会员可获得更多额度。</p>
         </div>
         <button class="btn btn-ghost text-xs px-3 py-1.5" @click="payOpen=false">关闭</button>
       </div>
@@ -4210,6 +4214,16 @@ const app = createApp({
       const t = this.quota.total;
       return `题目 ${t.q} · 讲解 ${t.chat} · 动画 ${t.anim}`;
     },
+    /* 额度到上限不再拦截，只在账号菜单里提示充值。 */
+    quotaNotice() {
+      if (!this.storeMode || !this.quota || !this.quota.total) return '';
+      const t = this.quota.total;
+      const zero = ['q', 'chat', 'anim'].filter(k => (t[k] || 0) <= 0);
+      if (!zero.length) return '';
+      return zero.length === 3
+        ? '额度已用完，仍可继续使用；建议充值'
+        : '部分额度已用完，仍可继续使用；建议充值';
+    },
     storeLink() { return 'https://apps.microsoft.com/detail/9P41XLJWDL44'; },
     payPlans() {
       return [
@@ -4534,13 +4548,7 @@ const app = createApp({
     },
 
     quotaGuard(kind) {
-      if (!this.storeMode) return true;   // 额度未启用（QUOTA_ENFORCED=0）时不拦截
-      const t = this.quota && this.quota.total;
-      if (!t) { this.loadQuota(); return true; }  // 额度还没拉到，交给服务端兜底
-      if ((t[kind] || 0) <= 0) {
-        this.openPaywall(kind);
-        return false;
-      }
+      // 额度用完不拦截：继续用，账号菜单里的 quotaNotice 会提示充值。
       return true;
     },
 

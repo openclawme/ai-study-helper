@@ -625,7 +625,6 @@
         "小灯正在翻你的本子…": "Little Lamp is opening your notebook…",
         "小灯要怎么帮你？": "How should Little Lamp help?",
         "和小灯讨论这道题": "Talk this question through with Little Lamp",
-        "问小灯学习问题": "Ask Little Lamp a study question",
         "小灯正在想…": "Little Lamp is thinking…",
         "小灯正在看图…": "Little Lamp is looking at the image…",
         "今天": "Today",
@@ -751,7 +750,9 @@
         "暖灰": "Warm gray",
         "暖灰纸 · 柔和": "Warm gray paper · gentle",
         "深林": "Deep forest",
-        "深绿夜 · 护眼": "Deep green night · eye-friendly"
+        "深绿夜 · 护眼": "Deep green night · eye-friendly",
+        "额度已用完，仍可继续使用；建议充值": "Quota used up. You can keep using it; consider topping up.",
+        "部分额度已用完，仍可继续使用；建议充值": "Some quota is used up. You can keep using it; consider topping up."
     },
     "patterns": [
         {
