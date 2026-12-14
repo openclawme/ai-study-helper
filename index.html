@@ -6146,7 +6146,20 @@ const app = createApp({
       if (mode !== 'crop') {
         if (f.kind === 'spec' && f.spec && window.FigureSpec) {
           try {
-            const r = window.FigureSpec.render(f.spec);
+            let spec = f.spec;
+            if (spec && !spec.elements && !spec.function &&
+                ['quadratic', 'linear', 'inverse'].indexOf(spec.form) >= 0) {
+              const fn = { form: spec.form };
+              ['a', 'b', 'c', 'k', 'domain', 'yrange'].forEach(k => {
+                if (spec[k] !== undefined) fn[k] = spec[k];
+              });
+              spec = { kind: 'function', function: fn,
+                       viewBox: Array.isArray(spec.viewBox) && spec.viewBox.length === 4
+                         ? spec.viewBox : [0, 0, 640, 400] };
+              if (Array.isArray(f.spec.key_points)) spec.key_points = f.spec.key_points;
+              if (f.spec.title) spec.title = String(f.spec.title);
+            }
+            const r = window.FigureSpec.render(spec);
             if (r && !r.errors.length && r.svg) return r.html;
           } catch (e) {}
         }

@@ -168,12 +168,28 @@
     }
   }
 
+  function normalizeSpec(s) {
+    if (!s || typeof s !== 'object') return s;
+    if (!s.elements && !s.function && ['quadratic', 'linear', 'inverse'].indexOf(s.form) >= 0) {
+      var fn = { form: s.form };
+      ['a', 'b', 'c', 'k', 'domain', 'yrange'].forEach(function (k) {
+        if (s[k] !== undefined) fn[k] = s[k];
+      });
+      var norm = { kind: 'function', function: fn,
+                   viewBox: Array.isArray(s.viewBox) && s.viewBox.length === 4 ? s.viewBox : [0, 0, 640, 400] };
+      if (Array.isArray(s.key_points)) norm.key_points = s.key_points;
+      if (s.title) norm.title = String(s.title);
+      return norm;
+    }
+    return s;
+  }
+
   function figureHtml(f) {
     if (!f) return '';
     var cap = f.title ? '<figcaption>' + escapeHtml(f.title) + '</figcaption>' : '';
     if (f.spec && window.FigureSpec && typeof window.FigureSpec.render === 'function') {
       try {
-        var r = window.FigureSpec.render(f.spec);
+        var r = window.FigureSpec.render(normalizeSpec(f.spec));
         if (r && !r.errors.length && r.svg) {
           return '<figure class="fig">' + r.svg + cap + '</figure>';
         }

@@ -1939,9 +1939,9 @@ FIGURE_SYSTEM_PROMPT = r"""你是试卷插图提取员。任务是：只提取�
   - constraints 只支持：equal（segments）、right_angle（at + arms）、
     parallel（segments）、collinear（points）、concurrent（segments）。
     坐标必须让约束真实成立，不要为了好看硬凑；不确定的关系就别加约束。
-  - 函数图：kind 用 "function"，给 function 系数：
-    {"form":"quadratic","a":1,"b":-2,"c":-3,"domain":[-2,4]}（也支持 linear / inverse），
-    key_points 放 [{"x":1,"y":-4,"label":"顶点"}]，曲线由程序按函数式画。
+  - 函数图：spec 写 {"kind":"function","function":{"form":"quadratic","a":1,"b":-2,"c":-3,
+    "domain":[-2,4]},"key_points":[{"x":1,"y":-4,"label":"顶点"}]}（也支持 linear / inverse），
+    曲线由程序按函数式画。顶层 figures[].kind 仍然写 "math"。
 - 电路、受力分析、光路、实验装置、统计图、地图等非数学图：kind 用 "diagram"，填 svg。
   SVG 规则：
   - 必须有 viewBox，不要写 width/height；
@@ -1951,6 +1951,39 @@ FIGURE_SYSTEM_PROMPT = r"""你是试卷插图提取员。任务是：只提取�
   - 只画印刷体内容，学生后加的线和标记不要画。
 - 如果某个图既画不出 spec 也画不出 SVG，只返回 box（kind 可写 "crop"），后续会用原图裁剪。
 - 最多返回 3 张图。"""
+
+
+def _normalize_figure_spec(spec: Any) -> Optional[Dict[str, Any]]:
+    """
+    把模型给的 spec 规范成 figure-spec 能渲染的结构。
+    ⚠️ 模型经常把函数图直接写成 {"form":"quadratic","a":1,...}，
+    没有包在 {"kind":"function","function":{...}} 里 —— 直接丢掉会退化成难看的原图裁剪。
+    """
+    if not isinstance(spec, dict):
+        return None
+    if "elements" in spec:
+        return spec
+    if "function" in spec:
+        if not spec.get("kind"):
+            spec = dict(spec)
+            spec["kind"] = "function"
+        return spec
+    if spec.get("form") in ("quadratic", "linear", "inverse"):
+        fn = {k: spec[k] for k in ("form", "a", "b", "c", "k", "domain", "yrange")
+              if k in spec}
+        norm: Dict[str, Any] = {
+            "kind": "function",
+            "function": fn,
+            "viewBox": spec.get("viewBox")
+            if isinstance(spec.get("viewBox"), list) and len(spec["viewBox"]) == 4
+            else [0, 0, 640, 400],
+        }
+        if isinstance(spec.get("key_points"), list):
+            norm["key_points"] = spec["key_points"]
+        if spec.get("title"):
+            norm["title"] = str(spec["title"])[:80]
+        return norm
+    return None
 
 
 def call_extract_figure(row: Any) -> Dict[str, Any]:
@@ -2014,9 +2047,9 @@ def call_extract_figure(row: Any) -> Dict[str, Any]:
                     continue
                 box = _norm_box(p.get("box"))
                 title = str(p.get("title") or p.get("caption") or "").strip()[:80]
-                spec = p.get("spec")
+                spec = _normalize_figure_spec(p.get("spec"))
                 svg_raw = p.get("svg")
-                if isinstance(spec, dict) and ("elements" in spec or "function" in spec):
+                if spec is not None:
                     figs.append({"kind": "spec", "title": title, "spec": spec, "box": box})
                     continue
                 if isinstance(svg_raw, str):
@@ -2759,9 +2792,10 @@ def _export_figure_payload(it: Dict[str, Any]) -> List[Dict[str, Any]]:
             continue
         item: Dict[str, Any] = {"title": str(f.get("title") or "")[:80]}
         redraw_ok = False
+        spec_norm = _normalize_figure_spec(f.get("spec")) if f.get("kind") == "spec" else None
         if mode != "crop":
-            if f.get("kind") == "spec" and isinstance(f.get("spec"), dict):
-                item["spec"] = f["spec"]
+            if spec_norm is not None:
+                item["spec"] = spec_norm
                 redraw_ok = True
             elif f.get("kind") == "svg" and f.get("svg"):
                 svg = sanitize_svg_for_output(f.get("svg"))
@@ -2775,8 +2809,8 @@ def _export_figure_payload(it: Dict[str, Any]) -> List[Dict[str, Any]]:
             continue
         # 用户选了原图裁剪、但裁剪失败时，仍然把重画发过去兜底
         if mode == "crop" and not item.get("crop") and not redraw_ok:
-            if f.get("kind") == "spec" and isinstance(f.get("spec"), dict):
-                item["spec"] = f["spec"]
+            if spec_norm is not None:
+                item["spec"] = spec_norm
             elif f.get("kind") == "svg" and f.get("svg"):
                 svg = sanitize_svg_for_output(f.get("svg"))
                 if svg:
@@ -9225,17 +9259,27 @@ def reclean_all() -> None:
 def extract_missing_figures(force: bool = False) -> None:
     """
     批量补齐插图：给还没提取过 figure_json 的题目跑一次 AI 插图提取。
-        python3 main.py --figures          # 只处理题干里像有图的题
+        python3 main.py --figures          # 处理题干像有图的题 + 只拿到原图裁剪的题
         python3 main.py --figures --all    # 所有还没提取的题都跑
-    已有结果的题不会覆盖（除非手动 --force 清空后重跑）。
+    已经有重画结果（spec/svg）的题不会覆盖。
     """
     init_db()
     with closing(get_conn()) as conn:
         rows = conn.execute(
-            "SELECT * FROM mistakes WHERE deleted_at='' AND figure_json='' ORDER BY id"
+            "SELECT * FROM mistakes WHERE deleted_at='' ORDER BY id"
         ).fetchall()
-    todo = [r for r in rows
-            if force or text_has_figure_hint(r["clean_text"])]
+    todo = []
+    for r in rows:
+        raw = (r["figure_json"] or "").strip()
+        if not raw:
+            if force or text_has_figure_hint(r["clean_text"]):
+                todo.append(r)
+            continue
+        # 上次只拿到“原图裁剪”（模型没给 spec/svg）：再试一次，争取能重画
+        d = parse_figure_json(raw) or {}
+        figs = d.get("figures") or []
+        if figs and all((f or {}).get("kind") == "crop" for f in figs):
+            todo.append(r)
     if not todo:
         print("没有需要提取插图的题目。")
         return
