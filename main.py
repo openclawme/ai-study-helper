@@ -183,6 +183,9 @@ CLEAN_DIR = os.path.join(STATIC_DIR, "clean")
 # 而 clean 图是二值化的，边缘锐利、JPEG 压缩率极差 —— 实测单张能到 1.3MB，
 # 一个科目 7 张卡片就是好几 MB。缩略图把单张压到 10KB 上下。
 THUMB_DIR = os.path.join(STATIC_DIR, "thumb")
+FIGURE_DIR = os.path.join(STATIC_DIR, "figure")   # 手动擦除过的插图裁剪图
+VENDOR_DIR = os.path.join(STATIC_DIR, "vendor")   # 本地打包的 KaTeX / marked / DOMPurify
+EXPORT_RENDER_JS = os.path.join(STATIC_DIR, "export_render.js")
 THUMB_EDGE = 240        # 缩略图最长边。卡片显示 56px，两倍屏也只要 112px，240 足够清晰
 DB_PATH = os.path.join(BASE_DIR, "mistakes.db")
 INDEX_FILE = os.path.join(BASE_DIR, "index.html")
@@ -229,7 +232,7 @@ STORE_SKUS: Dict[str, Dict[str, Any]] = {
 }
 
 # 启动即建目录（用户要求启动时 os.makedirs；此处提前建好，保证 mount 不报错）
-for _d in (STATIC_DIR, ORIGIN_DIR, CLEAN_DIR):
+for _d in (STATIC_DIR, ORIGIN_DIR, CLEAN_DIR, THUMB_DIR, FIGURE_DIR):
     os.makedirs(_d, exist_ok=True)
 
 
@@ -346,6 +349,9 @@ def get_conn() -> sqlite3.Connection:
         if "deleted_at" not in cols:
             # 回收站：空串 = 正常，非空 = 删除时间。老数据一律正常。
             conn.execute("ALTER TABLE mistakes ADD COLUMN deleted_at TEXT NOT NULL DEFAULT ''")
+        if "figure_json" not in cols:
+            # 插图重画/裁剪数据；空串 = 还没提取过
+            conn.execute("ALTER TABLE mistakes ADD COLUMN figure_json TEXT NOT NULL DEFAULT ''")
         conn.commit()
     # 回收站索引：老库刚在上面的 else 分支里补完 deleted_at，这里才建得出来
     conn.execute("CREATE INDEX IF NOT EXISTS idx_mistakes_active "
@@ -443,6 +449,8 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             kind        TEXT    NOT NULL DEFAULT 'mistake', -- mistake 错题 / classic 经典题
             graded      INTEGER NOT NULL DEFAULT 0, -- 1=上传时走批改模式，analysis 只存错误位置
             analysis    TEXT    NOT NULL DEFAULT '',-- 核心字段：错题=错因，经典题=好在哪
+            -- 插图重画/裁剪信息（JSON）：AI 按原图提取的 figure-spec/SVG + 裁剪框 + 用户选项
+            figure_json TEXT    NOT NULL DEFAULT '',
             source      TEXT    NOT NULL DEFAULT '',-- 来源：照片 / 《期中卷》第 3 页 / 文本文件
             user_id     INTEGER NOT NULL DEFAULT 0, -- 归属账号；0 = 还没认领的老数据
             ai_status   TEXT    NOT NULL DEFAULT '',-- ok / no_key / error:xxx
@@ -831,6 +839,24 @@ def _ai_fail(status: str) -> Dict[str, Any]:
             "clean_text": "", "graded": 0}
 
 
+def parse_figure_json(raw: Any) -> Optional[Dict[str, Any]]:
+    """把 mistakes.figure_json 解析成字典；坏数据/空串一律当没有。"""
+    if not raw:
+        return None
+    if isinstance(raw, dict):
+        d = raw
+    else:
+        try:
+            d = json.loads(str(raw))
+        except Exception:
+            return None
+    if not isinstance(d, dict):
+        return None
+    figs = d.get("figures")
+    d["figures"] = figs if isinstance(figs, list) else []
+    return d
+
+
 def row_to_item(row: sqlite3.Row) -> Dict[str, Any]:
     """DB 行 -> 前端 JSON（附带可直接使用的静态资源 URL）。"""
     d = dict(row)
@@ -849,6 +875,19 @@ def row_to_item(row: sqlite3.Row) -> Dict[str, Any]:
     d["graded"] = bool(d.get("graded"))
     # 今天该不该复习这道题（前端据此打标/筛选）
     d["due"] = bool(d.get("review_due_at")) and str(d["review_due_at"]) <= _today()
+    # 插图：把内部路径换成按归属鉴权的 /media/figure 地址
+    fig = parse_figure_json(d.get("figure_json"))
+    raw_fig = d.pop("figure_json", "")
+    if fig:
+        fig_rev = hashlib.md5(str(raw_fig).encode("utf-8", "ignore")).hexdigest()[:8]
+        for i, f in enumerate(fig.get("figures") or []):
+            if not isinstance(f, dict):
+                continue
+            if f.get("box") or f.get("clean_crop"):
+                f["crop_url"] = f"/media/figure/{mid}/{i}?v={fig_rev}"
+        d["figure"] = fig
+    else:
+        d["figure"] = None
     return d
 
 
@@ -1689,6 +1728,12 @@ def _persist_item(*, raw_image: Optional[bytes], ai: Dict[str, Any],
              1 if graded else 0, ai["_status"], new_id),
         )
         row = conn.execute("SELECT * FROM mistakes WHERE id = ?", (new_id,)).fetchone()
+    # 图形题：后台顺手提取/重画插图，导出「全新题」时就能带着图
+    if api_key_ready() and text_has_figure_hint(ai.get("clean_text") or ""):
+        try:
+            _spawn_figure_extraction(new_id)
+        except Exception:
+            pass
     return row_to_item(row), clean_ok
 
 
@@ -1755,6 +1800,344 @@ def make_title(clean_text: str, tag: str, subject: str) -> str:
     src = re.sub(r"[\\#*`>\[\]{}]", "", src)
     src = re.sub(r"\s+", " ", src).strip()
     return (src[:42] + "…") if len(src) > 42 else (src or f"{subject}错题")
+
+
+# =============================================================================
+# 四之三、插图提取 / 重画（全新题导出用）
+# =============================================================================
+# 思路：AI 看图，只提取这道题的**印刷体插图**，忽略学生手写的辅助线、答案和红笔。
+# 数学几何/函数图 -> figure-spec（结构化，约束可校验，前端/导出时由 figspec.js 画）；
+# 电路/受力/光路等 -> SVG（后端白名单清洗）；同时让模型给一个归一化裁剪框，
+# 重画不出来时可以退回“原图裁剪”。所有内容都存进 mistakes.figure_json。
+
+FIGURE_HINT_RE = re.compile(
+    r"如图|下图|上图|图中|图形|示意图|所示|电路图|受力|光路|图\s*[0-9一二三四五六]")
+FIGURE_MAX_BYTES = 200 * 1024        # 单张 SVG 上限，防止模型跑飞
+FIGURE_MAX_COUNT = 6
+
+
+def text_has_figure_hint(text: Optional[str]) -> bool:
+    return bool(FIGURE_HINT_RE.search(text or ""))
+
+
+def _norm_box(b: Any) -> Optional[List[float]]:
+    """把模型给的裁剪框规范成 0~1 的 [x0,y0,x1,y1]；不合法返回 None。"""
+    if not isinstance(b, (list, tuple)) or len(b) != 4:
+        return None
+    try:
+        vals = [float(v) for v in b]
+    except (TypeError, ValueError):
+        return None
+    if not all(0.0 <= v <= 1.0 for v in vals):
+        # 有些模型会给 0~100 的百分数
+        if all(0.0 <= v <= 100.0 for v in vals):
+            vals = [v / 100.0 for v in vals]
+        else:
+            return None
+    x0, y0, x1, y1 = vals
+    if x1 <= x0 or y1 <= y0:
+        return None
+    if (x1 - x0) < 0.01 or (y1 - y0) < 0.01:
+        return None
+    return [round(x0, 4), round(y0, 4), round(x1, 4), round(y1, 4)]
+
+
+def sanitize_svg_for_output(svg: Any) -> str:
+    """
+    模型生成的 SVG 要放进网页和 PDF，必须走白名单：
+
+      · 只取 <svg>…</svg> 这一段；
+      · 删掉 script / style / foreignObject / iframe / animate / image / use 等可执行或外链标签；
+      · 删掉所有 on* 事件属性；
+      · href / xlink:href 只保留页内 #id（marker 引用），外链一律去掉。
+    前端还会再过一遍 DOMPurify；这是服务端的第一道闸。
+    """
+    s = str(svg or "").strip()
+    m = re.search(r"<svg\b[\s\S]*?</svg\s*>", s, re.I)
+    if not m:
+        return ""
+    s = m.group(0)
+    for tag in ("script", "style", "foreignObject", "iframe", "object", "embed",
+                "animate", "animateTransform", "animateMotion", "set", "image", "use"):
+        # 必须逐个标签配对删除：把所有标签名塞进同一个正则会把
+        # <image .../> … <style>…</style> 这种跨标签的内容整段吞掉。
+        s = re.sub(r"<\s*" + tag + r"\b[\s\S]*?<\s*/\s*" + tag + r"\s*>", "", s, flags=re.I)
+        s = re.sub(r"<\s*" + tag + r"\b[^>]*?/?>", "", s, flags=re.I)
+    s = re.sub(r"\s+on[a-zA-Z]+\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)", "", s)
+    s = re.sub(r"\s+(?:xlink:href|href)\s*=\s*(\"[^\"]*\"|'[^']*')",
+               lambda mm: mm.group(0) if mm.group(1).strip("\"'").startswith("#") else "",
+               s, flags=re.I)
+    s = re.sub(r"\s+style\s*=\s*(\"[^\"]*\"|'[^']*')",
+               lambda mm: "" if re.search(r"url\s*\(|javascript:|expression\s*\(",
+                                          mm.group(1), re.I) else mm.group(0), s, flags=re.I)
+    if not re.match(r"^<svg\b", s, re.I):
+        return ""
+    if "viewBox" not in s[:400]:
+        s = re.sub(r"^<svg\b", '<svg viewBox="0 0 640 400"', s, count=1, flags=re.I)
+    return s
+
+
+def _figure_image_path(row: Any, prefer: str = "clean") -> str:
+    keys = ("clean_path", "orig_path") if prefer == "clean" else ("orig_path", "clean_path")
+    for k in keys:
+        try:
+            rel = row[k]
+        except Exception:
+            rel = None
+        if rel:
+            p = os.path.join(STATIC_DIR, str(rel))
+            if os.path.exists(p):
+                return p
+    return ""
+
+
+FIGURE_SYSTEM_PROMPT = r"""你是试卷插图提取员。任务是：只提取题目里的**印刷体插图**，用于把错题重新排版成一张干净的空白试卷。
+
+一、只看印刷体，忽略一切学生痕迹：
+- 学生用黑笔/蓝笔/铅笔写的字、答案、草稿、涂改；
+- 学生画的辅助线、延长线、连线、角度标记、箭头、数字；
+- 老师红笔批改、对勾、叉、圈画、订正。
+这些都不要出现在结果里。印刷体本来就有的图线、字母、数字、符号要保留。
+不要凭想象补充原图没有的元素；看不清的标注宁可省略，也不要编。
+只要题干里出现「如图 / 下图 / 图中 / 图形 / 示意图 / 所示」等字样，或者图上能看到任何图形，
+就必须提取，不能返回 has_figure=false；图形拍得不完整时，按画面里能看见的部分尽力重画并给 box。
+如果这道题确实没有插图，才返回 has_figure=false、figures=[]。
+通常一道题只有一张图；只有题目明确有多张独立图（如「图1」「图2」）时才返回多张。
+同一张图里的几个小图（比如电路的两种状态）算一张整体图，不要拆开。
+
+二、输出 JSON（不要输出 JSON 以外的内容）：
+{
+  "has_figure": true,
+  "figures": [
+    {
+      "kind": "math" 或 "diagram",
+      "title": "简短图注（如：等腰三角形 ABC、串联电路图）",
+      "box": [x0, y0, x1, y1],
+      "spec": { ... },
+      "svg": "<svg ...>...</svg>"
+    }
+  ]
+}
+
+三、字段说明：
+- box：这道题的插图在原图中的位置，归一化坐标 0~1，[左, 上, 右, 下]。
+  如果原图是一整页有多道题，只框属于当前这道题的图；框要完整包住插图，宁大勿小。
+- 数学几何 / 函数图像：kind 用 "math"，填 spec，不要填 svg。
+  按原图的样子设置 viewBox（例如 [0,0,640,400]），各点的相对位置、比例、标签、
+  已知数值/字母要与原图一致；不要把学生画的辅助线放进 spec。
+  spec 格式：
+  - viewBox: [x, y, w, h]
+  - elements 只支持：
+    {"type":"point","id":"A","x":320,"y":60,"label":"A"}
+    {"type":"segment","id":"AB","a":"A","b":"B","label":"5"}
+    {"type":"polygon","id":"ABC","points":["A","B","C"]}
+    {"type":"circle","id":"c1","cx":320,"cy":200,"r":80}
+    {"type":"line","id":"l1","a":"A","b":"B"}
+    {"type":"rect","id":"r1","x":100,"y":100,"w":200,"h":120}
+    {"type":"arrow","id":"a1","a":"A","b":"B"}
+    {"type":"text","id":"t1","x":320,"y":40,"text":"A","label":"A"}
+  - constraints 只支持：equal（segments）、right_angle（at + arms）、
+    parallel（segments）、collinear（points）、concurrent（segments）。
+    坐标必须让约束真实成立，不要为了好看硬凑；不确定的关系就别加约束。
+  - 函数图：kind 用 "function"，给 function 系数：
+    {"form":"quadratic","a":1,"b":-2,"c":-3,"domain":[-2,4]}（也支持 linear / inverse），
+    key_points 放 [{"x":1,"y":-4,"label":"顶点"}]，曲线由程序按函数式画。
+- 电路、受力分析、光路、实验装置、统计图、地图等非数学图：kind 用 "diagram"，填 svg。
+  SVG 规则：
+  - 必须有 viewBox，不要写 width/height；
+  - 线条和文字颜色用 currentColor（或必要的深色），线宽 2，字号 12~14；
+  - 图上保留原图的元件、导线、箭头、字母、数值标注；
+  - 不要 <script>、<style>、<foreignObject>、外链图片、事件属性；
+  - 只画印刷体内容，学生后加的线和标记不要画。
+- 如果某个图既画不出 spec 也画不出 SVG，只返回 box（kind 可写 "crop"），后续会用原图裁剪。
+- 最多返回 3 张图。"""
+
+
+def call_extract_figure(row: Any) -> Dict[str, Any]:
+    """
+    调模型提取一道题的印刷体插图。返回可直接存 figure_json 的字典：
+      {"status": "ok"|"none", "has_figure": bool, "figures": [...], "note": ""}
+    模型失败会抛异常，由调用方决定回滚额度/保留旧数据。
+    """
+    path = _figure_image_path(row, prefer="clean")
+    if not path:
+        return {"status": "none", "has_figure": False, "figures": [], "note": "无原图"}
+    if not api_key_ready():
+        raise RuntimeError("后端未配置 DEEPSEEK_API_KEY，无法提取插图")
+    try:
+        data_uri = image_to_data_uri(path)
+    except Exception as e:
+        raise RuntimeError(f"图片预处理失败：{e}")
+
+    clean_text = ""
+    try:
+        clean_text = str(row["clean_text"] or "")
+    except Exception:
+        clean_text = ""
+    user_text = (
+        "下面是一道初三年级的题目。请从原图中只提取属于这道题的**印刷体插图**"
+        "（忽略学生手写、红笔批改和辅助线）。\n\n"
+        "【题目文字（用于判断哪张图属于这道题）】\n"
+        + (clean_text[:4000] or "（无文字题干）")
+        + "\n\n请严格按系统要求输出 json。"
+    )
+    messages = [
+        {"role": "system", "content": FIGURE_SYSTEM_PROMPT + _locale_instruction()},
+        {"role": "user", "content": [
+            {"type": "text", "text": user_text},
+            {"type": "image_url", "image_url": {"url": data_uri, "detail": "high"}},
+        ]},
+    ]
+    last_err = "未知错误"
+    for attempt in range(1, 3):
+        try:
+            kwargs: Dict[str, Any] = {}
+            if attempt == 1:
+                kwargs["response_format"] = {"type": "json_object"}
+            resp = _client().chat.completions.create(
+                model=MODEL_NAME, messages=messages,
+                temperature=0.2, max_tokens=16000,
+                timeout=AI_HTTP_TIMEOUT,
+                **_think_kwargs(), **kwargs,
+            )
+            _llm_tick("figure")
+            data = extract_json(resp.choices[0].message.content)
+            if data is None:
+                last_err = "模型没有返回合法 json"
+                continue
+            raw_figs = data.get("figures")
+            if not isinstance(raw_figs, list):
+                raw_figs = []
+            figs: List[Dict[str, Any]] = []
+            for p in raw_figs[:FIGURE_MAX_COUNT]:
+                if not isinstance(p, dict):
+                    continue
+                box = _norm_box(p.get("box"))
+                title = str(p.get("title") or p.get("caption") or "").strip()[:80]
+                spec = p.get("spec")
+                svg_raw = p.get("svg")
+                if isinstance(spec, dict) and ("elements" in spec or "function" in spec):
+                    figs.append({"kind": "spec", "title": title, "spec": spec, "box": box})
+                    continue
+                if isinstance(svg_raw, str):
+                    svg = sanitize_svg_for_output(svg_raw)
+                    if svg and len(svg.encode("utf-8", "ignore")) <= FIGURE_MAX_BYTES:
+                        figs.append({"kind": "svg", "title": title, "svg": svg, "box": box})
+                        continue
+                if box:
+                    figs.append({"kind": "crop", "title": title, "box": box})
+            if not figs:
+                # 题干明显提到图，模型却说没有：多半是这一次判断失误，再试一次
+                if text_has_figure_hint(clean_text) and attempt < 2:
+                    last_err = "模型这次没有返回插图，重试"
+                    time.sleep(0.8)
+                    continue
+                return {"status": "none", "has_figure": False, "figures": [],
+                        "note": "没有识别到插图"}
+            return {"status": "ok", "has_figure": True, "figures": figs, "note": ""}
+        except Exception as e:
+            last_err = f"{type(e).__name__}: {e}"
+        time.sleep(1.2 * attempt)
+    raise RuntimeError(last_err)
+
+
+def _remove_figure_files(mid: int) -> None:
+    """清掉某道题手动擦除产生的插图文件（figure_{mid}_*.png）。"""
+    try:
+        for fn in os.listdir(FIGURE_DIR):
+            if fn.startswith(f"figure_{int(mid)}_"):
+                try:
+                    os.remove(os.path.join(FIGURE_DIR, fn))
+                except OSError:
+                    pass
+    except OSError:
+        pass
+
+
+def save_figure_result(mid: int, result: Dict[str, Any], reset_files: bool = True) -> None:
+    """把提取结果写进 mistakes.figure_json（保留旧的擦除文件除非要求重置）。"""
+    result = dict(result or {})
+    result.setdefault("figures", [])
+    result.setdefault("has_figure", bool(result.get("figures")))
+    result.setdefault("status", "ok" if result.get("has_figure") else "none")
+    result.setdefault("mode", "redraw")
+    result["generated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    if reset_files:
+        _remove_figure_files(mid)
+    with closing(get_conn()) as conn, conn:
+        conn.execute("UPDATE mistakes SET figure_json=? WHERE id=?",
+                     (json.dumps(result, ensure_ascii=False), int(mid)))
+
+
+def crop_figure_bytes(row: Any, fig: Dict[str, Any]) -> Tuple[bytes, str]:
+    """
+    取一张插图的裁剪图：优先用手动擦除过的 clean_crop，其次按 box 从干净图/原图裁。
+    返回 (bytes, media_type)；拿不到返回 ("", "")。
+    """
+    if not isinstance(fig, dict):
+        return "", ""
+    rel = fig.get("clean_crop") or ""
+    if rel:
+        p = os.path.realpath(os.path.join(STATIC_DIR, str(rel)))
+        root = os.path.realpath(STATIC_DIR)
+        if p.startswith(root + os.sep) and os.path.exists(p):
+            try:
+                with open(p, "rb") as f:
+                    return f.read(), "image/png"
+            except OSError:
+                pass
+    box = _norm_box(fig.get("box"))
+    if not box:
+        return "", ""
+    src = _figure_image_path(row, prefer="clean")
+    if not src:
+        return "", ""
+    try:
+        with Image.open(src) as im:
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            W, H = im.size
+            x0, y0, x1, y1 = box
+            px0 = max(0, min(W - 1, int(round(x0 * W))))
+            py0 = max(0, min(H - 1, int(round(y0 * H))))
+            px1 = max(px0 + 1, min(W, int(round(x1 * W))))
+            py1 = max(py0 + 1, min(H, int(round(y1 * H))))
+            crop = im.crop((px0, py0, px1, py1))
+            # 太小的图放大一点，避免打印不清楚
+            if max(crop.size) < 500:
+                s = min(2.0, 500.0 / max(crop.size))
+                crop = crop.resize((max(1, int(crop.width * s)),
+                                    max(1, int(crop.height * s))), Image.LANCZOS)
+            buf = io.BytesIO()
+            crop.save(buf, "JPEG", quality=92)
+            return buf.getvalue(), "image/jpeg"
+    except Exception:
+        return "", ""
+
+
+def _spawn_figure_extraction(mid: int) -> None:
+    """上传后如果题目像有图、且还没提取过，后台异步提取一次（失败不影响主流程）。"""
+    if not api_key_ready():
+        return
+
+    def _work() -> None:
+        try:
+            with closing(get_conn()) as conn:
+                row = conn.execute("SELECT * FROM mistakes WHERE id=?", (int(mid),)).fetchone()
+            if not row or (row["figure_json"] or "").strip():
+                return
+            if not text_has_figure_hint(row["clean_text"]):
+                return
+            res = call_extract_figure(row)
+            # 再查一次，避免用户/并发已经写了新的结果
+            with closing(get_conn()) as conn:
+                cur = conn.execute("SELECT figure_json FROM mistakes WHERE id=?",
+                                   (int(mid),)).fetchone()
+            if cur and not (cur["figure_json"] or "").strip():
+                save_figure_result(int(mid), res)
+        except Exception as e:
+            print(f"  ⚠️  插图提取失败 mid={mid}: {type(e).__name__}: {e}", flush=True)
+
+    threading.Thread(target=_work, daemon=True, name=f"fig-{mid}").start()
 
 
 # =============================================================================
@@ -1986,7 +2369,7 @@ class ExportReq(BaseModel):
     scope: str = "selected"          # selected=勾选的 / filter=当前筛选 / all=全部
     subject: Optional[str] = None    # scope=filter 时生效
     kind: Optional[str] = None       # scope=filter 时生效：只导出这一类（错题/经典题）
-    content: str = "redo"            # redo=纯净重做题 / orig=原图复习 / clean=去红笔图 / both=原图+重做对照
+    content: str = "new"             # new=全新题(文字+图) / redo=旧文字版 / orig=原图复习 / clean=去红笔图 / both=对照
     layout: str = "roomy"            # roomy=每题一页(留足作答空间) / compact=紧凑省纸
     with_variant: bool = False       # 是否把 AI 变式题也印上
     with_answer_page: bool = False   # 卷末附「原图答案页」（含当时的手写过程与老师批改）
@@ -2274,6 +2657,250 @@ def build_pdf(items: List[Dict[str, Any]], *, content: str = "redo", layout: str
 
     c.save()
     return buf.getvalue()
+
+
+# =============================================================================
+# 五之二、全新题 PDF（HTML + KaTeX + 无头 Chromium）
+# =============================================================================
+# 旧版导出用 reportlab 把 LaTeX 降级成普通 Unicode 字符，分数/上下标/特殊符号会走样；
+# 这里改成：生成和网页同款的 HTML（marked + KaTeX + figure-spec），用本机无头 Chromium
+# 打印成 A4 PDF。图片（插图裁剪/答案原图）用 data URI 内嵌，字体和 KaTeX 资源全部走本地
+# static/vendor，导出过程不访问外网。
+
+_PDF_CHROME_LOCK = threading.Lock()
+
+
+def find_chromium() -> str:
+    """找可用的 Chromium/Chrome。可用 CHROME_PATH 显式指定。"""
+    cands = [
+        os.getenv("CHROME_PATH", "").strip(),
+        "/usr/bin/chromium", "/usr/bin/chromium-browser",
+        "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
+        "/snap/bin/chromium",
+    ]
+    import glob as _glob
+    cands += sorted(_glob.glob("/root/.cache/puppeteer/chrome/*/chrome-linux*/chrome"),
+                    reverse=True)
+    cands += sorted(_glob.glob("/home/*/.cache/puppeteer/chrome/*/chrome-linux*/chrome"),
+                    reverse=True)
+    for p in cands:
+        if p and os.path.isfile(p) and os.access(p, os.X_OK):
+            return p
+    return ""
+
+
+def _file_uri(path: str) -> str:
+    return "file://" + quote(os.path.abspath(path))
+
+
+_EXPORT_CSS = """
+@font-face { font-family: 'PDFCJK'; src: url('__CJK_FONT_URI__') format('truetype'); }
+@page { size: A4; margin: 14mm 13mm 15mm 13mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; color: #111827; background: #fff; }
+body { font-family: 'PDFCJK', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+       font-size: 10.8pt; line-height: 1.75;
+       -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.doc-title { font-size: 16pt; text-align: center; margin: 0 0 5mm; font-weight: 700; }
+.subject-bar { background: #4f46e5; color: #fff; padding: 1.8mm 3mm; border-radius: 1.5mm;
+               font-weight: 700; font-size: 11pt; margin: 0 0 3.5mm; }
+.q-head { border-bottom: 0.4pt solid #d1d5db; padding-bottom: 1.4mm; margin-bottom: 2.5mm;
+          font-size: 10.5pt; }
+.q-idx { font-weight: 700; margin-right: 1.5mm; }
+.q-subj { font-weight: 700; margin-right: 1.5mm; }
+.q-tag { color: #374151; margin-right: 2mm; }
+.q-date { float: right; color: #9ca3af; font-size: 8pt; }
+.rich p { margin: 0 0 2mm; }
+.rich h1, .rich h2, .rich h3 { font-size: 11.5pt; margin: 2mm 0 1.5mm; }
+.rich ul, .rich ol { margin: 0 0 2mm; padding-left: 6mm; }
+.rich table { border-collapse: collapse; margin: 2mm 0; font-size: 9.5pt; }
+.rich th, .rich td { border: 0.4pt solid #9ca3af; padding: 1mm 1.5mm; }
+.rich img { max-width: 100%; max-height: 80mm; }
+.rich pre { white-space: pre-wrap; font-size: 9pt; background: #f3f4f6; padding: 2mm;
+            border-radius: 1mm; }
+.katex { font-size: 1.06em; }
+.katex-display { margin: 2mm 0 !important; }
+.q-figs { margin: 3mm 0 1mm; text-align: center; }
+.fig { margin: 0 auto 3mm; text-align: center; page-break-inside: avoid; }
+.fig svg { max-width: 86%; max-height: 100mm; height: auto; display: block; margin: 0 auto;
+           color: #111827; }
+.fig img { max-width: 92%; max-height: 100mm; height: auto; display: block; margin: 0 auto; }
+.fig figcaption { font-size: 8.5pt; color: #6b7280; margin-top: 1mm; }
+.variant { margin-top: 4mm; padding-top: 2.5mm; border-top: 0.5pt dashed #9ca3af;
+           font-size: 9.6pt; }
+.variant-title { color: #3730a3; font-weight: 700; margin: 1.5mm 0 1mm; }
+.variant-a { font-size: 9.2pt; color: #374151; }
+.answer { border-top: 0.6pt dashed #9ca3af; margin-top: 6mm; padding-top: 2mm; }
+.answer-label { color: #6b7280; font-size: 8.5pt; margin-bottom: 2mm; }
+.layout-roomy .answer { min-height: 46mm; }
+.layout-compact .answer { min-height: 14mm; }
+.layout-roomy .q { break-after: page; page-break-after: always; }
+.layout-roomy .q:last-child { break-after: auto; page-break-after: auto; }
+.layout-compact .q { break-inside: avoid; page-break-inside: avoid; margin-bottom: 6mm; }
+.layout-compact .q + .q { border-top: 0.4pt solid #e5e7eb; padding-top: 4mm; }
+.answer-page { break-after: page; page-break-after: always; }
+.answer-page:last-child { break-after: auto; page-break-after: auto; }
+.answer-page img { display: block; max-width: 100%; max-height: 235mm; margin: 4mm auto 0;
+                   object-fit: contain; }
+.answer-head { font-size: 12.5pt; margin: 0 0 2mm; }
+"""
+
+
+def _export_figure_payload(it: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """把一道题的 figure_json 转成导出 HTML 里要用的结构（图数据尽量内嵌）。"""
+    fig_data = it.get("figure") or {}
+    figs = fig_data.get("figures") if isinstance(fig_data, dict) else None
+    if not isinstance(figs, list):
+        return []
+    mode = str(fig_data.get("mode") or "redraw")
+    out: List[Dict[str, Any]] = []
+    for f in figs:
+        if not isinstance(f, dict):
+            continue
+        item: Dict[str, Any] = {"title": str(f.get("title") or "")[:80]}
+        redraw_ok = False
+        if mode != "crop":
+            if f.get("kind") == "spec" and isinstance(f.get("spec"), dict):
+                item["spec"] = f["spec"]
+                redraw_ok = True
+            elif f.get("kind") == "svg" and f.get("svg"):
+                svg = sanitize_svg_for_output(f.get("svg"))
+                if svg:
+                    item["svg"] = svg
+                    redraw_ok = True
+        data, media = crop_figure_bytes(it, f)
+        if data:
+            item["crop"] = f"data:{media};base64," + base64.b64encode(data).decode("ascii")
+        if not (item.get("spec") or item.get("svg") or item.get("crop")):
+            continue
+        # 用户选了原图裁剪、但裁剪失败时，仍然把重画发过去兜底
+        if mode == "crop" and not item.get("crop") and not redraw_ok:
+            if f.get("kind") == "spec" and isinstance(f.get("spec"), dict):
+                item["spec"] = f["spec"]
+            elif f.get("kind") == "svg" and f.get("svg"):
+                svg = sanitize_svg_for_output(f.get("svg"))
+                if svg:
+                    item["svg"] = svg
+        out.append(item)
+    return out
+
+
+def build_export_html(items: List[Dict[str, Any]], *,
+                      layout: str = "roomy",
+                      with_variant: bool = False,
+                      with_answer_page: bool = False,
+                      title: str = "") -> str:
+    """生成「全新题」PDF 的完整 HTML（供无头 Chromium 打印）。"""
+    assets = {
+        "marked": os.path.join(VENDOR_DIR, "marked.min.js"),
+        "purify": os.path.join(VENDOR_DIR, "purify.min.js"),
+        "katex": os.path.join(VENDOR_DIR, "katex", "katex.min.js"),
+        "katex_css": os.path.join(VENDOR_DIR, "katex", "katex.min.css"),
+        "katex_auto": os.path.join(VENDOR_DIR, "katex", "contrib", "auto-render.min.js"),
+        "figspec": os.path.join(STATIC_DIR, "figspec.js"),
+        "render": EXPORT_RENDER_JS,
+    }
+    missing = [k for k, p in assets.items() if not os.path.exists(p)]
+    if missing:
+        raise RuntimeError("导出资源缺失：" + ", ".join(missing))
+
+    payload_items: List[Dict[str, Any]] = []
+    for i, it in enumerate(items, 1):
+        row: Dict[str, Any] = {
+            "idx": i,
+            "subject": it.get("subject") or "",
+            "tag": it.get("tag") or "",
+            "date": str(it.get("created_at") or "")[:10],
+            "clean_text": it.get("clean_text") or "",
+            "figures": _export_figure_payload(it),
+        }
+        if with_variant:
+            row["variant_q"] = it.get("variant_q") or ""
+            row["variant_a"] = it.get("variant_a") or ""
+        if with_answer_page:
+            orig_rel = it.get("orig_path") or ""
+            orig_abs = os.path.join(STATIC_DIR, orig_rel) if orig_rel else ""
+            if orig_abs and os.path.exists(orig_abs):
+                try:
+                    row["answer_img"] = image_to_data_uri(orig_abs, max_edge=1600)
+                except Exception:
+                    row["answer_img"] = ""
+        payload_items.append(row)
+
+    payload = {
+        "title": (title or "").strip(),
+        "layout": "compact" if layout == "compact" else "roomy",
+        "with_variant": bool(with_variant),
+        "with_answer_page": bool(with_answer_page),
+        "items": payload_items,
+    }
+    data_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+
+    font_path = os.path.join(FONT_DIR, "NotoSansSC.ttf")
+    font_uri = _file_uri(font_path) if os.path.exists(font_path) else ""
+    css = _EXPORT_CSS.replace("__CJK_FONT_URI__", font_uri)
+    # 没装中文字体时去掉 @font-face 那行（否则会去加载一个空 URL）
+    if not font_uri:
+        css = re.sub(r"@font-face\s*\{[^}]*\}\s*", "", css, count=1)
+
+    def js_uri(key: str) -> str:
+        return _file_uri(assets[key])
+
+    return (
+        "<!doctype html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\">\n"
+        "<title>" + html.escape((title or "错题导出")) + "</title>\n"
+        "<link rel=\"stylesheet\" href=\"" + _file_uri(assets["katex_css"]) + "\">\n"
+        "<style>" + css + "</style>\n"
+        "</head><body>\n<div id=\"app\"></div>\n"
+        "<script src=\"" + js_uri("marked") + "\"></script>\n"
+        "<script src=\"" + js_uri("purify") + "\"></script>\n"
+        "<script src=\"" + js_uri("katex") + "\"></script>\n"
+        "<script src=\"" + js_uri("katex_auto") + "\"></script>\n"
+        "<script src=\"" + js_uri("figspec") + "\"></script>\n"
+        "<script id=\"export-data\" type=\"application/json\">" + data_json + "</script>\n"
+        "<script src=\"" + js_uri("render") + "\"></script>\n"
+        "</body></html>\n"
+    )
+
+
+def build_new_pdf(items: List[Dict[str, Any]], *,
+                  layout: str = "roomy",
+                  with_variant: bool = False,
+                  with_answer_page: bool = False,
+                  title: str = "") -> bytes:
+    """生成「全新题」PDF 字节；Chromium 不可用/失败时抛 RuntimeError。"""
+    chrome = find_chromium()
+    if not chrome:
+        raise RuntimeError("未找到无头 Chromium/Chrome（可设 CHROME_PATH）")
+    html_doc = build_export_html(
+        items, layout=layout, with_variant=with_variant,
+        with_answer_page=with_answer_page, title=title)
+    with tempfile.TemporaryDirectory(prefix="gcl_pdf_") as td:
+        html_path = os.path.join(td, "export.html")
+        pdf_path = os.path.join(td, "export.pdf")
+        with open(html_path, "w", encoding="utf-8") as f:
+            f.write(html_doc)
+        # 不要传 --user-data-dir：全新 profile 在部分 Chromium 版本上会卡在首次启动/GCM 注册
+        # （实测挂 90 秒不退出）。导出串行执行（_PDF_CHROME_LOCK），共用默认 profile 没有并发问题。
+        cmd = [
+            chrome, "--headless", "--no-sandbox", "--disable-gpu",
+            "--disable-dev-shm-usage", "--allow-file-access-from-files",
+            "--no-pdf-header-footer", "--disable-background-networking",
+            "--disable-extensions", "--disable-sync", "--no-first-run",
+            "--virtual-time-budget=10000",
+            "--print-to-pdf=" + pdf_path,
+            "file://" + quote(os.path.abspath(html_path)),
+        ]
+        with _PDF_CHROME_LOCK:
+            try:
+                r = subprocess.run(cmd, capture_output=True, timeout=90)
+            except subprocess.TimeoutExpired:
+                raise RuntimeError("Chromium 生成 PDF 超时（>90 秒）")
+        if not os.path.exists(pdf_path) or os.path.getsize(pdf_path) < 500:
+            tail = (r.stderr or b"").decode("utf-8", "replace").strip()[-400:]
+            raise RuntimeError(f"Chromium 生成 PDF 失败（exit={r.returncode}）：{tail}")
+        with open(pdf_path, "rb") as f:
+            return f.read()
 
 
 # =============================================================================
@@ -5762,6 +6389,13 @@ def _delete_own_account(uid: int, username: str) -> Dict[str, Any]:
             name = (a["anim_url"] or "").rsplit("/", 1)[-1]
             if ANIM_NAME_RE.match(name):
                 paths.append(os.path.join(ANIM_DIR, name))
+        try:
+            fig_names = os.listdir(FIGURE_DIR)
+        except OSError:
+            fig_names = []
+        for mid in mids:
+            paths += [os.path.join(FIGURE_DIR, fn) for fn in fig_names
+                      if fn.startswith(f"figure_{mid}_")]
         paths = sorted(set(paths))
 
         n_mis = len(mids)
@@ -6895,6 +7529,13 @@ def admin_delete_user(uid: int, req: AdminDeleteReq, request: Request):
             name = (a["anim_url"] or "").rsplit("/", 1)[-1]
             if ANIM_NAME_RE.match(name):
                 paths.append(os.path.join(ANIM_DIR, name))
+        try:
+            fig_names = os.listdir(FIGURE_DIR)
+        except OSError:
+            fig_names = []
+        for mid in mids:
+            paths += [os.path.join(FIGURE_DIR, fn) for fn in fig_names
+                      if fn.startswith(f"figure_{mid}_")]
         paths = sorted(set(paths))
 
         n_mis = len(mids)
@@ -7222,6 +7863,133 @@ def serve_media(kind: str, mid: int):
         raise HTTPException(404, "图片文件缺失")
     return FileResponse(path, media_type="image/jpeg",
                         headers={"Cache-Control": "private, max-age=86400"})
+
+
+@app.get("/media/figure/{mid}/{idx}")
+def serve_figure_crop(mid: int, idx: int):
+    """插图的原图裁剪（或手动擦除后的图）。同样按归属鉴权。"""
+    with closing(get_conn()) as conn:
+        row = conn.execute(
+            "SELECT orig_path, clean_path, figure_json FROM mistakes"
+            " WHERE id=? AND user_id=? AND deleted_at=''",
+            (mid, current_uid())).fetchone()
+    if not row:
+        raise HTTPException(404, "不存在")
+    fig_data = parse_figure_json(row["figure_json"])
+    if not fig_data:
+        raise HTTPException(404, "这道题还没有提取插图")
+    figs = fig_data.get("figures") or []
+    if idx < 0 or idx >= len(figs):
+        raise HTTPException(404, "插图不存在")
+    data, media = crop_figure_bytes(row, figs[idx])
+    if not data:
+        raise HTTPException(404, "没有可用的插图裁剪")
+    return StreamingResponse(io.BytesIO(data), media_type=media,
+                             headers={"Cache-Control": "private, max-age=86400"})
+
+
+class FigureModeReq(BaseModel):
+    mode: str = "redraw"
+
+
+@app.post("/api/mistakes/{mid}/figure/generate")
+def generate_figure(mid: int):
+    """AI 按原图提取/重画这道题的插图（只画印刷体，忽略学生手写和辅助线）。"""
+    uid = current_uid()
+    with closing(get_conn()) as conn:
+        row = owned_mistake(conn, mid)
+    if not row:
+        raise HTTPException(404, "错题不存在")
+    if not (row["orig_path"] or row["clean_path"]):
+        raise HTTPException(400, "这道题没有原图，无法提取插图")
+    if not api_key_ready():
+        raise HTTPException(503, "后端未配置 DEEPSEEK_API_KEY，无法提取插图")
+    receipt = None
+    if quota_enforced():
+        receipt = quota_take(uid, "chat")
+        if not receipt:
+            raise HTTPException(402, "AI 额度已用完，请升级 Pro / Pro Max 或购买加量包")
+    try:
+        res = call_extract_figure(row)
+    except Exception as e:
+        quota_refund(uid, receipt)
+        raise HTTPException(502, f"插图提取失败：{e}")
+    save_figure_result(mid, res, reset_files=True)
+    with closing(get_conn()) as conn:
+        fresh = conn.execute("SELECT * FROM mistakes WHERE id=?", (mid,)).fetchone()
+    return {"ok": True, "item": row_to_item(fresh)}
+
+
+@app.patch("/api/mistakes/{mid}/figure")
+def update_figure_mode(mid: int, req: FigureModeReq):
+    """在 AI 重画和原图裁剪之间切换（保留两份数据，随时能切回来）。"""
+    mode = (req.mode or "").strip()
+    if mode not in ("redraw", "crop"):
+        raise HTTPException(400, "mode 只能是 redraw / crop")
+    with closing(get_conn()) as conn:
+        row = owned_mistake(conn, mid)
+    if not row:
+        raise HTTPException(404, "错题不存在")
+    fig_data = parse_figure_json(row["figure_json"])
+    if not fig_data or not fig_data.get("figures"):
+        raise HTTPException(404, "这道题还没有提取插图")
+    fig_data["mode"] = mode
+    with closing(get_conn()) as conn, conn:
+        conn.execute("UPDATE mistakes SET figure_json=? WHERE id=?",
+                     (json.dumps(fig_data, ensure_ascii=False), mid))
+        fresh = conn.execute("SELECT * FROM mistakes WHERE id=?", (mid,)).fetchone()
+    return {"ok": True, "item": row_to_item(fresh)}
+
+
+@app.post("/api/mistakes/{mid}/figure/clean/{idx}")
+async def upload_figure_clean(mid: int, idx: int, file: UploadFile = File(...)):
+    """保存用户用橡皮擦修过的插图（PNG，含透明区域）。"""
+    with closing(get_conn()) as conn:
+        row = owned_mistake(conn, mid)
+    if not row:
+        raise HTTPException(404, "错题不存在")
+    fig_data = parse_figure_json(row["figure_json"])
+    if not fig_data:
+        raise HTTPException(404, "这道题还没有提取插图")
+    figs = fig_data.get("figures") or []
+    if idx < 0 or idx >= len(figs):
+        raise HTTPException(404, "插图不存在")
+    raw = await file.read()
+    if not raw:
+        raise HTTPException(400, "文件为空")
+    if len(raw) > 5 * 1024 * 1024:
+        raise HTTPException(400, "擦除后的图片太大了")
+    try:
+        with Image.open(io.BytesIO(raw)) as im:
+            im.verify()
+        with Image.open(io.BytesIO(raw)) as im:
+            im.load()
+            # 统一存 PNG（保留透明擦除区域）
+            buf = io.BytesIO()
+            im.convert("RGBA").save(buf, format="PNG", optimize=True)
+            png = buf.getvalue()
+    except Exception:
+        raise HTTPException(400, "图片格式无法识别")
+    os.makedirs(FIGURE_DIR, exist_ok=True)
+    fn = f"figure_{mid}_{idx}_{int(time.time() * 1000)}.png"
+    path = os.path.join(FIGURE_DIR, fn)
+    with open(path, "wb") as f:
+        f.write(png)
+    old_rel = str(figs[idx].get("clean_crop") or "")
+    figs[idx]["clean_crop"] = f"figure/{fn}"
+    fig_data["mode"] = "crop"
+    with closing(get_conn()) as conn, conn:
+        conn.execute("UPDATE mistakes SET figure_json=? WHERE id=?",
+                     (json.dumps(fig_data, ensure_ascii=False), mid))
+        fresh = conn.execute("SELECT * FROM mistakes WHERE id=?", (mid,)).fetchone()
+    if old_rel and old_rel != figs[idx]["clean_crop"]:
+        old_abs = _safe_static_path(old_rel)
+        if old_abs and old_abs.startswith(os.path.realpath(FIGURE_DIR) + os.sep):
+            try:
+                os.remove(old_abs)
+            except OSError:
+                pass
+    return {"ok": True, "item": row_to_item(fresh)}
 
 
 # ---------------------------- 路由：上传错题 ---------------------------------
@@ -7748,9 +8516,11 @@ def rotate_mistake(mid: int, req: RotateReq):
                 errors.append(label + "旋转失败：" + str(e)[:80])
         if not rotated:
             raise HTTPException(400, "这道题没有可旋转的图片")
-        conn.execute("UPDATE mistakes SET img_rev=img_rev+1 WHERE id=?", (mid,))
+        # 图片转完，插图裁剪框坐标也失效了；清掉让用户重新提取
+        conn.execute("UPDATE mistakes SET img_rev=img_rev+1, figure_json='' WHERE id=?", (mid,))
         drop_thumb(mid)
         fresh = conn.execute("SELECT * FROM mistakes WHERE id=?", (mid,)).fetchone()
+    _remove_figure_files(mid)
     return {"ok": True, "item": row_to_item(fresh),
             "rotated": rotated, "file_errors": errors}
 
@@ -8051,6 +8821,15 @@ def _purge_mistake(conn, row) -> List[str]:
             if fn.startswith(f"anim_m{mid}_"):
                 try:
                     os.remove(os.path.join(ANIM_DIR, fn))
+                except OSError as e:
+                    failed.append(f"{fn}: {e}")
+    except OSError:
+        pass
+    try:
+        for fn in os.listdir(FIGURE_DIR):
+            if fn.startswith(f"figure_{mid}_"):
+                try:
+                    os.remove(os.path.join(FIGURE_DIR, fn))
                 except OSError as e:
                     failed.append(f"{fn}: {e}")
     except OSError:
@@ -8360,15 +9139,32 @@ def export_pdf(req: ExportReq):
     if len(items) > 200:
         raise HTTPException(400, f"一次最多导出 200 道（当前 {len(items)} 道），请缩小范围或分批")
 
-    content = req.content if req.content in ("redo", "orig", "clean", "both") else "redo"
+    content = req.content if req.content in ("new", "redo", "orig", "clean", "both") else "new"
     layout = "compact" if req.layout == "compact" else "roomy"
-    pdf_bytes = build_pdf(
-        items, content=content, layout=layout,
-        with_variant=req.with_variant, with_answer_page=req.with_answer_page,
-        title=req.title,
-    )
+    if content == "new":
+        try:
+            pdf_bytes = build_new_pdf(
+                items, layout=layout,
+                with_variant=req.with_variant, with_answer_page=req.with_answer_page,
+                title=req.title,
+            )
+        except Exception as e:
+            # Chromium 没装/临时失败时别让用户拿不到 PDF：退回旧的图片版（保留题干和图）
+            print(f"  ⚠️  全新题 PDF 渲染失败，回退旧版：{type(e).__name__}: {e}", flush=True)
+            pdf_bytes = build_pdf(
+                items, content="clean", layout=layout,
+                with_variant=req.with_variant, with_answer_page=False,
+                title=req.title,
+            )
+    else:
+        pdf_bytes = build_pdf(
+            items, content=content, layout=layout,
+            with_variant=req.with_variant, with_answer_page=req.with_answer_page,
+            title=req.title,
+        )
     # 文件名用纯 ASCII，避免 Content-Disposition 的编码坑
-    ascii_tag = {"redo": "redo", "orig": "review", "clean": "clean", "both": "compare"}[content]
+    ascii_tag = {"new": "blank", "redo": "redo", "orig": "review",
+                 "clean": "clean", "both": "compare"}[content]
     fname = f"cuoti_{ascii_tag}_{datetime.now().strftime('%Y%m%d_%H%M')}.pdf"
     return StreamingResponse(
         io.BytesIO(pdf_bytes),
@@ -8426,10 +9222,50 @@ def reclean_all() -> None:
     print(f"\n完成：成功 {ok} 张，失败 {fail} 张。")
 
 
+def extract_missing_figures(force: bool = False) -> None:
+    """
+    批量补齐插图：给还没提取过 figure_json 的题目跑一次 AI 插图提取。
+        python3 main.py --figures          # 只处理题干里像有图的题
+        python3 main.py --figures --all    # 所有还没提取的题都跑
+    已有结果的题不会覆盖（除非手动 --force 清空后重跑）。
+    """
+    init_db()
+    with closing(get_conn()) as conn:
+        rows = conn.execute(
+            "SELECT * FROM mistakes WHERE deleted_at='' AND figure_json='' ORDER BY id"
+        ).fetchall()
+    todo = [r for r in rows
+            if force or text_has_figure_hint(r["clean_text"])]
+    if not todo:
+        print("没有需要提取插图的题目。")
+        return
+    print(f"待提取插图 {len(todo)} 道题…", flush=True)
+    ok = none = fail = 0
+    for r in todo:
+        mid = int(r["id"])
+        try:
+            res = call_extract_figure(r)
+            save_figure_result(mid, res, reset_files=True)
+            if res.get("has_figure"):
+                kinds = ",".join(str(f.get("kind")) for f in res.get("figures") or [])
+                print(f"  #{mid}  ✅ {len(res.get('figures') or [])} 张图（{kinds}）", flush=True)
+                ok += 1
+            else:
+                print(f"  #{mid}  — 没有识别到插图", flush=True)
+                none += 1
+        except Exception as e:
+            print(f"  #{mid}  ❌ {type(e).__name__}: {e}", flush=True)
+            fail += 1
+        time.sleep(0.5)
+    print(f"\n完成：有图 {ok}，无图 {none}，失败 {fail}。")
+
+
 if __name__ == "__main__":
     import sys
     if "--reclean" in sys.argv:
         reclean_all()
+    elif "--figures" in sys.argv:
+        extract_missing_figures(force="--all" in sys.argv)
     else:
         # host 必须是 0.0.0.0，手机才能通过局域网 IP 访问
         # 架了 Caddy 之后把 BIND_HOST 设成 127.0.0.1：8000 只给本机反代用，

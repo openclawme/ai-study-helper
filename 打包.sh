@@ -29,10 +29,10 @@ for f in main.py index.html admin.html start.sh requirements.txt README.md .giti
   [ -f "$f" ] && cp -a "$f" "$STAGE/" || echo "  ⚠️  缺文件：$f"
 done
 
-# ── 静态资源：favicon + 学生的照片/缩略图/动画 ────────────────────────────
+# ── 静态资源：favicon/脚本 + 学生的照片/缩略图/动画 ───────────────────────
 mkdir -p "$STAGE/static"
-cp -a static/*.png static/*.ico static/*.svg "$STAGE/static/" 2>/dev/null || true
-for d in origin clean thumb anim; do
+cp -a static/*.png static/*.ico static/*.svg static/*.js static/*.html static/*.webmanifest "$STAGE/static/" 2>/dev/null || true
+for d in i18n vendor origin clean thumb anim figure; do
   if [ -d "static/$d" ]; then
     cp -a "static/$d" "$STAGE/static/"
     echo "  static/$d  $(find "static/$d" -type f | wc -l) 个文件"

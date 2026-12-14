@@ -215,7 +215,7 @@ def main():
     r = json_req(user1, "GET", "/api/session")
     check("login session", r.get("username") == "apitest1", r)
     r = json_req(user1, "GET", "/api/quota")
-    check("quota starts free", r.get("store_mode") and r["quota"]["total"]["q"] == 100, r)
+    check("quota starts free", r.get("store_mode") and r["quota"]["total"]["q"] == 500, r)
 
     # password change + reset back
     json_req(user1, "POST", "/api/password", expect=401, json={"old": "bad", "new": NEW_PASSWORD})

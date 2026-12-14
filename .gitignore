@@ -23,6 +23,8 @@ static/clean/
 static/anim/
 # 列表缩略图：同样是孩子作业的衍生图片，绝不能提交
 static/thumb/
+# 插图手动擦除后的裁剪图（也是孩子作业的衍生图片）
+static/figure/
 # Windows 安装包是构建产物（约 8MB），不进 git；下载路由从磁盘读
 static/storepkg/
 
@@ -34,7 +36,9 @@ mistakes.db.bak-*
 
 # ---- 体积大、且能自动重新生成 ----
 # NotoSansSC.ttf 有 17MB；main.py 里本来就有自动下载逻辑
-fonts/
+# 只忽略仓库根目录的 fonts/ —— 写成不带斜杠开头的 fonts/ 会连
+# static/vendor/katex/fonts/ 一起忽略，导出 PDF 就没字体了
+/fonts/
 
 # ---- 常规 ----
 __pycache__/

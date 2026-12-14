@@ -37,6 +37,7 @@ main.ORIGIN_DIR = str(STATIC / "origin")
 main.CLEAN_DIR = str(STATIC / "clean")
 main.THUMB_DIR = str(STATIC / "thumb")
 main.ANIM_DIR = str(STATIC / "anim")
+main.FIGURE_DIR = str(STATIC / "figure")
 main.I18N_DIR = str(STATIC / "i18n")
 main.PRIVACY_PAGE_FILE = str(STATIC / "privacy.html")
 main.PRIVACY_EN_PAGE_FILE = str(STATIC / "privacy-en.html")
@@ -49,6 +50,7 @@ os.makedirs(main.ORIGIN_DIR, exist_ok=True)
 os.makedirs(main.CLEAN_DIR, exist_ok=True)
 os.makedirs(main.THUMB_DIR, exist_ok=True)
 os.makedirs(main.ANIM_DIR, exist_ok=True)
+os.makedirs(main.FIGURE_DIR, exist_ok=True)
 
 OUTBOX = os.path.join(TEST_DIR, "outbox.jsonl")
 
@@ -104,6 +106,37 @@ def fake_tutor_stream(it, history, question, mode="full", profile="chat", materi
     yield {"type": "final", "text": "测试讲解：先读题，再代入计算。"}
 
 
+def fake_extract_figure(row):
+    text = ""
+    try:
+        text = str(row["clean_text"] or "")
+    except Exception:
+        pass
+    if "如图" in text:
+        return {
+            "status": "ok", "has_figure": True,
+            "figures": [{
+                "kind": "spec", "title": "测试插图",
+                "spec": {
+                    "kind": "geometry", "title": "测试插图",
+                    "viewBox": [0, 0, 640, 400],
+                    "elements": [
+                        {"type": "point", "id": "A", "x": 320, "y": 60, "label": "A"},
+                        {"type": "point", "id": "B", "x": 80, "y": 320, "label": "B"},
+                        {"type": "point", "id": "C", "x": 560, "y": 320, "label": "C"},
+                        {"type": "segment", "id": "AB", "a": "A", "b": "B"},
+                        {"type": "segment", "id": "AC", "a": "A", "b": "C"},
+                        {"type": "segment", "id": "BC", "a": "B", "b": "C"},
+                    ],
+                    "constraints": [],
+                },
+                "box": [0.1, 0.1, 0.9, 0.9],
+            }],
+        }
+    return {"status": "none", "has_figure": False, "figures": []}
+
+
+main.call_extract_figure = fake_extract_figure
 main.call_split_page = fake_split_page
 main.call_deepseek = fake_deepseek
 main.call_variant = fake_variant

@@ -155,6 +155,9 @@
   .fig-invalid-box p { margin: 0 0 4px; font-size: 11.5px; }
   .fig-invalid-box small { display: block; color: var(--ink-soft); font-size: 10.5px; }
   .fig-invalid-box a { display: inline-block; margin-top: 6px; color: var(--primary); font-weight: 700; font-size: 11px; }
+  .figure-preview { text-align: center; }
+  .figure-preview > svg, .figure-preview img { max-width: 100%; height: auto; }
+  .figure-preview .svg-fig { margin: 4px 0; }
   .fade-enter-active, .fade-leave-active { transition: opacity .18s; }
   .fade-enter-from, .fade-leave-to { opacity: 0; }
   .spin { animation: sp 1s linear infinite; display: inline-block; }
@@ -2364,6 +2367,67 @@
             <template v-else>
               <div v-if="current.clean_text" class="rich px-1 py-2" v-rich="current.clean_text"></div>
               <p v-else class="text-xs text-slate-400 p-6 text-center">AI 纯净题干未生成（检查 API Key 或重新上传）</p>
+
+              <!-- 插图：全新题导出用 -->
+              <div class="mt-4 pt-3 border-t border-slate-100">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold text-slate-500">插图（全新题导出用）</span>
+                  <span v-if="current.figure && current.figure.has_figure"
+                        class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600">
+                    {{ current.figure.figures.length }} 张 · {{ current.figure.mode === 'crop' ? '原图裁剪' : 'AI 重画' }}
+                  </span>
+                  <span v-else-if="current.figure"
+                        class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">未识别到插图</span>
+                  <span class="flex-1"></span>
+                  <button class="btn btn-primary text-xs py-1.5 px-3" :disabled="figureBusy"
+                          @click="genFigure(current)">
+                    <span v-if="figureBusy" class="spin">⏳</span>
+                    <svg v-else class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-sparkle"/></svg>
+                    {{ figureBusy ? '提取中…' : (current.figure ? '重新提取/重画' : '提取/重画插图') }}
+                  </button>
+                </div>
+
+                <template v-if="current.figure && current.figure.has_figure">
+                  <div class="mt-3 space-y-3">
+                    <div v-for="(f, fi) in current.figure.figures" :key="'fig' + fi"
+                         class="rounded-xl border border-slate-200 bg-white p-2">
+                      <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-[11px] text-slate-500">插图 {{ fi + 1 }}
+                          <template v-if="f.title">· {{ f.title }}</template></span>
+                        <template v-if="f.crop_url">
+                          <button v-if="current.figure.mode === 'redraw'"
+                                  class="text-[11px] text-indigo-600 hover:underline"
+                                  @click="setFigureMode(current, 'crop')">用原图裁剪</button>
+                          <button v-else
+                                  class="text-[11px] text-indigo-600 hover:underline"
+                                  @click="setFigureMode(current, 'redraw')">用回 AI 重画</button>
+                        </template>
+                      </div>
+                      <div class="figure-preview" v-html="figurePreviewHtml(f)"></div>
+                      <div v-if="f.crop_url" class="mt-1.5 flex items-center gap-3">
+                        <a :href="f.crop_url" target="_blank" rel="noopener"
+                           class="text-[11px] text-slate-400 hover:text-slate-600">查看原图裁剪 ↗</a>
+                        <button class="text-[11px] text-slate-500 hover:text-indigo-600"
+                                @click="openFigureEraser(current, fi)">擦除辅助线…</button>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">
+                    AI 只画印刷体，学生手写的辅助线/答案不会画进去。重画不像时，可以切到「原图裁剪」，
+                    再用「擦除辅助线」把黑笔/铅笔线涂掉。
+                  </p>
+                  <div v-if="current.orig_url" class="mt-2">
+                    <span class="text-[11px] text-slate-400">对照原图：</span>
+                    <img :src="current.orig_url" alt="原图"
+                         class="mt-1 max-h-60 w-auto rounded-lg border border-slate-200 cursor-zoom-in"
+                         @click="zoom(current.orig_url)">
+                  </div>
+                </template>
+                <p v-else-if="!current.figure" class="text-[11px] text-slate-400 mt-2 leading-relaxed">
+                  还没有提取插图。点上面按钮，AI 会按原图重画这道题的插图并去掉手写/辅助线；
+                  导出「全新题」时就会带上这张图。
+                </p>
+              </div>
             </template>
           </div>
 
@@ -3354,6 +3418,49 @@
     </div>
   </div>
 
+  <!-- ==================== 插图擦除辅助线 ==================== -->
+  <div v-if="eraser.open"
+       class="fixed inset-0 z-[97] bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 modal-fade">
+    <div class="theme-bg w-full sm:max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[94vh] flex flex-col sheet-pop">
+      <div class="flex items-center gap-2 px-5 py-3.5 border-b theme-line">
+        <span class="w-8 h-8 rounded-full grid place-items-center theme-primary-soft theme-primary">
+          <svg class="w-4 h-4" aria-hidden="true"><use href="#i-eraser"/></svg>
+        </span>
+        <div class="flex-1 min-w-0">
+          <h3 class="font-bold theme-ink" style="font-family:var(--serif);font-size:18px">擦除辅助线</h3>
+          <p class="text-[11px] theme-muted mt-0.5">用鼠标或手指涂掉学生画的辅助线/铅笔线，涂过的地方会变白。</p>
+        </div>
+        <button @click="closeFigureEraser" class="theme-muted p-1" aria-label="关闭">
+          <svg class="w-5 h-5" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="p-3 sm:p-5 overflow-auto">
+        <div class="border border-slate-200 rounded-xl bg-white overflow-auto max-h-[62vh] flex justify-center">
+          <canvas ref="eraserCanvas" class="block max-w-full touch-none cursor-crosshair"
+                  @pointerdown.prevent="eraserDown($event)"
+                  @pointermove.prevent="eraserMove($event)"
+                  @pointerup="eraserUp" @pointercancel="eraserUp" @pointerleave="eraserUp"></canvas>
+        </div>
+        <div class="flex items-center gap-3 mt-3">
+          <span class="text-xs theme-muted">笔刷大小</span>
+          <input type="range" min="6" max="48" step="2" v-model.number="eraser.size"
+                 class="flex-1 accent-indigo-600">
+          <span class="text-xs theme-muted w-8 text-right">{{ eraser.size }}</span>
+          <button class="btn btn-ghost text-xs py-1.5 px-3" @click="resetFigureEraser">重置</button>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t theme-line flex items-center gap-2">
+        <span class="flex-1"></span>
+        <button class="btn btn-ghost text-xs py-2 px-3" @click="closeFigureEraser">取消</button>
+        <button class="btn btn-primary text-xs py-2 px-4" @click="saveFigureEraser" :disabled="eraser.busy || !eraser.ready">
+          <span v-if="eraser.busy" class="spin">⏳</span>
+          <svg v-else class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-check"/></svg>
+          {{ eraser.busy ? '保存中…' : '保存' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 导出 PDF 弹窗 ==================== -->
   <transition name="fade">
     <div v-if="showExport"
@@ -3461,7 +3568,7 @@
         <div class="px-5 py-4 border-t border-slate-100 flex items-center gap-3 sticky bottom-0 bg-white">
           <span class="text-xs text-slate-500 flex-1">
             将导出 <b class="text-indigo-600 text-base">{{ exportCount }}</b> 道题
-            <span v-if="exportOpts.content === 'redo' && exportOpts.layout === 'roomy'" class="text-slate-400">· 每题一页</span>
+            <span v-if="(exportOpts.content === 'redo' || exportOpts.content === 'new') && exportOpts.layout === 'roomy'" class="text-slate-400">· 每题一页</span>
           </span>
           <button class="btn btn-ghost text-sm" @click="showExport = false">取消</button>
           <button class="btn btn-primary text-sm px-5" :disabled="exporting || !exportCount" @click="doExport">
@@ -4022,9 +4129,12 @@ const app = createApp({
       /* 导出弹窗 */
       showExport: false,
       exportOpts: {
-        scope: 'selected', content: 'redo', layout: 'roomy',
+        scope: 'selected', content: 'new', layout: 'roomy',
         with_variant: false, with_answer_page: false, order: 'time_asc', title: ''
       },
+      /* 插图提取/擦除 */
+      figureBusy: false,
+      eraser: { open: false, mid: 0, idx: 0, url: '', busy: false, size: 16, ready: false },
       /* 布局自检面板：访问 /#debug 打开。开发环境的 headless Chromium 用悬浮滚动条
          （占 0px），和真实浏览器的传统滚动条行为不同，有些滚动条问题只能靠你在
          自己的浏览器里看这个面板的数字。 */
@@ -4083,10 +4193,11 @@ const app = createApp({
         { q: '别直接说答案，引导我想', mode: 'guide' }
       ],
       contentModes: [
-        { v: 'redo',  icon: 'pen',     t: '重做卷',     d: '纯净题 + 作答区，给孩子重新做' },
-        { v: 'orig',  icon: 'image',   t: '原图复习卷', d: '原始照片，含当时手写与红笔批改，看错因' },
+        { v: 'new',   icon: 'sparkle', t: '全新题',     d: '纯文本+图，空白无手写，公式按原样排版，适合打印重做' },
+        { v: 'orig',  icon: 'image',   t: '原始照片',   d: '直接导出原始照片，含当时手写与红笔批改' },
         { v: 'clean', icon: 'eraser',  t: '去红笔卷',   d: '去掉红笔批改的题面' },
-        { v: 'both',  icon: 'columns', t: '对照卷',     d: '上半页原图、下半页重做题' }
+        { v: 'both',  icon: 'columns', t: '对照卷',     d: '上半页原图、下半页重做文字' },
+        { v: 'redo',  icon: 'pen',     t: '重做卷（旧文字版）', d: '旧版纯文字排版，复杂数学符号可能走样' }
       ],
       aiReady: null,
       view: 'split',
@@ -6018,6 +6129,209 @@ const app = createApp({
       } finally {
         this.variantLoading = false;
         this.loadQuota();
+      }
+    },
+
+    /* ───────────── 插图（全新题导出用） ───────────── */
+    _applyItemFigure(it, fig) {
+      const patch = { figure: fig };
+      const idx = this.items.findIndex(x => x.id === it.id);
+      if (idx >= 0) Object.assign(this.items[idx], patch);
+      if (this.current && this.current.id === it.id) Object.assign(this.current, patch);
+    },
+
+    figurePreviewHtml(f) {
+      if (!f) return '';
+      const mode = (this.current && this.current.figure && this.current.figure.mode) || 'redraw';
+      if (mode !== 'crop') {
+        if (f.kind === 'spec' && f.spec && window.FigureSpec) {
+          try {
+            const r = window.FigureSpec.render(f.spec);
+            if (r && !r.errors.length && r.svg) return r.html;
+          } catch (e) {}
+        }
+        if (f.kind === 'svg' && f.svg && window.DOMPurify) {
+          try {
+            const clean = window.DOMPurify.sanitize(f.svg, {
+              USE_PROFILES: { svg: true, svgFilters: true },
+              FORBID_TAGS: ['script', 'style', 'foreignObject', 'animate', 'animateTransform', 'set'],
+              FORBID_ATTR: ['onload', 'onclick', 'onerror', 'onmouseover']
+            });
+            if (/^<svg[\s>]/i.test(clean)) return '<figure class="svg-fig">' + clean + '</figure>';
+          } catch (e) {}
+        }
+      }
+      if (f.crop_url) {
+        return '<img src="' + String(f.crop_url).replace(/"/g, '&quot;') +
+               '" class="w-full rounded-lg border border-slate-200 bg-white" alt="插图">';
+      }
+      return '<p class="text-xs text-slate-400 py-4 text-center">这张图暂时无法预览</p>';
+    },
+
+    async genFigure(it) {
+      if (!it || this.figureBusy) return;
+      if (!this.quotaGuard('chat')) return;
+      this.figureBusy = true;
+      try {
+        const r = this.guard(await fetch('/api/mistakes/' + it.id + '/figure/generate', {
+          method: 'POST'
+        }));
+        let d = null;
+        try { d = await r.json(); } catch (e) {}
+        if (r.status === 402) { await this.loadQuota(); this.openPaywall('chat'); }
+        if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        this._applyItemFigure(it, d.item.figure);
+        const fig = d.item.figure;
+        if (!fig || !fig.has_figure) this.notify('没有识别到插图（如果是纯文字题就正常）');
+        else this.notify('已提取 ' + fig.figures.length + ' 张插图，可对照原图看看像不像');
+      } catch (e) {
+        this.notify('插图提取失败：' + netErrMsg(e), 'error');
+      } finally {
+        this.figureBusy = false;
+        this.loadQuota();
+      }
+    },
+
+    async setFigureMode(it, mode) {
+      if (!it || this.figureBusy) return;
+      this.figureBusy = true;
+      try {
+        const r = this.guard(await fetch('/api/mistakes/' + it.id + '/figure', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode })
+        }));
+        let d = null;
+        try { d = await r.json(); } catch (e) {}
+        if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        this._applyItemFigure(it, d.item.figure);
+        this.notify(mode === 'crop' ? '已改用原图裁剪' : '已改回 AI 重画');
+      } catch (e) {
+        this.notify('切换失败：' + netErrMsg(e), 'error');
+      } finally {
+        this.figureBusy = false;
+      }
+    },
+
+    /* 擦除辅助线：把裁剪图放到 canvas 上，用 destination-out 笔刷涂成透明。 */
+    openFigureEraser(it, fi) {
+      const fig = it && it.figure && it.figure.figures && it.figure.figures[fi];
+      if (!fig || !fig.crop_url) return;
+      this.eraser = { open: true, mid: it.id, idx: fi, url: fig.crop_url,
+                      busy: false, size: this.eraser.size || 16, ready: false };
+      this._eraserLast = null;
+      this._eraserImg = null;
+      this.$nextTick(() => this._loadEraserImage());
+    },
+
+    closeFigureEraser() {
+      this.eraser.open = false;
+      this.eraser.ready = false;
+      this._eraserLast = null;
+      this._eraserImg = null;
+    },
+
+    _loadEraserImage() {
+      const cv = this.$refs.eraserCanvas;
+      if (!cv) return;
+      const img = new Image();
+      img.onload = () => {
+        if (!this.eraser.open) return;
+        const maxEdge = 1400;
+        const scale = Math.min(1, maxEdge / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+        cv.width = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+        cv.height = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+        this._eraserImg = img;
+        this._drawEraserBase();
+        this.eraser.ready = true;
+      };
+      img.onerror = () => { this.notify('插图加载失败', 'error'); };
+      img.src = this.eraser.url;
+    },
+
+    _drawEraserBase() {
+      const cv = this.$refs.eraserCanvas, img = this._eraserImg;
+      if (!cv || !img) return;
+      const ctx = cv.getContext('2d');
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    },
+
+    resetFigureEraser() { this._drawEraserBase(); },
+
+    _eraserPos(e) {
+      const cv = this.$refs.eraserCanvas;
+      if (!cv) return null;
+      const r = cv.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      return {
+        x: (e.clientX - r.left) * cv.width / r.width,
+        y: (e.clientY - r.top) * cv.height / r.height
+      };
+    },
+
+    eraserDown(e) {
+      if (!this.eraser.ready) return;
+      const p = this._eraserPos(e);
+      if (!p) return;
+      const cv = this.$refs.eraserCanvas;
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      const ctx = cv.getContext('2d');
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0,0,0,1)';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(1, this.eraser.size / 2), 0, Math.PI * 2);
+      ctx.fill();
+      this._eraserLast = p;
+    },
+
+    eraserMove(e) {
+      if (!this.eraser.ready || !this._eraserLast) return;
+      const p = this._eraserPos(e);
+      if (!p) return;
+      const cv = this.$refs.eraserCanvas;
+      const ctx = cv.getContext('2d');
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.strokeStyle = 'rgba(0,0,0,1)';
+      ctx.lineWidth = Math.max(1, this.eraser.size);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(this._eraserLast.x, this._eraserLast.y);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      this._eraserLast = p;
+    },
+
+    eraserUp() { this._eraserLast = null; },
+
+    async saveFigureEraser() {
+      if (!this.eraser.ready || this.eraser.busy) return;
+      const cv = this.$refs.eraserCanvas;
+      const mid = this.eraser.mid, idx = this.eraser.idx;
+      this.eraser.busy = true;
+      try {
+        const blob = await new Promise((resolve, reject) => {
+          cv.toBlob(b => b ? resolve(b) : reject(new Error('导出图片失败')), 'image/png');
+        });
+        const fd = new FormData();
+        fd.append('file', blob, 'figure_clean.png');
+        const r = this.guard(await fetch('/api/mistakes/' + mid + '/figure/clean/' + idx, {
+          method: 'POST', body: fd
+        }));
+        let d = null;
+        try { d = await r.json(); } catch (e) {}
+        if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        const it = (this.current && this.current.id === mid)
+          ? this.current : this.items.find(x => x.id === mid);
+        if (it) this._applyItemFigure(it, d.item.figure);
+        this.closeFigureEraser();
+        this.notify('已保存，导出时会使用擦除后的插图');
+      } catch (e) {
+        this.notify('保存失败：' + netErrMsg(e), 'error');
+      } finally {
+        this.eraser.busy = false;
       }
     },
 
