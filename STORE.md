@@ -30,26 +30,26 @@ Store 链接: https://apps.microsoft.com/detail/9P41XLJWDL44
 
 Windows 包已用上述身份生成：
 
-- `~/boardtool/storepkg/pwabuilder-windows-multi.zip`（约 8 MB）
+- `~/boardtool/storepkg/submission_20261216/out/`（新名字 · 1.0.2）
 - **一个包同时支持中文和英文**：manifest / bundle 同时声明
   `<Resource Language="ZH-CN"/>` 和 `<Resource Language="EN-US"/>`，
   不再单独生成英文资源包。
 - **开始菜单/应用列表名称也本地化**：`resources.pri` 内含
   `ms-resource:AppDisplayName` 等字符串资源：
-  - 中文 Windows：`我的AI学习助手`（磁贴短名 `AI学习助手`）
-  - 英文 Windows：`My AI Study Helper`（磁贴短名 `AI Study Helper`）
+  - 中文 Windows：`我的AI错题本`（磁贴短名 `AI错题本`）
+  - 英文 Windows：`My AI Error Notebook`（磁贴短名 `AI Error Notebook`）
 - 应用界面语言由网页应用运行时切换（右上角 `EN / 中文`），与包资源语言无关。
-- 内含 `MyAIStudyHelper.msixbundle`（提交 Store 用）
-- `MyAIStudyHelper.sideload.msix` + `install.ps1`（本地测试用；无单独证书文件，
+- 内含 `MyAIErrorNotebook-1.0.2.msixbundle`（提交 Store 用，版本 1.0.2.0）
+- `MyAIErrorNotebook-1.0.2.classic.appxbundle`（老 Windows，版本 1.0.1.0）
+- `MyAIErrorNotebook.sideload.msix` + `install.ps1`（本地测试用；无单独证书文件，
   安装脚本用 `pwainstaller.exe`，Windows 需允许旁加载/开发者模式）
-- `classic.appxbundle`（老 Windows）
 
 下载：
 
 - **Partner Center 直接上传现代包**：
-  `https://goodgoodstudy.cc/download/MyAIStudyHelper-1.0.1.msixbundle`
+  `https://goodgoodstudy.cc/download/MyAIErrorNotebook-1.0.2.msixbundle`
 - **旧设备兼容包**：
-  `https://goodgoodstudy.cc/download/MyAIStudyHelper-1.0.1.classic.appxbundle`
+  `https://goodgoodstudy.cc/download/MyAIErrorNotebook-1.0.2.classic.appxbundle`
 - 完整测试包（zip，只给人下载，不要传到 Partner Center）：
   `https://goodgoodstudy.cc/download/windows-package.zip`
 
@@ -74,7 +74,7 @@ Windows 包已用上述身份生成：
 | | 免费 | Pro | Pro Max | 加量包 |
 |---|---:|---:|---:|---:|
 | 价格 | ¥0 | ¥29.9/月 | ¥59.9/月 | ¥12.9 |
-| 题目 | 100（终身） | 200/月 | 500/月 | +100 |
+| 题目 | 500（终身） | 200/月 | 500/月 | +100 |
 | AI 讲解 | 20（终身） | 200/月 | 500/月 | +100 |
 | 动画 | 2（终身） | 10/月 | 25/月 | +5 |
 
@@ -106,8 +106,8 @@ Partner Center 的 `InAppOfferToken` 必须与代码里的 SKU 一致：
 1. **Microsoft Partner Center 开发者账号**
    - 个人或公司账号；未成年学生通常需要监护人协助注册。
 2. **保留应用名称**
-   - 包内实际使用的中文名：`我的AI学习助手`
-   - 包内实际使用的英文名：`My AI Study Helper`
+   - 包内实际使用的中文名：`我的AI错题本`
+   - 包内实际使用的英文名：`My AI Error Notebook`
    - 这两个都要在 Partner Center 预留；如果只想留一个，见第 4 条的拆分说明
 3. **包标识**（Partner Center → 应用 → 产品标识）
    - `Package/Identity/Name`
@@ -116,7 +116,7 @@ Partner Center 的 `InAppOfferToken` 必须与代码里的 SKU 一致：
 4. **应用名称预留**
    - Partner Center → 产品管理 → **管理应用名称**，把包内
      `Package/Properties/DisplayName` 的每个语言值都预留：
-     `我的AI学习助手`、`My AI Study Helper`。
+     `我的AI错题本`、`My AI Error Notebook`。
    - 否则上传包会报
      `This package's manifest (Package/Properties/DisplayName) uses a display name that you have not reserved`。
    - **开始菜单名称**由 `uap:VisualElements/@DisplayName` 控制，可以和商店产品名分开；

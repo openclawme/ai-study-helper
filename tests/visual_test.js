@@ -474,7 +474,7 @@ async function clickText(p, sel, text) {
     headerText: document.querySelector('header')?.innerText.replace(/\s+/g, ' ').trim(),
     overflowX: document.documentElement.scrollWidth > innerWidth
   }));
-  check('English header', en.h1 === 'My AI Mistake Notebook', en);
+  check('English header', en.h1 === 'My AI Error Notebook', en);
   check('English actions', en.upload && en.ask && en.manage, en);
   check('English filters', en.filters.includes('Graded2') && en.filters.includes('Classic1'), en);
   check('English no overflow', !en.overflowX, en);

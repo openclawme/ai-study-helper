@@ -196,9 +196,9 @@ STORE_PACKAGE_PATH = os.path.join(STATIC_DIR, "storepkg", "windows-package.zip")
 STORE_UPLOAD_PATH = os.path.join(STATIC_DIR, "storepkg", "windows-store-upload.zip")
 # Partner Center 的“上传包”只认包文件本身（.msixbundle / .appxbundle），不认 zip。
 STORE_MSIXBUNDLE_PATH = os.path.join(
-    STATIC_DIR, "storepkg", "MyAIStudyHelper-1.0.1.msixbundle")
+    STATIC_DIR, "storepkg", "MyAIErrorNotebook-1.0.2.msixbundle")
 STORE_CLASSIC_BUNDLE_PATH = os.path.join(
-    STATIC_DIR, "storepkg", "MyAIStudyHelper-1.0.1.classic.appxbundle")
+    STATIC_DIR, "storepkg", "MyAIErrorNotebook-1.0.2.classic.appxbundle")
 # 隐私政策联系渠道；可用环境变量替换成邮箱（mailto:...）或支持页面
 PRIVACY_CONTACT = os.getenv("PRIVACY_CONTACT", "https://github.com/openclawme/ai-study-helper/issues").strip()
 PRIVACY_PAGE_FILE = os.path.join(STATIC_DIR, "privacy.html")
@@ -5587,6 +5587,9 @@ PUBLIC_PATHS = {"/login", "/api/login", "/api/register", "/api/register/verify",
                 "/store-list-1366.png", "/store-detail-1366.png",
                 "/download/windows-package.zip", "/download/windows-store-upload.zip",
                 # Partner Center 直接上传包文件，不需要先解压 zip。
+                "/download/MyAIErrorNotebook-1.0.2.msixbundle",
+                "/download/MyAIErrorNotebook-1.0.2.classic.appxbundle",
+                # 旧包名链接保留，统一跳到新包。
                 "/download/MyAIStudyHelper-1.0.1.msixbundle",
                 "/download/MyAIStudyHelper-1.0.1.classic.appxbundle",
                 # 旧链接保留，统一跳到多语言包，避免出现两个同版本包。
@@ -6620,7 +6623,7 @@ def download_windows_package():
     if not os.path.exists(STORE_PACKAGE_PATH):
         raise HTTPException(404, "安装包还没生成")
     return FileResponse(STORE_PACKAGE_PATH, media_type="application/zip",
-                        filename="我的AI学习助手-windows.zip",
+                        filename="我的AI错题本-windows.zip",
                         headers={"Cache-Control": "no-cache"})
 
 
@@ -6634,7 +6637,7 @@ def download_windows_store_upload():
                         headers={"Cache-Control": "no-cache"})
 
 
-@app.get("/download/MyAIStudyHelper-1.0.1.msixbundle", include_in_schema=False)
+@app.get("/download/MyAIErrorNotebook-1.0.2.msixbundle", include_in_schema=False)
 def download_store_msixbundle():
     """Partner Center 直接上传：现代包（不要把它再套一层 zip）。"""
     if not os.path.exists(STORE_MSIXBUNDLE_PATH):
@@ -6642,11 +6645,11 @@ def download_store_msixbundle():
     return FileResponse(
         STORE_MSIXBUNDLE_PATH,
         media_type="application/octet-stream",
-        filename="MyAIStudyHelper-1.0.1.msixbundle",
+        filename="MyAIErrorNotebook-1.0.2.msixbundle",
         headers={"Cache-Control": "no-cache"})
 
 
-@app.get("/download/MyAIStudyHelper-1.0.1.classic.appxbundle",
+@app.get("/download/MyAIErrorNotebook-1.0.2.classic.appxbundle",
          include_in_schema=False)
 def download_store_classic_bundle():
     """Partner Center 旧设备兼容包：classic .appxbundle。"""
@@ -6655,8 +6658,23 @@ def download_store_classic_bundle():
     return FileResponse(
         STORE_CLASSIC_BUNDLE_PATH,
         media_type="application/octet-stream",
-        filename="MyAIStudyHelper-1.0.1.classic.appxbundle",
+        filename="MyAIErrorNotebook-1.0.2.classic.appxbundle",
         headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/download/MyAIStudyHelper-1.0.1.msixbundle", include_in_schema=False)
+def download_store_msixbundle_old():
+    """旧包名链接兼容：跳到新名字的包。"""
+    return RedirectResponse("/download/MyAIErrorNotebook-1.0.2.msixbundle",
+                            status_code=307)
+
+
+@app.get("/download/MyAIStudyHelper-1.0.1.classic.appxbundle",
+         include_in_schema=False)
+def download_store_classic_bundle_old():
+    """旧包名链接兼容：跳到新名字的包。"""
+    return RedirectResponse(
+        "/download/MyAIErrorNotebook-1.0.2.classic.appxbundle", status_code=307)
 
 
 @app.get("/download/windows-store-upload-en.zip", include_in_schema=False)

@@ -182,7 +182,7 @@ def main():
         ("/sw.js", "gcl-shell-v4"), ("/i18n.js", "I18N"), ("/offline.html", "离线"),
         ("/favicon.svg", "<svg"), ("/pwa-icon-192.png", ""), ("/admin", "管理员"),
         ("/download/poster-50x80.jpg", ""),
-        ("/download/MyAIStudyHelper-1.0.1.msixbundle", ""),
+        ("/download/MyAIErrorNotebook-1.0.2.msixbundle", ""),
         ("/i18n/locales/en-US.json", "messages"),
     ]:
         r = public.get(BASE + path, timeout=20)
