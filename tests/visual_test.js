@@ -282,7 +282,7 @@ async function clickText(p, sel, text) {
     };
   });
   check('detail header one row', detailHead.mainWidth > 300 && detailHead.sideOnRight && detailHead.resourcesOnInfoRow && !detailHead.visibleSearchNote, detailHead);
-  check('detail resources in info row, no copy', detailHead.resourceBtns === 2 && !detailHead.hasCopy, detailHead);
+  check('detail resources in info row, no copy', detailHead.resourceBtns === 3 && !detailHead.hasCopy, detailHead);
   check('rotate sits before view tabs', detailHead.tabRotate, detailHead);
   check('detail metadata not filter-like', detailHead.metaSelects === 0 && detailHead.editBtn, detailHead);
   await d.p.evaluate(() => document.querySelector('.detail-meta-edit')?.click());
@@ -295,7 +295,7 @@ async function clickText(p, sel, text) {
   await d.p.click('.detail-tab-rotate');
   await sleep(900);
   const imgAfter = await d.p.evaluate(() => document.querySelector('.detail-sheet img')?.getAttribute('src') || '');
-  check('image rotation updates media', imgBefore && imgAfter !== imgBefore && /[?&]v=1\b/.test(imgAfter), { imgBefore, imgAfter });
+  check('image rotation updates media', imgBefore && imgAfter !== imgBefore && /[?&]v=\d+\b/.test(imgAfter), { imgBefore, imgAfter });
   for (let i = 0; i < 3; i++) {
     await d.p.click('.detail-tab-rotate');
     await sleep(800);
@@ -393,7 +393,7 @@ async function clickText(p, sel, text) {
     return !!(hit && hit.closest('.desk-menu'));
   });
   check('account menu above subject tabs', menuTopClear, null);
-  await m.p.evaluate(() => document.querySelector('.fixed.inset-0.z-40')?.click());
+  await m.p.evaluate(() => document.querySelector('button[aria-label="账号菜单"]')?.click());
   await sleep(200);
 
   await m.p.click('button[aria-label="问小灯"]');
@@ -468,7 +468,7 @@ async function clickText(p, sel, text) {
   const en = await e.p.evaluate(() => ({
     h1: document.querySelector('header h1')?.textContent.trim(),
     upload: [...document.querySelectorAll('button')].some(b => (b.textContent || '').includes('Upload questions')),
-    ask: [...document.querySelectorAll('button')].some(b => (b.textContent || '').includes('Ask AI')),
+    ask: [...document.querySelectorAll('button')].some(b => (b.textContent || '').includes('Ask Little Lamp')),
     manage: [...document.querySelectorAll('button')].some(b => (b.textContent || '').trim() === 'Manage'),
     filters: [...document.querySelectorAll('button[data-kind]')].map(x => x.textContent.replace(/\s+/g, ' ').trim()),
     headerText: document.querySelector('header')?.innerText.replace(/\s+/g, ' ').trim(),
@@ -476,7 +476,7 @@ async function clickText(p, sel, text) {
   }));
   check('English header', en.h1 === 'My AI Error Notebook', en);
   check('English actions', en.upload && en.ask && en.manage, en);
-  check('English filters', en.filters.includes('Graded2') && en.filters.includes('Classic1'), en);
+  check('English filters', en.filters.includes('Grade2') && en.filters.includes('Classic1'), en);
   check('English no overflow', !en.overflowX, en);
   check('English header localized', !/[\u3400-\u9fff]/.test(en.headerText || ''), en);
   const enDesk = await openPage(browser, cookie, 1366, 850, 'en-US');
@@ -509,6 +509,9 @@ async function clickText(p, sel, text) {
   }
   check('upload shows preview', uploadState.preview, uploadState);
   await u.p.screenshot({ path: OUT + '/desktop-upload-progress.png' });
+  // 现在图片会先停在预览里（可裁剪/合并），需要点「上传 1 张图片」才开始提交
+  await u.p.evaluate(() => [...document.querySelectorAll('.upload-sheet button')]
+    .find(b => (b.textContent || '').includes('上传 1 张图片'))?.click());
   await sleep(1200);
   check('upload starts processing', await u.p.evaluate(() => !document.querySelector('.upload-sheet') || !!document.querySelector('.upload-progress')), null);
   await u.p.close();

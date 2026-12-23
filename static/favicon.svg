@@ -5,12 +5,19 @@
       <stop offset="0" stop-color="#20242c"/>
       <stop offset="1" stop-color="#3157e8"/>
     </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFE27A" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#FFE27A" stop-opacity="0"/>
+    </radialGradient>
   </defs>
   <rect width="32" height="32" rx="7.2" fill="url(#g)"/>
-  <g fill="none" stroke="#ffffff" stroke-width="1.95"
-     stroke-linecap="round" stroke-linejoin="round"
-     transform="translate(2.6667 2.6667) scale(1.1111)">
-    <path d="M4 19V5.5A2.5 2.5 0 0 1 6.5 3H19a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-2H20"/>
-    <path d="M8 7h7"/>
+  <circle cx="17.9" cy="12.9" r="9.4" fill="url(#glow)"/>
+  <g transform="translate(0.19 1.275) scale(0.62)" fill="none" stroke="#ffffff" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 39h17"/>
+    <path d="M16 38V26l12-9"/>
+    <path d="M27 8.5 38 14l-8 10-7.5-4.2z" fill="#FFE27A" stroke-width="2.9"/>
+    <path d="m27.5 19.8-5.2 9.4" stroke-width="2.7"/>
+    <circle cx="22.2" cy="30.5" r="2.2" fill="#ffffff" stroke-width="2.4"/>
+    <path d="M13 14.5h7M10 9.5h5M32 31h7M34 36h6" stroke-width="2.4" opacity=".6"/>
   </g>
 </svg>

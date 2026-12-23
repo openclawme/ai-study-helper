@@ -1,0 +1,122 @@
+[
+  {
+    "id": "linear_equation",
+    "subject": "数学",
+    "tag": "一元一次方程",
+    "clean_text": "解方程：$2x+5=13$。",
+    "answer_regex": "x=4",
+    "note": "基础移项与系数化为 1"
+  },
+  {
+    "id": "quadratic_equation",
+    "subject": "数学",
+    "tag": "一元二次方程",
+    "clean_text": "解方程：$x^2-5x+6=0$。",
+    "answer_regex": "(2.*3|3.*2)",
+    "note": "因式分解或公式法，两根 2、3"
+  },
+  {
+    "id": "pythagorean",
+    "subject": "数学",
+    "tag": "勾股定理",
+    "clean_text": "在直角三角形 $ABC$ 中，$\\angle C=90^\\circ$，$AC=3$，$BC=4$，求斜边 $AB$ 的长。",
+    "answer_regex": "(^|[^0-9])5([^0-9]|$)",
+    "note": "斜边为 5"
+  },
+  {
+    "id": "difference_of_squares",
+    "subject": "数学",
+    "tag": "因式分解",
+    "clean_text": "把多项式 $x^2-9$ 因式分解。",
+    "answer_regex": "(\\(x\\+3\\)\\(x-3\\)|\\(x-3\\)\\(x\\+3\\))",
+    "note": "平方差公式"
+  },
+  {
+    "id": "linear_inequality",
+    "subject": "数学",
+    "tag": "一元一次不等式",
+    "clean_text": "解不等式：$2x-3>5$。",
+    "answer_regex": "x>4",
+    "note": "两边加 3 再除以 2，不等号方向不变"
+  },
+  {
+    "id": "gravity",
+    "subject": "物理",
+    "tag": "重力计算",
+    "clean_text": "一个物体的质量是 $2\\,\\mathrm{kg}$，取 $g=10\\,\\mathrm{N/kg}$，求它受到的重力。",
+    "answer_regex": "20n",
+    "note": "G=mg=20N"
+  },
+  {
+    "id": "ohm_law",
+    "subject": "物理",
+    "tag": "欧姆定律",
+    "clean_text": "某导体两端电压为 $6\\,\\mathrm{V}$，电阻为 $10\\,\\Omega$，求通过它的电流。",
+    "answer_regex": "0\\.6a",
+    "note": "I=U/R=0.6A"
+  },
+  {
+    "id": "english_present_simple",
+    "subject": "英语",
+    "tag": "一般现在时",
+    "clean_text": "用括号内动词的适当形式填空：He ______ (go) to school by bike every day.",
+    "answer_regex": "goes",
+    "note": "第三人称单数"
+  },
+  {
+    "id": "fraction_equation",
+    "subject": "数学",
+    "tag": "一元一次方程",
+    "clean_text": "解方程：$\\frac{x}{2}+1=3$。",
+    "answer_regex": "x=4",
+    "error_hint": "去分母时漏乘或移项忘变号"
+  },
+  {
+    "id": "percentage",
+    "subject": "数学",
+    "tag": "百分数应用题",
+    "clean_text": "某数增加 $20\\%$ 后是 $60$，求这个数。",
+    "answer_regex": "50",
+    "error_hint": "把增加后的数当成原数"
+  },
+  {
+    "id": "rectangle_area",
+    "subject": "数学",
+    "tag": "长方形面积",
+    "clean_text": "一个长方形长 $5\\,\\mathrm{cm}$，宽 $3\\,\\mathrm{cm}$，求它的面积。",
+    "answer_regex": "(15cm|15平方厘米|15平方公分)",
+    "error_hint": "面积单位漏写平方"
+  },
+  {
+    "id": "physics_speed",
+    "subject": "物理",
+    "tag": "平均速度",
+    "clean_text": "一辆车在 $20\\,\\mathrm{s}$ 内行驶 $100\\,\\mathrm{m}$，求它的平均速度。",
+    "answer_regex": "(5m/s|18km/h)",
+    "error_hint": "路程与时间顺序颠倒或单位换算错误"
+  },
+  {
+    "id": "physics_work",
+    "subject": "物理",
+    "tag": "功的计算",
+    "clean_text": "用 $10\\,\\mathrm{N}$ 的力沿力的方向拉动物体移动 $2\\,\\mathrm{m}$，求力做的功。",
+    "answer_regex": "20j",
+    "error_hint": "忘记功等于力乘沿力方向的位移"
+  },
+  {
+    "id": "chemistry_mass",
+    "subject": "化学",
+    "tag": "物质的量",
+    "clean_text": "计算 $2\\,\\mathrm{mol}$ 水（$H_2O$，摩尔质量 $18\\,\\mathrm{g/mol}$）的质量。",
+    "answer_regex": "36g",
+    "error_hint": "摩尔质量或单位用错"
+  },
+  {
+    "id": "incomplete_geometry",
+    "subject": "数学",
+    "tag": "三角形面积",
+    "clean_text": "已知一个三角形的一条边长是 $3$，求它的面积。",
+    "answer_regex": "(无法确定|条件不足|无法唯一|缺少|不能确定|无法求出|信息不足)",
+    "error_hint": "条件不足时编造缺失条件"
+  }
+]

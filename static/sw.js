@@ -9,7 +9,7 @@
  * 更新策略：页面导航网络优先；静态资源 stale-while-revalidate。
  * 新版本由 /pwa.js 提示用户点「刷新」，不静默替换正在用的页面。
  */
-const SHELL_CACHE = 'gcl-shell-v4';
+const SHELL_CACHE = 'gcl-shell-v6';
 const RUNTIME_CACHE = 'gcl-runtime-v1';
 
 const SHELL_ASSETS = [
@@ -22,7 +22,14 @@ const SHELL_ASSETS = [
   '/pwa-icon-192.png',
   '/pwa-icon-512.png',
   '/pwa-icon-maskable-512.png',
-  '/apple-touch-icon.png'
+  '/apple-touch-icon.png',
+  '/vendor/tailwindcss.js',
+  '/vendor/vue.global.prod.js',
+  '/vendor/marked.min.js',
+  '/vendor/purify.min.js',
+  '/vendor/katex/katex.min.css',
+  '/vendor/katex/katex.min.js',
+  '/vendor/katex/contrib/auto-render.min.js'
 ];
 
 const CDN_HOSTS = new Set([
@@ -74,6 +81,7 @@ function isShellAsset(pathname) {
     || pathname === '/favicon.svg'
     || pathname.startsWith('/favicon-')
     || pathname.startsWith('/pwa-icon-')
+    || pathname.startsWith('/vendor/')
     || pathname.startsWith('/apple-touch-icon');
 }
 

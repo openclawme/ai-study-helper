@@ -124,6 +124,7 @@
         "逐页把整份卷子拆成一道一道的题": "split each page of the paper into individual questions",
         "问之前，先说说你试到哪一步了？": "Before you ask, share where you got stuck.",
         "卷末附「原图答案页」（做完再对）": "Answer key with the original image at the end (check after finishing)",
+        "卷末附「答案与解析页」（含解题过程、一题多解，做完再对）": "Answer & solution pages at the end (worked steps and multiple methods; check after finishing)",
         "—— 看着会做和真会做，是两回事。": "—Looking easy and actually knowing it are different things.",
         "先在纸上做完这道题，再回来点结果。": "Finish it on paper first, then come back and mark the result.",
         "（这条没有生成内容，可以再问一次）": "(No content was generated—ask again)",
@@ -752,7 +753,61 @@
         "深林": "Deep forest",
         "深绿夜 · 护眼": "Deep green night · eye-friendly",
         "额度已用完，仍可继续使用；建议充值": "Quota used up. You can keep using it; consider topping up.",
-        "部分额度已用完，仍可继续使用；建议充值": "Some quota is used up. You can keep using it; consider topping up."
+        "部分额度已用完，仍可继续使用；建议充值": "Some quota is used up. You can keep using it; consider topping up.",
+        "导出讲解": "Export lesson",
+        "把当前题目和讲解过程导出为文件，或直接打印": "Export the current question and lesson as a file, or print directly",
+        "导出当前题目与讲解": "Export current question & lesson",
+        "导出内容：当前题目（纯净题干 + 插图）、错因/好题点评、已生成的答案解析，以及「和小灯讨论这道题」的全部对话记录。": "Includes: current question (clean text + figures), error analysis / key takeaway, any generated answer explanation, and the full chat with Little Lamp about this question.",
+        "导出 PDF 文件": "Download PDF",
+        "直接打印": "Print now",
+        "直接打印会打开打印预览，可选择打印机或“另存为 PDF”。": "Print now opens the print preview, where you can choose a printer or “Save as PDF”.",
+        "浏览器拦截了新窗口，请允许弹出窗口后重试": "The browser blocked the new window. Please allow pop-ups and try again.",
+        "已导出讲解 PDF：": "Exported lesson PDF: ",
+        "手机扫码使用": "Scan to use on phone",
+        "手机浏览器登录同一账号": "Log in with the same account in a mobile browser",
+        "手机扫码或手机浏览器登录同一账号，在手机端继续操作": "Scan with your phone or open in a mobile browser and log in with the same account",
+        "手机扫码或手机浏览器登录": "Phone QR / mobile browser login",
+        "手机扫码 / 手机浏览器登录": "Phone QR / mobile browser login",
+        "用手机相机或微信扫一扫，在手机浏览器打开；": "Scan with your phone camera or WeChat to open in your mobile browser;",
+        "登录同一账号，手机和电脑的题库自动同步。": "log in with the same account and your library syncs between phone and computer.",
+        "复制链接": "Copy link",
+        "手机端已适配：拍照 / 上传题目、AI 答疑、导出讲解和打印都可以用。": "Mobile-friendly: take photos / upload questions, chat with AI, export explanations and print.",
+        "已复制手机访问链接": "Copied mobile access link",
+        "复制失败，请手动复制链接": "Copy failed. Please copy the link manually.",
+        "当前 Store 版没有拿到 Microsoft Store 支付接口": "This Store version could not access the Microsoft Store payment API",
+        "。请把 Microsoft Edge 更新到 134 或更高版本，然后完全退出并重新打开本应用再试。": ". Please update Microsoft Edge to version 134 or newer, then fully quit and reopen this app.",
+        "没有查到已上架的商店商品：请确认 Microsoft Store 内购商品已发布，且当前账号地区可用。": "No published Store products were found: please confirm the in-app products are published and available in your account region.",
+        "当前 Store 版无法连接 Microsoft Store 支付服务": "This Store version could not connect to the Microsoft Store payment service",
+        "：请确认 Edge 已更新到 134+，并从 Microsoft Store 重新打开本应用。": ": please make sure Edge is updated to 134+ and reopen this app from Microsoft Store.",
+        "首次生成缺少的答案解析会调用 AI，可能需要几十秒到几分钟；完成后会缓存，下次导出更快。": "The first time, AI may need tens of seconds to a few minutes to generate missing answer explanations. They are cached afterward, so later exports are faster.",
+        "卷末附原图答案页（含当时手写与红笔批改）": "Append original answer pages at the end (with your handwritten work and red-pen grading)",
+        "原图 / 去红笔 / 对照卷不含答案与解析页；需要答案与解析页请选择「全新题」。": "Original photo / red-pen removed / comparison sheets do not include answer & solution pages. Choose “Fresh question” to include them.",
+        "AI 正在生成答案解析，请保持页面打开…": "AI is generating answer explanations. Please keep this page open…",
+        "正在生成，请保持页面打开…": "Generating. Please keep this page open…",
+        "正在生成 PDF，请保持页面打开…": "Generating PDF. Please keep this page open…",
+        "按 / 聚焦搜索": "Press / to focus search",
+        "首次生成缺少的答案解析会调用 AI 并独立复核，可能需要几十秒到几分钟；未通过复核的答案不会展示，通过后会缓存。": "The first time, AI generates and independently verifies missing answer explanations, which may take tens of seconds to a few minutes. Unverified answers are never shown; verified ones are cached for faster exports.",
+        "AI 正在生成并复核答案解析，请保持页面打开…": "AI is generating and independently verifying answer explanations. Please keep this page open…",
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；未通过复核的答案不会展示，通过后会缓存。": "The first time, AI generates and independently verifies missing answer explanations and diagrams, which may take tens of seconds to a few minutes. Unverified answers are never shown; verified ones are cached for faster exports.",
+        "知识点掌握度": "Concept mastery",
+        "最该补": "Focus next",
+        "导出我的数据": "Export my data",
+        "正在打包我的数据，请稍候…": "Packing your data, please wait…",
+        "我这次错因（可多选，用于薄弱点分析）": "My error causes (multi-select for weak-point analysis)",
+        "做这道题时：": "While solving:",
+        "有把握": "Confident",
+        "不确定 / 猜的": "Unsure / guessed",
+        "概念不清": "Concept unclear",
+        "方法不当": "Wrong method",
+        "审题不清": "Misread question",
+        "计算失误": "Calculation error",
+        "步骤跳跃": "Skipped steps",
+        "粗心": "Careless",
+        "公式遗忘": "Forgot formula",
+        "离线待上传": "Offline waiting:",
+        "网络已恢复": "Back online",
+        "离线照片": "Offline photo",
+        "保存错因失败：": "Failed to save error causes: "
     },
     "patterns": [
         {
@@ -1018,6 +1073,26 @@
         {
             "re": "^已旋转，但有 (\\d+) 张图没能处理$",
             "to": "Rotated, but {1} images could not be processed"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张，正在自动补传…$",
+            "to": "{1} offline photos waiting, auto-uploading…"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张，联网后自动上传$",
+            "to": "{1} offline photos waiting; they will upload when online"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张$",
+            "to": "{1} offline photos waiting"
+        },
+        {
+            "re": "^已离线保存 (\\d+) 张，恢复网络后会自动上传$",
+            "to": "Saved {1} photos offline; they will upload automatically when online"
+        },
+        {
+            "re": "^已补传 (\\d+) 张离线照片，后台处理中$",
+            "to": "Uploaded {1} offline photos; processing in background"
         }
     ]
 }

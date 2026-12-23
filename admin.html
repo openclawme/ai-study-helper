@@ -270,6 +270,29 @@
       '近 7 天 ' + l.days7 + ' 次　累计 ' + l.total + ' 次' +
       (l.since ? '　（从 ' + l.since + ' 起统计，之前的没留痕）' : '　（还没有记录）')));
 
+    var q = o.ai_quality;
+    if (q) {
+      var pass = (q.solution_verify_pass || 0) + (q.variant_verify_pass || 0) + (q.figure_verify_pass || 0);
+      var fail = (q.solution_verify_fail || 0) + (q.variant_verify_fail || 0) + (q.figure_verify_fail || 0);
+      var total = pass + fail;
+      var rate = total ? Math.round(pass / total * 100) : null;
+      var extra = [];
+      if (q.solution_cas_pass || q.solution_cas_mismatch) {
+        extra.push('确定性验算 通过 ' + (q.solution_cas_pass || 0) + ' / 拦截 ' + (q.solution_cas_mismatch || 0));
+      }
+      if (q.solution_repair || q.variant_repair) {
+        extra.push('修正成功 ' + ((q.solution_repair || 0) + (q.variant_repair || 0)));
+      }
+      if (q.last_verify_fail_at) extra.push('最近拦截 ' + fmtT(q.last_verify_fail_at));
+      box.appendChild(statCard(
+        'AI 复核门禁',
+        rate === null ? '暂无复核' : ('通过率 ' + rate + '%'),
+        '通过 ' + pass + '　未通过并拦截 ' + fail +
+        (extra.length ? '　' + extra.join('　') : ''),
+        rate === null ? 0 : (100 - rate),
+        (total >= 4 && rate < 75) ? 'hot' : ((total >= 4 && rate < 90) ? 'warn' : '')));
+    }
+
     box.appendChild(statCard(
       '数据', o.app.users + ' 个账号',
       '错题 ' + o.app.mistakes + ' 道' +
@@ -389,7 +412,7 @@
     box.appendChild(c);
   }
 
-  var KIND = { vision: '识题', split: '拆卷', variant: '变式题', chat: '答疑' };
+  var KIND = { vision: '识题', split: '拆卷', variant: '变式题', chat: '答疑', solution: '参考答案', solution_verify: '答案复核', solution_repair: '答案修正', solution_cas: '确定性验算', variant_verify: '变式复核', variant_repair: '变式修正', figure: '插图提取', figure_verify: '插图复核' };
   var ACT = { login_ok: '登录成功', login_fail: '登录失败', delete_user: '删除账号',
               admin_pw_change: '改管理员口令', reset_user_pw: '重置用户口令' };
 

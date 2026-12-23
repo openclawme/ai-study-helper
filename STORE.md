@@ -97,9 +97,30 @@ Partner Center 的 `InAppOfferToken` 必须与代码里的 SKU 一致：
 `getDetails()` / `listPurchases()` 里，也无法购买。必须逐个提交，设置价格、市场和
 可用性，发布后才能做内购测试。
 
-**安全说明**：Microsoft Store 的 Digital Goods API 不提供唯一交易号，当前服务端以
-客户端 `listPurchases` + 购买回调入账。正式收费前建议在 Microsoft 侧增加服务端校验，
-否则只能防普通用户，防不住刻意伪造请求。
+**安全说明（2026-12-23 更新）**：
+
+- Microsoft Store 的 Digital Goods API **不提供唯一交易号**：`purchaseToken` 实际是
+  商品 ID（InAppOfferToken），无法像 Google Play 那样把 token 交给后端验签；
+  Store 安装版 PWA 也拿不到 Collections API 需要的 `UserCollectionsId`。
+- 现状：`/api/store/purchase` 和 `/api/store/sync` 仍以客户端回调/查询结果入账，
+  **不能抵抗刻意伪造请求**。已加缓解：
+  - 购买回调按用户限流（默认每小时 12 次、加量包每天 20 次）；
+  - 记录 IP/UA 审计信息到 `store_orders.raw`；
+  - `/api/store/sync` 只恢复本账号历史确实有过购买流水的订阅 SKU，伪造
+    `listPurchases` 返回值不能直接开会员；
+  - 会话改密/重置后旧 Cookie 立即失效。
+- **可选的服务端验证钩子（2026-12-23）**：如果已有原生桥接或外部收据验证服务，
+  配置环境变量 `STORE_VERIFY_URL`（可选 `STORE_VERIFY_SECRET`、`STORE_VERIFY_TIMEOUT`）后：
+  - `/api/store/purchase` 会先 POST `{"user_id","username","sku","kind","purchase_token"}`
+    到该地址，只有返回 `{"valid": true}`（或 `{"ok": true}`）才入账；未配置/失败一律拒绝；
+  - `/api/store/sync` 在恢复历史订阅前也会对每个 SKU 调用同一验证端点；
+  - 端点异常按“不通过”处理（fail closed）。未配置该变量时行为与下文相同。
+- 彻底修复需要 Microsoft Store 服务端授权校验（Collections/publisherQuery +
+  Entra + User Store ID，通常需要原生 Windows 客户端或 Xbox/GDK 身份链），
+  或改为自有网页支付渠道；在完成之前不要把 Store 内购当作强付费校验。
+- ⚠️ 还需在 Partner Center 确认三个内购商品已经 **提交并发布**（草稿状态不会出现在
+  `getDetails()` / `listPurchases()`）。Store 安装版报“没有拿到支付接口”时，先确认
+  Edge 已更新到 134+ 且应用确实是从 Microsoft Store 安装并打开的。
 
 ## 上架前你需要准备
 

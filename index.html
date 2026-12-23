@@ -28,7 +28,7 @@
   })();
 </script>
 
-<!-- 站点图标：与顶栏 #i-book 同一枚（靛蓝渐变圆角方块 + 白书）。
+<!-- 站点图标：与顶栏 #i-lamp 同一枚（靛蓝渐变圆角方块 + 小灯）。
      SVG 优先，.ico 兜底老浏览器，apple-touch-icon 供 iOS 添加到主屏幕。 -->
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -40,7 +40,7 @@
 <script src="/pwa.js" defer></script>
 
 <!-- Tailwind CSS (CDN) -->
-<script src="https://cdn.tailwindcss.com"></script>
+<script src="/vendor/tailwindcss.js"></script>
 <script>
   if (window.tailwind) {
     tailwind.config = {
@@ -50,13 +50,13 @@
 </script>
 
 <!-- KaTeX：把 AI 输出的 LaTeX 公式真正渲染出来（电脑端复习体验的关键） -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="/vendor/katex/katex.min.css">
+<script defer src="/vendor/katex/katex.min.js"></script>
+<script defer src="/vendor/katex/contrib/auto-render.min.js"></script>
 <!-- Markdown 渲染 -->
-<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+<script src="/vendor/marked.min.js"></script>
 <!-- SVG 净化：模型生成的 SVG 要注入进 DOM，必须过一遍过滤器（见 renderInlineSvg） -->
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.9/dist/purify.min.js"></script>
+<script src="/vendor/purify.min.js"></script>
 <!-- 结构化图形渲染：模型只给点/线/约束，前端确定性地画并校验 -->
 <script src="/figspec.js?v=1"></script>
 
@@ -759,6 +759,32 @@
     font-weight: 900 !important;
   }
   @media (max-width: 640px) { .desk-appname { font-size: 17px !important; } }
+  .phone-qr-cta {
+    display: none; align-items: center; gap: 8px; flex: 0 0 auto;
+    padding: 4px 10px 4px 5px; border-radius: 14px; cursor: pointer;
+    border: 1px solid color-mix(in srgb, var(--primary) 26%, var(--line));
+    background: color-mix(in srgb, var(--surface) 82%, var(--primary-soft));
+    color: var(--ink); text-align: left;
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  @media (min-width: 768px) { .phone-qr-cta { display: inline-flex; } }
+  .phone-qr-cta:hover {
+    transform: translateY(-1px); border-color: var(--primary);
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--primary) 16%, transparent);
+  }
+  .phone-qr-mini {
+    width: 34px; height: 34px; padding: 3px; border-radius: 9px;
+    background: #fff; display: grid; place-items: center; flex: 0 0 auto;
+    box-shadow: inset 0 0 0 1px rgba(15,23,42,.08);
+  }
+  .phone-qr-mini svg { width: 100%; height: 100%; display: block; shape-rendering: crispEdges; }
+  .phone-qr-cta b { display: block; font-size: 12px; font-weight: 800; line-height: 1.15; color: var(--ink); }
+  .phone-qr-cta small { display: block; font-size: 9.5px; line-height: 1.25; color: var(--muted); margin-top: 1px; white-space: nowrap; }
+  .phone-qr-large {
+    width: 220px; height: 220px; margin: 0 auto; padding: 12px; border-radius: 16px;
+    background: #fff; box-shadow: 0 8px 24px rgba(15,23,42,.12), inset 0 0 0 1px rgba(15,23,42,.08);
+  }
+  .phone-qr-large svg { width: 100%; height: 100%; display: block; shape-rendering: crispEdges; }
   /* 宽屏把两栏都用起来：左栏随视口增长，右栏吃掉剩余空间 */
   .library-col { width: 100%; }
   @media (min-width: 768px) {
@@ -1134,6 +1160,21 @@
   .dash-continue-go i { font-style: normal; transition: transform .2s; display: inline-block; }
   .dash-continue:hover .dash-continue-go i { transform: translateX(3px); }
   .dash-continue-empty { background: var(--surface); border-style: dashed; }
+  .learning-strip {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+    margin-top: 10px; padding: 8px 11px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--line);
+    font-size: 11.5px; color: var(--muted);
+  }
+  .learning-strip b { color: var(--primary); font-size: 13px; font-weight: 800; }
+  .learning-strip .ls-weak { color: var(--ink); font-weight: 650; }
+  .learning-strip .ls-sep { opacity: .45; }
+  .conf-chip {
+    border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px;
+    background: var(--surface); color: var(--muted); font-size: 10.5px; font-weight: 650;
+    cursor: pointer; transition: border-color .15s, color .15s, background .15s;
+  }
+  .conf-chip.on { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
   @media (min-width: 768px) {
     .question-card {
       background: linear-gradient(152deg,
@@ -1840,6 +1881,9 @@
   <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="m6 9 6 6 6-6"/>
   </symbol>
+  <symbol id="i-phone-qr" viewBox="0 0 29 29">
+    <path fill="#111827" d="M2,2H3V3H2zM3,2H4V3H3zM4,2H5V3H4zM5,2H6V3H5zM6,2H7V3H6zM7,2H8V3H7zM8,2H9V3H8zM13,2H14V3H13zM16,2H17V3H16zM18,2H19V3H18zM20,2H21V3H20zM21,2H22V3H21zM22,2H23V3H22zM23,2H24V3H23zM24,2H25V3H24zM25,2H26V3H25zM26,2H27V3H26zM2,3H3V4H2zM8,3H9V4H8zM11,3H12V4H11zM12,3H13V4H12zM13,3H14V4H13zM16,3H17V4H16zM17,3H18V4H17zM18,3H19V4H18zM20,3H21V4H20zM26,3H27V4H26zM2,4H3V5H2zM4,4H5V5H4zM5,4H6V5H5zM6,4H7V5H6zM8,4H9V5H8zM10,4H11V5H10zM12,4H13V5H12zM13,4H14V5H13zM14,4H15V5H14zM20,4H21V5H20zM22,4H23V5H22zM23,4H24V5H23zM24,4H25V5H24zM26,4H27V5H26zM2,5H3V6H2zM4,5H5V6H4zM5,5H6V6H5zM6,5H7V6H6zM8,5H9V6H8zM10,5H11V6H10zM11,5H12V6H11zM13,5H14V6H13zM14,5H15V6H14zM15,5H16V6H15zM16,5H17V6H16zM17,5H18V6H17zM18,5H19V6H18zM20,5H21V6H20zM22,5H23V6H22zM23,5H24V6H23zM24,5H25V6H24zM26,5H27V6H26zM2,6H3V7H2zM4,6H5V7H4zM5,6H6V7H5zM6,6H7V7H6zM8,6H9V7H8zM10,6H11V7H10zM11,6H12V7H11zM13,6H14V7H13zM16,6H17V7H16zM18,6H19V7H18zM20,6H21V7H20zM22,6H23V7H22zM23,6H24V7H23zM24,6H25V7H24zM26,6H27V7H26zM2,7H3V8H2zM8,7H9V8H8zM10,7H11V8H10zM11,7H12V8H11zM12,7H13V8H12zM16,7H17V8H16zM17,7H18V8H17zM20,7H21V8H20zM26,7H27V8H26zM2,8H3V9H2zM3,8H4V9H3zM4,8H5V9H4zM5,8H6V9H5zM6,8H7V9H6zM7,8H8V9H7zM8,8H9V9H8zM10,8H11V9H10zM12,8H13V9H12zM14,8H15V9H14zM16,8H17V9H16zM18,8H19V9H18zM20,8H21V9H20zM21,8H22V9H21zM22,8H23V9H22zM23,8H24V9H23zM24,8H25V9H24zM25,8H26V9H25zM26,8H27V9H26zM10,9H11V10H10zM11,9H12V10H11zM12,9H13V10H12zM16,9H17V10H16zM17,9H18V10H17zM18,9H19V10H18zM2,10H3V11H2zM4,10H5V11H4zM5,10H6V11H5zM6,10H7V11H6zM7,10H8V11H7zM8,10H9V11H8zM13,10H14V11H13zM14,10H15V11H14zM15,10H16V11H15zM16,10H17V11H16zM17,10H18V11H17zM20,10H21V11H20zM21,10H22V11H21zM22,10H23V11H22zM23,10H24V11H23zM24,10H25V11H24zM5,11H6V12H5zM6,11H7V12H6zM10,11H11V12H10zM11,11H12V12H11zM13,11H14V12H13zM18,11H19V12H18zM21,11H22V12H21zM25,11H26V12H25zM5,12H6V13H5zM8,12H9V13H8zM10,12H11V13H10zM12,12H13V13H12zM13,12H14V13H13zM14,12H15V13H14zM16,12H17V13H16zM17,12H18V13H17zM18,12H19V13H18zM19,12H20V13H19zM21,12H22V13H21zM22,12H23V13H22zM23,12H24V13H23zM25,12H26V13H25zM26,12H27V13H26zM2,13H3V14H2zM3,13H4V14H3zM4,13H5V14H4zM5,13H6V14H5zM9,13H10V14H9zM12,13H13V14H12zM18,13H19V14H18zM19,13H20V14H19zM21,13H22V14H21zM26,13H27V14H26zM2,14H3V15H2zM4,14H5V15H4zM5,14H6V15H5zM6,14H7V15H6zM7,14H8V15H7zM8,14H9V15H8zM10,14H11V15H10zM11,14H12V15H11zM14,14H15V15H14zM15,14H16V15H15zM16,14H17V15H16zM19,14H20V15H19zM20,14H21V15H20zM22,14H23V15H22zM24,14H25V15H24zM25,14H26V15H25zM26,14H27V15H26zM2,15H3V16H2zM6,15H7V16H6zM7,15H8V16H7zM12,15H13V16H12zM15,15H16V16H15zM16,15H17V16H16zM18,15H19V16H18zM21,15H22V16H21zM23,15H24V16H23zM25,15H26V16H25zM2,16H3V17H2zM7,16H8V17H7zM8,16H9V17H8zM13,16H14V17H13zM14,16H15V17H14zM17,16H18V17H17zM18,16H19V17H18zM19,16H20V17H19zM21,16H22V17H21zM22,16H23V17H22zM23,16H24V17H23zM25,16H26V17H25zM26,16H27V17H26zM2,17H3V18H2zM4,17H5V18H4zM9,17H10V18H9zM10,17H11V18H10zM11,17H12V18H11zM12,17H13V18H12zM13,17H14V18H13zM16,17H17V18H16zM18,17H19V18H18zM19,17H20V18H19zM21,17H22V18H21zM22,17H23V18H22zM26,17H27V18H26zM2,18H3V19H2zM5,18H6V19H5zM6,18H7V19H6zM8,18H9V19H8zM9,18H10V19H9zM11,18H12V19H11zM13,18H14V19H13zM14,18H15V19H14zM15,18H16V19H15zM18,18H19V19H18zM19,18H20V19H19zM20,18H21V19H20zM21,18H22V19H21zM22,18H23V19H22zM24,18H25V19H24zM10,19H11V20H10zM11,19H12V20H11zM12,19H13V20H12zM14,19H15V20H14zM15,19H16V20H15zM17,19H18V20H17zM18,19H19V20H18zM22,19H23V20H22zM23,19H24V20H23zM2,20H3V21H2zM3,20H4V21H3zM4,20H5V21H4zM5,20H6V21H5zM6,20H7V21H6zM7,20H8V21H7zM8,20H9V21H8zM11,20H12V21H11zM15,20H16V21H15zM16,20H17V21H16zM18,20H19V21H18zM20,20H21V21H20zM22,20H23V21H22zM24,20H25V21H24zM25,20H26V21H25zM26,20H27V21H26zM2,21H3V22H2zM8,21H9V22H8zM10,21H11V22H10zM11,21H12V22H11zM13,21H14V22H13zM18,21H19V22H18zM22,21H23V22H22zM23,21H24V22H23zM25,21H26V22H25zM26,21H27V22H26zM2,22H3V23H2zM4,22H5V23H4zM5,22H6V23H5zM6,22H7V23H6zM8,22H9V23H8zM10,22H11V23H10zM11,22H12V23H11zM12,22H13V23H12zM13,22H14V23H13zM14,22H15V23H14zM15,22H16V23H15zM16,22H17V23H16zM17,22H18V23H17zM18,22H19V23H18zM19,22H20V23H19zM20,22H21V23H20zM21,22H22V23H21zM22,22H23V23H22zM24,22H25V23H24zM2,23H3V24H2zM4,23H5V24H4zM5,23H6V24H5zM6,23H7V24H6zM8,23H9V24H8zM10,23H11V24H10zM11,23H12V24H11zM13,23H14V24H13zM14,23H15V24H14zM18,23H19V24H18zM19,23H20V24H19zM20,23H21V24H20zM22,23H23V24H22zM23,23H24V24H23zM24,23H25V24H24zM25,23H26V24H25zM26,23H27V24H26zM2,24H3V25H2zM4,24H5V25H4zM5,24H6V25H5zM6,24H7V25H6zM8,24H9V25H8zM10,24H11V25H10zM11,24H12V25H11zM12,24H13V25H12zM15,24H16V25H15zM23,24H24V25H23zM24,24H25V25H24zM26,24H27V25H26zM2,25H3V26H2zM8,25H9V26H8zM12,25H13V26H12zM13,25H14V26H13zM14,25H15V26H14zM16,25H17V26H16zM17,25H18V26H17zM18,25H19V26H18zM19,25H20V26H19zM20,25H21V26H20zM21,25H22V26H21zM22,25H23V26H22zM23,25H24V26H23zM26,25H27V26H26zM2,26H3V27H2zM3,26H4V27H3zM4,26H5V27H4zM5,26H6V27H5zM6,26H7V27H6zM7,26H8V27H7zM8,26H9V27H8zM10,26H11V27H10zM14,26H15V27H14zM15,26H16V27H15zM16,26H17V27H16zM20,26H21V27H20zM21,26H22V27H21zM22,26H23V27H22zM23,26H24V27H23zM24,26H25V27H24zM25,26H26V27H25zM26,26H27V27H26z"/>
+  </symbol>
 </svg>
 
 <div id="app" v-cloak
@@ -1870,6 +1914,19 @@
         <svg class="w-7 h-7" aria-hidden="true"><use href="#i-lamp"/></svg>
       </div>
       <h1 class="desk-appname flex-1 min-w-0 truncate">我的AI错题本</h1>
+
+      <!-- 手机扫码 / 手机浏览器登录入口：放在顶栏空白处 -->
+      <button class="phone-qr-cta" type="button" @click="showPhoneQR = true"
+              title="手机扫码或手机浏览器登录同一账号，在手机端继续操作"
+              aria-label="手机扫码或手机浏览器登录">
+        <span class="phone-qr-mini" aria-hidden="true">
+          <svg viewBox="0 0 29 29"><use href="#i-phone-qr"/></svg>
+        </span>
+        <span>
+          <b>手机扫码使用</b>
+          <small>手机浏览器登录同一账号</small>
+        </span>
+      </button>
 
       <button class="btn btn-primary hidden sm:inline-flex shrink-0 items-center gap-1.5 py-2 px-3 text-xs"
               @click="openUpload">
@@ -1912,6 +1969,10 @@
                class="px-4 py-2 text-[11px] leading-relaxed text-amber-700 bg-amber-50 border-b border-amber-200">
               {{ quotaNotice }}
             </p>
+            <p v-if="offlineQueueCount"
+               class="px-4 py-2 text-[11px] leading-relaxed text-amber-700 bg-amber-50 border-b border-amber-200">
+              离线待上传 {{ offlineQueueCount }} 张{{ online ? '，正在自动补传…' : '，联网后自动上传' }}
+            </p>
             <button v-if="storeMode" class="menu-item"
                     @click="showAccountMenu = false; openPaywall('')" :title="quotaText">
               <svg aria-hidden="true"><use href="#i-sparkle"/></svg>
@@ -1933,6 +1994,11 @@
               <svg aria-hidden="true"><use href="#i-palette"/></svg>
               <span class="flex-1">主题</span>
               <span class="text-[11px] theme-muted">{{ currentTheme.name }}</span>
+            </button>
+            <button class="menu-item" @click="showAccountMenu = false; exportAccountData()">
+              <svg aria-hidden="true"><use href="#i-download"/></svg>
+              <span class="flex-1">导出我的数据</span>
+              <span class="text-[11px] theme-muted">ZIP</span>
             </button>
             <button class="menu-item" @click="showAccountMenu = false; showPrefs = true">
               <svg aria-hidden="true"><use href="#i-sparkle"/></svg>
@@ -1989,9 +2055,10 @@
       <div class="desk-toolbar space-y-2">
         <div class="relative hidden md:block">
           <input ref="desktopSearchInput" v-model="search" @input="onSearchInput" type="search"
-                 placeholder="搜索考点、题干关键词…"
+                 placeholder="搜索考点、题干关键词…" title="按 / 聚焦搜索" enterkeyhint="search"
                  class="desk-search w-full pl-9 pr-8 py-2.5 text-sm outline-none">
           <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden="true"><use href="#i-search"/></svg>
+          <kbd v-if="!search" class="hidden lg:inline absolute right-3 top-1/2 -translate-y-1/2 text-[10px] leading-none font-semibold text-slate-400 border border-slate-200 rounded px-1.5 py-1 pointer-events-none">/</kbd>
           <button v-if="search" @click="search=''; loadList()" title="清除"
                   class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 p-1 hover:text-slate-600" aria-label="清除"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
@@ -2223,6 +2290,13 @@
              <span class="dash-continue-go">放一道题进来 <i>→</i></span>
            </button>
          </div>
+         <div v-if="learningInsight" class="learning-strip">
+           <span>知识点掌握度</span><b>{{ learningInsight.avg_mastery }}%</b>
+           <template v-if="weakestConcept">
+             <span class="ls-sep" aria-hidden="true">·</span>
+             <span>最该补</span><span class="ls-weak">{{ weakestConcept.concept }}（{{ weakestConcept.mastery }}%）</span>
+           </template>
+         </div>
 
          </div>
        </div>
@@ -2280,6 +2354,13 @@
             </div>
 
             <div class="detail-head-side">
+              <button class="btn detail-resource-btn" style="background:#4f46e5;color:#fff"
+                      @click="openExplainExport"
+                      :disabled="explainBusy"
+                      title="把当前题目和讲解过程导出为文件，或直接打印">
+                <svg class="w-4 h-4" aria-hidden="true"><use href="#i-file"/></svg>
+                {{ explainBusy ? '生成中…' : '导出讲解' }}
+              </button>
               <a :href="biliLink(current)" target="_blank" rel="noopener"
                  :title="'B站搜索：' + studyKeyword(current) + ' 讲解'"
                  class="btn detail-resource-btn" style="background:#fb7299;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-play"/></svg> B站·讲解</a>
@@ -2454,8 +2535,22 @@
             </span>
             <span class="text-xs text-slate-400">{{ openError ? '收起 ▲' : '展开 ▼' }}</span>
           </button>
-          <div v-show="openError" class="px-4 py-3 border-t border-slate-100 rich"
-               v-rich="current.analysis"></div>
+          <div v-show="openError">
+            <div class="px-4 py-3 border-t border-slate-100 rich"
+                 v-rich="current.analysis"></div>
+            <div v-if="current.kind === 'mistake' && !current.graded"
+                 class="px-4 py-3 border-t theme-line">
+              <p class="text-[11px] theme-muted mb-1.5">我这次错因（可多选，用于薄弱点分析）</p>
+              <div class="flex flex-wrap gap-1.5">
+                <button v-for="t in errorTagOptions" :key="t.k" type="button"
+                        @click="toggleErrorTag(current, t.k)"
+                        class="text-[11px] px-2 py-1 rounded-full border transition"
+                        :class="(current.error_tags || []).includes(t.k)
+                          ? 'bg-amber-50 border-amber-300 text-amber-700 font-semibold'
+                          : 'border-slate-200 text-slate-500 hover:border-slate-300'">{{ t.label }}</button>
+              </div>
+            </div>
+          </div>
         </div>
         <div v-else-if="current.ai_ok" class="shell-card px-4 py-3 text-xs text-slate-400">
           {{ current.graded ? '没有批改结果。' : kindMeta(current.kind).analysisEmpty }}
@@ -2486,6 +2581,13 @@
                     先在纸上做完这道题，再回来点结果。<b class="text-slate-600">别先看解析</b>——
                     看着会做和真会做，是两回事。
                   </p>
+                  <div class="flex items-center gap-1.5 flex-wrap mb-2.5 text-[11px] text-slate-500">
+                    <span>做这道题时：</span>
+                    <button type="button" class="conf-chip" :class="variantConfidence === 'high' ? 'on' : ''"
+                            @click="variantConfidence = 'high'">有把握</button>
+                    <button type="button" class="conf-chip" :class="variantConfidence === 'low' ? 'on' : ''"
+                            @click="variantConfidence = 'low'">不确定 / 猜的</button>
+                  </div>
                   <div class="flex gap-2 flex-wrap">
                     <button class="btn text-xs py-1.5 px-3" style="background:#059669;color:#fff"
                             @click="markVariant(current, 'right')">
@@ -3363,6 +3465,10 @@
           <span class="bg-ripple" aria-hidden="true"><i></i><i></i><i></i></span>
           <span>后台处理中 {{ bgJobs.length }} 张…</span>
         </div>
+        <div v-if="offlineQueueCount" class="bg-status mt-2" role="status" aria-live="polite">
+          <span>离线待上传 {{ offlineQueueCount }} 张{{ online ? '，正在自动补传…' : '，联网后自动上传' }}</span>
+          <button v-if="online" class="btn btn-ghost text-xs py-1 px-2" @click="drainOfflineQueue">立即上传</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3465,11 +3571,13 @@
   <transition name="fade">
     <div v-if="showExport"
          class="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center"
-         @click.self="showExport = false">
-      <div class="bg-white w-full sm:max-w-lg sm:rounded-[14px] rounded-t-[14px] max-h-[92vh] overflow-y-auto">
+         @click.self="!exporting && (showExport = false)">
+      <div class="bg-white w-full sm:max-w-lg sm:rounded-[14px] rounded-t-[14px] max-h-[92vh] overflow-y-auto"
+           role="dialog" aria-modal="true" aria-labelledby="export-dialog-title" :aria-busy="exporting">
         <div class="px-5 py-4 border-b border-slate-100 flex items-center sticky top-0 bg-white z-10">
-          <svg class="w-4 h-4" aria-hidden="true"><use href="#i-file"/></svg><h3 class="font-bold text-slate-800 flex-1">导出打印文档</h3>
-          <button @click="showExport = false" class="text-slate-400 p-1 hover:text-slate-600" aria-label="关闭"><svg class="w-5 h-5" aria-hidden="true"><use href="#i-x"/></svg></button>
+          <svg class="w-4 h-4" aria-hidden="true"><use href="#i-file"/></svg><h3 id="export-dialog-title" class="font-bold text-slate-800 flex-1">导出打印文档</h3>
+          <button @click="!exporting && (showExport = false)" :disabled="exporting"
+                  class="text-slate-400 p-1 hover:text-slate-600 disabled:opacity-35 disabled:cursor-not-allowed" aria-label="关闭"><svg class="w-5 h-5" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
 
         <div class="p-5 space-y-5">
@@ -3543,10 +3651,24 @@
               <input type="checkbox" v-model="exportOpts.with_variant" class="accent-indigo-600 w-4 h-4">
               附上同考点变式题与解析
             </label>
-            <label class="flex items-center gap-2.5 text-sm cursor-pointer py-1">
-              <input type="checkbox" v-model="exportOpts.with_answer_page" class="accent-indigo-600 w-4 h-4">
-              卷末附「原图答案页」（做完再对）
-            </label>
+            <template v-if="exportOpts.content === 'new'">
+              <label class="flex items-center gap-2.5 text-sm cursor-pointer py-1">
+                <input type="checkbox" v-model="exportOpts.with_answer_page" class="accent-indigo-600 w-4 h-4">
+                卷末附「答案与解析页」（含解题过程、一题多解，做完再对）
+              </label>
+              <p v-if="exportOpts.with_answer_page" class="text-[11px] text-slate-400 leading-relaxed mt-0.5 ml-6">
+                首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；未通过复核的答案不会展示，通过后会缓存。
+              </p>
+            </template>
+            <template v-else-if="exportOpts.content === 'redo'">
+              <label class="flex items-center gap-2.5 text-sm cursor-pointer py-1">
+                <input type="checkbox" v-model="exportOpts.with_answer_page" class="accent-indigo-600 w-4 h-4">
+                卷末附原图答案页（含当时手写与红笔批改）
+              </label>
+            </template>
+            <p v-else class="text-[11px] text-slate-400 leading-relaxed mt-0.5 ml-6">
+              原图 / 去红笔 / 对照卷不含答案与解析页；需要答案与解析页请选择「全新题」。
+            </p>
           </div>
 
           <!-- 排序与标题 -->
@@ -3566,15 +3688,99 @@
         </div>
 
         <div class="px-5 py-4 border-t border-slate-100 flex items-center gap-3 sticky bottom-0 bg-white">
-          <span class="text-xs text-slate-500 flex-1">
+          <span v-if="exporting" class="text-xs text-slate-500 flex-1" role="status" aria-live="polite">
+            <template v-if="exportOpts.content === 'new' && exportOpts.with_answer_page">AI 正在生成并复核答案解析，请保持页面打开…</template>
+            <template v-else>正在生成，请保持页面打开…</template>
+            <span v-if="exportElapsed >= 1" class="tabular-nums"> {{ exportElapsed }}s</span>
+          </span>
+          <span v-else class="text-xs text-slate-500 flex-1">
             将导出 <b class="text-indigo-600 text-base">{{ exportCount }}</b> 道题
             <span v-if="(exportOpts.content === 'redo' || exportOpts.content === 'new') && exportOpts.layout === 'roomy'" class="text-slate-400">· 每题一页</span>
           </span>
-          <button class="btn btn-ghost text-sm" @click="showExport = false">取消</button>
+          <button class="btn btn-ghost text-sm" :disabled="exporting" @click="showExport = false">取消</button>
           <button class="btn btn-primary text-sm px-5" :disabled="exporting || !exportCount" @click="doExport">
             <span v-if="exporting" class="spin">⏳</span><svg v-else class="w-4 h-4" aria-hidden="true"><use href="#i-download"/></svg>
-            {{ exporting ? '生成中…' : '生成并下载' }}
+            {{ exporting ? '生成中…' : '生成并下载' }}<span v-if="exporting && exportElapsed >= 1" class="tabular-nums"> {{ exportElapsed }}s</span>
           </button>
+        </div>
+      </div>
+    </div>
+  </transition>
+
+  <!-- ==================== 导出当前题目与讲解 ==================== -->
+  <transition name="fade">
+    <div v-if="showExplainExport"
+         class="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center"
+         @click.self="!explainBusy && (showExplainExport = false)">
+      <div class="bg-white w-full sm:max-w-md sm:rounded-[14px] rounded-t-[14px] max-h-[92vh] overflow-y-auto"
+           role="dialog" aria-modal="true" aria-labelledby="explain-dialog-title" :aria-busy="explainBusy">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center">
+          <svg class="w-4 h-4" aria-hidden="true"><use href="#i-file"/></svg>
+          <h3 id="explain-dialog-title" class="font-bold text-slate-800 flex-1 ml-2">导出当前题目与讲解</h3>
+          <button @click="!explainBusy && (showExplainExport = false)" :disabled="explainBusy"
+                  class="text-slate-400 p-1 hover:text-slate-600 disabled:opacity-35 disabled:cursor-not-allowed" aria-label="关闭">
+            <svg class="w-5 h-5" aria-hidden="true"><use href="#i-x"/></svg>
+          </button>
+        </div>
+        <div class="p-5 space-y-4">
+          <p class="text-xs text-slate-500 leading-relaxed">
+            导出内容：当前题目（纯净题干 + 插图）、错因/好题点评、已生成的答案解析，以及「和小灯讨论这道题」的全部对话记录。
+          </p>
+          <p class="text-xs text-slate-400">
+            当前讲解：{{ chatMsgs.length }} 条对话<span v-if="current"> · 编号 #{{ current.id }}</span>
+          </p>
+          <div class="grid grid-cols-1 gap-2.5 pt-1">
+            <button class="btn btn-primary justify-center" :disabled="explainBusy" @click="exportExplain(false)">
+              <span v-if="explainBusy" class="spin">⏳</span>
+              <svg v-else class="w-4 h-4" aria-hidden="true"><use href="#i-download"/></svg>
+              {{ explainBusy ? '生成中…' : '导出 PDF 文件' }}<span v-if="explainBusy && explainElapsed >= 1" class="tabular-nums"> {{ explainElapsed }}s</span>
+            </button>
+            <button class="btn justify-center" style="background:#0f766e;color:#fff"
+                    :disabled="explainBusy" @click="exportExplain(true)">
+              <svg class="w-4 h-4" aria-hidden="true"><use href="#i-file"/></svg>
+              直接打印
+            </button>
+          </div>
+          <p v-if="explainBusy" class="text-[11px] text-indigo-600 leading-relaxed" role="status" aria-live="polite">
+            正在生成 PDF，请保持页面打开…
+          </p>
+          <p v-else class="text-[11px] text-slate-400 leading-relaxed">
+            直接打印会打开打印预览，可选择打印机或“另存为 PDF”。
+          </p>
+        </div>
+      </div>
+    </div>
+  </transition>
+
+  <!-- ==================== 手机扫码 / 手机浏览器登录 ==================== -->
+  <transition name="fade">
+    <div v-if="showPhoneQR"
+         class="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center"
+         @click.self="showPhoneQR = false">
+      <div class="bg-white w-full sm:max-w-sm sm:rounded-[16px] rounded-t-[16px] max-h-[92vh] overflow-y-auto"
+           role="dialog" aria-modal="true" aria-labelledby="phone-qr-title">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center">
+          <svg class="w-4 h-4" aria-hidden="true"><use href="#i-phone"/></svg>
+          <h3 id="phone-qr-title" class="font-bold text-slate-800 flex-1 ml-2">手机扫码 / 手机浏览器登录</h3>
+          <button @click="showPhoneQR = false" class="text-slate-400 p-1 hover:text-slate-600" aria-label="关闭">
+            <svg class="w-5 h-5" aria-hidden="true"><use href="#i-x"/></svg>
+          </button>
+        </div>
+        <div class="p-5 text-center space-y-4">
+          <div class="phone-qr-large">
+            <svg viewBox="0 0 29 29" role="img" aria-label="手机访问二维码"><use href="#i-phone-qr"/></svg>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            用手机相机或微信扫一扫，在手机浏览器打开；<br>
+            登录同一账号，手机和电脑的题库自动同步。
+          </p>
+          <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+            <code class="flex-1 text-xs text-slate-600 break-all text-left">{{ phoneUrl }}</code>
+            <button class="btn btn-ghost text-xs py-1.5 px-2.5 shrink-0" @click="copyPhoneUrl">复制链接</button>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            手机端已适配：拍照 / 上传题目、AI 答疑、导出讲解和打印都可以用。
+          </p>
         </div>
       </div>
     </div>
@@ -3629,7 +3835,10 @@
 
   <!-- 全局轻提示 -->
   <transition name="fade">
-    <div v-if="toast" class="fixed left-1/2 -translate-x-1/2 bottom-24 md:bottom-6 z-50 px-4 py-2.5 rounded-xl text-sm font-semibold shadow-xl"
+    <div v-if="toast" @click="toast = ''"
+         class="fixed left-1/2 -translate-x-1/2 bottom-24 md:bottom-6 z-50 px-4 py-2.5 rounded-xl text-sm font-semibold shadow-xl cursor-pointer"
+         :role="toastType === 'error' ? 'alert' : 'status'"
+         :aria-live="toastType === 'error' ? 'assertive' : 'polite'" aria-atomic="true"
          :class="toastType === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'">
       {{ toast }}
     </div>
@@ -3654,7 +3863,7 @@
 
 <!-- ======================= Vue 3 ======================= -->
 <script src="/i18n.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.global.prod.js"></script>
+<script src="/vendor/vue.global.prod.js"></script>
 <script>
 /* =========================================================================
    若 CDN 全部不可用（完全离线），页面会显示这条提示，
@@ -4028,6 +4237,67 @@ function paintRich(el, text) {
 
 const { createApp } = Vue;
 
+/* 离线待上传队列：网络断掉时把压缩好的照片存进 IndexedDB，恢复联网后自动补传。
+   只存图片 Blob 和上传所需的最小元数据，不上传服务器、不读别的站点数据。 */
+const OfflineQueue = (function () {
+  var DB_NAME = 'gcl-offline', STORE = 'uploads';
+  function openDb() {
+    return new Promise(function (resolve, reject) {
+      if (!window.indexedDB) return reject(new Error('当前浏览器不支持离线队列'));
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains(STORE)) {
+          db.createObjectStore(STORE, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('离线队列打开失败')); };
+    });
+  }
+  function withStore(mode, fn) {
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE, mode);
+        var store = tx.objectStore(STORE);
+        var out;
+        try { out = fn(store); } catch (e) { reject(e); return; }
+        tx.oncomplete = function () { db.close(); resolve(out); };
+        tx.onerror = function () { db.close(); reject(tx.error || new Error('离线队列写入失败')); };
+        tx.onabort = function () { db.close(); reject(tx.error || new Error('离线队列已中止')); };
+      });
+    });
+  }
+  function requestVal(req) {
+    return new Promise(function (resolve, reject) {
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+  return {
+    add: function (entry) {
+      entry.id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      return withStore('readwrite', function (store) {
+        // 用 requestVal 等事务完成时值已经可用；这里存的是结构化克隆的 Blob
+        return requestVal(store.put(entry));
+      });
+    },
+    all: function () {
+      return withStore('readonly', function (store) {
+        return requestVal(store.getAll()).then(function (items) {
+          return (items || []).sort(function (a, b) { return (a.created_at || 0) - (b.created_at || 0); });
+        });
+      }).then(function (p) { return p; });
+    },
+    remove: function (id) {
+      return withStore('readwrite', function (store) { return requestVal(store.delete(id)); });
+    },
+    count: function () {
+      return withStore('readonly', function (store) { return requestVal(store.count()); });
+    }
+  };
+})();
+
 const app = createApp({
   data() {
     return {
@@ -4091,6 +4361,11 @@ const app = createApp({
         } catch (e) { return 'mistake'; }
       })(),
       bgJobs: [],
+      /* 离线待上传队列与自评把握 */
+      offlineQueueCount: 0,
+      offlineDraining: false,
+      online: (typeof navigator !== 'undefined' ? navigator.onLine !== false : true),
+      variantConfidence: 'high',
       /* 全局额度/内购：网页版和 Store 版共享账号额度；购买只在 Store 安装版里可用。 */
       storeMode: false,
       quota: null,
@@ -4128,10 +4403,30 @@ const app = createApp({
       showTrash: false, trashItems: [], trashBusy: false, trashKeepDays: 30,
       /* 导出弹窗 */
       showExport: false,
-      exportOpts: {
-        scope: 'selected', content: 'new', layout: 'roomy',
-        with_variant: false, with_answer_page: false, order: 'time_asc', title: ''
-      },
+      /* 当前题目 + 讲解过程导出/打印 */
+      showExplainExport: false, explainBusy: false,
+      /* 手机扫码 / 手机浏览器访问 */
+      showPhoneQR: false, phoneUrl: 'https://goodgoodstudy.cc/',
+      exportOpts: (function () {
+        var base = {
+          scope: 'selected', content: 'new', layout: 'roomy',
+          with_variant: false, with_answer_page: false, order: 'time_asc', title: ''
+        };
+        try {
+          var saved = JSON.parse(localStorage.getItem('gcl_export_opts') || 'null');
+          if (saved && typeof saved === 'object') {
+            if (['new', 'orig', 'clean', 'both', 'redo'].indexOf(saved.content) >= 0) base.content = saved.content;
+            if (['roomy', 'compact'].indexOf(saved.layout) >= 0) base.layout = saved.layout;
+            if (['time_asc', 'time_desc', 'subject'].indexOf(saved.order) >= 0) base.order = saved.order;
+            if (typeof saved.with_variant === 'boolean') base.with_variant = saved.with_variant;
+            if (typeof saved.with_answer_page === 'boolean') base.with_answer_page = saved.with_answer_page;
+            if (typeof saved.title === 'string') base.title = saved.title.slice(0, 100);
+          }
+        } catch (e) {}
+        return base;
+      })(),
+      exportElapsed: 0,
+      explainElapsed: 0,
       /* 插图提取/擦除 */
       figureBusy: false,
       eraser: { open: false, mid: 0, idx: 0, url: '', busy: false, size: 16, ready: false },
@@ -4247,6 +4542,15 @@ const app = createApp({
       const fav = this.themeFavorites;
       return [...this.themes].sort((a, b) => (fav.includes(b.id) ? 1 : 0) - (fav.includes(a.id) ? 1 : 0));
     },
+    learningInsight() {
+      const l = this.stats && this.stats.learning;
+      if (!l || !Array.isArray(l.concepts) || !l.concepts.length) return null;
+      return l.concepts.some(c => Number(c.attempts || 0) > 0) ? l : null;
+    },
+    weakestConcept() {
+      const l = this.stats && this.stats.learning;
+      return l && Array.isArray(l.weakest) && l.weakest.length ? l.weakest[0] : null;
+    },
     dueCount() {
       const st = this.stats || {};
       if (this.activeSubject === '全部') return Number(st.due || 0);
@@ -4282,6 +4586,17 @@ const app = createApp({
         mistake: '错题：写错在哪一步、为什么错，不写完整解答；看不出错因会如实说明。',
         grade: '批改作业：逐题判断对错，只标出错的位置；不分析原因、不给正确答案。'
       }[this.uploadMode] || '';
+    },
+    errorTagOptions() {
+      return [
+        { k: 'concept', label: '概念不清' },
+        { k: 'method', label: '方法不当' },
+        { k: 'reading', label: '审题不清' },
+        { k: 'calculation', label: '计算失误' },
+        { k: 'steps', label: '步骤跳跃' },
+        { k: 'careless', label: '粗心' },
+        { k: 'memory', label: '公式遗忘' }
+      ];
     },
     uploadModes() {
       return [
@@ -4365,6 +4680,7 @@ const app = createApp({
       this.comparePos = 50;
       this.editMeta = false;
       this.rotating = false;
+      this.variantConfidence = 'high';
       this.closeZoom();
       // 上一条线程的流式状态跟我们没关系了，别让它把新线程的输入框一直禁用着
       this.chatSending = false;
@@ -4441,14 +4757,34 @@ const app = createApp({
       const typing = tag === 'input' || tag === 'textarea' || t.isContentEditable;
       if (e.key === 'Escape') {
         if (this.zoomed) { this.closeZoom(); return; }
+        if (this.eraser.open) {
+          if (!this.eraser.busy) this.closeFigureEraser();
+          return;
+        }
+        if (this.cropper.open) {
+          if (!this.cropper.busy) this.cancelCrop();
+          return;
+        }
+        if (this.showDelete) {
+          if (!this.delBusy) this.showDelete = false;
+          return;
+        }
+        if (this.showUploadHelp) { this.showUploadHelp = false; return; }
+        if (this.showTrash) { this.showTrash = false; return; }
+        if (this.showPhoneQR) { this.showPhoneQR = false; return; }
+        if (this.showExplainExport) {
+          if (!this.explainBusy) this.showExplainExport = false;
+          return;
+        }
+        if (this.showExport) {
+          if (!this.exporting) this.showExport = false;
+          return;
+        }
         if (this.showPrefs) { this.showPrefs = false; return; }
         if (this.showThemes) { this.showThemes = false; return; }
         if (this.showUpload && !this.uploading) { this.showUpload = false; return; }
         if (this.showMobileSearch) { this.closeMobileSearch(); return; }
         if (this.showAccountMenu) { this.showAccountMenu = false; return; }
-        if (this.showTrash) { this.showTrash = false; return; }
-        if (this.showExport) { this.showExport = false; return; }
-        if (this.showUploadHelp) { this.showUploadHelp = false; return; }
         if (this.current && innerWidth < 768) this.closeDetail();
         return;
       }
@@ -4595,8 +4931,9 @@ const app = createApp({
       this.navActive = 'library';
       if (this.current || this.mobileChat) this.closeDetail();
       this.$nextTick(() => {
-        const el = document.getElementById('library');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // 回到页面顶部，而不是把 #library 顶到视口最上方：后者会被 sticky header 盖住，
+        // 手机端从「问小灯」返回后搜索按钮会藏在科目条下面点不到。
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     },
 
@@ -4669,11 +5006,122 @@ const app = createApp({
       this.loadStoreProducts();
     },
 
+    storeEnvInfo() {
+      const ua = navigator.userAgent || '';
+      const m = /Edg\/([0-9.]+)/.exec(ua);
+      let standalone = false;
+      try {
+        standalone = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+          || window.navigator.standalone === true;
+      } catch (e) {}
+      return {
+        standalone,
+        edge: m ? m[1] : '',
+        hasDG: ('getDigitalGoodsService' in window),
+        hasPay: !!window.PaymentRequest
+      };
+    },
+
+    /* ---------------- 数据可携带 / 离线队列 / 错因标签 ---------------- */
+    exportAccountData() {
+      this.notify('正在打包我的数据，请稍候…');
+      const a = document.createElement('a');
+      a.href = '/api/account/export';
+      a.download = '';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    },
+
+    async refreshOfflineQueue() {
+      try { this.offlineQueueCount = await OfflineQueue.count(); }
+      catch (e) { this.offlineQueueCount = 0; }
+    },
+
+    async queueOfflineUpload(blob, file, single = false) {
+      await OfflineQueue.add({
+        blob: blob,
+        name: (file && file.name) || '离线照片.jpg',
+        mode: this.uploadMode,
+        subject: this.activeSubject === '全部' ? '数学' : this.activeSubject,
+        single: !!single,
+        created_at: Date.now()
+      });
+      await this.refreshOfflineQueue();
+    },
+
+    async drainOfflineQueue() {
+      if (this.offlineDraining || this.uploading || !navigator.onLine) return;
+      let items = [];
+      try { items = await OfflineQueue.all(); } catch (e) { return; }
+      if (!items.length) { this.offlineQueueCount = 0; return; }
+      this.offlineDraining = true;
+      let sent = 0;
+      try {
+        for (const item of items) {
+          if (!navigator.onLine) break;
+          try {
+            const res = await this.doUpload(item.blob, '离线补传：', !!item.single,
+              { mode: item.mode || 'mistake', subject: item.subject || '数学' });
+            if (!res.job_id) throw new Error('后台任务创建失败');
+            this.bgJobs.push({ id: res.job_id, label: '离线照片' });
+            await OfflineQueue.remove(item.id);
+            sent++;
+          } catch (err) {
+            if (err && err.status === 401) {
+              this.authExpired = true;
+              location.href = '/login';
+              break;
+            }
+            // 网络抖动/额度限制/服务端暂时失败：保留队列，等下一次上线或手动重试
+            break;
+          }
+        }
+        if (sent) {
+          this.notify('已补传 ' + sent + ' 张离线照片，后台处理中');
+          this.pollBgJobs();
+          this.loadQuota();
+        }
+      } finally {
+        this.offlineDraining = false;
+        await this.refreshOfflineQueue();
+      }
+    },
+
+    async toggleErrorTag(it, tag) {
+      if (!it) return;
+      const cur = (it.error_tags || []).slice();
+      const idx = cur.indexOf(tag);
+      if (idx >= 0) cur.splice(idx, 1); else cur.push(tag);
+      try {
+        const r = this.guard(await fetch('/api/mistakes/' + it.id, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ error_tags: cur })
+        }));
+        let d = null; try { d = await r.json(); } catch (e) {}
+        if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        const patch = { error_tags: cur };
+        const idx2 = this.items.findIndex(x => x.id === it.id);
+        if (idx2 >= 0) Object.assign(this.items[idx2], patch);
+        if (this.current && this.current.id === it.id) Object.assign(this.current, patch);
+        this.loadStats();
+      } catch (e) {
+        this.notify('保存错因失败：' + netErrMsg(e), 'error');
+      }
+    },
+
     async loadStoreProducts() {
       this.storeAvailable = false;
       this.storeMsg = '';
-      if (!('getDigitalGoodsService' in window) || !window.PaymentRequest) {
-        this.storeMsg = '网页版不能直接购买。请从 Microsoft Store 安装版用同一账号登录后购买，买完网页端会自动同步。';
+      const env = this.storeEnvInfo();
+      if (!env.hasDG || !env.hasPay) {
+        if (env.standalone) {
+          const ver = env.edge ? ('（当前 Edge ' + env.edge + '）') : '';
+          this.storeMsg = '当前 Store 版没有拿到 Microsoft Store 支付接口' + ver +
+            '。请把 Microsoft Edge 更新到 134 或更高版本，然后完全退出并重新打开本应用再试。';
+        } else {
+          this.storeMsg = '网页版不能直接购买。请从 Microsoft Store 安装版用同一账号登录后购买，买完网页端会自动同步。';
+        }
         return;
       }
       try {
@@ -4685,9 +5133,17 @@ const app = createApp({
         (details || []).forEach(x => { if (x && x.itemId) map[x.itemId] = x; });
         this.storePrices = map;
         this.storeAvailable = Object.keys(map).length > 0;
-        if (!this.storeAvailable) this.storeMsg = '商店商品还没配置好，请稍后再试。';
+        if (!this.storeAvailable) {
+          this.storeMsg = '没有查到已上架的商店商品：请确认 Microsoft Store 内购商品已发布，且当前账号地区可用。';
+        }
       } catch (e) {
-        this.storeMsg = '当前不是 Microsoft Store 安装版。请安装 Store 版，用同一账号登录后购买，网页端会自动同步。';
+        if (env.standalone) {
+          const ver = env.edge ? ('（当前 Edge ' + env.edge + '）') : '';
+          this.storeMsg = '当前 Store 版无法连接 Microsoft Store 支付服务' + ver +
+            '：请确认 Edge 已更新到 134+，并从 Microsoft Store 重新打开本应用。';
+        } else {
+          this.storeMsg = '当前不是 Microsoft Store 安装版。请安装 Store 版，用同一账号登录后购买，网页端会自动同步。';
+        }
       }
     },
 
@@ -4761,6 +5217,9 @@ const app = createApp({
 
     notify(msg, type = 'ok') {
       if (this.authExpired) return;          // 已跳登录页，不再弹错
+      if (window.I18N && typeof window.I18N.t === 'function') {
+        try { msg = window.I18N.t(String(msg)); } catch (e) {}
+      }
       this.toast = msg;
       this.toastType = type;
       this.sound(type === 'error' ? 'error' : 'done');
@@ -5632,19 +6091,34 @@ const app = createApp({
     },
 
     onPaste(e) {
-      if (!this.showUpload || this.uploading) return;
+      if (this.uploading) return;
       const items = (e.clipboardData && e.clipboardData.items) || [];
-      const files = [];
+      let files = [];
       for (const it of items) {
         if (it.kind === 'file') {
           const f = it.getAsFile();
           if (f) files.push(f);
         }
       }
-      if (files.length) {
+      if (!files.length) return;
+      if (!this.showUpload) {
+        // 在页面任意位置粘贴截图都能直接打开上传框（输入框内正常粘贴文字不受影响）
+        const t = e.target || {};
+        const tag = (t.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || t.isContentEditable) return;
+        if (this.zoomed || this.showPrefs || this.showThemes || this.showTrash ||
+            this.showExport || this.showExplainExport || this.showPhoneQR ||
+            this.showDelete || this.showUploadHelp || this.cropper.open ||
+            this.eraser.open || this.showAccountMenu) return;
+        files = files.filter(f => /^image\//.test(f.type || ''));
+        if (!files.length) return;
         e.preventDefault();
+        this.openUpload();
         this.processFiles(files);
+        return;
       }
+      e.preventDefault();
+      this.processFiles(files);
     },
 
     async processFiles(files) {
@@ -5702,7 +6176,7 @@ const app = createApp({
        轮询进度，用户可以继续用其它功能。 */
     async uploadImages(files) {
       const n = files.length;
-      let submitted = 0;
+      let submitted = 0, queued = 0;
       const failed = [];
       this.uploading = true;
       try {
@@ -5715,9 +6189,15 @@ const app = createApp({
           const tag = n > 1 ? `第 ${i + 1}/${n} 张：` : '';
           this.uploadPct = 0;
           this.uploadMsg = tag + '正在压缩并提交…';
+          let blob = null;
           try {
-            const blob = await this.compress(file);
+            blob = await this.compress(file);
             if (this._uploadCancelled) break;
+            if (!navigator.onLine) {
+              await this.queueOfflineUpload(blob, file, single);
+              queued++;
+              continue;
+            }
             const res = await this.doUpload(blob, tag, single);
             if (!res.job_id) throw new Error('后台任务创建失败');
             this.bgJobs.push({ id: res.job_id, label: tag });
@@ -5728,6 +6208,13 @@ const app = createApp({
               await this.loadQuota();
               this.openPaywall('q');
               return;
+            }
+            if (blob && err && err.network) {
+              try {
+                await this.queueOfflineUpload(blob, file, single);
+                queued++;
+                continue;
+              } catch (e2) { /* fallthrough */ }
             }
             failed.push((file.name || `第 ${i + 1} 张`) + '：' + err.message);
           }
@@ -5744,6 +6231,11 @@ const app = createApp({
         this.sound('done');
         this.pollBgJobs();
         this.loadQuota();
+      }
+      if (queued) {
+        if (!failed.length) this.showUpload = false;
+        this.notify(`已离线保存 ${queued} 张，恢复网络后会自动上传`);
+        this.sound('done');
       }
       if (failed.length) {
         this.notify('这些没传上去 —— ' + failed.join('；'), 'error');
@@ -5795,13 +6287,13 @@ const app = createApp({
       this._bgTimer = setTimeout(tick, 1500);
     },
 
-    doUpload(blob, label = '', single = false) {
+    doUpload(blob, label = '', single = false, opts = {}) {
       return new Promise((resolve, reject) => {
         const fd = new FormData();
         fd.append('file', blob, 'photo.jpg');
         // 只是个提示：后端以 AI 从 tag 认出的科目为准（认错可在详情页改）
-        fd.append('subject', this.activeSubject === '全部' ? '数学' : this.activeSubject);
-        fd.append('mode', this.uploadMode);
+        fd.append('subject', (opts && opts.subject) || (this.activeSubject === '全部' ? '数学' : this.activeSubject));
+        fd.append('mode', (opts && opts.mode) || this.uploadMode);
         if (single) fd.append('single', '1');
         const xhr = new XMLHttpRequest();
         this._uploadXhr = xhr;
@@ -5836,7 +6328,9 @@ const app = createApp({
         };
         xhr.onerror = () => {
           if (this._uploadXhr === xhr) this._uploadXhr = null;
-          reject(new Error('网络错误，请确认手机与电脑在同一 WiFi'));
+          const err = new Error('网络错误，请检查网络连接');
+          err.network = true;
+          reject(err);
         };
         xhr.onabort = () => {
           if (this._uploadXhr === xhr) this._uploadXhr = null;
@@ -5906,6 +6400,62 @@ const app = createApp({
       this.loadStats();
     },
 
+    /* ---------------- 导出/打印当前题目与讲解 ---------------- */
+    openExplainExport() {
+      if (!this.current) return;
+      this.showExplainExport = true;
+    },
+
+    async exportExplain(doPrint) {
+      if (!this.current || this.explainBusy) return;
+      const mid = this.current.id;
+      if (doPrint) {
+        // 先同步开窗，避免把 window.open 放到 await 之后被浏览器当成弹窗拦截
+        const w = window.open('/api/mistakes/' + mid + '/explain.html?autoprint=1', '_blank');
+        if (!w) {
+          this.notify('浏览器拦截了新窗口，请允许弹出窗口后重试', 'error');
+          return;
+        }
+        this.showExplainExport = false;
+        return;
+      }
+      this.explainBusy = true;
+      this.explainElapsed = 0;
+      this._explainStartedAt = Date.now();
+      clearInterval(this._explainTimer);
+      this._explainTimer = setInterval(() => {
+        this.explainElapsed = Math.floor((Date.now() - this._explainStartedAt) / 1000);
+      }, 250);
+      try {
+        const r = this.guard(await fetch('/api/mistakes/' + mid + '/explain.pdf', {
+          credentials: 'same-origin'
+        }));
+        if (!r.ok) {
+          let msg = 'HTTP ' + r.status;
+          try { const j = await r.json(); msg = j.detail || msg; } catch (e) {}
+          throw new Error(msg);
+        }
+        const blob = await r.blob();
+        const cd = r.headers.get('Content-Disposition') || '';
+        const m = cd.match(/filename="?([^"]+)"?/);
+        const fname = m ? m[1] : ('cuoti_explain_' + mid + '.pdf');
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        this.showExplainExport = false;
+        this.notify('已导出讲解 PDF：' + fname);
+      } catch (e) {
+        this.notify('导出失败：' + e.message, 'error');
+      } finally {
+        clearInterval(this._explainTimer);
+        this._explainTimer = null;
+        this.explainBusy = false;
+        this.explainElapsed = 0;
+      }
+    },
+
     async doExport() {
       const o = this.exportOpts;
       const count = this.exportCount;
@@ -5913,7 +6463,22 @@ const app = createApp({
         this.notify(o.scope === 'selected' ? '请先勾选要导出的错题' : '没有符合条件的错题', 'error');
         return;
       }
+      // 记住常用偏好（范围每次由当前勾选/筛选自动决定，不持久化）
+      try {
+        localStorage.setItem('gcl_export_opts', JSON.stringify({
+          content: o.content, layout: o.layout,
+          with_variant: !!o.with_variant, with_answer_page: !!o.with_answer_page,
+          order: o.order, title: String(o.title || '').slice(0, 100)
+        }));
+      } catch (e) {}
+      const withAnswerPage = !!o.with_answer_page && (o.content === 'new' || o.content === 'redo');
       this.exporting = true;
+      this.exportElapsed = 0;
+      this._exportStartedAt = Date.now();
+      clearInterval(this._exportTimer);
+      this._exportTimer = setInterval(() => {
+        this.exportElapsed = Math.floor((Date.now() - this._exportStartedAt) / 1000);
+      }, 250);
       try {
         const r = this.guard(await fetch('/api/export_pdf', {
           method: 'POST',
@@ -5924,7 +6489,7 @@ const app = createApp({
             subject: this.activeSubject,
             kind: this.activeKind,
             content: o.content, layout: o.layout,
-            with_variant: o.with_variant, with_answer_page: o.with_answer_page,
+            with_variant: o.with_variant, with_answer_page: withAnswerPage,
             order: o.order, title: o.title
           })
         }));
@@ -5949,7 +6514,10 @@ const app = createApp({
       } catch (e) {
         this.notify('导出失败：' + e.message, 'error');
       } finally {
+        clearInterval(this._exportTimer);
+        this._exportTimer = null;
         this.exporting = false;
+        this.exportElapsed = 0;
       }
     },
 
@@ -6076,7 +6644,7 @@ const app = createApp({
         const r = this.guard(await fetch('/api/mistakes/' + it.id + '/review', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ result })
+          body: JSON.stringify({ result, confidence: result === 'skip' ? 'high' : this.variantConfidence })
         }));
         let d = null; try { d = await r.json(); } catch (e) {}
         if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
@@ -6092,6 +6660,7 @@ const app = createApp({
         if (result === 'right') this.notify('记下了。下次复习 ' + d.next_due + '（' + d.interval_days + ' 天后）');
         else if (result === 'wrong') this.notify('记下了。明天它会回到「今天该复习」里', 'error');
         else this.notify('已撤销');
+        if (result !== 'skip') this.variantConfidence = 'high';
       } catch (e) {
         this.notify('记录失败：' + netErrMsg(e), 'error');
       } finally {
@@ -6717,6 +7286,15 @@ const app = createApp({
         encodeURIComponent(this.studyKeyword(it));
     },
 
+    async copyPhoneUrl() {
+      try {
+        await navigator.clipboard.writeText(this.phoneUrl);
+        this.notify('已复制手机访问链接');
+      } catch (e) {
+        this.notify('复制失败，请手动复制链接', 'error');
+      }
+    },
+
     async copyText(t) {
       if (!t) return this.notify('没有可复制的纯净题干', 'error');
       try {
@@ -6859,6 +7437,13 @@ const app = createApp({
     document.addEventListener('paste', this._pasteHandler);
     this._keyHandler = (e) => this.onGlobalKey(e);
     document.addEventListener('keydown', this._keyHandler);
+    this._onlineHandler = () => { this.online = true; this.notify('网络已恢复'); this.drainOfflineQueue(); };
+    this._offlineHandler = () => { this.online = false; };
+    window.addEventListener('online', this._onlineHandler);
+    window.addEventListener('offline', this._offlineHandler);
+    this.refreshOfflineQueue().then(() => {
+      if (this.online && this.offlineQueueCount) this.drainOfflineQueue();
+    });
     // 账号菜单点空白处自动收起。header 有 backdrop-filter，fixed 遮罩会被
     // 限制在 header 盒子里，点页面下方并不会触发，所以改用文档级监听。
     this._menuOutside = (e) => {
@@ -6882,10 +7467,14 @@ const app = createApp({
     clearTimeout(this.exitToastTimer);
     clearTimeout(this._previewTimer);
     clearInterval(this._autoThemeTimer);
+    clearInterval(this._exportTimer);
+    clearInterval(this._explainTimer);
     document.removeEventListener('touchstart', this._armExit, true);
     if (this._glowHandler) document.removeEventListener('pointermove', this._glowHandler);
     if (this._pasteHandler) document.removeEventListener('paste', this._pasteHandler);
     if (this._keyHandler) document.removeEventListener('keydown', this._keyHandler);
+    if (this._onlineHandler) window.removeEventListener('online', this._onlineHandler);
+    if (this._offlineHandler) window.removeEventListener('offline', this._offlineHandler);
     if (this._menuOutside) document.removeEventListener('pointerdown', this._menuOutside, true);
     document.removeEventListener('pointerdown', this._armExit, true);
     document.removeEventListener('touchstart', this.onEdgeTouchStart, true);

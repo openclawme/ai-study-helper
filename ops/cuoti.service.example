@@ -1,0 +1,30 @@
+# 非 root 运行的生产 systemd 单元示例（迁移前请先按 ops/README.md 验证）
+[Unit]
+Description=GCL AI Study Helper (production)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cuoti
+Group=cuoti
+WorkingDirectory=/opt/cuoti
+Environment=HOME=/opt/cuoti
+Environment=PYTHONUNBUFFERED=1
+Environment=CHROME_PATH=/opt/cuoti/.cache/puppeteer/chrome/linux-154.0.8037.57/chrome-linux64/chrome
+EnvironmentFile=/opt/cuoti/.cuoti.env
+ExecStart=/opt/cuoti/.venv/bin/python /opt/cuoti/main.py
+Restart=always
+RestartSec=3
+TimeoutStartSec=30
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/cuoti /opt/cuoti/static /opt/cuoti/backups
+StandardOutput=append:/var/log/cuoti.log
+StandardError=append:/var/log/cuoti.log
+
+[Install]
+WantedBy=multi-user.target

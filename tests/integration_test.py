@@ -10,6 +10,7 @@ import os
 import re
 import sqlite3
 import time
+import zipfile
 
 import requests
 from PIL import Image, ImageDraw
@@ -179,7 +180,7 @@ def main():
     check("login page", r.status_code == 200 and "pw-toggle" in r.text and "忘记密码" in r.text, r.status_code)
     for path, must in [
         ("/privacy", "隐私"), ("/privacy/en", "Privacy"), ("/manifest.webmanifest", "name"),
-        ("/sw.js", "gcl-shell-v4"), ("/i18n.js", "I18N"), ("/offline.html", "离线"),
+        ("/sw.js", "gcl-shell-v6"), ("/i18n.js", "I18N"), ("/offline.html", "离线"),
         ("/favicon.svg", "<svg"), ("/pwa-icon-192.png", ""), ("/admin", "管理员"),
         ("/download/poster-50x80.jpg", ""),
         ("/download/MyAIErrorNotebook-1.0.2.msixbundle", ""),
@@ -218,8 +219,13 @@ def main():
     check("quota starts free", r.get("store_mode") and r["quota"]["total"]["q"] == 500, r)
 
     # password change + reset back
+    old_session = login("apitest1")
     json_req(user1, "POST", "/api/password", expect=401, json={"old": "bad", "new": NEW_PASSWORD})
     json_req(user1, "POST", "/api/password", json={"old": PASSWORD, "new": NEW_PASSWORD})
+    r = req(old_session, "GET", "/api/session")
+    check("old session invalid after password change", r.status_code == 401, r.status_code)
+    r = json_req(user1, "GET", "/api/session")
+    check("current session renewed after password change", r.get("username") == "apitest1", r)
     user1 = login("apitest1", NEW_PASSWORD)
     check("password changed", True)
     json_req(user1, "POST", "/api/password", json={"old": NEW_PASSWORD, "new": PASSWORD})
@@ -228,6 +234,7 @@ def main():
     # reset via SMS (clear the signup throttle first; the reset path is what we test here)
     with sqlite3.connect(DB) as c:
         c.execute("DELETE FROM mail_log")
+    pre_reset_session = login("apitest1", PASSWORD)
     mark = log_mark()
     j = json_req(public, "POST", "/api/reset/request", json={"account": "13800000001"})
     check("reset request generic", j.get("channel") == "sms", j)
@@ -236,6 +243,8 @@ def main():
         "account": "13800000001", "code": code, "new": NEW_PASSWORD
     })
     check("reset via sms", r.get("ok"), r)
+    r = req(pre_reset_session, "GET", "/api/session")
+    check("old session invalid after reset", r.status_code == 401, r.status_code)
     login("apitest1", NEW_PASSWORD)
     login("apitest1", PASSWORD, expect=401)
     user1 = login("apitest1", NEW_PASSWORD)
@@ -305,6 +314,10 @@ def main():
     check("stats rhythm fields",
           stats.get("week_added", 0) >= 5 and stats.get("streak_days", 0) >= 1
           and stats.get("week_active_days", 0) >= 1 and "mastered" in stats, stats)
+    check("stats learning summary",
+          isinstance(stats.get("learning"), dict)
+          and "concepts" in stats["learning"] and "target_retention" in stats["learning"],
+          stats.get("learning"))
 
     target = next(x for x in items if x.get("orig_url"))
     mid = target["id"]
@@ -336,6 +349,9 @@ def main():
     j = json_req(user1, "PATCH", f"/api/mistakes/{mid}", json={"subject": "物理", "kind": "classic"})
     check("patch mistake", j.get("ok"), j)
     j = json_req(user1, "PATCH", f"/api/mistakes/{mid}", expect=400, json={"kind": "bad"})
+    j = json_req(user1, "PATCH", f"/api/mistakes/{mid}", json={"error_tags": ["concept", "calculation"]})
+    check("mistake error tags", j.get("ok") and j.get("error_tags") == ["concept", "calculation"], j)
+    json_req(user1, "PATCH", f"/api/mistakes/{mid}", expect=400, json={"error_tags": ["nope"]})
     json_req(user1, "PATCH", f"/api/mistakes/{mid}", json={"subject": "数学", "kind": "mistake"})
 
     # ---------- variant / review / chat ----------
@@ -343,11 +359,21 @@ def main():
     check("variant generated", j.get("ok") and j.get("variant_q"), j)
     j = json_req(user1, "POST", f"/api/variant/{mid}")
     check("variant cached", j.get("cached") is True, j)
-    j = json_req(user1, "POST", f"/api/mistakes/{mid}/review", json={"result": "right"})
+    j = json_req(user1, "POST", f"/api/mistakes/{mid}/review", json={"result": "right", "confidence": "high"})
     check("review right", j.get("ok") and j.get("stage", 0) >= 1 and j.get("next_due"), j)
-    j = json_req(user1, "POST", f"/api/mistakes/{mid}/review", json={"result": "wrong"})
-    check("review wrong resets", j.get("stage") == 0, j)
+    check("review right schedules by stability",
+          j.get("stability", 0) > 0 and j.get("interval_days", 0) >= 3, j)
+    j = json_req(user1, "POST", f"/api/mistakes/{mid}/review", json={"result": "wrong", "confidence": "low"})
+    check("review wrong resets", j.get("stage") == 0 and j.get("interval_days") == 1, j)
     json_req(user1, "POST", f"/api/mistakes/{mid}/review", expect=400, json={"result": "bad"})
+    json_req(user1, "POST", f"/api/mistakes/{mid}/review", expect=400,
+             json={"result": "right", "confidence": "bad"})
+    ls = json_req(user1, "GET", "/api/learning/summary")
+    check("learning summary api",
+          ls.get("concept_count", 0) >= 1 and isinstance(ls.get("concepts"), list)
+          and ls.get("reviewed_7d", 0) >= 2, ls)
+    check("learning summary error tags",
+          any(x.get("tag") == "concept" and x.get("count", 0) >= 1 for x in ls.get("error_tags", [])), ls)
 
     j = json_req(user1, "POST", "/api/chat", json={
         "id": mid, "message": "请提示我第一步", "mode": "guide"
@@ -377,6 +403,23 @@ def main():
     json_req(user1, "DELETE", f"/api/chat/{mid}")
     j = json_req(user1, "GET", f"/api/chat/{mid}")
     check("clear chat", j.get("messages") == [], j)
+
+    # ---------- data portability export ----------
+    r = user1.get(BASE + "/api/account/export", timeout=60)
+    check("account export status", r.status_code == 200 and r.headers.get("content-type", "").startswith("application/zip"),
+          {"status": r.status_code, "ct": r.headers.get("content-type"), "len": len(r.content)})
+    zf = zipfile.ZipFile(io.BytesIO(r.content))
+    names = set(zf.namelist())
+    exported = json.loads(zf.read("data.json").decode("utf-8"))
+    check("account export contents",
+          "data.json" in names and exported.get("format") == "gcl-account-export-v1"
+          and exported.get("account", {}).get("username") == "apitest1"
+          and len(exported.get("mistakes", [])) >= 5
+          and any(m.get("error_tags") == ["concept", "calculation"] for m in exported.get("mistakes", [])),
+          {"names": sorted(names)[:8], "mistakes": len(exported.get("mistakes", []))})
+    check("account export has media", any(n.startswith("media/") for n in names), sorted(names)[:12])
+    check("account export cross-user isolated",
+          "apitest2" not in json.dumps(exported, ensure_ascii=False), None)
 
     # ---------- export ----------
     ids = [x["id"] for x in items[:3]]
@@ -445,6 +488,11 @@ def main():
         "items": [{"itemId": "gcl_pro_max_monthly"}]
     })
     check("store sync", j.get("ok") and j.get("quota"), j)
+    # 伪造 listPurchases 返回值：没有历史购买流水时不能白拿会员
+    j = json_req(user3, "POST", "/api/store/sync", json={
+        "items": [{"itemId": "gcl_pro_max_monthly", "purchaseToken": "fake"}]
+    })
+    check("forged store sync ignored", j.get("quota", {}).get("plan") == "free", j)
 
     # ---------- admin ----------
     admin = requests.Session()
@@ -453,6 +501,12 @@ def main():
     check("admin login", j.get("ok"), j)
     j = json_req(admin, "GET", "/api/admin/overview")
     check("admin overview", j.get("app", {}).get("users", 0) >= 4, j.get("app"))
+    check("admin ai quality stats",
+          isinstance(j.get("ai_quality"), dict)
+          and "solution_verify_pass" in j["ai_quality"]
+          and "variant_verify_pass" in j["ai_quality"]
+          and "figure_verify_pass" in j["ai_quality"],
+          j.get("ai_quality"))
     users = json_req(admin, "GET", "/api/admin/users")["users"]
     check("admin users", any(u["username"] == "apitest1" for u in users), len(users))
     json_req(admin, "GET", "/api/admin/llm")

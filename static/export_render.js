@@ -9,6 +9,43 @@
 (function () {
   'use strict';
 
+  var DEFAULT_LABELS = {
+    subject_practice: '错题专练',
+    answer_area: '作答区（请独立重做，不看原答案）',
+    variant_practice: '【同考点变式练习】',
+    variant_analysis: '【变式题解析】',
+    answer_head: '答案与解析',
+    ref_answer: '【参考答案】',
+    multiple_methods: '【一题多解】',
+    solution_steps: '【解题过程】',
+    key_points: '【关键点 / 易错点】',
+    error_analysis: '【错因分析】',
+    classic_analysis: '【这道题好在哪里】',
+    graded_result: '【批改结果】',
+    method_prefix: '方法',
+    original_photo: '原题照片',
+    original_photo_alt: '原题照片（含当时作答与老师红笔批改）',
+    original_photo_caption: '原题照片（含当时作答与批改，供对照）',
+    no_solution_note: '（本题参考答案未生成或未通过独立复核，以下为原题照片）',
+    ai_disclaimer: '以下解析由 AI 生成并经过独立复核，仅供参考；如与老师讲解或标准答案不一致，请以老师和原题为准。',
+    explain_title: '题目讲解',
+    explain_question: '题目',
+    explain_no_text: '（无题干文字）',
+    explain_process: '讲解过程（和小灯的对话）',
+    explain_no_chat: '（还没有和小灯的对话记录）',
+    explain_no_solution: '（暂无通过独立复核的答案解析）',
+    explain_me: '我',
+    explain_ai: '小灯',
+    explain_online_refs: '联网参考：',
+    explain_animation: '可视化动画：',
+    explain_exported_at: '导出时间 ',
+    solution_section: '参考答案与解析',
+    solution_fig_invalid: '（解题图未通过几何校验，已省略；请以文字推导和原题为准）',
+    online_refs: '联网参考：'
+  };
+  var L = DEFAULT_LABELS;
+  function label(k, fallback) { return (L && L[k]) || fallback || DEFAULT_LABELS[k] || k; }
+
   function escapeHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c];
@@ -137,6 +174,55 @@
     return '<p>' + escapeHtml(html).replace(/\n/g, '<br>') + '</p>';
   }
 
+  function renderInlineSvgFences(html) {
+    if (!html || html.indexOf('language-svg') < 0) return html;
+    if (!window.DOMPurify || typeof window.DOMPurify.sanitize !== 'function') return html;
+    var re = /<pre><code[^>]*class="[^"]*language-svg[^"]*"[^>]*>([\s\S]*?)<\/code><\/pre>/g;
+    return html.replace(re, function (whole, code) {
+      var raw = decodeEntities(code).trim();
+      if (!/^<svg[\s>]/i.test(raw)) return whole;
+      var clean;
+      try {
+        clean = window.DOMPurify.sanitize(raw, {
+          USE_PROFILES: { svg: true, svgFilters: true },
+          FORBID_TAGS: ['script', 'style', 'foreignObject', 'animate', 'animateTransform', 'set'],
+          FORBID_ATTR: ['onload', 'onclick', 'onerror', 'onmouseover']
+        });
+      } catch (e) { return whole; }
+      if (!/^<svg[\s>]/i.test(clean)) return whole;
+      var t = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(clean);
+      var caption = t ? t[1].trim() : '';
+      return '<figure class="fig">' + clean +
+        (caption ? '<figcaption>' + escapeHtml(caption) + '</figcaption>' : '') + '</figure>';
+    });
+  }
+
+  function renderFigureSpecFences(html) {
+    if (!html || html.indexOf('language-figure-spec') < 0) return html;
+    if (!window.FigureSpec || typeof window.FigureSpec.render !== 'function') return html;
+    var re = /<pre><code[^>]*class="[^"]*language-figure-spec[^"]*"[^>]*>([\s\S]*?)<\/code><\/pre>/g;
+    return html.replace(re, function (whole, code) {
+      var raw = decodeEntities(code).trim();
+      var spec;
+      try { spec = JSON.parse(raw); } catch (e) {
+        return '<figure class="fig"><div style="border:1px solid #fca5a5;background:#fef2f2;color:#991b1b;padding:2mm 3mm;border-radius:1.5mm;font-size:9pt;text-align:left"><b>图形规格解析失败</b>：AI 返回的 figure-spec 不是合法 JSON，未画图。</div></figure>';
+      }
+      try {
+        var r = window.FigureSpec.render(normalizeSpec(spec));
+        if (r && !r.errors.length && r.svg) {
+          var cap = spec.title ? '<figcaption>' + escapeHtml(spec.title) + '</figcaption>' : '';
+          return '<figure class="fig">' + r.svg + cap + '</figure>';
+        }
+        var msg = (r && r.errors && r.errors.length) ? r.errors.join('；') : '未通过图形校验';
+        return '<figure class="fig"><div style="border:1px solid #fca5a5;background:#fef2f2;color:#991b1b;padding:2mm 3mm;border-radius:1.5mm;font-size:9pt;text-align:left"><b>图形校验未通过</b>：' +
+          escapeHtml(msg) + '（请以原图为准）</div></figure>';
+      } catch (e) {
+        return '<figure class="fig"><div style="border:1px solid #fca5a5;background:#fef2f2;color:#991b1b;padding:2mm 3mm;border-radius:1.5mm;font-size:9pt;text-align:left"><b>图形渲染失败</b>：' +
+          escapeHtml(e && e.message ? e.message : String(e)) + '（请以原图为准）</div></figure>';
+      }
+    });
+  }
+
   function mdToHtml(text) {
     if (!text) return '';
     var prepared = protectMath(autoWrapBareLatex(text));
@@ -147,7 +233,10 @@
     } else {
       html = '<p>' + escapeHtml(prepared.text).replace(/\n/g, '<br>') + '</p>';
     }
-    return sanitizeRichHtml(restoreMath(html, prepared.store));
+    html = restoreMath(html, prepared.store);
+    html = renderInlineSvgFences(html);
+    html = renderFigureSpecFences(html);
+    return sanitizeRichHtml(html);
   }
 
   function paintRich(el, text) {
@@ -211,11 +300,188 @@
     return '';
   }
 
+  function solutionFigureHtml(f) {
+    var html = figureHtml(f);
+    if (html) return html;
+    // 解题图必须完整通过几何校验；不能再「删掉约束硬画」——那会画出一张
+    // 看起来没问题、实际与题目条件矛盾的图。校验不过就省略并明确说明。
+    if (f && (f.spec || f.svg)) {
+      return '<figure class="fig"><figcaption>' +
+        escapeHtml(label('solution_fig_invalid')) + '</figcaption></figure>';
+    }
+    return '';
+  }
+
+  function appendSolutionFigure(parent, fig) {
+    if (!fig) return;
+    var html = solutionFigureHtml(fig);
+    if (!html) return;
+    var wrap = el('div', 'answer-fig');
+    wrap.innerHTML = html;
+    parent.appendChild(wrap);
+  }
+
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
     if (text !== undefined && text !== null) e.textContent = String(text);
     return e;
+  }
+
+  function appendAnswerBlock(parent, title, text, cls) {
+    if (!text) return null;
+    var block = el('div', 'answer-block' + (cls ? ' ' + cls : ''));
+    if (title) block.appendChild(el('div', 'answer-block-title', title));
+    var rich = el('div', 'rich');
+    paintRich(rich, text);
+    block.appendChild(rich);
+    parent.appendChild(block);
+    return block;
+  }
+
+  function analysisLabelFor(q) {
+    return q.graded ? label('graded_result')
+      : (q.kind === 'classic' ? label('classic_analysis') : label('error_analysis'));
+  }
+
+  function appendSolutionCore(parent, sol) {
+    var methods = (sol && Array.isArray(sol.methods))
+      ? sol.methods.filter(function (m) { return m && m.content; })
+      : [];
+    var hasSol = !!(sol && (sol.answer || methods.length));
+    if (!hasSol) return false;
+    if (sol.answer) {
+      appendAnswerBlock(parent, label('ref_answer'), sol.answer, 'answer-answer');
+    }
+    appendSolutionFigure(parent, sol.figure);
+    if (methods.length > 1) {
+      parent.appendChild(el('div', 'answer-sec-title', label('multiple_methods')));
+      methods.forEach(function (m, i) {
+        var mbox = el('div', 'method');
+        mbox.appendChild(el('div', 'method-title', m.title || (label('method_prefix') + (i + 1))));
+        var mrich = el('div', 'rich');
+        paintRich(mrich, m.content);
+        mbox.appendChild(mrich);
+        appendSolutionFigure(mbox, m.figure);
+        parent.appendChild(mbox);
+      });
+    } else if (methods.length === 1) {
+      parent.appendChild(el('div', 'answer-sec-title', label('solution_steps')));
+      var mbox = el('div', 'method');
+      if (methods[0].title) mbox.appendChild(el('div', 'method-title', methods[0].title));
+      var mrich = el('div', 'rich');
+      paintRich(mrich, methods[0].content);
+      mbox.appendChild(mrich);
+      appendSolutionFigure(mbox, methods[0].figure);
+      parent.appendChild(mbox);
+    }
+    if (sol.notes) {
+      appendAnswerBlock(parent, label('key_points'), sol.notes, 'answer-notes');
+    }
+    return true;
+  }
+
+  function appendChatSources(parent, search) {
+    if (!search || !Array.isArray(search.sources) || !search.sources.length) return;
+    var box = el('div', 'chat-search');
+    box.appendChild(el('div', null, label('online_refs')));
+    search.sources.forEach(function (s) {
+      if (!s) return;
+      var line = el('div');
+      var title = String(s.title || s.url || '');
+      var url = String(s.url || '');
+      if (/^https?:\/\//i.test(url)) {
+        var a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = title || url;
+        line.appendChild(a);
+      } else {
+        line.textContent = title;
+      }
+      box.appendChild(line);
+    });
+    parent.appendChild(box);
+  }
+
+  function initExplain(data, root) {
+    root.className = 'explain-doc';
+    var q = data.question || {};
+    if (data.title) root.appendChild(el('h1', 'doc-title', data.title));
+    var metaBits = ['【' + (q.subject || '') + '】' + (q.tag || '')];
+    if (q.date) metaBits.push(q.date);
+    root.appendChild(el('div', 'explain-meta', metaBits.join(' · ')));
+
+    var qsec = el('section', 'explain-sec');
+    qsec.appendChild(el('div', 'explain-sec-title', label('explain_question')));
+    var body = el('div', 'rich explain-q');
+    paintRich(body, q.clean_text || label('explain_no_text'));
+    qsec.appendChild(body);
+    (q.figures || []).forEach(function (f) {
+      var html = figureHtml(f);
+      if (html) {
+        var wrap = el('div', 'q-figs');
+        wrap.innerHTML = html;
+        qsec.appendChild(wrap);
+      }
+    });
+    if (q.orig_img) {
+      var fig = el('figure', 'answer-orig');
+      var img = new Image();
+      img.src = q.orig_img;
+      img.alt = label('original_photo');
+      fig.appendChild(img);
+      fig.appendChild(el('figcaption', null, label('original_photo')));
+      qsec.appendChild(fig);
+    }
+    root.appendChild(qsec);
+
+    if (q.analysis) {
+      var asec = el('section', 'explain-sec');
+      asec.appendChild(el('div', 'explain-sec-title', analysisLabelFor(q).replace(/^【|】$/g, '')));
+      appendAnswerBlock(asec, '', q.analysis, 'answer-analysis');
+      root.appendChild(asec);
+    }
+
+    if (q.solution) {
+      var ssec = el('section', 'explain-sec');
+      ssec.appendChild(el('div', 'explain-sec-title', label('solution_section')));
+      if (!appendSolutionCore(ssec, q.solution)) {
+        ssec.appendChild(el('div', 'answer-block-title', label('explain_no_solution')));
+      }
+      root.appendChild(ssec);
+    }
+
+    var csec = el('section', 'explain-sec');
+    csec.appendChild(el('div', 'explain-sec-title', label('explain_process')));
+    var chats = Array.isArray(data.chats) ? data.chats : [];
+    if (!chats.length) {
+      csec.appendChild(el('div', 'answer-block-title', label('explain_no_chat')));
+    } else {
+      chats.forEach(function (m) {
+        var isUser = m.role === 'user';
+        var item = el('div', 'chat-item ' + (isUser ? 'chat-user' : 'chat-ai'));
+        var role = el('div', 'chat-role', isUser ? label('explain_me') : label('explain_ai'));
+        if (m.created_at) role.appendChild(el('span', 'chat-meta', String(m.created_at).slice(0, 16)));
+        item.appendChild(role);
+        var rich = el('div', 'rich');
+        paintRich(rich, m.content || '');
+        item.appendChild(rich);
+        appendChatSources(item, m.search);
+        if (m.anim_title || m.anim_url) {
+          var anim = el('div', 'chat-anim', label('explain_animation') + (m.anim_title || m.anim_url));
+          item.appendChild(anim);
+        }
+        csec.appendChild(item);
+      });
+    }
+    root.appendChild(csec);
+
+    root.appendChild(el('div', 'ai-disclaimer', label('ai_disclaimer')));
+    if (data.created_at) {
+      root.appendChild(el('div', 'explain-foot', label('explain_exported_at') + data.created_at));
+    }
   }
 
   function init() {
@@ -224,6 +490,12 @@
     var data;
     try { data = JSON.parse(raw.textContent); } catch (e) { return; }
     var root = document.getElementById('app');
+    L = Object.assign({}, DEFAULT_LABELS, (data.labels && typeof data.labels === 'object') ? data.labels : {});
+    if (data.kind === 'explain') {
+      initExplain(data, root);
+      document.documentElement.setAttribute('data-export-ready', '1');
+      return;
+    }
     root.className = 'layout-' + (data.layout === 'compact' ? 'compact' : 'roomy');
 
     if (data.title) {
@@ -235,7 +507,7 @@
     (data.items || []).forEach(function (it) {
       var sec = el('section', 'q');
       if (it.subject !== lastSubject) {
-        sec.appendChild(el('div', 'subject-bar', (it.subject || '') + ' · 错题专练'));
+        sec.appendChild(el('div', 'subject-bar', (it.subject || '') + ' · ' + label('subject_practice')));
         lastSubject = it.subject;
       }
       var head = el('div', 'q-head');
@@ -261,13 +533,13 @@
       if (data.with_variant && (it.variant_q || it.variant_a)) {
         var vr = el('div', 'variant');
         if (it.variant_q) {
-          vr.appendChild(el('div', 'variant-title', '【同考点变式练习】'));
+          vr.appendChild(el('div', 'variant-title', label('variant_practice')));
           var vq = el('div', 'rich');
           paintRich(vq, it.variant_q);
           vr.appendChild(vq);
         }
         if (it.variant_a) {
-          vr.appendChild(el('div', 'variant-title', '【变式题解析】'));
+          vr.appendChild(el('div', 'variant-title', label('variant_analysis')));
           var va = el('div', 'rich variant-a');
           paintRich(va, it.variant_a);
           vr.appendChild(va);
@@ -276,21 +548,69 @@
       }
 
       var ans = el('div', 'answer');
-      ans.appendChild(el('div', 'answer-label', '作答区（请独立重做，不看原答案）'));
+      ans.appendChild(el('div', 'answer-label', label('answer_area')));
       sec.appendChild(ans);
       root.appendChild(sec);
     });
 
     if (data.with_answer_page) {
       (data.items || []).forEach(function (it) {
-        if (!it.answer_img) return;
+        var sol = (it.solution && typeof it.solution === 'object') ? it.solution : null;
+        var methods = (sol && Array.isArray(sol.methods))
+          ? sol.methods.filter(function (m) { return m && m.content; })
+          : [];
+        var hasSol = !!(sol && (sol.answer || methods.length));
+        if (!hasSol && !it.analysis && !it.answer_img) return;
         var sec = el('section', 'answer-page');
         sec.appendChild(el('h2', 'answer-head',
-          '答案与错因 · 【' + (it.subject || '') + '】' + (it.tag || '')));
-        var img = new Image();
-        img.src = it.answer_img;
-        img.alt = '原图（含当时的手写过程与老师红笔批改）';
-        sec.appendChild(img);
+          label('answer_head') + ' · 【' + (it.subject || '') + '】' + (it.tag || '')));
+        sec.appendChild(el('div', 'ai-disclaimer', label('ai_disclaimer')));
+        if (hasSol) {
+          if (sol.answer) {
+            appendAnswerBlock(sec, '【参考答案】', sol.answer, 'answer-answer');
+          }
+          appendSolutionFigure(sec, sol.figure);
+          if (methods.length > 1) {
+            sec.appendChild(el('div', 'answer-sec-title', '【一题多解】'));
+            methods.forEach(function (m, i) {
+              var mbox = el('div', 'method');
+              mbox.appendChild(el('div', 'method-title', m.title || (label('method_prefix') + (i + 1))));
+              var mrich = el('div', 'rich');
+              paintRich(mrich, m.content);
+              mbox.appendChild(mrich);
+              appendSolutionFigure(mbox, m.figure);
+              sec.appendChild(mbox);
+            });
+          } else if (methods.length === 1) {
+            sec.appendChild(el('div', 'answer-sec-title', '【解题过程】'));
+            var mbox = el('div', 'method');
+            if (methods[0].title) mbox.appendChild(el('div', 'method-title', methods[0].title));
+            var mrich = el('div', 'rich');
+            paintRich(mrich, methods[0].content);
+            mbox.appendChild(mrich);
+            appendSolutionFigure(mbox, methods[0].figure);
+            sec.appendChild(mbox);
+          }
+          if (sol.notes) {
+            appendAnswerBlock(sec, '【关键点 / 易错点】', sol.notes, 'answer-notes');
+          }
+        } else {
+          sec.appendChild(el('div', 'answer-block-title', label('no_solution_note')));
+        }
+        if (it.analysis) {
+          var analysisTitle = it.graded ? label('graded_result')
+            : (it.kind === 'classic' ? label('classic_analysis') : label('error_analysis'));
+          appendAnswerBlock(sec, analysisTitle, it.analysis, 'answer-analysis');
+        }
+        if (it.answer_img) {
+          var fig = el('figure', 'answer-orig');
+          var img = new Image();
+          img.src = it.answer_img;
+          img.alt = label('original_photo_alt');
+          fig.appendChild(img);
+          fig.appendChild(el('figcaption', null, label('original_photo_caption')));
+          sec.appendChild(fig);
+        }
         root.appendChild(sec);
       });
     }

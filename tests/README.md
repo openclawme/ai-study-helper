@@ -120,6 +120,34 @@ node production_smoke.js
 
 默认访问 `https://goodgoodstudy.cc`，可用 `GCL_PROD_BASE` 覆盖。
 
+## 7. AI 答案质量门禁测试
+
+离线单元测试（不调用真实 API，验证独立复核、失败重算、拒绝未复核答案等门禁逻辑）：
+
+```bash
+python3 tests/ai_quality_test.py
+```
+
+真实模型黄金评测（需要 `DEEPSEEK_API_KEY`，会调用 DeepSeek 并产生少量费用）：
+
+```bash
+python3 tests/ai_eval.py --dry-run
+python3 tests/ai_eval.py --only linear_equation
+python3 tests/ai_eval.py
+```
+
+报告写入 `tests/.artifacts/ai_eval/report.json`，使用独立临时库，不读写生产库。
+
+## 8. 离线队列 / 学习功能 / 调度回测
+
+```bash
+# 依赖隔离测试服务 + seed_ui_user.py
+node tests/offline_queue_test.js      # 断网保存 → 联网自动补传
+node tests/learning_ui_test.js        # 错因标签、自评把握、数据导出入口
+python3 ops/fsrs_backtest.py --self-test
+python3 ops/fsrs_backtest.py --db /path/to/mistakes.db   # 只读回测并给出 FSRS_* 建议
+```
+
 ## 注意
 
 - 生产/真实数据只在 `static/origin`、`static/clean`、`static/thumb`、`static/anim` 与 `mistakes.db` 中；测试服务全部指向 `tests/.artifacts/`。

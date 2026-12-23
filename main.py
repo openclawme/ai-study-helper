@@ -33,6 +33,7 @@ import html
 import queue
 import contextvars
 import json
+import math
 import os
 import re
 import secrets
@@ -45,7 +46,9 @@ import subprocess
 import tempfile
 import time
 import urllib.request
+import zipfile
 from contextlib import asynccontextmanager, closing
+from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar
 from datetime import datetime, timedelta
 from email.header import Header
@@ -62,6 +65,7 @@ import uvicorn
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
                                RedirectResponse, StreamingResponse)
+from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 from openai import OpenAI
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -283,6 +287,9 @@ def get_conn() -> sqlite3.Connection:
             conn.execute("ALTER TABLE mistakes ADD COLUMN variant_result TEXT NOT NULL DEFAULT ''")
         if "variant_done_at" not in cols:
             conn.execute("ALTER TABLE mistakes ADD COLUMN variant_done_at TEXT NOT NULL DEFAULT ''")
+        if "variant_verified" not in cols:
+            # 变式题也必须先通过独立复核才允许展示；老缓存一律按未复核处理
+            conn.execute("ALTER TABLE mistakes ADD COLUMN variant_verified INTEGER NOT NULL DEFAULT 0")
         if "review_due_at" not in cols:
             # 间隔重复：下次该把这题翻出来看的日期（YYYY-MM-DD）。
             # 错题本天然适合复习调度，但在这之前所有错题都是「存进去就沉底」。
@@ -293,6 +300,19 @@ def get_conn() -> sqlite3.Connection:
             # 老数据：全部按「今天就该复习」处理 —— 它们从没被复习过，本来就该先过一遍。
             conn.execute("UPDATE mistakes SET review_due_at=? WHERE review_due_at=''",
                          (datetime.now().strftime("%Y-%m-%d"),))
+        if "review_stability" not in cols:
+            conn.execute("ALTER TABLE mistakes ADD COLUMN review_stability REAL NOT NULL DEFAULT 0")
+        if "review_difficulty" not in cols:
+            conn.execute("ALTER TABLE mistakes ADD COLUMN review_difficulty REAL NOT NULL DEFAULT 0")
+        if "review_reps" not in cols:
+            conn.execute("ALTER TABLE mistakes ADD COLUMN review_reps INTEGER NOT NULL DEFAULT 0")
+        if "review_lapses" not in cols:
+            conn.execute("ALTER TABLE mistakes ADD COLUMN review_lapses INTEGER NOT NULL DEFAULT 0")
+        if "review_last_at" not in cols:
+            conn.execute("ALTER TABLE mistakes ADD COLUMN review_last_at TEXT NOT NULL DEFAULT ''")
+        if "error_tags" not in cols:
+            # 结构化错因标签（JSON 数组）；老数据默认空
+            conn.execute("ALTER TABLE mistakes ADD COLUMN error_tags TEXT NOT NULL DEFAULT ''")
         if "img_rev" not in cols:
             # 旋转照片后让 /media/... 的 URL 变一下，绕开浏览器 24h 图片缓存
             conn.execute("ALTER TABLE mistakes ADD COLUMN img_rev INTEGER NOT NULL DEFAULT 0")
@@ -305,6 +325,9 @@ def get_conn() -> sqlite3.Connection:
         if "must_change_pw" not in {r["name"] for r in conn.execute("PRAGMA table_info(users)")}:
             # 老数据一律 0：他们的口令是本人设的，没有"被重置"这回事
             conn.execute("ALTER TABLE users ADD COLUMN must_change_pw INTEGER NOT NULL DEFAULT 0")
+        if "session_ver" not in {r["name"] for r in conn.execute("PRAGMA table_info(users)")}:
+            # 会话版本号：改密/重置密码时递增，旧的 14 天 Cookie 立刻失效
+            conn.execute("ALTER TABLE users ADD COLUMN session_ver INTEGER NOT NULL DEFAULT 0")
         if "phone" not in {r["name"] for r in conn.execute("PRAGMA table_info(users)")}:
             # 老用户一律空串（没绑过手机号），照样能用邮箱找回
             conn.execute("ALTER TABLE users ADD COLUMN phone TEXT NOT NULL DEFAULT ''")
@@ -352,6 +375,9 @@ def get_conn() -> sqlite3.Connection:
         if "figure_json" not in cols:
             # 插图重画/裁剪数据；空串 = 还没提取过
             conn.execute("ALTER TABLE mistakes ADD COLUMN figure_json TEXT NOT NULL DEFAULT ''")
+        if "solution_json" not in cols:
+            # 参考答案与解题过程（含一题多解）；空串 = 还没按需生成过
+            conn.execute("ALTER TABLE mistakes ADD COLUMN solution_json TEXT NOT NULL DEFAULT ''")
         conn.commit()
     # 回收站索引：老库刚在上面的 else 分支里补完 deleted_at，这里才建得出来
     conn.execute("CREATE INDEX IF NOT EXISTS idx_mistakes_active "
@@ -384,6 +410,8 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             -- 管理员重置过口令 → 置 1。此时除了改密码/登出，其它接口一律拦住，
             -- 逼他先把临时口令换成自己的。改完自动清 0。
             must_change_pw INTEGER NOT NULL DEFAULT 0,
+            -- 会话版本：改密/重置时 +1，让其它设备上的旧 Cookie 立即失效。
+            session_ver INTEGER NOT NULL DEFAULT 0,
             -- Store 版额度。主站不读这些列，所以对 Web 完全无影响。
             plan            TEXT    NOT NULL DEFAULT 'free',  -- free / pro / pro_max
             plan_expires_at TEXT    NOT NULL DEFAULT '',      -- 空 = 免费版
@@ -446,11 +474,16 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             clean_text  TEXT    NOT NULL DEFAULT '',-- 版本B 纯净印刷体题干（Markdown+LaTeX）
             variant_q   TEXT    NOT NULL DEFAULT '',-- 同考点变式练习题
             variant_a   TEXT    NOT NULL DEFAULT '',-- 变式题详细解析
+            variant_verified INTEGER NOT NULL DEFAULT 0, -- 1=变式题已通过独立复核
             kind        TEXT    NOT NULL DEFAULT 'mistake', -- mistake 错题 / classic 经典题
             graded      INTEGER NOT NULL DEFAULT 0, -- 1=上传时走批改模式，analysis 只存错误位置
             analysis    TEXT    NOT NULL DEFAULT '',-- 核心字段：错题=错因，经典题=好在哪
             -- 插图重画/裁剪信息（JSON）：AI 按原图提取的 figure-spec/SVG + 裁剪框 + 用户选项
             figure_json TEXT    NOT NULL DEFAULT '',
+            -- 参考答案与解析（JSON）：answer / methods（支持一题多解）/ notes。
+            -- 按需生成并缓存：只有导出「答案与解析页」时才调用 AI，避免每次上传都多花一次 token。
+            solution_json TEXT  NOT NULL DEFAULT '',
+            error_tags  TEXT    NOT NULL DEFAULT '',-- JSON 数组：结构化错因标签
             source      TEXT    NOT NULL DEFAULT '',-- 来源：照片 / 《期中卷》第 3 页 / 文本文件
             user_id     INTEGER NOT NULL DEFAULT 0, -- 归属账号；0 = 还没认领的老数据
             ai_status   TEXT    NOT NULL DEFAULT '',-- ok / no_key / error:xxx
@@ -458,7 +491,15 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             -- 非空 = 在回收站（存删除时间）。所有「正经」查询都必须带 deleted_at=''
             deleted_at  TEXT    NOT NULL DEFAULT '',
             -- 图片版本号：旋转照片后 +1，让浏览器不要拿旧缓存
-            img_rev     INTEGER NOT NULL DEFAULT 0
+            img_rev     INTEGER NOT NULL DEFAULT 0,
+            -- 复习调度（FSRS 风格：稳定性/难度）+ 兼容旧版的阶段/到期日
+            review_due_at     TEXT    NOT NULL DEFAULT '',
+            review_stage      INTEGER NOT NULL DEFAULT 0,
+            review_stability  REAL    NOT NULL DEFAULT 0,
+            review_difficulty REAL    NOT NULL DEFAULT 0,
+            review_reps       INTEGER NOT NULL DEFAULT 0,
+            review_lapses     INTEGER NOT NULL DEFAULT 0,
+            review_last_at    TEXT    NOT NULL DEFAULT ''
         )
         """
     )
@@ -567,6 +608,53 @@ def _create_admin_tables(conn) -> None:
           detail TEXT NOT NULL DEFAULT ''
         )""")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_adminlog_ts ON admin_log(ts DESC)")
+    # 参考答案生成/独立复核的质量流水（不存题干/答案全文，只存结果和简短原因），
+    # 用来观察复核拦截率、失败原因和模型回归；不参与业务判断。
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS ai_quality_log (
+          id             INTEGER PRIMARY KEY AUTOINCREMENT,
+          created_at     TEXT    NOT NULL,
+          user_id        INTEGER NOT NULL DEFAULT 0,
+          mistake_id     INTEGER NOT NULL DEFAULT 0,
+          stage          TEXT    NOT NULL,
+          ok             INTEGER NOT NULL DEFAULT 0,
+          model          TEXT    NOT NULL DEFAULT '',
+          prompt_version TEXT    NOT NULL DEFAULT '',
+          latency_ms     INTEGER NOT NULL DEFAULT 0,
+          detail         TEXT    NOT NULL DEFAULT ''
+        )""")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_ai_quality_created "
+                 "ON ai_quality_log(created_at DESC)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_ai_quality_user "
+                 "ON ai_quality_log(user_id, id DESC)")
+    # 不可变学习事件流：每次复习（含变式题结果）都追加一行，用于掌握度/教研/回测。
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS learning_events (
+          id            INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id       INTEGER NOT NULL,
+          mistake_id    INTEGER NOT NULL,
+          event_type    TEXT    NOT NULL,
+          result        TEXT    NOT NULL DEFAULT '',
+          stage         INTEGER NOT NULL DEFAULT 0,
+          interval_days INTEGER NOT NULL DEFAULT 0,
+          stability     REAL    NOT NULL DEFAULT 0,
+          difficulty    REAL    NOT NULL DEFAULT 0,
+          retrievability REAL   NOT NULL DEFAULT 0,
+          elapsed_days  REAL    NOT NULL DEFAULT 0,
+          confidence    TEXT    NOT NULL DEFAULT '',
+          created_at    TEXT    NOT NULL,
+          source        TEXT    NOT NULL DEFAULT ''
+        )""")
+    try:
+        le_cols = {r[1] for r in conn.execute("PRAGMA table_info(learning_events)")}
+        if "confidence" not in le_cols:
+            conn.execute("ALTER TABLE learning_events ADD COLUMN confidence TEXT NOT NULL DEFAULT ''")
+    except Exception:
+        pass
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_learning_events_user "
+                 "ON learning_events(user_id, created_at DESC)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_learning_events_mid "
+                 "ON learning_events(mistake_id, id DESC)")
 
 
 def _create_store_tables(conn) -> None:
@@ -793,6 +881,17 @@ def _grandfather_existing_users(conn: sqlite3.Connection) -> None:
 # 题目分两类。错题是本应用的主体，经典题是「好题收藏」——
 # 两者的区别只在语义（analysis 字段的含义、AI 答疑的口径），数据结构完全一样。
 KINDS = {"mistake": "错题", "classic": "经典题"}
+
+# 结构化错因标签：学生自己勾选（可多选），用于薄弱点/错因统计。
+ERROR_TAGS: Dict[str, str] = {
+    "concept": "概念不清",
+    "method": "方法不当",
+    "reading": "审题不清",
+    "calculation": "计算失误",
+    "steps": "步骤跳跃",
+    "careless": "粗心",
+    "memory": "公式遗忘",
+}
 KIND_LABEL = KINDS
 
 # 上传时的分析模式：
@@ -857,6 +956,122 @@ def parse_figure_json(raw: Any) -> Optional[Dict[str, Any]]:
     return d
 
 
+SOLUTION_VERSION = 4   # 4 = 答案和解题图都必须通过独立复核（verified=true）；旧缓存按缺失重新生成
+
+
+def _normalize_solution_figure(raw: Any) -> Optional[Dict[str, Any]]:
+    """把模型给的解题图规范成导出渲染器接受的 {title, spec} 或 {title, svg}。"""
+    if isinstance(raw, str):
+        svg = sanitize_svg_for_output(raw)
+        if svg and len(svg.encode("utf-8", "ignore")) <= FIGURE_MAX_BYTES:
+            return {"title": "", "svg": svg}
+        return None
+    if not isinstance(raw, dict):
+        return None
+    title = str(raw.get("title") or raw.get("caption") or "").strip()[:80]
+    # 兼容 {"spec": {...}} 和直接 {"viewBox":..., "elements":[...]}
+    spec_src = raw.get("spec") if isinstance(raw.get("spec"), dict) else raw
+    spec = _normalize_figure_spec(spec_src) if isinstance(spec_src, dict) else None
+    if spec is not None:
+        if title and not spec.get("title"):
+            spec = dict(spec)
+            spec["title"] = title
+        return {"title": title, "spec": spec}
+    svg_src = raw.get("svg")
+    if not isinstance(svg_src, str):
+        svg_src = raw.get("figure_svg")
+    if isinstance(svg_src, str):
+        svg = sanitize_svg_for_output(svg_src)
+        if svg and len(svg.encode("utf-8", "ignore")) <= FIGURE_MAX_BYTES:
+            return {"title": title, "svg": svg}
+    return None
+
+
+def parse_solution_json(raw: Any) -> Optional[Dict[str, Any]]:
+    """把 mistakes.solution_json 解析成 {version, answer, methods, notes, figure}；坏数据当没有。"""
+    if not raw:
+        return None
+    if isinstance(raw, dict):
+        d = raw
+    else:
+        try:
+            d = json.loads(str(raw))
+        except Exception:
+            return None
+    if not isinstance(d, dict):
+        return None
+    try:
+        version = int(d.get("version") or 1)
+    except (TypeError, ValueError):
+        version = 1
+    answer = str(d.get("answer") or "").strip()
+    notes = str(d.get("notes") or "").strip()
+    methods: List[Dict[str, Any]] = []
+    raw_methods = d.get("methods")
+    if isinstance(raw_methods, list):
+        for m in raw_methods:
+            if isinstance(m, dict):
+                content = str(m.get("content") or m.get("steps") or "").strip()
+                title = str(m.get("title") or "").strip()
+                fig_raw = m.get("figure")
+                if fig_raw is None:
+                    fig_raw = m.get("figure_spec")
+                if fig_raw is None:
+                    fig_raw = m.get("figure_svg")
+                if fig_raw is None:
+                    fig_raw = m.get("svg")
+                fig = _normalize_solution_figure(fig_raw)
+            else:
+                content = str(m or "").strip()
+                title = ""
+                fig = None
+            if content:
+                item: Dict[str, Any] = {"title": title or f"方法{len(methods) + 1}",
+                                        "content": content}
+                if fig:
+                    item["figure"] = fig
+                methods.append(item)
+    top_fig_raw = d.get("figure")
+    if top_fig_raw is None:
+        top_fig_raw = d.get("figure_svg")
+    top_fig = _normalize_solution_figure(top_fig_raw)
+    if not answer and not methods:
+        return None
+    out: Dict[str, Any] = {"version": version, "answer": answer,
+                           "methods": methods, "notes": notes}
+    if top_fig:
+        out["figure"] = top_fig
+    # v3 新增：独立复核结果与生成模型自评。旧缓存没有这些字段，一律按不可用处理。
+    if d.get("verified") is True:
+        out["verified"] = True
+    if str(d.get("confidence") or "").strip().lower() in ("high", "medium", "low"):
+        out["confidence"] = str(d.get("confidence")).strip().lower()
+    if d.get("self_check"):
+        out["self_check"] = str(d.get("self_check") or "").strip()[:600]
+    ver = d.get("verification")
+    if isinstance(ver, dict):
+        issues = ver.get("issues")
+        if not isinstance(issues, list):
+            issues = []
+        out["verification"] = {
+            "verdict": str(ver.get("verdict") or "")[:20],
+            "confidence": str(ver.get("confidence") or "")[:20],
+            "checked_at": str(ver.get("checked_at") or "")[:32],
+            "independent_answer": str(ver.get("independent_answer") or "")[:1000],
+            "figures_valid": bool(ver.get("figures_valid")) if "figures_valid" in ver else None,
+            "issues": [str(x)[:300] for x in issues[:8]],
+        }
+    return out
+
+
+def _solution_usable(sol: Any) -> bool:
+    """只有当前版本且通过独立复核的解析才可展示/导出；未复核或旧缓存一律拒绝。"""
+    return (isinstance(sol, dict)
+            and int(sol.get("version") or 1) >= SOLUTION_VERSION
+            and sol.get("verified") is True
+            and bool(sol.get("answer") or sol.get("methods")))
+
+
 def row_to_item(row: sqlite3.Row) -> Dict[str, Any]:
     """DB 行 -> 前端 JSON（附带可直接使用的静态资源 URL）。"""
     d = dict(row)
@@ -888,6 +1103,20 @@ def row_to_item(row: sqlite3.Row) -> Dict[str, Any]:
         d["figure"] = fig
     else:
         d["figure"] = None
+    _sol = parse_solution_json(d.pop("solution_json", ""))
+    # 未通过复核的历史缓存不返回给任何接口；导出/讲解会按需重新生成并复核。
+    d["solution"] = _sol if _solution_usable(_sol) else None
+    # 变式题同理：旧版本没有经过独立复核，先隐藏，等用户重新生成。
+    if not int(d.get("variant_verified") or 0):
+        d["variant_q"] = ""
+        d["variant_a"] = ""
+    # 结构化错因标签：存 JSON 数组，读出来一定是合法列表
+    try:
+        raw_tags = d.get("error_tags") or "[]"
+        tags = json.loads(raw_tags) if isinstance(raw_tags, str) else raw_tags
+    except Exception:
+        tags = []
+    d["error_tags"] = [str(x) for x in tags if str(x) in ERROR_TAGS] if isinstance(tags, list) else []
     return d
 
 
@@ -899,6 +1128,279 @@ def _today() -> str:
 # 这套间隔取自间隔重复的常规做法（1 → 3 → 7 → 16 → 35），不是精确的 SM-2，
 # 对这个场景够用：错题本的关键是「别沉底」，不是把算法调到最优。
 REVIEW_INTERVALS = [1, 3, 7, 16, 35]
+
+
+# ── 复习调度：FSRS 风格的稳定性/难度模型 ─────────────────────────────────────
+# 旧版固定阶梯 1/3/7/16/35 天的缺点是：不看是第几天回忆、不看题目难度、也不看
+# 上次是否已经遗忘。这里按 FSRS 的核心思想实现一个轻量、可解释的版本：
+#   · 每道题维护稳定性 S（天）和难度 D（1~10）；
+#   · 可提取性 R(t) = 1 / (1 + t / (9S))，当 t=S 时 R=0.9；
+#   · 答对：按「距离目标保持率 0.9 还有多远」和难度增长 S；答错：S 回退、D 升高；
+#   · 下次到期日按目标保持率换算成天数（默认 90% 保持率 ≈ S 天）。
+# 数据量变大/有真实回测数据后，可以把这里的参数换成训练好的 FSRS 权重。
+REVIEW_TARGET_RETENTION = 0.9
+try:
+    REVIEW_TARGET_RETENTION = float(os.getenv("REVIEW_TARGET_RETENTION", "0.9") or 0.9)
+except Exception:
+    REVIEW_TARGET_RETENTION = 0.9
+REVIEW_TARGET_RETENTION = max(0.7, min(0.97, REVIEW_TARGET_RETENTION))
+
+
+def _env_float(name: str, default: float) -> float:
+    try:
+        return float(os.getenv(name, str(default)) or default)
+    except Exception:
+        return default
+
+
+# 可回测/可调的轻量 FSRS 参数；ops/fsrs_backtest.py 会给出建议值。
+FSRS_PARAMS: Dict[str, float] = {
+    "first_success": _env_float("FSRS_FIRST_SUCCESS", 3.0),
+    "growth_base": _env_float("FSRS_GROWTH_BASE", 1.8),
+    "growth_retrievability": _env_float("FSRS_GROWTH_RETRIEVABILITY", 0.8),
+    "difficulty_penalty": _env_float("FSRS_DIFFICULTY_PENALTY", 0.05),
+    "lapse_factor": _env_float("FSRS_LAPSE_FACTOR", 0.35),
+}
+
+
+def _review_retrievability(elapsed_days: float, stability: float) -> float:
+    if stability <= 0:
+        return 0.0
+    t = max(0.0, float(elapsed_days or 0))
+    return 1.0 / (1.0 + t / (9.0 * float(stability)))
+
+
+def _review_elapsed_days(last_at: Any, now: datetime) -> float:
+    s = str(last_at or "").strip()
+    if not s:
+        return 0.0
+    dt = None
+    for fmt, text in (("%Y-%m-%d %H:%M:%S", s[:19]), ("%Y-%m-%d", s[:10])):
+        try:
+            dt = datetime.strptime(text, fmt)
+            break
+        except Exception:
+            continue
+    if dt is None:
+        return 0.0
+    return max(0.0, (now - dt).total_seconds() / 86400.0)
+
+
+def _row_val(row: Any, key: str, default: Any = None) -> Any:
+    try:
+        v = row[key]
+        return default if v is None else v
+    except Exception:
+        return default
+
+
+def _schedule_review_state(row: Any, result: str, now: Optional[datetime] = None,
+                           confidence: str = "high") -> Dict[str, Any]:
+    """根据当前状态和本次结果，返回下一轮稳定性/难度/间隔；纯函数，便于单测。
+
+    confidence 是学生作答时的自评：high=有把握 / medium=一般 / low=不确定或猜的。
+    猜对不应该和真正会做拿到同样的记忆稳定性，所以 low 会缩短间隔、略增难度。
+    """
+    confidence = confidence if confidence in ("high", "medium", "low") else "high"
+    now = now or datetime.now()
+    S = float(_row_val(row, "review_stability", 0) or 0)
+    D = float(_row_val(row, "review_difficulty", 0) or 0)
+    stage = int(_row_val(row, "review_stage", 0) or 0)
+    reps = int(_row_val(row, "review_reps", 0) or 0)
+    lapses = int(_row_val(row, "review_lapses", 0) or 0)
+    last_at = _row_val(row, "review_last_at", "") or _row_val(row, "variant_done_at", "")
+    elapsed = _review_elapsed_days(last_at, now)
+    # 旧数据只有 stage，没有 S/D：先从旧阶梯平滑迁移，避免重新当作新题。
+    if S <= 0 and stage > 0:
+        S = float(REVIEW_INTERVALS[min(stage, len(REVIEW_INTERVALS) - 1)])
+        reps = max(reps, stage)
+    if D <= 0:
+        D = 5.0
+    R = _review_retrievability(elapsed, S) if S > 0 else 0.0
+    if result == "right":
+        if reps == 0 or S <= 0:
+            S_new = max(1.0, FSRS_PARAMS["first_success"] * (1.05 - 0.05 * (D - 5.0)))
+            D_new = max(1.0, D - 0.05)
+        else:
+            growth = (FSRS_PARAMS["growth_base"]
+                      + FSRS_PARAMS["growth_retrievability"] * (1.0 - R)
+                      - FSRS_PARAMS["difficulty_penalty"] * (D - 5.0))
+            growth = max(1.2, min(3.0, growth))
+            S_new = min(365.0, max(S + 1.0, S * growth))
+            D_new = max(1.0, D - 0.15)
+        if confidence == "low":
+            S_new = max(1.0, S_new * 0.70)
+            D_new = min(10.0, D_new + 0.25)
+        elif confidence == "medium":
+            S_new = max(1.0, S_new * 0.90)
+        reps_new = reps + 1
+        lapses_new = lapses
+        interval = max(1, min(365, int(round(S_new))))
+        due = now + timedelta(days=interval)
+        stage_new = min(stage + 1, len(REVIEW_INTERVALS) - 1)
+    elif result == "wrong":
+        S_new = 1.0 if (S <= 0 or reps == 0) else max(0.5, S * FSRS_PARAMS["lapse_factor"])
+        D_new = min(10.0, max(1.0, D + (0.8 if reps > 0 else 0.5)))
+        reps_new = reps
+        lapses_new = lapses + 1
+        interval = 1
+        due = now + timedelta(days=1)
+        stage_new = 0
+    else:
+        S_new, D_new, reps_new, lapses_new = S, D, reps, lapses
+        interval = 0
+        due = now
+        stage_new = stage
+    # 目标保持率换算：t = 9S * (1/R_target - 1)。默认 R=0.9 时就是 t=S。
+    if result == "right" and REVIEW_TARGET_RETENTION != 0.9:
+        interval = max(1, min(365, int(round(S_new * ((1.0 / REVIEW_TARGET_RETENTION - 1.0) / (1.0 / 0.9 - 1.0))))))
+        due = now + timedelta(days=interval)
+    return {
+        "stability": round(S_new, 4),
+        "difficulty": round(D_new, 4),
+        "reps": reps_new, "lapses": lapses_new,
+        "stage": stage_new,
+        "interval_days": interval,
+        "due_date": due.strftime("%Y-%m-%d"),
+        "due_at": due.strftime("%Y-%m-%d %H:%M:%S"),
+        "retrievability": round(R, 4),
+        "elapsed_days": round(elapsed, 4),
+        "confidence": confidence,
+        "reviewed_at": now.strftime("%Y-%m-%d %H:%M:%S"),
+    }
+
+
+def _concept_key(tag: str, subject: str = "") -> str:
+    """把「数学-二次函数」这类 tag 归一成知识点名；没有考点时退回科目。"""
+    t = str(tag or "").strip()
+    if not t:
+        return str(subject or "未分类").strip() or "未分类"
+    m = re.match(r"^(?:语文|数学|英语|物理|化学|历史|道法|道德与法治)\s*[-－—]\s*(.+)$", t)
+    return (m.group(1).strip() if m else t) or str(subject or "未分类")
+
+
+def _learning_summary(uid: int) -> Dict[str, Any]:
+    """按知识点聚合复习事件，给出掌握度/薄弱点；供首页与 /api/learning/summary 使用。"""
+    with closing(get_conn()) as conn:
+        rows = conn.execute(
+            "SELECT id, subject, tag, review_stage, review_stability, review_difficulty,"
+            " review_reps, review_lapses, variant_result, review_due_at, review_last_at, error_tags"
+            " FROM mistakes WHERE user_id=? AND deleted_at=''", (uid,)).fetchall()
+        try:
+            ev_rows = conn.execute(
+                "SELECT mistake_id, event_type, COUNT(*) AS n FROM learning_events"
+                " WHERE user_id=? AND event_type IN ('review_right','review_wrong')"
+                " GROUP BY mistake_id, event_type", (uid,)).fetchall()
+        except Exception:
+            ev_rows = []
+        week_ago = (datetime.now() - timedelta(days=6)).strftime("%Y-%m-%d 00:00:00")
+        try:
+            week_rows = conn.execute(
+                "SELECT event_type, COUNT(*) AS n FROM learning_events"
+                " WHERE user_id=? AND created_at>=? AND event_type IN ('review_right','review_wrong')"
+                " GROUP BY event_type", (uid, week_ago)).fetchall()
+        except Exception:
+            week_rows = []
+
+    ev_by_mid: Dict[int, List[int]] = {}
+    for r in ev_rows:
+        pair = ev_by_mid.setdefault(int(r["mistake_id"]), [0, 0])
+        if r["event_type"] == "review_right":
+            pair[0] = int(r["n"] or 0)
+        elif r["event_type"] == "review_wrong":
+            pair[1] = int(r["n"] or 0)
+
+    concepts: Dict[str, Dict[str, Any]] = {}
+    mastered_items = 0
+    stabilities: List[float] = []
+    for r in rows:
+        subject = str(r["subject"] or "")
+        tag = str(r["tag"] or "")
+        key = _concept_key(tag, subject)
+        c = concepts.setdefault(key, {
+            "concept": key, "tag": tag or key, "subject": subject, "total": 0,
+            "mastered": 0, "attempts": 0, "right": 0, "wrong": 0,
+            "error_tags": {}, "_stabilities": [],
+        })
+        try:
+            et_raw = r["error_tags"] if "error_tags" in r.keys() else "[]"
+            et_list = json.loads(et_raw or "[]") if isinstance(et_raw, str) else (et_raw or [])
+        except Exception:
+            et_list = []
+        if isinstance(et_list, list):
+            for et in et_list:
+                if et in ERROR_TAGS:
+                    c["error_tags"][et] = c["error_tags"].get(et, 0) + 1
+        c["total"] += 1
+        mid = int(r["id"])
+        right, wrong = ev_by_mid.get(mid, [0, 0])
+        if right + wrong == 0:
+            # 兼容旧数据：没有事件流时用当前 variant_result 粗略回填
+            vr = str(r["variant_result"] or "")
+            if vr == "right":
+                right = 1
+            elif vr == "wrong":
+                wrong = 1
+        attempts = right + wrong
+        c["right"] += right
+        c["wrong"] += wrong
+        c["attempts"] += attempts
+        S = float(r["review_stability"] or 0)
+        if S > 0:
+            c["_stabilities"].append(S)
+            stabilities.append(S)
+        reps = int(r["review_reps"] or 0)
+        stage = int(r["review_stage"] or 0)
+        is_mastered = (str(r["variant_result"] or "") == "right"
+                       and (reps >= 2 or S >= 7.0 or stage >= 2))
+        if is_mastered:
+            c["mastered"] += 1
+            mastered_items += 1
+
+    out_concepts: List[Dict[str, Any]] = []
+    error_tag_totals: Dict[str, int] = {}
+    for c in concepts.values():
+        st = c.pop("_stabilities")
+        et_counts = c.pop("error_tags", {})
+        for k, v in et_counts.items():
+            error_tag_totals[k] = error_tag_totals.get(k, 0) + int(v)
+        c["error_tags"] = sorted(et_counts.items(), key=lambda kv: (-kv[1], kv[0]))
+        avg_s = round(sum(st) / len(st), 2) if st else 0.0
+        attempts = c["attempts"]
+        acc = (c["right"] / attempts) if attempts else 0.0
+        depth = min(1.0, avg_s / 14.0) if avg_s > 0 else 0.0
+        coverage = (c["mastered"] / c["total"]) if c["total"] else 0.0
+        # 没复习过的知识点给 0；有证据后按「正确率 + 记忆深度 + 已掌握覆盖」综合
+        score = round(100.0 * (0.45 * acc + 0.35 * depth + 0.20 * coverage)) if attempts else 0
+        c.update({
+            "mastery": int(max(0, min(100, score))),
+            "accuracy": round(acc, 3),
+            "avg_stability": avg_s,
+            "due": 0,
+        })
+        out_concepts.append(c)
+
+    # 欠复习/薄弱优先：掌握度升序，其次题目数降序；保留全部给接口，统计只返回摘要
+    out_concepts.sort(key=lambda x: (x["mastery"], -x["total"], x["concept"]))
+    week_right = sum(int(r["n"] or 0) for r in week_rows if r["event_type"] == "review_right")
+    week_wrong = sum(int(r["n"] or 0) for r in week_rows if r["event_type"] == "review_wrong")
+    reviewed_concepts = [c for c in out_concepts if c["attempts"] > 0]
+    avg_mastery = (round(sum(c["mastery"] for c in reviewed_concepts) / len(reviewed_concepts), 1)
+                   if reviewed_concepts else 0.0)
+    return {
+        "target_retention": REVIEW_TARGET_RETENTION,
+        "concept_count": len(out_concepts),
+        "mastered_items": mastered_items,
+        "avg_stability": round(sum(stabilities) / len(stabilities), 2) if stabilities else 0.0,
+        "avg_mastery": avg_mastery,
+        "reviewed_7d": week_right + week_wrong,
+        "right_7d": week_right,
+        "wrong_7d": week_wrong,
+        "weakest": out_concepts[:5],
+        "concepts": out_concepts[:50],
+        "error_tags": [{"tag": k, "label": ERROR_TAGS.get(k, k), "count": v}
+                       for k, v in sorted(error_tag_totals.items(), key=lambda kv: (-kv[1], kv[0]))],
+    }
 
 
 # =============================================================================
@@ -1272,11 +1774,43 @@ VARIANT_PROMPT = r"""你是初三中考命题老师。下面给你一道学生�
 1. 数值和情境全部换新，但考查的能力和解题方法完全一致，难度对标中考。
 2. 重点针对学生的错因设计——尽量让他在这道新题上重新面对同一个坑。
 3. 公式用 LaTeX：行内 $...$，独立成行 $$...$$。
-4. 严格以 json 输出两个字段（不要输出别的内容）：
+4. **先确认题目成立**：变式题必须条件充分、可解、答案唯一（若确实多解需在解析中说明）；完整演算一遍后，再检查解析里的每一步和最终答案是否一致、数值与单位是否正确。不确定就不要出题，重新设计一道更稳的。
+5. 严格以 json 输出两个字段（不要输出别的内容）：
    {
      "variant_question": "变式题题干",
      "variant_analysis": "该变式题的详细解题步骤，分步写清『怎么想、怎么算』，并点破关键卡点与易错点，450 字以内"
    }"""
+VARIANT_VERIFY_PROMPT = r"""你是独立、严格的变式题复核员。你的职责是拦截错误或劣质的变式题，不是替候选解析润色。
+下面会给你原题信息（含考点、错因；可能有原图）和一份候选变式题及解析。请严格按顺序做：
+
+第一步：先独立判断候选变式题本身是否是一道成立的题：
+- 条件是否充分、无矛盾、可解；答案是否唯一（若确实多解，解析是否说明）；
+- 是否与原题同考点、同难度，而不是原题照抄或只把数字机械换掉；
+- 如果提供了原题错因，变式题是否确实针对该错因或至少不偏离考点。
+
+第二步：独立求解变式题，再逐项对照 variant_analysis：
+- 每一步推导是否成立，计算、符号、单位、取值范围是否正确；
+- 最终结论是否与题干条件和解答过程一致。
+
+只要题目条件不足、答案不唯一却未说明、解析有错或存在不确定之处，就不要放行。
+必须保守：宁可判 fail 让系统重出题，也不要放过一道可能错误的变式题。
+
+只输出 json（不要输出别的内容）：
+{
+  "verdict": "pass 或 fail",
+  "independent_answer": "你独立求出的变式题最终答案/结论（简洁）",
+  "answer_correct": true 或 false,
+  "methods_valid": true 或 false,
+  "confidence": "high / medium / low",
+  "issues": ["具体问题；pass 时必须为空数组"],
+  "reason": "一两句判断依据"
+}
+硬性规则：verdict=pass 必须同时满足 answer_correct=true、methods_valid=true、issues 为空、confidence 为 high 或 medium；否则 verdict=fail。"""
+
+VARIANT_PROMPT_VERSION = "variant-v1-independent-verify"
+VARIANT_VERIFY_TIMEOUT = float(os.getenv("AI_VARIANT_VERIFY_TIMEOUT", "120") or 120)
+
+
 # 注意：这里原来还有第二个 JSON_HINT，是给变式题用的。但 call_variant 用的是
 # VARIANT_PROMPT（JSON 结构已经写在它的第 4 条里），那个 JSON_HINT 根本没人用 ——
 # 而 Python 会把同名的后一个定义覆盖前一个，于是**上传提取**那条链路拿到的
@@ -1737,12 +2271,7 @@ def _persist_item(*, raw_image: Optional[bytes], ai: Dict[str, Any],
     return row_to_item(row), clean_ok
 
 
-def call_variant(it: Dict[str, Any]) -> Dict[str, str]:
-    """
-    按需生成「同考点变式题」。上传时**不再**生成——错题本的核心价值是弄明白错在哪，
-    做新题是下一步的事，不该占着主界面、也不该每次都花这份 token。
-    带上原图：图形类题目需要参考原题的图形风格。
-    """
+def _variant_prompt_text(it: Dict[str, Any]) -> str:
     ctx = [
         "【原题（纯净题干）】",
         it.get("clean_text") or "（题干缺失）",
@@ -1757,17 +2286,27 @@ def call_variant(it: Dict[str, Any]) -> Dict[str, str]:
         else:
             ctx += ["", "【学生在这道题上的错因】", it["analysis"],
                     "", "变式题请重点针对这个错因设计，让他重新面对同一个坑。"]
-    question = "\n".join(ctx) + "\n\n请按系统要求以 json 输出 variant_question 与 variant_analysis。"
+    return "\n".join(ctx)
 
-    orig_abs = os.path.join(STATIC_DIR, it.get("orig_path") or "")
+
+def _variant_content(it: Dict[str, Any], extra: str = "") -> List[Dict[str, Any]]:
+    question = _variant_prompt_text(it) + "\n\n请按系统要求以 json 输出 variant_question 与 variant_analysis。"
+    if extra:
+        question += "\n\n" + extra
     content: List[Dict[str, Any]] = [{"type": "text", "text": question}]
+    orig_abs = os.path.join(STATIC_DIR, it.get("orig_path") or "")
     if os.path.exists(orig_abs):
         try:
             content.append({"type": "image_url",
                             "image_url": {"url": image_to_data_uri(orig_abs), "detail": "high"}})
         except Exception:
             pass
+    return content
 
+
+def _request_variant_candidate(it: Dict[str, Any], uid: Optional[int] = None,
+                               extra: str = "") -> Dict[str, str]:
+    content = _variant_content(it, extra)
     last_err = "未知错误"
     for attempt in range(1, 3):
         try:
@@ -1781,7 +2320,7 @@ def call_variant(it: Dict[str, Any]) -> Dict[str, str]:
                 response_format={"type": "json_object"} if attempt == 1 else None,
                 **_think_kwargs(),
             )
-            _llm_tick("variant")
+            _llm_tick("variant", uid)
             data = extract_json(resp.choices[0].message.content)
             if data and (data.get("variant_question") or data.get("variant_analysis")):
                 return {"variant_question": str(data.get("variant_question", "")).strip(),
@@ -1791,6 +2330,783 @@ def call_variant(it: Dict[str, Any]) -> Dict[str, str]:
             last_err = f"{type(e).__name__}: {e}"
         time.sleep(1.0 * attempt)
     raise RuntimeError(last_err)
+
+
+def call_variant_verify(it: Dict[str, Any], v: Dict[str, str],
+                        uid: Optional[int] = None) -> Dict[str, Any]:
+    """独立复核一道变式题及其解析；复核失败/无法解析时抛错（调用方必须按未通过处理）。"""
+    if not api_key_ready():
+        raise RuntimeError("后端未配置 DEEPSEEK_API_KEY")
+    candidate = json.dumps({
+        "variant_question": str(v.get("variant_question") or ""),
+        "variant_analysis": str(v.get("variant_analysis") or ""),
+    }, ensure_ascii=False)
+    text = (_solution_question_text(it)
+            + "\n\n【候选变式题与解析（请先独立判断/求解，再严格复核）】\n" + candidate
+            + "\n\n请按系统要求只输出复核 json。")
+    content = _solution_content(it, text)
+    last_err = "未知错误"
+    for attempt in range(1, 3):
+        try:
+            resp = _client().chat.completions.create(
+                model=MODEL_NAME,
+                messages=[{"role": "system", "content": VARIANT_VERIFY_PROMPT + _locale_instruction()},
+                          {"role": "user", "content": content}],
+                temperature=0.0,
+                max_tokens=CHAT_MAX_TOKENS,
+                timeout=VARIANT_VERIFY_TIMEOUT,
+                response_format={"type": "json_object"} if attempt == 1 else None,
+                **_think_kwargs("chat"),
+            )
+            _llm_tick("variant_verify", uid)
+            res = _parse_verification_json(resp.choices[0].message.content)
+            if res:
+                return res
+            last_err = "变式题复核模型没有返回符合格式的结论"
+        except Exception as e:
+            last_err = f"{type(e).__name__}: {e}"
+        time.sleep(1.0 * attempt)
+    raise RuntimeError(last_err)
+
+
+def _variant_verification_feedback(ver: Dict[str, Any]) -> str:
+    lines = ["【变式题独立复核未通过，请重新命题并完整演算】"]
+    issues = ver.get("issues") or []
+    if issues:
+        lines.append("复核指出的问题：\n" + "\n".join("- " + str(x) for x in issues))
+    if ver.get("independent_answer"):
+        lines.append("复核者独立求解得到的结论（不保证一定正确，请自行验算后再采纳）：\n"
+                     + str(ver.get("independent_answer")))
+    if ver.get("reason"):
+        lines.append("复核说明：" + str(ver.get("reason")))
+    lines.append("请重新设计一道同考点、同难度、条件充分且答案唯一的变式题；完整演算后写清每一步，"
+                 "并逐项检查最终答案、数值、符号和单位。输出修正后的完整 JSON"
+                 "（variant_question / variant_analysis）。")
+    return "\n\n".join(lines)
+
+
+def call_variant(it: Dict[str, Any], uid: Optional[int] = None) -> Dict[str, Any]:
+    """
+    按需生成「同考点变式题」。
+
+    质量门禁（与参考答案一致）：
+      生成 → 独立复核（题目是否成立 + 解析/答案是否正确）→ 不通过带着意见重出一次 → 再复核
+    两次都不通过就抛错，不写入数据库；只有通过复核的变式题才允许展示/导出。
+    """
+    t0 = time.time()
+    try:
+        v = _request_variant_candidate(it, uid)
+        _ai_quality_log("variant_generate", True, it, uid,
+                        latency_ms=int((time.time() - t0) * 1000),
+                        prompt_version=VARIANT_PROMPT_VERSION)
+    except Exception as e:
+        _ai_quality_log("variant_generate", False, it, uid,
+                        detail=f"{type(e).__name__}: {e}",
+                        latency_ms=int((time.time() - t0) * 1000),
+                        prompt_version=VARIANT_PROMPT_VERSION)
+        raise
+
+    last_ver: Optional[Dict[str, Any]] = None
+    for round_no in range(AI_SOLUTION_REPAIR_ATTEMPTS + 1):
+        vt0 = time.time()
+        try:
+            ver = call_variant_verify(it, v, uid)
+        except Exception as e:
+            _ai_quality_log("variant_verify", False, it, uid,
+                            detail=f"复核调用失败: {type(e).__name__}: {e}",
+                            latency_ms=int((time.time() - vt0) * 1000),
+                            prompt_version=VARIANT_PROMPT_VERSION)
+            raise RuntimeError(f"变式题复核失败，已隐藏未复核内容：{e}")
+        last_ver = ver
+        passed = _verification_passed(ver)
+        issue_txt = "；".join(str(x) for x in (ver.get("issues") or [])) or str(ver.get("reason") or "")
+        _ai_quality_log("variant_verify", passed, it, uid,
+                        detail=("通过" if passed else ("未通过：" + issue_txt)),
+                        latency_ms=int((time.time() - vt0) * 1000),
+                        prompt_version=VARIANT_PROMPT_VERSION)
+        if passed:
+            return {
+                "variant_question": v["variant_question"],
+                "variant_analysis": v["variant_analysis"],
+                "verified": True,
+                "verification": {
+                    "verdict": "pass",
+                    "confidence": ver.get("confidence") or "",
+                    "checked_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    "independent_answer": str(ver.get("independent_answer") or "")[:1000],
+                },
+            }
+        if round_no >= AI_SOLUTION_REPAIR_ATTEMPTS:
+            break
+        rt0 = time.time()
+        try:
+            v = _request_variant_candidate(it, uid, extra=_variant_verification_feedback(ver))
+            _ai_quality_log("variant_repair", True, it, uid,
+                            latency_ms=int((time.time() - rt0) * 1000),
+                            prompt_version=VARIANT_PROMPT_VERSION)
+        except Exception as e:
+            _ai_quality_log("variant_repair", False, it, uid,
+                            detail=f"{type(e).__name__}: {e}",
+                            latency_ms=int((time.time() - rt0) * 1000),
+                            prompt_version=VARIANT_PROMPT_VERSION)
+            raise RuntimeError(f"变式题未通过独立复核，自动修正失败：{e}")
+
+    issues = (last_ver or {}).get("issues") or []
+    reason = "；".join(str(x) for x in issues) or str((last_ver or {}).get("reason") or "复核未通过")
+    raise RuntimeError(f"变式题未通过独立复核，已隐藏：{reason[:200]}")
+
+
+SOLUTION_PROMPT = r"""你是初三中考各科老师。下面给你一道题的考点、纯净题干和学生错因分析（可能有原图）。
+请独立给出参考答案和完整解题过程，供家长/老师在导出卷末核对。
+
+要求：
+1. **独立求解**：原图里的手写答案、红叉、订正、批改痕迹一律忽略，绝不照抄；以纯净题干和印刷体原图为准。
+2. answer：最终答案，简洁准确；多问用分点/列表，带单位。公式用 LaTeX（行内 $...$，独立成行 $$...$$）。
+3. methods：数组，给出完整的解题方法。先给最直接的标准方法；**如果这道题确实存在不同的第二种/多种解法**（例如几何法/代数法、配方法/公式法、不同辅助线、数形结合等），每种方法单独列一项，标题写清方法名（如「方法一：因式分解法」），content 写完整步骤。不要为了凑数硬编方法；若只有一种自然解法，methods 长度为 1。
+4. 每个方法的 content 要写清依据、关键变形、计算过程，不能只给答案；多问要逐问作答。公式用 LaTeX（行内 $...$，独立成行 $$...$$）。
+5. notes：关键思路 / 易错点 / 检验提示，1-3 句，没有可空字符串。
+6. 如果题干残缺无法唯一求解，在 answer 和 notes 中如实说明并只解能确定的部分，不要编造条件。
+7. **解题图（重要）**：答案不能只靠文字描述。只要这道题的解法需要图形（几何图形、辅助线、延长线、函数图像、坐标系、受力分析、光路、电路等），必须把图画出来：
+   - 数学几何/函数图：在每个 method 里加 `figure` 字段，写结构化 spec（不是图片 URL）。需要辅助线/延长线时，在线段元素上加 `"dash": true`；点、线、字母标注、直角/等长/平行等标记都要画清楚。图要对应本方法的思路，不同方法可以各有不同的 figure（例如各自画不同的辅助线）。直接给 spec：`{"kind":"geometry","title":"图注","viewBox":[0,0,640,400],"elements":[{"type":"point","id":"A","x":320,"y":60,"label":"A"},{"type":"segment","id":"AB","a":"A","b":"B"},{"type":"segment","id":"AD","a":"A","b":"D","dash":true,"label":"辅助线"}]}`。elements 支持 point / segment / line / polygon / circle / rect / arrow / text；坐标必须在 viewBox 范围内；不确定的 constraints 不要写（写了必须严格成立，否则整张图会被校验拦截）。函数图可用 `{"kind":"function","title":"...","function":{"form":"quadratic","a":1,"b":-2,"c":-3,"domain":[-2,4]},"key_points":[{"x":1,"y":-4,"label":"顶点"}]}`。
+   - 非数学示意图（电路/受力/光路/实验装置等）：在 method 里加 `figure_svg` 字符串，`<svg viewBox="0 0 640 400">…</svg>`，线条/文字用 currentColor，线宽 2，字号 12~14，禁止 script/style/外链/事件属性。
+   - 不需要图的方法省略 figure/figure_svg；不要硬给纯代数题配图。
+   - 画完解题图后必须逐项核对：点的字母与位置、线段端点、实线/虚线（辅助线）、等长/直角/平行/共线/函数关键点是否与本方法一致；标注不能漏、不能错。若无法保证图形准确，就不要保留这张图（省略 figure），并在 notes 中说明以文字推导为准——错误图形比没有图更糟。
+8. **输出前必须自查（防止错答案）**：
+   - 把最终答案代回原题 / 定义域 / 单位 / 边界条件检查；
+   - 多问逐一确认都有结论；多种方法必须得到一致的答案；
+   - 在原图上核对是否看错数字、符号、图形关系；
+   - 自查仍然无法确认时，confidence 填 "low"，并在 notes 中明确写出「不确定 / 需核对的点」，绝不猜一个看起来完整的答案。
+9. confidence 只能填 "high" / "medium" / "low"；self_check 写你实际做的检验（例如代入验算结果），一两句话。
+10. 只输出 json，不要输出别的内容：
+{
+  "answer": "最终答案",
+  "methods": [
+    {"title": "方法一：...", "content": "完整解题步骤",
+     "figure": {"kind":"geometry","title":"图注","viewBox":[0,0,640,400],"elements":[]}}
+  ],
+  "notes": "关键点/易错点",
+  "confidence": "high",
+  "self_check": "把最终答案代回原式，左右两边相等，单位也一致"
+}"""
+
+SOLUTION_VERIFY_PROMPT = r"""你是独立、严格的答案复核员。你的职责是拦截错误答案，不是替候选解析润色。
+下面会给你题目（纯净题干、可能有原图）和一份候选参考答案。请严格按顺序做：
+
+第一步：先不要看候选答案，只根据题目独立求解。如果题干残缺、存在歧义或缺少必要信息，记下无法确定的地方。
+第二步：再逐项对照候选解析，检查：
+1. 是否看错或漏掉条件、数字、符号、单位、定义域、取值范围、图形关系；
+2. 最终 answer 是否正确、完整（多问是否逐问作答）；
+3. 每种 method 的每一步推导是否成立，最终结论是否与 answer 一致；
+4. 一题多解是否真的成立，是否为了凑数编造方法；
+5. notes / self_check 是否有错误或过度断言；
+6. 若题目本身残缺或有歧义，候选解析是否如实说明，而不是编造条件或硬给答案；
+7. **解题图核验**：逐个检查候选 figures（spec 或 SVG）是否与本方法的文字步骤一致——点/线/字母/数值标注、辅助线虚实、等长/直角/平行/共线关系、函数关键点是否正确，是否有漏画、错画、误导性图形；如果题目明显需要图形而候选没有图，也要指出。把结论写入 figures_valid（没有图且不需要图时填 true）。
+8. 只要存在不确定或可疑之处，包括图形有误或缺失必要图形，就不要放行。
+
+必须保守：宁可判 fail 让人重算，也不要放过一个可能错误的答案或错误图形。只有确定答案正确、方法成立且图形无误时才判 pass。
+
+只输出 json（不要输出别的内容）：
+{
+  "verdict": "pass 或 fail",
+  "independent_answer": "你独立求出的最终答案/结论（简洁）",
+  "answer_correct": true 或 false,
+  "methods_valid": true 或 false,
+  "figures_valid": true 或 false,
+  "confidence": "high / medium / low",
+  "issues": ["具体问题；pass 时必须为空数组"],
+  "reason": "一两句判断依据"
+}
+硬性规则：verdict=pass 必须同时满足 answer_correct=true、methods_valid=true、figures_valid=true、issues 为空、confidence 为 high 或 medium；否则 verdict=fail。"""
+
+SOLUTION_PROMPT_VERSION = "solution-v4-independent-verify-figures"
+SOLUTION_TIMEOUT = float(os.getenv("AI_SOLUTION_TIMEOUT", "120") or 120)
+SOLUTION_VERIFY_TIMEOUT = float(os.getenv("AI_SOLUTION_VERIFY_TIMEOUT", "120") or 120)
+EXPORT_SOLUTION_MAX_ITEMS = int(os.getenv("EXPORT_SOLUTION_MAX_ITEMS", "30") or 30)
+try:
+    AI_SOLUTION_REPAIR_ATTEMPTS = int(os.getenv("AI_SOLUTION_REPAIR_ATTEMPTS", "1") or 1)
+except Exception:
+    AI_SOLUTION_REPAIR_ATTEMPTS = 1
+AI_SOLUTION_REPAIR_ATTEMPTS = max(0, min(2, AI_SOLUTION_REPAIR_ATTEMPTS))
+
+
+def _ai_quality_log(stage: str, ok: bool, it: Optional[Dict[str, Any]] = None,
+                    uid: Optional[int] = None, detail: str = "",
+                    latency_ms: int = 0, prompt_version: str = "") -> None:
+    """记录一次 AI 质量事件；任何失败都吞掉，绝不影响主流程。"""
+    try:
+        u = current_uid() if uid is None else uid
+    except Exception:
+        u = 0
+    try:
+        mid = int((it or {}).get("id") or 0)
+    except Exception:
+        mid = 0
+    try:
+        with closing(get_conn()) as conn, conn:
+            conn.execute(
+                "INSERT INTO ai_quality_log "
+                "(created_at, user_id, mistake_id, stage, ok, model, prompt_version, latency_ms, detail) "
+                "VALUES (?,?,?,?,?,?,?,?,?)",
+                (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), int(u or 0), mid,
+                 str(stage)[:40], 1 if ok else 0, MODEL_NAME,
+                 str(prompt_version or SOLUTION_PROMPT_VERSION)[:60],
+                 int(latency_ms), str(detail or "")[:500]))
+    except Exception:
+        pass
+
+
+def _cas_strip_latex(text: Any) -> str:
+    s = str(text or "")
+    for _ in range(3):
+        s = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"((\1)/(\2))", s)
+    s = s.replace("$", "")
+    for cmd in ("\\left", "\\right", "\\,", "\\;", "\\!", "\\ "):
+        s = s.replace(cmd, "")
+    s = s.replace("\\times", "*").replace("\\cdot", "*")
+    s = s.replace("×", "*").replace("÷", "/").replace("−", "-")
+    return s.replace("{", "").replace("}", "").strip()
+
+
+def _cas_extract_equation(text: Any) -> str:
+    """只识别明确要求『解方程』/『求方程…的解』的简单整式方程，其余交给 AI 复核。"""
+    s = _cas_strip_latex(text)
+    for cue in ("解方程", "求方程"):
+        idx = s.find(cue)
+        if idx < 0:
+            continue
+        tail = s[idx + len(cue):]
+        tail = re.sub(r"^[\s:：]+", "", tail)
+        m = re.match(r"([0-9A-Za-z+\-*/^().=\s]+)", tail)
+        if not m:
+            continue
+        eq = m.group(1).strip()
+        # 去掉尾部空白和中文前被截断的符号；必须恰好有一个等号
+        if eq.count("=") == 1 and len(eq) <= 120:
+            return eq
+    return ""
+
+
+def _cas_parse_expr(expr: str, sympy: Any, var: Optional[str] = None):
+    from sympy.parsing.sympy_parser import (
+        parse_expr, standard_transformations, implicit_multiplication_application)
+    expr = str(expr or "").strip()
+    if not expr or len(expr) > 160:
+        return None
+    # 只允许安全字符：数字、字母变量、常见运算符、括号、小数点；不允许下划线/引号/冒号等
+    if not re.fullmatch(r"[0-9A-Za-z+\-*/^().\s]+", expr):
+        return None
+    local = {var: sympy.Symbol(var)} if var else {}
+    if var:
+        # 表达式里只能出现该变量，不能混入其他字母
+        letters = set(re.findall(r"[A-Za-z]", expr))
+        if letters - {var}:
+            return None
+    global_dict = {
+        "__builtins__": {},
+        "Integer": sympy.Integer, "Float": sympy.Float, "Rational": sympy.Rational,
+        "Symbol": sympy.Symbol,
+    }
+    try:
+        return parse_expr(expr.replace("^", "**"), local_dict=local, global_dict=global_dict,
+                          transformations=standard_transformations + (implicit_multiplication_application,))
+    except Exception:
+        return None
+
+
+def _cas_candidate_values(answer: str, var: str, sympy: Any) -> List[Any]:
+    s = _cas_strip_latex(answer)
+    vals: List[Any] = []
+    # x=4 / x_1=2, x_2=3 / x1=2, x2=3
+    pat = re.compile(rf"(?<![A-Za-z]){re.escape(var)}\s*(?:_?\s*\d+)?\s*=\s*([^,;，；\n。]+)")
+    for m in pat.finditer(s):
+        raw = m.group(1).strip()
+        # 去掉数值后面的中文/单位等；只取表达式的起始部分
+        mm = re.match(r"([0-9A-Za-z+\-*/^().\s]+)", raw)
+        if not mm:
+            continue
+        val = _cas_parse_expr(mm.group(1).strip(), sympy)
+        if val is None:
+            continue
+        if getattr(val, "free_symbols", None):
+            # 例如 x=2y 这种多变量答案，确定性层不处理
+            continue
+        vals.append(val)
+    return vals
+
+
+def _cas_verify_equation(clean_text: str, answer: str, *,
+                         log_issue: Optional[List[str]] = None) -> Optional[Dict[str, Any]]:
+    """
+    确定性 CAS 验算（可选依赖 SymPy）：只处理明确写出的单变量整式方程。
+    返回 None 表示本题不适合/无法确定性验算（不拦）；返回 status=ok/mismatch 表示已核验。
+    这不是要取代 AI 复核，而是给『解方程』这类题加一层独立于大模型的硬校验。
+    """
+    try:
+        import sympy  # type: ignore
+    except Exception:
+        return None
+    eq = _cas_extract_equation(clean_text)
+    if not eq:
+        return None
+    letters = set(re.findall(r"[A-Za-z]", eq))
+    if len(letters) != 1:
+        return None
+    var = next(iter(letters)).lower()
+    # 统一变量小写（2X -> 2x）
+    eq_norm = re.sub(r"[A-Za-z]", var, eq)
+    if eq_norm.count("=") != 1:
+        return None
+    lhs_s, rhs_s = eq_norm.split("=", 1)
+    lhs = _cas_parse_expr(lhs_s, sympy, var)
+    rhs = _cas_parse_expr(rhs_s, sympy, var)
+    if lhs is None or rhs is None:
+        return None
+    try:
+        sym = sympy.Symbol(var)
+        sols = sympy.solve(sympy.Eq(lhs, rhs), sym)
+    except Exception:
+        return None
+    # 只处理有实数解且解集可比较的情况（复数根等交给 AI 复核/跳过）
+    if not sols:
+        return None
+    real_sols = []
+    for sol in sols:
+        try:
+            if sol.is_real is False:
+                continue
+            real_sols.append(sympy.simplify(sol))
+        except Exception:
+            return None
+    if not real_sols:
+        return None
+    cand = _cas_candidate_values(answer, var, sympy)
+    if not cand:
+        return None  # 答案格式无法解析时不误杀，交给 AI 复核
+
+    def same(a, b):
+        try:
+            return bool(sympy.simplify(a - b) == 0)
+        except Exception:
+            return str(a) == str(b)
+
+    # 去重后比较集合（顺序无关）
+    def dedup(vals):
+        out = []
+        for v in vals:
+            if not any(same(v, x) for x in out):
+                out.append(v)
+        return out
+
+    expected = dedup(real_sols)
+    got = dedup(cand)
+    if len(expected) != len(got) or not all(any(same(e, g) for g in got) for e in expected):
+        reason = ("确定性方程验算不一致：独立解得 " + ", ".join(str(v) for v in expected)
+                  + "，候选答案为 " + (answer or "（空）")[:120])
+        return {"status": "mismatch", "expected": [str(v) for v in expected],
+                "got": [str(v) for v in got], "reason": reason}
+    return {"status": "ok", "expected": [str(v) for v in expected]}
+
+
+def _cas_solution_issues(it: Dict[str, Any], sol: Dict[str, Any],
+                         uid: Optional[int] = None) -> List[str]:
+    t0 = time.time()
+    try:
+        res = _cas_verify_equation(it.get("clean_text") or "", sol.get("answer") or "")
+    except Exception:
+        return []
+    if not res:
+        return []
+    ok = res.get("status") == "ok"
+    _ai_quality_log("solution_cas", ok, it, uid,
+                    detail=("通过：" + ",".join(res.get("expected") or [])) if ok
+                    else str(res.get("reason") or "验算不一致"),
+                    latency_ms=int((time.time() - t0) * 1000),
+                    prompt_version="cas-sympy-v1")
+    if ok:
+        return []
+    return [str(res.get("reason") or "确定性验算不一致")]
+
+
+def _solution_question_text(it: Dict[str, Any], include_analysis: bool = True) -> str:
+    """构造题目上下文；复核员用 include_analysis=False，避免被既有错因/批改结论带偏。"""
+    kind = norm_kind(it.get("kind"))
+    analysis = (it.get("analysis") or "").strip() if include_analysis else ""
+    ctx = [
+        f"科目：{it.get('subject') or '未知'}",
+        f"考点：{it.get('tag') or '未标注'}",
+        f"题型：{KINDS.get(kind, '错题')}",
+    ]
+    if analysis:
+        label = ("批改结果" if it.get("graded")
+                 else ("这道题好在哪里" if kind == "classic" else "学生错因分析"))
+        ctx += [f"【{label}（仅供参考，不要照抄结论）】", analysis]
+    clean_text = (it.get("clean_text") or "").strip()
+    if clean_text:
+        ctx += ["【纯净题干】", clean_text]
+    else:
+        ctx += ["【纯净题干缺失，请看原图识别题目】"]
+    return "\n".join(ctx)
+
+
+def _solution_image_abs(it: Dict[str, Any]) -> str:
+    orig_rel = it.get("clean_path") or it.get("orig_path") or ""
+    if not orig_rel:
+        return ""
+    return os.path.join(STATIC_DIR, orig_rel)
+
+
+def _solution_content(it: Dict[str, Any], text: str) -> List[Dict[str, Any]]:
+    content: List[Dict[str, Any]] = [{"type": "text", "text": text}]
+    orig_abs = _solution_image_abs(it)
+    if orig_abs and os.path.isfile(orig_abs):
+        try:
+            content.append({"type": "image_url",
+                            "image_url": {"url": image_to_data_uri(orig_abs), "detail": "high"}})
+        except Exception:
+            pass
+    return content
+
+
+def _request_solution_candidate(it: Dict[str, Any], uid: Optional[int] = None,
+                                extra: str = "") -> Dict[str, Any]:
+    """让模型生成一份候选解；格式/接口失败时重试两次，仍然失败则抛错。"""
+    text = _solution_question_text(it)
+    ask = extra or "请按系统要求以 json 输出 answer / methods / notes / confidence / self_check。"
+    content = _solution_content(it, text + "\n\n" + ask)
+    last_err = "未知错误"
+    for attempt in range(1, 3):
+        try:
+            resp = _client().chat.completions.create(
+                model=MODEL_NAME,
+                messages=[{"role": "system", "content": SOLUTION_PROMPT + _locale_instruction()},
+                          {"role": "user", "content": content}],
+                temperature=0.3,
+                max_tokens=CHAT_MAX_TOKENS,
+                timeout=SOLUTION_TIMEOUT,
+                response_format={"type": "json_object"} if attempt == 1 else None,
+                **_think_kwargs("chat"),
+            )
+            _llm_tick("solution", uid)
+            data = extract_json(resp.choices[0].message.content)
+            sol = parse_solution_json(data) if isinstance(data, dict) else None
+            if sol and (sol.get("answer") or sol.get("methods")):
+                return sol
+            last_err = "模型没返回可用的参考答案/解题过程"
+        except Exception as e:
+            last_err = f"{type(e).__name__}: {e}"
+        time.sleep(1.0 * attempt)
+    raise RuntimeError(last_err)
+
+
+def _iter_solution_figures(sol: Dict[str, Any]):
+    top = sol.get("figure")
+    if isinstance(top, dict):
+        yield "top", top
+    for i, m in enumerate(sol.get("methods") or [], 1):
+        if isinstance(m, dict) and isinstance(m.get("figure"), dict):
+            yield f"method_{i}", m["figure"]
+
+
+def _solution_has_figures(sol: Dict[str, Any]) -> bool:
+    return any(True for _ in _iter_solution_figures(sol))
+
+
+def _solution_figure_issues(sol: Dict[str, Any]) -> List[str]:
+    """确定性图形校验：不合格的 figure-spec/空 SVG 一律不能进入最终答案。"""
+    issues: List[str] = []
+    for where, fig in _iter_solution_figures(sol):
+        title = str(fig.get("title") or "").strip()[:60]
+        label = f"解题图（{where}{'：' + title if title else ''}）"
+        if fig.get("spec") is not None:
+            errs = _figure_spec_errors(fig.get("spec"))
+            if errs:
+                issues.append(label + "未通过几何校验：" + "；".join(errs[:5]))
+        elif fig.get("svg"):
+            svg = str(fig.get("svg") or "")
+            if not re.search(r"<svg\b", svg, re.I):
+                issues.append(label + "的 SVG 无效")
+            elif "viewBox" not in svg[:500]:
+                issues.append(label + "的 SVG 缺少 viewBox")
+        else:
+            issues.append(label + "缺少可渲染的 spec/SVG")
+    return issues
+
+
+def _solution_figures_for_verifier(sol: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """给复核员看的图形摘要：几何/函数 spec 尽量完整；大 SVG 截断控制 token。"""
+    out: List[Dict[str, Any]] = []
+    for where, fig in _iter_solution_figures(sol):
+        entry: Dict[str, Any] = {"where": where, "title": str(fig.get("title") or "")[:80]}
+        if fig.get("spec") is not None:
+            raw = json.dumps(fig.get("spec"), ensure_ascii=False)
+            entry["kind"] = "spec"
+            if len(raw) <= 6000:
+                entry["spec"] = fig.get("spec")
+            else:
+                entry["spec_preview"] = raw[:6000] + "…（已截断）"
+        elif fig.get("svg"):
+            svg = str(fig.get("svg") or "")
+            entry["kind"] = "svg"
+            entry["svg"] = svg if len(svg) <= 4000 else svg[:4000] + "…（已截断）"
+        out.append(entry)
+        if len(out) >= 6:
+            break
+    return out
+
+
+def _solution_candidate_for_verifier(sol: Dict[str, Any]) -> str:
+    """把文字答案/步骤和解题图交给复核员；SVG 限制长度避免浪费 token。"""
+    methods = []
+    for m in sol.get("methods") or []:
+        if isinstance(m, dict):
+            item = {"title": str(m.get("title") or ""),
+                    "content": str(m.get("content") or "")}
+            if isinstance(m.get("figure"), dict):
+                item["has_figure"] = True
+            methods.append(item)
+    figs = _solution_figures_for_verifier(sol)
+    return json.dumps({
+        "answer": str(sol.get("answer") or ""),
+        "methods": methods,
+        "notes": str(sol.get("notes") or ""),
+        "solver_confidence": str(sol.get("confidence") or ""),
+        "solver_self_check": str(sol.get("self_check") or ""),
+        "has_figures": bool(figs),
+        "figures": figs,
+    }, ensure_ascii=False)
+
+
+def _strict_bool(v: Any) -> Optional[bool]:
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, (int, float)) and v in (0, 1):
+        return bool(v)
+    s = str(v).strip().lower()
+    if s in ("true", "yes", "1", "是", "正确", "成立"):
+        return True
+    if s in ("false", "no", "0", "否", "错误", "不成立"):
+        return False
+    return None
+
+
+def _parse_verification_json(raw: Any) -> Optional[Dict[str, Any]]:
+    data = extract_json(raw) if isinstance(raw, str) else (raw if isinstance(raw, dict) else None)
+    if not isinstance(data, dict):
+        return None
+    rv = str(data.get("verdict") or "").strip().lower()
+    if rv in ("pass", "passed", "ok", "通过", "正确", "通过复核"):
+        verdict = "pass"
+    elif rv in ("fail", "failed", "reject", "不通过", "错误", "未通过"):
+        verdict = "fail"
+    else:
+        return None
+    conf = str(data.get("confidence") or "").strip().lower()
+    if conf not in ("high", "medium", "low"):
+        conf = ""
+    raw_issues = data.get("issues")
+    issues: List[str] = []
+    if isinstance(raw_issues, list):
+        issues = [str(x).strip()[:300] for x in raw_issues if str(x).strip()][:8]
+    elif isinstance(raw_issues, str) and raw_issues.strip():
+        issues = [raw_issues.strip()[:300]]
+    return {
+        "verdict": verdict,
+        "independent_answer": str(data.get("independent_answer") or "").strip()[:1000],
+        "answer_correct": _strict_bool(data.get("answer_correct")),
+        "methods_valid": _strict_bool(data.get("methods_valid")),
+        "figures_valid": _strict_bool(data.get("figures_valid")),
+        "confidence": conf,
+        "issues": issues,
+        "reason": str(data.get("reason") or "").strip()[:1000],
+    }
+
+
+def _verification_passed(ver: Any) -> bool:
+    return (isinstance(ver, dict)
+            and ver.get("verdict") == "pass"
+            and ver.get("answer_correct") is True
+            and ver.get("methods_valid") is True
+            and not ver.get("issues")
+            and ver.get("confidence") in ("high", "medium"))
+
+
+def _verification_feedback(ver: Dict[str, Any]) -> str:
+    lines = ["【独立复核未通过，请重新核对并修正】"]
+    issues = ver.get("issues") or []
+    if issues:
+        lines.append("复核指出的问题：\n" + "\n".join("- " + str(x) for x in issues))
+    if ver.get("independent_answer"):
+        lines.append("复核者独立求解得到的答案/结论（不保证一定正确，请自行验算后再采纳）：\n"
+                     + str(ver.get("independent_answer")))
+    if ver.get("reason"):
+        lines.append("复核说明：" + str(ver.get("reason")))
+    lines.append("请重新独立求解这道题，逐项核对上述问题，修正后输出完整 JSON"
+                 "（answer / methods / notes / confidence / self_check）。"
+                 "必须检查每个小问、每种方法和最终答案是否一致，并实际做代入/条件验算；不要只改写措辞。"
+                 "若问题涉及解题图，请修正 spec/SVG 并重新核对点、线、标注和几何约束；"
+                 "画不出合格图形就省略该图并在 notes 中说明，不要保留错误图形。")
+    return "\n\n".join(lines)
+
+
+def call_solution_verify(it: Dict[str, Any], sol: Dict[str, Any],
+                         uid: Optional[int] = None) -> Dict[str, Any]:
+    """独立复核一份候选解析。复核失败/无法解析时抛错（调用方必须按未通过处理）。"""
+    if not api_key_ready():
+        raise RuntimeError("后端未配置 DEEPSEEK_API_KEY")
+    text = (_solution_question_text(it, include_analysis=False) + "\n\n【候选参考答案（请先独立求解，再严格复核）】\n"
+            + _solution_candidate_for_verifier(sol) + "\n\n请按系统要求只输出复核 json。")
+    content = _solution_content(it, text)
+    last_err = "未知错误"
+    for attempt in range(1, 3):
+        try:
+            resp = _client().chat.completions.create(
+                model=MODEL_NAME,
+                messages=[{"role": "system", "content": SOLUTION_VERIFY_PROMPT + _locale_instruction()},
+                          {"role": "user", "content": content}],
+                temperature=0.0,
+                max_tokens=CHAT_MAX_TOKENS,
+                timeout=SOLUTION_VERIFY_TIMEOUT,
+                response_format={"type": "json_object"} if attempt == 1 else None,
+                **_think_kwargs("chat"),
+            )
+            _llm_tick("solution_verify", uid)
+            v = _parse_verification_json(resp.choices[0].message.content)
+            if v:
+                return v
+            last_err = "复核模型没有返回符合格式的结论"
+        except Exception as e:
+            last_err = f"{type(e).__name__}: {e}"
+        time.sleep(1.0 * attempt)
+    raise RuntimeError(last_err)
+
+
+def call_solution(it: Dict[str, Any], uid: Optional[int] = None) -> Dict[str, Any]:
+    """
+    按需生成一道题的参考答案、完整解题过程和一题多解（JSON）。
+
+    质量门禁（v4）：
+      生成 → 确定性图形校验 + 独立复核（答案/方法/解题图）→ 不通过则带着复核意见重算一次 → 再复核
+    只有复核明确通过（answer_correct / methods_valid / figures_valid / confidence 均合格）才返回；
+    两次都不通过则抛错，宁可隐藏答案也不把可能错误的答案或错误图形放到导出卷上。
+    """
+    if not api_key_ready():
+        raise RuntimeError("后端未配置 DEEPSEEK_API_KEY")
+    clean_text = (it.get("clean_text") or "").strip()
+    orig_abs = _solution_image_abs(it)
+    if not clean_text and not (orig_abs and os.path.isfile(orig_abs)):
+        raise RuntimeError("缺少题干和原图，无法生成解析")
+
+    t0 = time.time()
+    try:
+        sol = _request_solution_candidate(it, uid)
+        _ai_quality_log("solution_generate", True, it, uid,
+                        latency_ms=int((time.time() - t0) * 1000))
+    except Exception as e:
+        _ai_quality_log("solution_generate", False, it, uid,
+                        detail=f"{type(e).__name__}: {e}",
+                        latency_ms=int((time.time() - t0) * 1000))
+        raise
+
+    last_ver: Optional[Dict[str, Any]] = None
+    for round_no in range(AI_SOLUTION_REPAIR_ATTEMPTS + 1):
+        fig_issues = _solution_figure_issues(sol)
+        cas_issues = _cas_solution_issues(it, sol, uid)
+        has_figs = _solution_has_figures(sol)
+        vt0 = time.time()
+        try:
+            ver = call_solution_verify(it, sol, uid)
+        except Exception as e:
+            _ai_quality_log("solution_verify", False, it, uid,
+                            detail=f"复核调用失败: {type(e).__name__}: {e}",
+                            latency_ms=int((time.time() - vt0) * 1000))
+            raise RuntimeError(f"答案复核失败，已隐藏未复核答案：{e}")
+        ver = dict(ver)
+        merged_issues: List[str] = []
+        for msg in (list(ver.get("issues") or []) + fig_issues + cas_issues + [
+                *(["复核未确认解题图正确（figures_valid 不是 true）"]
+                  if has_figs and ver.get("figures_valid") is not True else []),
+                *(["复核指出解题图存在错误或缺失必要图形"]
+                  if ver.get("figures_valid") is False else []),
+            ]):
+            if str(msg) not in merged_issues:
+                merged_issues.append(str(msg))
+        if merged_issues:
+            ver["issues"] = merged_issues
+        passed = _verification_passed(ver)
+        if passed and str(sol.get("confidence") or "").lower() == "low" and ver.get("confidence") != "high":
+            ver["issues"] = list(ver.get("issues") or []) + [
+                "生成模型自评置信度为 low，需要复核置信度为 high 才放行"]
+            ver["verdict"] = "fail"
+            passed = False
+        last_ver = ver
+        issue_txt = "；".join(str(x) for x in (ver.get("issues") or [])) or str(ver.get("reason") or "")
+        _ai_quality_log("solution_verify", passed, it, uid,
+                        detail=("通过" if passed else ("未通过：" + issue_txt)),
+                        latency_ms=int((time.time() - vt0) * 1000))
+        if passed:
+            out = dict(sol)
+            out["version"] = SOLUTION_VERSION
+            out["verified"] = True
+            out["verification"] = {
+                "verdict": "pass",
+                "confidence": ver.get("confidence") or "",
+                "checked_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "independent_answer": str(ver.get("independent_answer") or "")[:1000],
+                "figures_valid": ver.get("figures_valid") is True,
+                "issues": [],
+            }
+            return out
+        if round_no >= AI_SOLUTION_REPAIR_ATTEMPTS:
+            break
+        rt0 = time.time()
+        try:
+            sol = _request_solution_candidate(it, uid, extra=_verification_feedback(ver))
+            _ai_quality_log("solution_repair", True, it, uid,
+                            latency_ms=int((time.time() - rt0) * 1000))
+        except Exception as e:
+            _ai_quality_log("solution_repair", False, it, uid,
+                            detail=f"{type(e).__name__}: {e}",
+                            latency_ms=int((time.time() - rt0) * 1000))
+            raise RuntimeError(f"答案未通过独立复核，自动修正失败：{e}")
+
+    issues = (last_ver or {}).get("issues") or []
+    reason = "；".join(str(x) for x in issues) or str((last_ver or {}).get("reason") or "复核未通过")
+    raise RuntimeError(f"答案未通过独立复核，已隐藏：{reason[:200]}")
+
+
+def _ensure_one_solution(it: Dict[str, Any], uid: Optional[int]) -> Optional[Dict[str, Any]]:
+    """取已缓存的解析；没有就调用 AI 生成并写回 mistakes.solution_json。"""
+    if _solution_usable(it.get("solution")):
+        return it["solution"]
+    try:
+        sol = call_solution(it, uid)
+    except Exception as e:
+        print(f"  ⚠️  答案解析生成失败 mid={it.get('id')}: {type(e).__name__}: {e}", flush=True)
+        return None
+    it["solution"] = sol
+    try:
+        raw = json.dumps(sol, ensure_ascii=False)
+        with closing(get_conn()) as conn, conn:
+            conn.execute("UPDATE mistakes SET solution_json=? WHERE id=? AND user_id=?",
+                         (raw, int(it["id"]), int(uid or 0)))
+    except Exception as e:
+        print(f"  ⚠️  答案解析写库失败 mid={it.get('id')}: {type(e).__name__}: {e}", flush=True)
+    return sol
+
+
+def ensure_solutions(items: List[Dict[str, Any]]) -> None:
+    """导出「答案与解析页」前，补齐缺失的参考答案（并发上限 4，失败不阻断导出）。"""
+    if not api_key_ready():
+        return
+    missing = [it for it in items if not _solution_usable(it.get("solution"))]
+    if not missing:
+        return
+    uid = current_uid()
+    if len(missing) == 1:
+        _ensure_one_solution(missing[0], uid)
+        return
+    with ThreadPoolExecutor(max_workers=min(4, len(missing))) as pool:
+        list(pool.map(lambda it: _ensure_one_solution(it, uid), missing))
 
 
 def make_title(clean_text: str, tag: str, subject: str) -> str:
@@ -1950,6 +3266,7 @@ FIGURE_SYSTEM_PROMPT = r"""你是试卷插图提取员。任务是：只提取�
   - 不要 <script>、<style>、<foreignObject>、外链图片、事件属性；
   - 只画印刷体内容，学生后加的线和标记不要画。
 - 如果某个图既画不出 spec 也画不出 SVG，只返回 box（kind 可写 "crop"），后续会用原图裁剪。
+- **输出前自查**：逐一核对点的字母/位置、线段端点、等长/直角/平行/共线/函数关键点是否真的成立；图上字母、数值、标注是否与原图印刷体一致；学生手写/红笔痕迹是否已全部删掉。发现疑似错误又无法确定时，宁可退回 box 用原图裁剪，也不要画一张错的图。
 - 最多返回 3 张图。"""
 
 
@@ -1986,10 +3303,407 @@ def _normalize_figure_spec(spec: Any) -> Optional[Dict[str, Any]]:
     return None
 
 
+def _fig_num(v: Any) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v))
+
+
+def _fig_fn_value(fn: Dict[str, Any], x: float) -> Optional[float]:
+    try:
+        form = fn.get("form")
+        if form == "quadratic":
+            y = float(fn.get("a", 0)) * x * x + float(fn.get("b", 0)) * x + float(fn.get("c", 0))
+        elif form == "linear":
+            y = float(fn.get("k", 0)) * x + float(fn.get("b", 0))
+        elif form == "inverse":
+            if x == 0:
+                return None
+            y = float(fn.get("k", 0)) / x
+        else:
+            return None
+        return y if math.isfinite(y) else None
+    except Exception:
+        return None
+
+
+def _figure_spec_errors(spec: Any) -> List[str]:
+    """
+    服务端 FigureSpec 校验，与 static/figspec.js 的 validate() 对齐。
+    目的：AI 生成的解题图/插图在进入数据库或参与放行之前先检查一遍，
+    等长/直角/平行/共线/共点/函数关键点不成立时直接拒绝，而不是导出后才发现。
+    """
+    errors: List[str] = []
+    if not isinstance(spec, dict) or isinstance(spec, list):
+        return ["图形规格为空"]
+    kind = spec.get("kind") or "geometry"
+    if kind == "function":
+        fn = spec.get("function")
+        if not isinstance(fn, dict):
+            return ["函数图缺少 function 规格"]
+        form = fn.get("form")
+        if form not in ("quadratic", "linear", "inverse"):
+            errors.append("函数类型只支持 quadratic / linear / inverse")
+        coeffs = ["a", "b", "c"] if form == "quadratic" else (["k", "b"] if form == "linear" else ["k"])
+        if form in ("quadratic", "linear", "inverse"):
+            for c in coeffs:
+                if not _fig_num(fn.get(c)):
+                    errors.append(f"函数系数 {c} 不是数字")
+        dom = fn.get("domain")
+        if dom is not None:
+            if not (isinstance(dom, list) and len(dom) == 2 and all(_fig_num(x) for x in dom)
+                    and float(dom[0]) < float(dom[1])):
+                errors.append("函数定义域不合法")
+        pts = spec.get("key_points")
+        if isinstance(pts, list):
+            for p in pts:
+                if not isinstance(p, dict) or not _fig_num(p.get("x")) or not _fig_num(p.get("y")):
+                    errors.append("关键点坐标不完整")
+                    continue
+                y = _fig_fn_value(fn, float(p["x"]))
+                if y is None or abs(y - float(p["y"])) > 0.25:
+                    errors.append("关键点 " + str(p.get("label") or f"({p.get('x')},{p.get('y')})")
+                                  + " 不在函数图像上")
+        return errors
+
+    vb = spec.get("viewBox")
+    if not (isinstance(vb, list) and len(vb) == 4 and all(_fig_num(x) for x in vb)
+            and float(vb[2]) > 0 and float(vb[3]) > 0):
+        vb = [0, 0, 640, 400]
+    vb = [float(x) for x in vb]
+    els = spec.get("elements")
+    if not isinstance(els, list):
+        els = []
+    if not els:
+        errors.append("缺少图形元素")
+    if len(els) > 160:
+        errors.append("图形元素过多（上限 160）")
+
+    pts: Dict[str, Dict[str, float]] = {}
+    by_id: Dict[str, Dict[str, Any]] = {}
+    for el in els:
+        if isinstance(el, dict) and isinstance(el.get("id"), str):
+            by_id[el["id"]] = el
+        if (isinstance(el, dict) and el.get("type") == "point"
+                and isinstance(el.get("id"), str) and _fig_num(el.get("x")) and _fig_num(el.get("y"))):
+            pts[el["id"]] = {"x": float(el["x"]), "y": float(el["y"])}
+
+    def pair_of(sid: Any):
+        el = by_id.get(sid) if isinstance(sid, str) else None
+        if not isinstance(el, dict) or el.get("type") not in ("segment", "line"):
+            return None
+        a_id, b_id = el.get("a"), el.get("b")
+        a = pts.get(a_id) if isinstance(a_id, str) else None
+        b = pts.get(b_id) if isinstance(b_id, str) else None
+        if not a or not b:
+            return None
+        return (a, b)
+
+    def dist(a, b):
+        return math.hypot(a["x"] - b["x"], a["y"] - b["y"])
+
+    def vsub(a, b):
+        return (a["x"] - b["x"], a["y"] - b["y"])
+
+    def cross(u, v):
+        return u[0] * v[1] - u[1] * v[0]
+
+    def dot(u, v):
+        return u[0] * v[0] + u[1] * v[1]
+
+    def vlen(u):
+        return math.hypot(u[0], u[1])
+
+    for i, el in enumerate(els):
+        if not isinstance(el, dict) or not isinstance(el.get("type"), str):
+            errors.append(f"第 {i + 1} 个元素缺少 type")
+            continue
+        typ = el["type"]
+        if typ == "point":
+            if not el.get("id"):
+                errors.append("点缺少 id")
+            if not _fig_num(el.get("x")) or not _fig_num(el.get("y")):
+                errors.append("点 " + str(el.get("id") or (i + 1)) + " 坐标不是数字")
+            elif (float(el["x"]) < 0 or float(el["y"]) < 0
+                  or float(el["x"]) > vb[2] or float(el["y"]) > vb[3]):
+                errors.append("点 " + str(el.get("id") or (i + 1)) + " 超出画布")
+        elif typ in ("segment", "line"):
+            a_id, b_id = el.get("a"), el.get("b")
+            if not (isinstance(a_id, str) and isinstance(b_id, str)
+                    and a_id in pts and b_id in pts):
+                errors.append("线段 " + str(el.get("id") or (i + 1)) + " 端点不存在")
+            if a_id == b_id:
+                errors.append("线段 " + str(el.get("id") or (i + 1)) + " 两个端点相同")
+        elif typ == "polygon":
+            ps = el.get("points")
+            if not isinstance(ps, list) or len(ps) < 3:
+                errors.append("多边形至少需要 3 个点")
+            elif (not all(isinstance(p, str) for p in ps)
+                  or any(p not in pts for p in ps)):
+                errors.append("多边形点不存在")
+        elif typ == "circle":
+            if isinstance(el.get("center"), str) and el.get("center") not in pts:
+                errors.append("圆心 " + str(el.get("center")) + " 不存在")
+            if not (_fig_num(el.get("r")) and float(el["r"]) > 0):
+                errors.append("圆半径不合法")
+        elif typ == "rect":
+            if not all(_fig_num(el.get(k)) for k in ("x", "y", "w", "h")) or float(el["w"]) <= 0 or float(el["h"]) <= 0:
+                errors.append("矩形尺寸不合法")
+        elif typ == "text":
+            if not _fig_num(el.get("x")) or not _fig_num(el.get("y")) or not el.get("text"):
+                errors.append("文字元素不完整")
+        elif typ == "arrow":
+            a_id, b_id = el.get("a"), el.get("b")
+            if not (isinstance(a_id, str) and isinstance(b_id, str)
+                    and a_id in pts and b_id in pts):
+                errors.append("箭头端点不存在")
+        else:
+            errors.append("不支持的图形元素类型：" + str(typ))
+
+    cons = spec.get("constraints")
+    if not isinstance(cons, list):
+        cons = []
+    for c in cons:
+        if not isinstance(c, dict) or not isinstance(c.get("type"), str):
+            continue
+        ctype = c["type"]
+        if ctype == "equal":
+            ids = c.get("segments")
+            if not isinstance(ids, list) or len(ids) < 2:
+                errors.append("等长约束至少需要两条线段")
+                continue
+            base = pair_of(ids[0])
+            if not base:
+                errors.append("等长约束的线段不存在")
+                continue
+            l0 = dist(base[0], base[1])
+            for sid in ids[1:]:
+                seg = pair_of(sid)
+                if not seg:
+                    errors.append("等长约束的线段 " + str(sid) + " 不存在")
+                    continue
+                if abs(dist(seg[0], seg[1]) - l0) > max(2.0, l0 * 0.04):
+                    errors.append(f"等长不成立：{ids[0]} 与 {sid}")
+        elif ctype == "right_angle":
+            at = c.get("at")
+            p = pts.get(at) if isinstance(at, str) else None
+            arms = c.get("arms")
+            if (not p or not isinstance(arms, list) or len(arms) != 2
+                    or not all(isinstance(x, str) and x in pts for x in arms)):
+                errors.append("直角约束的顶点或边不存在")
+                continue
+            u, v = vsub(pts[arms[0]], p), vsub(pts[arms[1]], p)
+            lu, lv = vlen(u), vlen(v)
+            if lu < 1e-9 or lv < 1e-9:
+                errors.append("直角约束的边长度为零")
+            elif abs(dot(u, v)) / (lu * lv) > 0.06:
+                errors.append("直角不成立：" + str(c.get("at")))
+        elif ctype == "parallel":
+            segs = c.get("segments")
+            if not isinstance(segs, list) or len(segs) < 2:
+                errors.append("平行约束需要两条线段")
+                continue
+            a1, b1 = pair_of(segs[0]), pair_of(segs[1])
+            if not a1 or not b1:
+                errors.append("平行约束的线段不存在")
+                continue
+            u1, v1 = vsub(a1[1], a1[0]), vsub(b1[1], b1[0])
+            if abs(cross(u1, v1)) / (vlen(u1) * vlen(v1) + 1e-9) > 0.06:
+                errors.append("平行不成立：" + " / ".join(str(x) for x in segs[:2]))
+        elif ctype == "collinear":
+            lst = c.get("points")
+            if (not isinstance(lst, list) or len(lst) < 3
+                    or not all(isinstance(p, str) for p in lst)
+                    or any(p not in pts for p in lst)):
+                errors.append("共线约束的点不存在")
+                continue
+            p0, p1 = pts[lst[0]], pts[lst[1]]
+            direction = vsub(p1, p0)
+            for pid in lst[2:]:
+                dd = abs(cross(direction, vsub(pts[pid], p0))) / (vlen(direction) + 1e-9)
+                if dd > 3:
+                    errors.append("共线不成立：" + str(pid))
+        elif ctype == "concurrent":
+            seg_ids = c.get("segments")
+            if not isinstance(seg_ids, list) or len(seg_ids) < 3:
+                errors.append("共点约束至少需要三条线段")
+                continue
+            segs = [pair_of(sid) for sid in seg_ids]
+            if any(not sg for sg in segs):
+                errors.append("共点约束的线段不存在")
+                continue
+
+            def inter(a, b):
+                p1, p2 = a
+                p3, p4 = b
+                d1, d2 = vsub(p2, p1), vsub(p4, p3)
+                den = cross(d1, d2)
+                if abs(den) < 1e-9:
+                    return None
+                t = cross(vsub(p3, p1), d2) / den
+                return {"x": p1["x"] + d1[0] * t, "y": p1["y"] + d1[1] * t}
+
+            base_p = inter(segs[0], segs[1])
+            if not base_p:
+                errors.append("共点约束中有平行线")
+            else:
+                for sg in segs[2:]:
+                    ip = inter(segs[0], sg)
+                    if not ip or dist(ip, base_p) > 8:
+                        errors.append("共点不成立")
+                        break
+    return errors
+
+
+FIGURE_VERIFY_PROMPT = r"""你是严格的试卷插图复核员。下面会给你一道题的原图（含印刷体插图和可能的学生手写、红笔批改）
+以及一份从原图提取/重画的候选插图（spec 或 SVG）和它的裁剪框。你的任务是判断候选插图是否忠实还原了**印刷体插图**。
+
+逐项检查：
+1. 是否混入了学生手写、学生画的辅助线/延长线/标记、老师红笔批改或评语——这些必须全部去掉；
+2. 印刷体原有的图形元素、线段、点、圆、电路元件、受力箭头、光路等是否完整保留，有没有漏画或凭空编造；
+3. 字母、数字、单位、角标等标注是否与原图印刷体一致，位置是否正确；
+4. 数学图中点/线/圆/函数图像之间的相对位置、比例、几何关系是否与原图一致；
+5. 裁剪框 box 是否框住了正确的插图，没有框到别的题或漏掉图的某一部分；
+6. 如果候选图无法确认准确（模糊、不确定、看不清），不要放行。
+
+必须保守：宁可判 fail 让系统退回原图裁剪，也不要放过一张与原图不符的重画图。
+只输出 json（不要输出别的内容）：
+{
+  "verdict": "pass 或 fail",
+  "figures_valid": true 或 false,
+  "confidence": "high / medium / low",
+  "issues": ["具体问题；pass 时必须为空数组"],
+  "reason": "一两句判断依据"
+}
+硬性规则：verdict=pass 必须同时满足 figures_valid=true、issues 为空、confidence 为 high 或 medium；否则 verdict=fail。"""
+
+FIGURE_VERIFY_TIMEOUT = float(os.getenv("AI_FIGURE_VERIFY_TIMEOUT", "90") or 90)
+FIGURE_VERIFY_ENABLED = os.getenv("AI_FIGURE_VERIFY", "1").strip().lower() not in ("0", "false", "no", "off")
+
+
+def _parse_figure_verify_json(raw: Any) -> Optional[Dict[str, Any]]:
+    data = extract_json(raw) if isinstance(raw, str) else (raw if isinstance(raw, dict) else None)
+    if not isinstance(data, dict):
+        return None
+    rv = str(data.get("verdict") or "").strip().lower()
+    if rv in ("pass", "passed", "ok", "通过", "正确", "通过复核"):
+        verdict = "pass"
+    elif rv in ("fail", "failed", "reject", "不通过", "错误", "未通过"):
+        verdict = "fail"
+    else:
+        return None
+    conf = str(data.get("confidence") or "").strip().lower()
+    if conf not in ("high", "medium", "low"):
+        conf = ""
+    raw_issues = data.get("issues")
+    issues: List[str] = []
+    if isinstance(raw_issues, list):
+        issues = [str(x).strip()[:300] for x in raw_issues if str(x).strip()][:8]
+    elif isinstance(raw_issues, str) and raw_issues.strip():
+        issues = [raw_issues.strip()[:300]]
+    return {
+        "verdict": verdict,
+        "figures_valid": _strict_bool(data.get("figures_valid")),
+        "confidence": conf,
+        "issues": issues,
+        "reason": str(data.get("reason") or "").strip()[:1000],
+    }
+
+
+def _figure_verification_passed(v: Any) -> bool:
+    return (isinstance(v, dict)
+            and v.get("verdict") == "pass"
+            and v.get("figures_valid") is True
+            and not v.get("issues")
+            and v.get("confidence") in ("high", "medium"))
+
+
+def _figure_digest_for_verify(figs: List[Dict[str, Any]]) -> str:
+    out: List[Dict[str, Any]] = []
+    for f in figs[:FIGURE_MAX_COUNT]:
+        if not isinstance(f, dict):
+            continue
+        item: Dict[str, Any] = {
+            "kind": f.get("kind"), "title": str(f.get("title") or "")[:80],
+            "box": f.get("box"),
+        }
+        if f.get("spec") is not None:
+            raw = json.dumps(f.get("spec"), ensure_ascii=False)
+            item["spec"] = f.get("spec") if len(raw) <= 6000 else raw[:6000] + "…（已截断）"
+        elif f.get("svg"):
+            svg = str(f.get("svg") or "")
+            item["svg"] = svg if len(svg) <= 4000 else svg[:4000] + "…（已截断）"
+        out.append(item)
+    return json.dumps(out, ensure_ascii=False)
+
+
+def call_figure_verify(row: Any, figs: List[Dict[str, Any]],
+                       uid: Optional[int] = None) -> Dict[str, Any]:
+    """用视觉模型把候选插图与原图印刷体逐项比对；失败抛错，由调用方降级。"""
+    if not api_key_ready():
+        raise RuntimeError("后端未配置 DEEPSEEK_API_KEY")
+    path = _figure_image_path(row, prefer="orig") or _figure_image_path(row, prefer="clean")
+    if not path:
+        raise RuntimeError("缺少原图，无法复核插图")
+    try:
+        data_uri = image_to_data_uri(path)
+    except Exception as e:
+        raise RuntimeError(f"图片预处理失败：{e}")
+    clean_text = ""
+    try:
+        clean_text = str(row["clean_text"] or "")
+    except Exception:
+        clean_text = ""
+    user_text = (
+        "下面是一道题的原始照片、题目文字（用于判断哪张图属于这道题）和候选插图。\n"
+        "请严格对照原图中的**印刷体插图**，判断候选插图是否准确、是否混入学生痕迹。\n\n"
+        "【题目文字】\n" + (clean_text[:2500] or "（无文字题干）") +
+        "\n\n【候选插图】\n" + _figure_digest_for_verify(figs) +
+        "\n\n请只输出复核 json。"
+    )
+    messages = [
+        {"role": "system", "content": FIGURE_VERIFY_PROMPT + _locale_instruction()},
+        {"role": "user", "content": [
+            # 图片放在文字前面：实测 DeepSeek vision 在“长文字 + 候选 JSON”之后再附图时
+            # 偶尔会误判为“没有收到原图”；图片先行稳定得多（纯裁剪回退的代价太大）。
+            {"type": "image_url", "image_url": {"url": data_uri, "detail": "high"}},
+            {"type": "text", "text": user_text},
+        ]},
+    ]
+    last_err = "未知错误"
+    for attempt in range(1, 3):
+        try:
+            resp = _client().chat.completions.create(
+                model=MODEL_NAME, messages=messages,
+                temperature=0.0, max_tokens=16000,
+                timeout=FIGURE_VERIFY_TIMEOUT,
+                response_format={"type": "json_object"} if attempt == 1 else None,
+                **_think_kwargs("chat"),
+            )
+            _llm_tick("figure_verify", uid)
+            v = _parse_figure_verify_json(resp.choices[0].message.content)
+            if v:
+                return v
+            last_err = "复核模型没有返回符合格式的结论"
+        except Exception as e:
+            last_err = f"{type(e).__name__}: {e}"
+        time.sleep(1.0 * attempt)
+    raise RuntimeError(last_err)
+
+
+def _figure_crop_fallback(figs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    for f in figs:
+        if isinstance(f, dict) and f.get("box"):
+            out.append({"kind": "crop", "title": str(f.get("title") or ""),
+                        "box": f.get("box")})
+    return out
+
+
 def call_extract_figure(row: Any) -> Dict[str, Any]:
     """
     调模型提取一道题的印刷体插图。返回可直接存 figure_json 的字典：
       {"status": "ok"|"none", "has_figure": bool, "figures": [...], "note": ""}
+    流程：提取 → 服务端 FigureSpec 校验 → 视觉二次复核（若为 spec/SVG）
+          → 复核不通过则反馈重试一次 → 仍不通过则退回原图裁剪。
     模型失败会抛异常，由调用方决定回滚额度/保留旧数据。
     """
     path = _figure_image_path(row, prefer="clean")
@@ -2007,23 +3721,37 @@ def call_extract_figure(row: Any) -> Dict[str, Any]:
         clean_text = str(row["clean_text"] or "")
     except Exception:
         clean_text = ""
-    user_text = (
+    uid = 0
+    try:
+        uid = int(row["user_id"] or 0)
+    except Exception:
+        pass
+    mid = 0
+    try:
+        mid = int(row["id"] or 0)
+    except Exception:
+        pass
+    qitem = {"id": mid}
+    base_user_text = (
         "下面是一道初三年级的题目。请从原图中只提取属于这道题的**印刷体插图**"
         "（忽略学生手写、红笔批改和辅助线）。\n\n"
         "【题目文字（用于判断哪张图属于这道题）】\n"
         + (clean_text[:4000] or "（无文字题干）")
         + "\n\n请严格按系统要求输出 json。"
     )
-    messages = [
-        {"role": "system", "content": FIGURE_SYSTEM_PROMPT + _locale_instruction()},
-        {"role": "user", "content": [
-            {"type": "text", "text": user_text},
-            {"type": "image_url", "image_url": {"url": data_uri, "detail": "high"}},
-        ]},
-    ]
+    verify_hint = ""
+    pending_fallback: List[Dict[str, Any]] = []
     last_err = "未知错误"
     for attempt in range(1, 3):
         try:
+            user_text = base_user_text + ("\n\n" + verify_hint if verify_hint else "")
+            messages = [
+                {"role": "system", "content": FIGURE_SYSTEM_PROMPT + _locale_instruction()},
+                {"role": "user", "content": [
+                    {"type": "image_url", "image_url": {"url": data_uri, "detail": "high"}},
+                    {"type": "text", "text": user_text},
+                ]},
+            ]
             kwargs: Dict[str, Any] = {}
             if attempt == 1:
                 kwargs["response_format"] = {"type": "json_object"}
@@ -2033,7 +3761,7 @@ def call_extract_figure(row: Any) -> Dict[str, Any]:
                 timeout=AI_HTTP_TIMEOUT,
                 **_think_kwargs(), **kwargs,
             )
-            _llm_tick("figure")
+            _llm_tick("figure", uid)
             data = extract_json(resp.choices[0].message.content)
             if data is None:
                 last_err = "模型没有返回合法 json"
@@ -2048,8 +3776,9 @@ def call_extract_figure(row: Any) -> Dict[str, Any]:
                 box = _norm_box(p.get("box"))
                 title = str(p.get("title") or p.get("caption") or "").strip()[:80]
                 spec = _normalize_figure_spec(p.get("spec"))
+                spec_ok = spec is not None and not _figure_spec_errors(spec)
                 svg_raw = p.get("svg")
-                if spec is not None:
+                if spec_ok:
                     figs.append({"kind": "spec", "title": title, "spec": spec, "box": box})
                     continue
                 if isinstance(svg_raw, str):
@@ -2065,12 +3794,57 @@ def call_extract_figure(row: Any) -> Dict[str, Any]:
                     last_err = "模型这次没有返回插图，重试"
                     time.sleep(0.8)
                     continue
+                if pending_fallback:
+                    return {"status": "ok", "has_figure": True, "figures": pending_fallback,
+                            "note": "二次提取失败，沿用上一版原图裁剪", "verify_fallback": True}
                 return {"status": "none", "has_figure": False, "figures": [],
                         "note": "没有识别到插图"}
+
+            # 只有纯裁剪（没有重画）时无需视觉复核；有 spec/SVG 时必须复核
+            has_redraw = any(f.get("kind") in ("spec", "svg") for f in figs)
+            if FIGURE_VERIFY_ENABLED and has_redraw:
+                vt0 = time.time()
+                try:
+                    v = call_figure_verify(row, figs, uid)
+                except Exception as e:
+                    _ai_quality_log("figure_verify", False, qitem, uid,
+                                    detail=f"复核调用失败: {type(e).__name__}: {e}",
+                                    latency_ms=int((time.time() - vt0) * 1000))
+                    fallback = _figure_crop_fallback(figs)
+                    if fallback:
+                        return {"status": "ok", "has_figure": True, "figures": fallback,
+                                "note": "重画复核不可用，已改用原图裁剪", "verify_fallback": True}
+                    raise RuntimeError(f"插图复核失败：{e}")
+                passed = _figure_verification_passed(v)
+                issue_txt = "；".join(str(x) for x in (v.get("issues") or [])) or str(v.get("reason") or "")
+                _ai_quality_log("figure_verify", passed, qitem, uid,
+                                detail=("通过" if passed else ("未通过：" + issue_txt)),
+                                latency_ms=int((time.time() - vt0) * 1000),
+                                prompt_version="figure-v2-verify")
+                if passed:
+                    return {"status": "ok", "has_figure": True, "figures": figs, "note": ""}
+                if attempt < 2:
+                    pending_fallback = _figure_crop_fallback(figs)
+                    verify_hint = (
+                        "【上一版插图复核未通过，请按以下问题修正后重新提取；"
+                        "若无法确认几何关系/标注准确，请只返回准确的裁剪框 box】\n"
+                        + issue_txt[:800]
+                    )
+                    last_err = issue_txt or "插图复核未通过"
+                    continue
+                fallback = _figure_crop_fallback(figs)
+                if fallback:
+                    return {"status": "ok", "has_figure": True, "figures": fallback,
+                            "note": "重画未通过独立复核，已改用原图裁剪", "verify_fallback": True}
+                return {"status": "none", "has_figure": False, "figures": [],
+                        "note": "重画未通过独立复核，已隐藏插图"}
             return {"status": "ok", "has_figure": True, "figures": figs, "note": ""}
         except Exception as e:
             last_err = f"{type(e).__name__}: {e}"
         time.sleep(1.2 * attempt)
+    if pending_fallback:
+        return {"status": "ok", "has_figure": True, "figures": pending_fallback,
+                "note": "重画复核未通过，已退回原图裁剪", "verify_fallback": True}
     raise RuntimeError(last_err)
 
 
@@ -2771,12 +4545,141 @@ body { font-family: 'PDFCJK', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
 .layout-roomy .q:last-child { break-after: auto; page-break-after: auto; }
 .layout-compact .q { break-inside: avoid; page-break-inside: avoid; margin-bottom: 6mm; }
 .layout-compact .q + .q { border-top: 0.4pt solid #e5e7eb; padding-top: 4mm; }
-.answer-page { break-after: page; page-break-after: always; }
+.answer-page { break-before: page; page-break-before: always; break-after: page; page-break-after: always; }
 .answer-page:last-child { break-after: auto; page-break-after: auto; }
-.answer-page img { display: block; max-width: 100%; max-height: 235mm; margin: 4mm auto 0;
-                   object-fit: contain; }
-.answer-head { font-size: 12.5pt; margin: 0 0 2mm; }
+.answer-head { font-size: 13.5pt; margin: 0 0 2.5mm; padding-bottom: 1.5mm;
+               border-bottom: 0.5pt solid #d1d5db; }
+.ai-disclaimer { font-size: 8.5pt; color: #6b7280; margin: 1.5mm 0 3mm; }
+.answer-sec-title { font-size: 11pt; font-weight: 700; color: #3730a3; margin: 3.5mm 0 1.5mm; }
+.answer-block { margin: 1mm 0 2.5mm; }
+.answer-block-title { font-weight: 700; color: #374151; font-size: 10pt; margin-bottom: 1mm; }
+.answer-answer .rich { background: #f8fafc; border: 0.4pt solid #e2e8f0; border-radius: 1.5mm;
+                       padding: 2mm 3mm; }
+.method { border-left: 2.2pt solid #c7d2fe; padding-left: 3mm; margin: 2.5mm 0 3mm; }
+.method-title { font-weight: 700; color: #111827; font-size: 10.4pt; margin-bottom: 1mm; }
+.answer-fig { margin: 2mm auto 1mm; text-align: center; page-break-inside: avoid; }
+.answer-fig .fig { margin: 0 auto 1mm; }
+.answer-fig .fig svg { max-width: 78%; max-height: 92mm; height: auto; }
+.answer-fig .fig figcaption { font-size: 8.5pt; color: #6b7280; margin-top: 0.5mm; }
+.answer-orig { margin: 4mm auto 0; text-align: center; page-break-inside: avoid; }
+.answer-orig img { display: block; max-width: 78%; max-height: 95mm; margin: 0 auto;
+                   object-fit: contain; border: 0.4pt solid #e5e7eb; }
+.answer-orig figcaption { font-size: 8.5pt; color: #6b7280; margin-top: 1mm; }
+.answer-page .rich img { max-width: 100%; max-height: 80mm; }
 """
+
+
+_EXPLAIN_CSS = """
+.explain-meta { font-size: 9pt; color: #6b7280; margin: -2mm 0 4mm; text-align: center; }
+.explain-sec { margin: 0 0 5mm; }
+.explain-sec-title { font-size: 12.5pt; font-weight: 700; color: #1f2937; margin: 4mm 0 2mm;
+                     padding-bottom: 1.2mm; border-bottom: 0.5pt solid #d1d5db; }
+.explain-q { font-size: 10.8pt; }
+.chat-item { margin: 2.5mm 0; padding: 2mm 3mm; border-radius: 1.5mm; }
+.chat-item .rich { font-size: 10.2pt; }
+.chat-user { background: #f8fafc; border-left: 2.2pt solid #94a3b8; }
+.chat-user .rich { color: #334155; }
+.chat-ai { background: #ffffff; border-left: 2.2pt solid #6366f1; border-top: 0.3pt solid #e5e7eb;
+           border-right: 0.3pt solid #e5e7eb; border-bottom: 0.3pt solid #e5e7eb; }
+.chat-role { font-size: 9pt; font-weight: 700; color: #475569; margin-bottom: 1mm; }
+.chat-meta { font-weight: 400; color: #9ca3af; font-size: 8pt; margin-left: 2mm; }
+.chat-search { font-size: 8.5pt; color: #0369a1; margin-top: 1mm; line-height: 1.6; }
+.chat-search a { color: #0369a1; text-decoration: none; }
+.chat-anim { font-size: 8.5pt; color: #047857; margin-top: 1mm; }
+.explain-foot { margin-top: 4mm; padding-top: 1.5mm; border-top: 0.4pt solid #e5e7eb;
+                color: #9ca3af; font-size: 8pt; text-align: center; }
+.print-toolbar { position: sticky; top: 0; z-index: 10; background: #eef2ff;
+                 border-bottom: 1px solid #c7d2fe; padding: 8px 14px; margin: 0 0 12px;
+                 display: flex; gap: 10px; align-items: center; justify-content: flex-end; }
+.print-toolbar button { background: #4f46e5; color: #fff; border: 0; border-radius: 8px;
+                        padding: 7px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.print-toolbar span { flex: 1; font-size: 12px; color: #4338ca; }
+@media print { .print-toolbar { display: none !important; } }
+"""
+
+_EXPORT_LABELS_ZH = {
+    "subject_practice": "错题专练",
+    "answer_area": "作答区（请独立重做，不看原答案）",
+    "variant_practice": "【同考点变式练习】",
+    "variant_analysis": "【变式题解析】",
+    "answer_head": "答案与解析",
+    "ref_answer": "【参考答案】",
+    "multiple_methods": "【一题多解】",
+    "solution_steps": "【解题过程】",
+    "key_points": "【关键点 / 易错点】",
+    "error_analysis": "【错因分析】",
+    "classic_analysis": "【这道题好在哪里】",
+    "graded_result": "【批改结果】",
+    "method_prefix": "方法",
+    "original_photo": "原题照片",
+    "original_photo_alt": "原题照片（含当时作答与老师红笔批改）",
+    "original_photo_caption": "原题照片（含当时作答与批改，供对照）",
+    "no_solution_note": "（本题参考答案未生成或未通过独立复核，以下为原题照片）",
+    "ai_disclaimer": "以下解析由 AI 生成并经过独立复核，仅供参考；如与老师讲解或标准答案不一致，请以老师和原题为准。",
+    "explain_title": "题目讲解",
+    "explain_question": "题目",
+    "explain_no_text": "（无题干文字）",
+    "explain_process": "讲解过程（和小灯的对话）",
+    "explain_no_chat": "（还没有和小灯的对话记录）",
+    "explain_no_solution": "（暂无通过独立复核的答案解析）",
+    "explain_me": "我",
+    "explain_ai": "小灯",
+    "explain_online_refs": "联网参考：",
+    "explain_animation": "可视化动画：",
+    "explain_exported_at": "导出时间 ",
+    "solution_section": "参考答案与解析",
+    "solution_fig_invalid": "（解题图未通过几何校验，已省略；请以文字推导和原题为准）",
+    "online_refs": "联网参考：",
+    "print_toolbar_hint": "当前题目与讲解过程 · 可在打印对话框选择打印机或“另存为 PDF”",
+    "print_btn": "打印 / 另存为 PDF",
+    "export_default_title": "错题导出",
+    "explain_export_default": "题目讲解",
+    "no_content": "（这条没有生成内容）",
+}
+_EXPORT_LABELS_EN = {
+    "subject_practice": "Practice",
+    "answer_area": "Answer area (redo independently without looking at the answer)",
+    "variant_practice": "[Practice variant]",
+    "variant_analysis": "[Variant explanation]",
+    "answer_head": "Answer & explanation",
+    "ref_answer": "[Reference answer]",
+    "multiple_methods": "[Multiple methods]",
+    "solution_steps": "[Solution steps]",
+    "key_points": "[Key points / Common mistakes]",
+    "error_analysis": "[Error analysis]",
+    "classic_analysis": "[Why this question is valuable]",
+    "graded_result": "[Grading result]",
+    "method_prefix": "Method",
+    "original_photo": "Original photo",
+    "original_photo_alt": "Original photo (with handwriting and red-pen grading)",
+    "original_photo_caption": "Original photo (with handwriting and grading, for comparison)",
+    "no_solution_note": "(No verified answer explanation is available; showing the original photo)",
+    "ai_disclaimer": "This explanation is AI-generated and independently reviewed for reference only. If it differs from your teacher or the official answer, trust the teacher and the original question.",
+    "explain_title": "Question walkthrough",
+    "explain_question": "Question",
+    "explain_no_text": "(No question text)",
+    "explain_process": "Walkthrough (chat with Little Lamp)",
+    "explain_no_chat": "(No chat with Little Lamp yet)",
+    "explain_no_solution": "(No verified answer explanation yet)",
+    "explain_me": "Me",
+    "explain_ai": "Little Lamp",
+    "explain_online_refs": "Web references:",
+    "explain_animation": "Interactive animation: ",
+    "explain_exported_at": "Exported at ",
+    "solution_section": "Reference answer & explanation",
+    "solution_fig_invalid": "(The solution diagram failed geometry validation and was omitted; rely on the worked steps and original question.)",
+    "online_refs": "Web references:",
+    "print_toolbar_hint": "Current question & walkthrough · choose a printer or “Save as PDF” in the print dialog",
+    "print_btn": "Print / Save as PDF",
+    "export_default_title": "Error notebook export",
+    "explain_export_default": "Question walkthrough",
+    "no_content": "(No content was generated)",
+}
+
+
+def _export_labels(lang: Optional[str] = None) -> Dict[str, str]:
+    loc = (lang or _locale_ctx.get() or "zh-CN").lower()
+    return _EXPORT_LABELS_EN if loc.startswith("en") else _EXPORT_LABELS_ZH
 
 
 def _export_figure_payload(it: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -2793,6 +4696,8 @@ def _export_figure_payload(it: Dict[str, Any]) -> List[Dict[str, Any]]:
         item: Dict[str, Any] = {"title": str(f.get("title") or "")[:80]}
         redraw_ok = False
         spec_norm = _normalize_figure_spec(f.get("spec")) if f.get("kind") == "spec" else None
+        if spec_norm is not None and _figure_spec_errors(spec_norm):
+            spec_norm = None
         if mode != "crop":
             if spec_norm is not None:
                 item["spec"] = spec_norm
@@ -2852,6 +4757,12 @@ def build_export_html(items: List[Dict[str, Any]], *,
             row["variant_q"] = it.get("variant_q") or ""
             row["variant_a"] = it.get("variant_a") or ""
         if with_answer_page:
+            sol = it.get("solution") if isinstance(it.get("solution"), dict) else None
+            if sol and _solution_usable(sol):
+                row["solution"] = sol
+            row["analysis"] = it.get("analysis") or ""
+            row["kind"] = norm_kind(it.get("kind"))
+            row["graded"] = bool(it.get("graded"))
             orig_rel = it.get("orig_path") or ""
             orig_abs = os.path.join(STATIC_DIR, orig_rel) if orig_rel else ""
             if orig_abs and os.path.exists(orig_abs):
@@ -2861,11 +4772,14 @@ def build_export_html(items: List[Dict[str, Any]], *,
                     row["answer_img"] = ""
         payload_items.append(row)
 
+    labels = _export_labels()
     payload = {
         "title": (title or "").strip(),
         "layout": "compact" if layout == "compact" else "roomy",
         "with_variant": bool(with_variant),
         "with_answer_page": bool(with_answer_page),
+        "lang": _locale_ctx.get(),
+        "labels": labels,
         "items": payload_items,
     }
     data_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
@@ -2882,7 +4796,7 @@ def build_export_html(items: List[Dict[str, Any]], *,
 
     return (
         "<!doctype html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\">\n"
-        "<title>" + html.escape((title or "错题导出")) + "</title>\n"
+        "<title>" + html.escape((title or labels.get("export_default_title") or "错题导出")) + "</title>\n"
         "<link rel=\"stylesheet\" href=\"" + _file_uri(assets["katex_css"]) + "\">\n"
         "<style>" + css + "</style>\n"
         "</head><body>\n<div id=\"app\"></div>\n"
@@ -2935,6 +4849,196 @@ def build_new_pdf(items: List[Dict[str, Any]], *,
             raise RuntimeError(f"Chromium 生成 PDF 失败（exit={r.returncode}）：{tail}")
         with open(pdf_path, "rb") as f:
             return f.read()
+
+
+# =============================================================================
+# 五之三、当前题目 + 讲解过程（导出 PDF / 直接打印）
+# =============================================================================
+
+def _html_assets() -> Dict[str, str]:
+    assets = {
+        "marked": os.path.join(VENDOR_DIR, "marked.min.js"),
+        "purify": os.path.join(VENDOR_DIR, "purify.min.js"),
+        "katex": os.path.join(VENDOR_DIR, "katex", "katex.min.js"),
+        "katex_css": os.path.join(VENDOR_DIR, "katex", "katex.min.css"),
+        "katex_auto": os.path.join(VENDOR_DIR, "katex", "contrib", "auto-render.min.js"),
+        "figspec": os.path.join(STATIC_DIR, "figspec.js"),
+        "render": EXPORT_RENDER_JS,
+    }
+    missing = [k for k, p in assets.items() if not os.path.exists(p)]
+    if missing:
+        raise RuntimeError("导出资源缺失：" + ", ".join(missing))
+    return assets
+
+
+def build_explain_payload(mid: int) -> Optional[Dict[str, Any]]:
+    """当前用户的这道题（题干/插图/分析/解析）+ 与小灯的讲解对话。"""
+    uid = current_uid()
+    with closing(get_conn()) as conn:
+        row = conn.execute(
+            "SELECT * FROM mistakes WHERE id=? AND user_id=? AND deleted_at=''",
+            (mid, uid)).fetchone()
+        if not row:
+            return None
+        chat_rows = conn.execute(
+            f"SELECT {_CHAT_COLS} FROM chats WHERE mistake_id=? AND user_id=? ORDER BY id",
+            (mid, uid)).fetchall()
+    it = row_to_item(row)
+    figures = _export_figure_payload(it)
+    clean_text = it.get("clean_text") or ""
+    orig_img = ""
+    if not clean_text or not figures:
+        orig_rel = it.get("orig_path") or ""
+        orig_abs = os.path.join(STATIC_DIR, orig_rel) if orig_rel else ""
+        if orig_abs and os.path.exists(orig_abs):
+            try:
+                orig_img = image_to_data_uri(orig_abs, max_edge=1400)
+            except Exception:
+                orig_img = ""
+
+    chats: List[Dict[str, Any]] = []
+    for c in chat_rows:
+        d = dict(c)
+        search = None
+        try:
+            sj = json.loads(d.get("search_json") or "{}")
+            if isinstance(sj, dict) and sj.get("searches"):
+                search = sj
+        except Exception:
+            search = None
+        chats.append({
+            "role": d.get("role") or "assistant",
+            "content": d.get("content") or "",
+            "created_at": d.get("created_at") or "",
+            "mode": d.get("mode") or "",
+            "anim_title": d.get("anim_title") or "",
+            "anim_url": d.get("anim_url") or "",
+            "search": search,
+        })
+
+    question = {
+        "subject": it.get("subject") or "",
+        "tag": it.get("tag") or "",
+        "date": str(it.get("created_at") or "")[:10],
+        "clean_text": clean_text,
+        "figures": figures,
+        "orig_img": orig_img,
+        "analysis": it.get("analysis") or "",
+        "kind": norm_kind(it.get("kind")),
+        "graded": bool(it.get("graded")),
+        "solution": it.get("solution") if _solution_usable(it.get("solution")) else None,
+    }
+    return {"kind": "explain", "title": _export_labels().get("explain_title", "题目讲解"),
+            "labels": _export_labels(), "lang": _locale_ctx.get(),
+            "question": question, "chats": chats,
+            "created_at": datetime.now().strftime("%Y-%m-%d %H:%M")}
+
+
+def build_explain_html(data: Dict[str, Any], *, for_browser: bool = False,
+                       autoprint: bool = False) -> str:
+    """生成「题目 + 讲解过程」HTML；for_browser=True 时用 CDN 资源、可直接打印。"""
+    assets = _html_assets()
+    data_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    render_js = open(assets["render"], encoding="utf-8").read().replace("</script", "<\\/script")
+    title_esc = html.escape(str(data.get("title") or _export_labels(data.get("lang")).get("explain_export_default") or "题目讲解"))
+
+    if for_browser:
+        katex_css = "/vendor/katex/katex.min.css"
+        scripts = (
+            '<script src="/vendor/marked.min.js"></script>\n'
+            '<script src="/vendor/purify.min.js"></script>\n'
+            '<script src="/vendor/katex/katex.min.js"></script>\n'
+            '<script src="/vendor/katex/contrib/auto-render.min.js"></script>\n'
+            '<script src="/figspec.js?v=1"></script>\n'
+        )
+        font_uri = ""
+    else:
+        katex_css = _file_uri(assets["katex_css"])
+        scripts = (
+            '<script src="' + _file_uri(assets["marked"]) + '"></script>\n'
+            '<script src="' + _file_uri(assets["purify"]) + '"></script>\n'
+            '<script src="' + _file_uri(assets["katex"]) + '"></script>\n'
+            '<script src="' + _file_uri(assets["katex_auto"]) + '"></script>\n'
+            '<script src="' + _file_uri(assets["figspec"]) + '"></script>\n'
+        )
+        font_path = os.path.join(FONT_DIR, "NotoSansSC.ttf")
+        font_uri = _file_uri(font_path) if os.path.exists(font_path) else ""
+
+    css = _EXPORT_CSS.replace("__CJK_FONT_URI__", font_uri) + _EXPLAIN_CSS
+    if not font_uri:
+        css = re.sub(r"@font-face\s*\{[^}]*\}\s*", "", css, count=1)
+
+    labels = data.get("labels") if isinstance(data.get("labels"), dict) else _export_labels(data.get("lang"))
+    toolbar = ""
+    if for_browser:
+        toolbar = (
+            '<div class="print-toolbar"><span>' +
+            html.escape(str(labels.get("print_toolbar_hint") or "当前题目与讲解过程")) +
+            '</span><button type="button" onclick="window.print()">' +
+            html.escape(str(labels.get("print_btn") or "打印 / 另存为 PDF")) +
+            '</button></div>\n'
+        )
+    autoprint_js = ""
+    if autoprint:
+        autoprint_js = (
+            '<script>\n(function(){\n'
+            '  function fire(){ try { window.print(); } catch (e) {} }\n'
+            '  function ready(){\n'
+            '    if (document.documentElement.getAttribute("data-export-ready") !== "1") return setTimeout(ready, 60);\n'
+            '    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setTimeout(fire, 250); }).catch(function(){ setTimeout(fire, 400); });\n'
+            '    else setTimeout(fire, 400);\n'
+            '  }\n'
+            '  setTimeout(ready, 80);\n'
+            '})();\n</script>\n'
+        )
+    return (
+        "<!doctype html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\">\n"
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+        "<title>" + title_esc + "</title>\n"
+        "<link rel=\"stylesheet\" href=\"" + katex_css + "\">\n"
+        "<style>" + css + "</style>\n"
+        "</head><body>\n" + toolbar +
+        "<div id=\"app\"></div>\n"
+        "<script id=\"export-data\" type=\"application/json\">" + data_json + "</script>\n"
+        + scripts +
+        "<script>\n" + render_js + "\n</script>\n" + autoprint_js +
+        "</body></html>\n"
+    )
+
+
+def build_html_pdf(html_doc: str) -> bytes:
+    """把本地 HTML 文档交给无头 Chromium 打印成 PDF。"""
+    chrome = find_chromium()
+    if not chrome:
+        raise RuntimeError("未找到无头 Chromium/Chrome（可设 CHROME_PATH）")
+    with tempfile.TemporaryDirectory(prefix="gcl_pdf_") as td:
+        html_path = os.path.join(td, "export.html")
+        pdf_path = os.path.join(td, "export.pdf")
+        with open(html_path, "w", encoding="utf-8") as f:
+            f.write(html_doc)
+        cmd = [
+            chrome, "--headless", "--no-sandbox", "--disable-gpu",
+            "--disable-dev-shm-usage", "--allow-file-access-from-files",
+            "--no-pdf-header-footer", "--disable-background-networking",
+            "--disable-extensions", "--disable-sync", "--no-first-run",
+            "--virtual-time-budget=10000",
+            "--print-to-pdf=" + pdf_path,
+            "file://" + quote(os.path.abspath(html_path)),
+        ]
+        with _PDF_CHROME_LOCK:
+            try:
+                r = subprocess.run(cmd, capture_output=True, timeout=90)
+            except subprocess.TimeoutExpired:
+                raise RuntimeError("Chromium 生成 PDF 超时（>90 秒）")
+        if not os.path.exists(pdf_path) or os.path.getsize(pdf_path) < 500:
+            tail = (r.stderr or b"").decode("utf-8", "replace").strip()[-400:]
+            raise RuntimeError(f"Chromium 生成 PDF 失败（exit={r.returncode}）：{tail}")
+        with open(pdf_path, "rb") as f:
+            return f.read()
+
+
+def build_explain_pdf(data: Dict[str, Any]) -> bytes:
+    return build_html_pdf(build_explain_html(data, for_browser=False))
 
 
 # =============================================================================
@@ -3118,31 +5222,36 @@ _uid: ContextVar[int] = ContextVar("uid", default=0)
 _locale_ctx: ContextVar[str] = ContextVar("locale", default="zh-CN")
 
 
-def make_token(uid: int) -> str:
+def make_token(uid: int, session_ver: int = 0) -> str:
+    """{uid}.{过期时间戳}.{会话版本号}.{签名}；签名覆盖前三段。"""
     exp = str(int(time.time()) + SESSION_TTL)
-    payload = f"{uid}.{exp}"
+    payload = f"{uid}.{exp}.{int(session_ver)}"
     sig = hmac.new(_secret, payload.encode(), hashlib.sha256).hexdigest()
     return f"{payload}.{sig}"
 
 
-def verify_token(tok: Optional[str]) -> Optional[int]:
-    """校验通过返回 user_id，否则返回 None。"""
+def verify_token(tok: Optional[str]) -> Optional[Tuple[int, int]]:
+    """校验签名/过期，返回 (user_id, session_ver)，否则 None。
+
+    旧的三段式 Token 直接失效：它们没有会话版本号，无法在改密/重置后撤销。
+    """
     if not tok:
         return None
     parts = tok.split(".")
-    if len(parts) != 3:
+    if len(parts) != 4:
         return None
-    uid_s, exp_s, sig = parts
+    uid_s, exp_s, ver_s, sig = parts
     try:
         if int(exp_s) < time.time():
             return None
         uid = int(uid_s)
+        ver = int(ver_s)
     except ValueError:
         return None
-    want = hmac.new(_secret, f"{uid_s}.{exp_s}".encode(), hashlib.sha256).hexdigest()
+    want = hmac.new(_secret, f"{uid_s}.{exp_s}.{ver_s}".encode(), hashlib.sha256).hexdigest()
     if not hmac.compare_digest(sig, want):
         return None
-    return uid
+    return uid, ver
 
 
 def _request_locale(request: Request) -> str:
@@ -4129,17 +6238,20 @@ LOGIN_PAGE = """<!DOCTYPE html>
 <div class="shell">
   <aside class="intro">
     <div class="brand">
-      <span class="mark"><!-- 与 favicon / 顶栏 #i-book 同一枚图标 -->
+      <span class="mark"><!-- 与 favicon / 顶栏 #i-lamp 同一枚小灯图标 -->
         <svg viewBox="0 0 32 32" aria-hidden="true">
           <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#0a6cff"/><stop offset="1" stop-color="#64c8ff"/>
           </linearGradient></defs>
           <rect width="32" height="32" rx="7.2" fill="url(#lg)"/>
-          <g fill="none" stroke="#ffffff" stroke-width="1.95"
-             stroke-linecap="round" stroke-linejoin="round"
-             transform="translate(2.6667 2.6667) scale(1.1111)">
-            <path d="M4 19V5.5A2.5 2.5 0 0 1 6.5 3H19a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-2H20"/>
-            <path d="M8 7h7"/>
+          <g transform="translate(0.19 1.275) scale(0.62)" fill="none" stroke="#ffffff" stroke-width="3.1"
+             stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 39h17"/>
+            <path d="M16 38V26l12-9"/>
+            <path d="M27 8.5 38 14l-8 10-7.5-4.2z" fill="#FFE27A" stroke-width="2.9"/>
+            <path d="m27.5 19.8-5.2 9.4" stroke-width="2.7"/>
+            <circle cx="22.2" cy="30.5" r="2.2" fill="#ffffff" stroke-width="2.4"/>
+            <path d="M13 14.5h7M10 9.5h5M32 31h7M34 36h6" stroke-width="2.4" opacity=".6"/>
           </g>
         </svg>
       </span>
@@ -5284,6 +7396,16 @@ def _with_material(ctx: str, material: str) -> str:
             "· 资料可能过时或有错，别当成标准答案。】\n" + material)
 
 
+# 所有答疑/批改场景共用的准确性底线。提示词不能保证 100% 正确，但必须把
+# 「不确定就说、别编条件、算完复核」放在比流畅和速度更高的位置。
+ACCURACY_RULES = r"""【准确性底线（优先级高于流畅、速度和篇幅）】
+1. 不要猜题、猜条件、猜学生没写出来的步骤；看不清、题干不全或存在歧义时，直接说明不确定之处。
+2. 每次给出最终答案或结论前，自己复核关键计算、符号、单位、取值范围，多问要逐问检查。
+3. 区分「确定成立」和「可能 / 需要验证」，不要把猜测说成定论；没有把握时给出验证方法或说明缺少什么条件。
+4. 如果发现之前的回答或题目信息有误，直接承认并更正，不要为了前后一致坚持错误结论。
+5. 不要编造不存在的定理、公式、实验现象或数据。"""
+
+
 def build_tutor_messages(it: Optional[Dict[str, Any]], history: List[Dict[str, Any]],
                          question: str, mode: str = "full",
                          material: str = "") -> List[Dict[str, Any]]:
@@ -5297,8 +7419,8 @@ def build_tutor_messages(it: Optional[Dict[str, Any]], history: List[Dict[str, A
     if it is None:
         if mode == "grade":
             # 批改只针对「这一条答案」，不要把之前的讲解/答案带进上下文。
-            return build_chat_messages([], GENERAL_GRADE_SYSTEM, "", question)
-        ctx = GENERAL_SYSTEM if mode == "full" else GENERAL_GUIDE_SYSTEM
+            return build_chat_messages([], GENERAL_GRADE_SYSTEM + "\n\n" + ACCURACY_RULES, "", question)
+        ctx = (GENERAL_SYSTEM if mode == "full" else GENERAL_GUIDE_SYSTEM) + "\n\n" + ACCURACY_RULES
         return build_chat_messages(history, _with_material(ctx, material), "", question)
 
     orig_rel = it.get("orig_path") or ""
@@ -5310,13 +7432,13 @@ def build_tutor_messages(it: Optional[Dict[str, Any]], history: List[Dict[str, A
 
     if mode == "grade":
         # 同样只带当前这条答案，不把之前 AI 的讲解/答案喂给批改模型。
-        ctx = GRADE_SYSTEM + "\n\n" + build_question_context(it, for_grade=True)
+        ctx = GRADE_SYSTEM + "\n\n" + ACCURACY_RULES + "\n\n" + build_question_context(it, for_grade=True)
         if not data_uri:
             ctx += "\n（注意：本题原图缺失，你只能依据上面的题面文字批改。）"
         return build_chat_messages([], ctx, data_uri, question)
 
     base = GUIDE_SYSTEM if mode == "guide" else TUTOR_SYSTEM
-    ctx = base + "\n\n" + build_question_context(it)
+    ctx = base + "\n\n" + ACCURACY_RULES + "\n\n" + build_question_context(it)
     if not data_uri:
         ctx += "\n（注意：本题原图缺失，你只能依据上面的题面文字回答。）"
     return build_chat_messages(history, _with_material(ctx, material), data_uri, question)
@@ -5558,7 +7680,43 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="我的AI错题本", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="我的AI错题本", version="1.0.0", lifespan=lifespan,
+                docs_url=None, redoc_url=None, openapi_url=None)
+
+@app.get("/api/mistakes/{mid}/explain.pdf")
+def explain_pdf(mid: int):
+    data = build_explain_payload(mid)
+    if not data:
+        raise HTTPException(404, "错题不存在")
+    try:
+        pdf_bytes = build_explain_pdf(data)
+    except Exception as e:
+        raise HTTPException(500, f"生成讲解 PDF 失败：{e}")
+    fname = f"cuoti_explain_{mid}_{datetime.now().strftime('%Y%m%d_%H%M')}.pdf"
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{fname}"',
+            "Content-Length": str(len(pdf_bytes)),
+            "Cache-Control": "no-store",
+            "Access-Control-Expose-Headers": "Content-Disposition",
+        },
+    )
+
+
+@app.get("/api/mistakes/{mid}/explain.html", include_in_schema=False)
+def explain_html(mid: int, autoprint: int = 0):
+    data = build_explain_payload(mid)
+    if not data:
+        raise HTTPException(404, "错题不存在")
+    try:
+        page = build_explain_html(data, for_browser=True, autoprint=bool(autoprint))
+    except Exception as e:
+        raise HTTPException(500, f"生成讲解页面失败：{e}")
+    return HTMLResponse(page, headers={"Cache-Control": "no-store"})
+
+
 # 说明：前端与后端同源部署，不需要 CORS。公网服务上开 allow_origins=["*"]
 # 只会白白扩大攻击面（配合 Cookie 认证还可能被跨站利用），故不启用。
 # ⚠️ 这里原本是 app.mount("/static", StaticFiles(...))。
@@ -5608,6 +7766,7 @@ async def auth_guard(request: Request, call_next):
     path = request.url.path
     _locale_ctx.set(_request_locale(request))
     if (path in PUBLIC_PATHS or path.startswith("/i18n/locales/")
+            or path.startswith("/vendor/")
             or path.startswith("/download/defense/")):
         return await call_next(request)
 
@@ -5626,21 +7785,22 @@ async def auth_guard(request: Request, call_next):
             return await call_next(request)
         return JSONResponse({"detail": "需要管理员登录"}, status_code=404)
 
-    uid = verify_token(request.cookies.get(SESSION_COOKIE))
-    if uid and path.startswith("/api/"):
-        # 这一次查库同时管两件事：
-        #  ① 账号被管理员删掉之后，那个 Cookie 在**签名上仍然有效**（verify_token
-        #     只看签名和过期，不查库），能继续用到 14 天后。不拦的话他可以接着
-        #     上传、接着烧 key，往一个已经不存在的 user_id 里写数据。
-        #  ② 管理员重置过口令的账号，除了改密码/登出，别的接口一律拦住 ——
-        #     否则"临时口令"只是个摆设，他照样能正常用。
-        # 只对 /api/ 查这一下：/media/* 本来就靠归属查询返回 404，不必多查。
+    parsed = verify_token(request.cookies.get(SESSION_COOKIE))
+    uid = parsed[0] if parsed else 0
+    tok_ver = parsed[1] if parsed else -1
+    if uid:
+        # 查库同时管三件事：
+        #  ① 账号被删除/不存在 → 立即失效；
+        #  ② 会话版本号不匹配（改密/重置密码后）→ 旧 Cookie 立即失效；
+        #  ③ 管理员重置过口令的账号，除了改密码/登出，其它 API 一律拦住。
+        # 所有受保护路径都查（包括 /media/*），否则旧 Cookie 还能拿照片。
         with closing(get_conn()) as _c:
-            _row = _c.execute("SELECT must_change_pw FROM users WHERE id=?",
-                              (uid,)).fetchone()
-        if not _row:
+            _row = _c.execute(
+                "SELECT must_change_pw, session_ver FROM users WHERE id=?",
+                (uid,)).fetchone()
+        if not _row or int(_row["session_ver"] or 0) != tok_ver:
             uid = 0
-        elif _row["must_change_pw"] and path not in MUST_CHANGE_ALLOW:
+        elif _row["must_change_pw"] and path.startswith("/api/") and path not in MUST_CHANGE_ALLOW:
             return JSONResponse(
                 {"detail": "管理员重置了你的密码，请先设置自己的新密码",
                  "must_change_pw": True}, status_code=403)
@@ -5654,6 +7814,37 @@ async def auth_guard(request: Request, call_next):
     if path.startswith("/api/"):
         return JSONResponse({"detail": "未登录或登录已过期，请重新登录"}, status_code=401)
     return RedirectResponse("/login", status_code=302)
+
+
+_CSP_MAIN = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: blob:; "
+    "media-src 'self' data: blob:; "
+    "font-src 'self' data:; "
+    "connect-src 'self'; "
+    "frame-src 'self' blob:; "
+    "worker-src 'self' blob:; "
+    "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    """统一安全响应头；HTML 才加 CSP（不影响 PDF/图片流）。"""
+    resp = await call_next(request)
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    resp.headers.setdefault("Permissions-Policy", "camera=(self), microphone=(), geolocation=()")
+    ctype = (resp.headers.get("content-type") or "").lower()
+    if "text/html" in ctype:
+        resp.headers.setdefault("Content-Security-Policy", _CSP_MAIN)
+    proto = (request.headers.get("x-forwarded-proto") or request.url.scheme or "").split(",")[0].strip().lower()
+    if proto == "https":
+        resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    return resp
 
 
 def get_lan_ip() -> str:
@@ -5716,13 +7907,24 @@ USERNAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{2,19}$")
 MIN_PW_LEN = 6
 
 
+def _set_session_cookie(resp: JSONResponse, uid: int, session_ver: int = 0) -> None:
+    resp.set_cookie(
+        SESSION_COOKIE, make_token(uid, session_ver),
+        max_age=SESSION_TTL, httponly=True, samesite="lax", path="/",
+        secure=COOKIE_SECURE,
+    )
+
+
 def _session_response(uid: int, extra: Optional[Dict[str, Any]] = None) -> JSONResponse:
-    # 记「最后登录」。放在这里而不是各个登录接口里：登录成功和注册验证成功
-    # 都从这一个出口发会话，一处覆盖两种入口，将来加第三种入口也不会漏。
+    # 记「最后登录」，同时取会话版本号签进 Cookie。
+    session_ver = 0
     try:
         with closing(get_conn()) as conn, conn:
             conn.execute("UPDATE users SET last_login_at=? WHERE id=?",
                          (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), uid))
+            row = conn.execute("SELECT session_ver FROM users WHERE id=?", (uid,)).fetchone()
+            if row:
+                session_ver = int(row["session_ver"] or 0)
     except Exception:
         pass
 
@@ -5730,13 +7932,7 @@ def _session_response(uid: int, extra: Optional[Dict[str, Any]] = None) -> JSONR
     if extra:
         body.update(extra)
     resp = JSONResponse(body)
-    # 注意：这里刻意不设 secure=True —— 当前是明文 HTTP，设了浏览器就不会回传 Cookie，
-    # 登录会直接失效。等上了 HTTPS（见 README）再打开该标志。
-    resp.set_cookie(
-        SESSION_COOKIE, make_token(uid),
-        max_age=SESSION_TTL, httponly=True, samesite="lax", path="/",
-        secure=COOKIE_SECURE,
-    )
+    _set_session_cookie(resp, uid, session_ver)
     return resp
 
 
@@ -6124,7 +8320,9 @@ def api_reset_do(req: ResetDoReq, request: Request):
             _record_fail(ip)
             raise HTTPException(429 if "试错太多次" in why else 400, why)
         with closing(get_conn()) as conn, conn:
-            conn.execute("UPDATE users SET pw_hash=? WHERE id=?", (hash_password(new), u["id"]))
+            conn.execute(
+                "UPDATE users SET pw_hash=?, session_ver=COALESCE(session_ver,0)+1 WHERE id=?",
+                (hash_password(new), u["id"]))
             conn.execute("DELETE FROM signups WHERE username=? AND ip='reset'", (phone,))
         _clear_fails(ip)
         return _session_response(int(u["id"]), {"username": ""})
@@ -6151,7 +8349,9 @@ def api_reset_do(req: ResetDoReq, request: Request):
         _record_fail(ip); raise bad
 
     with closing(get_conn()) as conn, conn:
-        conn.execute("UPDATE users SET pw_hash=? WHERE id=?", (hash_password(new), u["id"]))
+        conn.execute(
+            "UPDATE users SET pw_hash=?, session_ver=COALESCE(session_ver,0)+1 WHERE id=?",
+            (hash_password(new), u["id"]))
         conn.execute("DELETE FROM signups WHERE id=?", (row["id"],))
     _clear_fails(ip)
     # 重置成功直接给会话：他已经证明了对邮箱的控制权，没必要再输一遍
@@ -6359,10 +8559,17 @@ def api_change_password(req: PwReq):
         time.sleep(0.4)
         raise HTTPException(401, "原密码不正确")
     with closing(get_conn()) as conn, conn:
-        # 顺手清 must_change_pw：管理员重置出来的临时口令，改完就算交差了
-        conn.execute("UPDATE users SET pw_hash=?, must_change_pw=0 WHERE id=?",
-                     (hash_password(req.new), uid))
-    return {"ok": True}
+        # 顺手清 must_change_pw，并把会话版本 +1：其它设备上的旧 Cookie 立即失效；
+        # 当前设备重新发一张新 Cookie，不会被自己踢下线。
+        conn.execute(
+            "UPDATE users SET pw_hash=?, must_change_pw=0,"
+            " session_ver=COALESCE(session_ver,0)+1 WHERE id=?",
+            (hash_password(req.new), uid))
+        row2 = conn.execute("SELECT session_ver FROM users WHERE id=?", (uid,)).fetchone()
+        new_ver = int(row2["session_ver"] or 0) if row2 else 0
+    resp = JSONResponse({"ok": True})
+    _set_session_cookie(resp, uid, new_ver)
+    return resp
 
 
 @app.post("/api/logout")
@@ -6443,6 +8650,8 @@ def _delete_own_account(uid: int, username: str) -> Dict[str, Any]:
         with closing(get_conn()) as c2, c2:
             c2.execute("DELETE FROM chats WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM llm_usage WHERE user_id=?", (uid,))
+            c2.execute("DELETE FROM ai_quality_log WHERE user_id=?", (uid,))
+            c2.execute("DELETE FROM learning_events WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM store_orders WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM mistakes WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM users WHERE id=?", (uid,))
@@ -6490,6 +8699,121 @@ def api_delete_account(req: DeleteAccountReq):
     return resp
 
 
+def _account_export_zip(uid: int) -> Tuple[str, str]:
+    """把账号下所有结构化数据 + 媒体文件打包成 ZIP；返回 (临时文件路径, 下载文件名)。"""
+    with closing(get_conn()) as conn:
+        urow = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+        if not urow:
+            raise HTTPException(404, "账号不存在")
+        mrows = conn.execute(
+            "SELECT * FROM mistakes WHERE user_id=? ORDER BY id", (uid,)).fetchall()
+        crows = conn.execute(
+            "SELECT * FROM chats WHERE user_id=? ORDER BY id", (uid,)).fetchall()
+        erows = conn.execute(
+            "SELECT * FROM learning_events WHERE user_id=? ORDER BY id", (uid,)).fetchall()
+    account = {
+        "username": urow["username"],
+        "email": urow["email"] if "email" in urow.keys() else "",
+        "phone": urow["phone"] if "phone" in urow.keys() else "",
+        "created_at": urow["created_at"],
+        "plan": urow["plan"] if "plan" in urow.keys() else "free",
+        "plan_expires_at": urow["plan_expires_at"] if "plan_expires_at" in urow.keys() else "",
+    }
+    mistakes: List[Dict[str, Any]] = []
+    media: List[Tuple[str, str]] = []
+    seen_arc: set = set()
+    for row in mrows:
+        d = dict(row)
+        d.pop("user_id", None)
+        for k, outk in (("solution_json", "solution"), ("figure_json", "figure")):
+            try:
+                d[outk] = json.loads(d.get(k) or "{}") if d.get(k) else None
+            except Exception:
+                d[outk] = None
+        try:
+            d["error_tags"] = json.loads(d.get("error_tags") or "[]")
+        except Exception:
+            d["error_tags"] = []
+        mistakes.append(d)
+        for rel in (row["orig_path"], row["clean_path"]):
+            p = _safe_static_path(rel or "")
+            if p and os.path.isfile(p):
+                arc = "media/" + os.path.relpath(p, STATIC_DIR).replace(os.sep, "/")
+                if arc not in seen_arc:
+                    seen_arc.add(arc)
+                    media.append((arc, p))
+        tp = thumb_path(int(row["id"]))
+        if os.path.isfile(tp):
+            arc = "media/thumb/" + os.path.basename(tp)
+            if arc not in seen_arc:
+                seen_arc.add(arc)
+                media.append((arc, tp))
+        try:
+            figs = (d.get("figure") or {}).get("figures") or []
+            for f in figs:
+                if not isinstance(f, dict):
+                    continue
+                for key in ("clean_crop", "crop_path"):
+                    rel = str(f.get(key) or "").strip()
+                    p = _safe_static_path(rel)
+                    if p and os.path.isfile(p):
+                        arc = "media/figure/" + os.path.basename(p)
+                        if arc not in seen_arc:
+                            seen_arc.add(arc)
+                            media.append((arc, p))
+        except Exception:
+            pass
+    chats: List[Dict[str, Any]] = []
+    for row in crows:
+        d = dict(row)
+        d.pop("user_id", None)
+        chats.append(d)
+        u = str(row["anim_url"] or "").strip()
+        if u.startswith("/anim/"):
+            name = os.path.basename(u)
+            if ANIM_NAME_RE.match(name):
+                p = os.path.join(ANIM_DIR, name)
+                if os.path.isfile(p) and ("media/animations/" + name) not in seen_arc:
+                    seen_arc.add("media/animations/" + name)
+                    media.append(("media/animations/" + name, p))
+    events = [dict(r) for r in erows]
+    for e in events:
+        e.pop("user_id", None)
+    data = {
+        "format": "gcl-account-export-v1",
+        "exported_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "account": account,
+        "mistakes": mistakes,
+        "chats": chats,
+        "learning_events": events,
+        "learning_summary": _learning_summary(uid),
+    }
+    fd, path = tempfile.mkstemp(prefix="gcl-export-", suffix=".zip")
+    os.close(fd)
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("data.json", json.dumps(data, ensure_ascii=False, indent=2))
+        for arc, src in media:
+            try:
+                zf.write(src, arcname=arc)
+            except Exception:
+                continue
+        zf.writestr("README.txt",
+                    "我的AI错题本 数据导出\n"
+                    "data.json: 账号、题目、对话、学习事件与掌握度摘要\n"
+                    "media/: 原图、去红笔图、缩略图、插图与动画文件\n"
+                    "导出时间: " + data["exported_at"] + "\n")
+    fname = "gcl_data_" + datetime.now().strftime("%Y%m%d_%H%M") + ".zip"
+    return path, fname
+
+
+@app.get("/api/account/export")
+def api_export_account():
+    """数据可携带：导出当前账号的全部结构化数据与媒体文件（ZIP）。"""
+    path, fname = _account_export_zip(current_uid())
+    return FileResponse(path, media_type="application/zip", filename=fname,
+                        background=BackgroundTask(lambda: os.path.exists(path) and os.remove(path)))
+
+
 # ---------------------------- 路由：Store 额度 / 内购 -------------------------
 class StorePurchaseReq(BaseModel):
     sku: str
@@ -6509,27 +8833,95 @@ def api_quota(request: Request):
     return {"store_mode": True, "quota": quota_snapshot(uid)}
 
 
+STORE_GRANT_HOURLY_LIMIT = int(os.getenv("STORE_GRANT_HOURLY_LIMIT", "12") or 12)
+STORE_BOOST_DAILY_LIMIT = int(os.getenv("STORE_BOOST_DAILY_LIMIT", "20") or 20)
+# 可选：外部/原生桥接的收据验证端点。配置后 Store 购买必须先通过服务端验证才入账；
+# 未配置时保持文档所述的现有缓解措施。端点收到 JSON:
+# {"user_id","username","sku","kind","purchase_token"}，返回 {"valid": true/false, ...}。
+STORE_VERIFY_URL = os.getenv("STORE_VERIFY_URL", "").strip()
+STORE_VERIFY_SECRET = os.getenv("STORE_VERIFY_SECRET", "").strip()
+STORE_VERIFY_TIMEOUT = float(os.getenv("STORE_VERIFY_TIMEOUT", "8") or 8)
+
+
+def _verify_store_purchase_external(uid: int, username: str, sku_key: str,
+                                    kind: str, token: str) -> Optional[bool]:
+    """返回 None=未配置外部验证；True=通过；False=不通过/端点不可用（fail closed）。"""
+    if not STORE_VERIFY_URL:
+        return None
+    payload = json.dumps({
+        "user_id": int(uid), "username": username, "sku": sku_key,
+        "kind": kind, "purchase_token": str(token or ""),
+    }).encode("utf-8")
+    headers = {"Content-Type": "application/json"}
+    if STORE_VERIFY_SECRET:
+        headers["Authorization"] = "Bearer " + STORE_VERIFY_SECRET
+    req = urllib.request.Request(STORE_VERIFY_URL, data=payload, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=STORE_VERIFY_TIMEOUT) as resp:
+            raw = resp.read(20000).decode("utf-8", "ignore")
+        data = json.loads(raw) if raw else {}
+        return bool(data.get("valid") is True or data.get("ok") is True)
+    except Exception as e:
+        print(f"  ⚠️ Store 外部收据验证失败：{type(e).__name__}: {e}", flush=True)
+        return False
+
+
+def _store_grant_rate_ok(conn: sqlite3.Connection, uid: int, sku: str) -> bool:
+    """Store 购买回调的防刷限流（配合审计；真正的收据核验仍需 Microsoft 服务端）。"""
+    now = datetime.now()
+    hour_ago = (now - timedelta(hours=1)).strftime("%Y-%m-%d %H:%M:%S")
+    day_ago = (now - timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S")
+    n_hour = conn.execute(
+        "SELECT COUNT(*) AS n FROM store_orders WHERE user_id=? AND created_at>=?",
+        (uid, hour_ago)).fetchone()["n"]
+    if int(n_hour or 0) >= STORE_GRANT_HOURLY_LIMIT:
+        return False
+    if sku == "gcl_boost":
+        n_day = conn.execute(
+            "SELECT COUNT(*) AS n FROM store_orders WHERE user_id=? AND sku=?"
+            " AND created_at>=?",
+            (uid, sku, day_ago)).fetchone()["n"]
+        if int(n_day or 0) >= STORE_BOOST_DAILY_LIMIT:
+            return False
+    return True
+
+
 @app.post("/api/store/purchase")
 def store_purchase(req: StorePurchaseReq, request: Request):
     """
-    Store 内购到账。Digital Goods API 没有唯一交易号，这里以
-    listPurchases + 客户端回调为准，服务端记流水并授予权益。
-    正式上线前应在 Microsoft 侧增加服务端校验（见 STORE.md）。
+    Store 内购到账。Digital Goods API 不提供可验证的唯一交易号，
+    这里按客户端回调记流水并授予权益（Microsoft 平台限制，见 STORE.md）。
+    已加每用户频率限制与审计字段；若配置 STORE_VERIFY_URL，则先做服务端验证。
     """
     if not quota_enforced():
         raise HTTPException(404, "额度功能未启用")
-    sku = STORE_SKUS.get((req.sku or "").strip())
+    sku_key = (req.sku or "").strip()
+    sku = STORE_SKUS.get(sku_key)
     if not sku:
         raise HTTPException(400, "未知商品")
-    if not (req.token or "").strip():
-        raise HTTPException(400, "缺少 Store 购买凭证")
     uid = current_uid()
+    with closing(get_conn()) as conn:
+        u = conn.execute("SELECT username FROM users WHERE id=?", (uid,)).fetchone()
+    verified = _verify_store_purchase_external(
+        uid, (u["username"] if u else ""), sku_key, str(sku.get("kind") or ""), req.token or "")
+    if verified is False:
+        raise HTTPException(403, "购买凭证未通过服务端验证")
+    if verified is True:
+        req.token = "external-verified:" + (req.token or "")[:80]
+    token = (req.token or "").strip()
+    if not token or len(token) > 500:
+        raise HTTPException(400, "缺少 Store 购买凭证")
     now = _now_s()
+    ip = _client_ip(request)
+    ua = (request.headers.get("user-agent") or "")[:300]
     with closing(get_conn()) as conn, conn:
+        if not _store_grant_rate_ok(conn, uid, sku_key):
+            raise HTTPException(429, "购买到账过于频繁，请稍后再试")
+        raw = json.dumps({"ip": ip, "ua": ua}, ensure_ascii=False)
         conn.execute(
             "INSERT INTO store_orders (user_id, sku, purchase_token, kind, status, created_at, raw)"
             " VALUES (?,?,?,?,?,?,?)",
-            (uid, req.sku, req.token[:500], sku["kind"], "granted", now, ""))
+            (uid, sku_key, token[:500], sku["kind"], "granted", now, raw))
     if sku["kind"] == "subscription":
         quota_set_plan(uid, sku["plan"], int(sku.get("days", 31)))
     else:
@@ -6541,26 +8933,39 @@ def store_purchase(req: StorePurchaseReq, request: Request):
 def store_sync(req: StoreSyncReq, request: Request):
     """
     客户端启动时把 listPurchases 的结果同步过来。
-    只恢复订阅；加量包已经在购买回调里入账，不能在这里重复加。
+    只恢复订阅，且只接受本账号历史上确实有过购买流水的 SKU——避免
+    伪造 listPurchases 返回值直接给自己开会员；加量包不在这里重复加。
     """
     if not quota_enforced():
         raise HTTPException(404, "额度功能未启用")
     uid = current_uid()
     seen: set = set()
-    for item in (req.items or []):
-        if not isinstance(item, dict):
-            continue
-        item_id = str(item.get("itemId") or item.get("item_id") or "").strip()
-        sku = STORE_SKUS.get(item_id)
-        if not sku or sku["kind"] != "subscription" or item_id in seen:
-            continue
-        seen.add(item_id)
-        quota_set_plan(uid, sku["plan"], int(sku.get("days", 31)), extend=False)
+    with closing(get_conn()) as conn:
+        u = conn.execute("SELECT username FROM users WHERE id=?", (uid,)).fetchone()
+        username = u["username"] if u else ""
+        for item in (req.items or []):
+            if not isinstance(item, dict):
+                continue
+            item_id = str(item.get("itemId") or item.get("item_id") or "").strip()
+            token = str(item.get("purchaseToken") or item.get("purchase_token") or "")
+            sku = STORE_SKUS.get(item_id)
+            if not sku or sku["kind"] != "subscription" or item_id in seen:
+                continue
+            seen.add(item_id)
+            bought = conn.execute(
+                "SELECT 1 FROM store_orders WHERE user_id=? AND sku=?"
+                " AND kind='subscription' AND status='granted' LIMIT 1",
+                (uid, item_id)).fetchone()
+            if not bought:
+                continue
+            if _verify_store_purchase_external(uid, username, item_id, "subscription", token) is False:
+                continue
+            quota_set_plan(uid, sku["plan"], int(sku.get("days", 31)), extend=False)
     return {"ok": True, "store_mode": True, "quota": quota_snapshot(uid)}
 
 
 # ---------------------------- 路由：站点图标 ---------------------------------
-# 与页面顶栏 #i-book 同一枚图标（靛蓝渐变圆角方块 + 白色书）。
+# 与页面顶栏 #i-lamp 同一枚图标（靛蓝渐变圆角方块 + 小灯）。
 # 走独立静态文件而不是 data: URI，是为了能 HTTP 缓存、且 iOS 的
 # apple-touch-icon 只认真实 URL。
 _ICON_FILES = {
@@ -6591,6 +8996,32 @@ def site_icon(request: Request):
 # ---------------------------- 路由：PWA 资源 ---------------------------------
 # manifest、Service Worker、离线页、安装图标。全部在 PUBLIC_PATHS 里：
 # 浏览器检查可安装性时还没登录，必须能匿名拿到这些文件。
+_VENDOR_MEDIA = {
+    ".js": "application/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".woff2": "font/woff2",
+    ".woff": "font/woff",
+    ".ttf": "font/ttf",
+    ".svg": "image/svg+xml",
+    ".map": "application/json",
+}
+
+
+@app.get("/vendor/{rel:path}", include_in_schema=False)
+def vendor_file(rel: str):
+    """自托管的前端第三方库（Vue / Tailwind / KaTeX / marked / DOMPurify）。"""
+    root = os.path.realpath(VENDOR_DIR)
+    path = os.path.realpath(os.path.join(VENDOR_DIR, rel))
+    if not path.startswith(root + os.sep) or not os.path.isfile(path):
+        raise HTTPException(404, "资源不存在")
+    ext = os.path.splitext(path)[1].lower()
+    media = _VENDOR_MEDIA.get(ext)
+    if not media:
+        raise HTTPException(404, "资源不存在")
+    return FileResponse(path, media_type=media,
+                        headers={"Cache-Control": "public, max-age=604800, immutable"})
+
+
 _PWA_FILES = {
     "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json",
                               {"Cache-Control": "public, max-age=3600"}),
@@ -7373,7 +9804,8 @@ def admin_reset_user_password(uid: int, req: AdminResetPwReq, request: Request):
         generated = True
 
     with closing(get_conn()) as conn, conn:
-        conn.execute("UPDATE users SET pw_hash=?, must_change_pw=1 WHERE id=?",
+        conn.execute("UPDATE users SET pw_hash=?, must_change_pw=1,"
+                     " session_ver=COALESCE(session_ver,0)+1 WHERE id=?",
                      (hash_password(pw), uid))
     _admin_audit("reset_user_pw", username,
                  "已置为临时口令，下次登录必须先改", ip, ok=True)
@@ -7420,6 +9852,31 @@ def admin_overview():
             "by_kind": [{"kind": r["kind"], "calls": r["c"]} for r in conn.execute(
                 "SELECT kind, SUM(calls) AS c FROM llm_usage GROUP BY kind ORDER BY c DESC")],
         }
+        ai_quality = {
+            "solution_verify_pass": one(
+                "SELECT COUNT(*) FROM ai_quality_log WHERE stage='solution_verify' AND ok=1"),
+            "solution_verify_fail": one(
+                "SELECT COUNT(*) FROM ai_quality_log WHERE stage='solution_verify' AND ok=0"),
+            "solution_repair": one(
+                "SELECT COUNT(*) FROM ai_quality_log WHERE stage='solution_repair' AND ok=1"),
+            "solution_cas_pass": one(
+                "SELECT COUNT(*) FROM ai_quality_log WHERE stage='solution_cas' AND ok=1"),
+            "solution_cas_mismatch": one(
+                "SELECT COUNT(*) FROM ai_quality_log WHERE stage='solution_cas' AND ok=0"),
+            "variant_verify_pass": one(
+                "SELECT COUNT(*) FROM ai_quality_log WHERE stage='variant_verify' AND ok=1"),
+            "variant_verify_fail": one(
+                "SELECT COUNT(*) FROM ai_quality_log WHERE stage='variant_verify' AND ok=0"),
+            "variant_repair": one(
+                "SELECT COUNT(*) FROM ai_quality_log WHERE stage='variant_repair' AND ok=1"),
+            "figure_verify_pass": one(
+                "SELECT COUNT(*) FROM ai_quality_log WHERE stage='figure_verify' AND ok=1"),
+            "figure_verify_fail": one(
+                "SELECT COUNT(*) FROM ai_quality_log WHERE stage='figure_verify' AND ok=0"),
+            "last_verify_fail_at": one(
+                "SELECT COALESCE(MAX(created_at),'') FROM ai_quality_log "
+                "WHERE stage IN ('solution_verify','variant_verify','figure_verify') AND ok=0"),
+        }
 
     storage["db"] = db_main
     storage["db_backups"] = db_bak
@@ -7431,6 +9888,7 @@ def admin_overview():
         "proc": _proc_stats(),
         "app": app_info,
         "llm": llm,
+        "ai_quality": ai_quality,
     }
 
 
@@ -7598,6 +10056,8 @@ def admin_delete_user(uid: int, req: AdminDeleteReq, request: Request):
         with closing(get_conn()) as c2, c2:
             c2.execute("DELETE FROM chats WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM llm_usage WHERE user_id=?", (uid,))
+            c2.execute("DELETE FROM ai_quality_log WHERE user_id=?", (uid,))
+            c2.execute("DELETE FROM learning_events WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM mistakes WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM users WHERE id=?", (uid,))
             # 同名的待验证注册记录也清掉：留着的话 UNIQUE(username) 会卡住他
@@ -7801,7 +10261,14 @@ def stats():
             "due": due_count, "due_by_subject": due_by_subject,
             "week_asked": asked, "week_added": week_added,
             "week_reviewed": week_reviewed, "mastered": mastered,
-            "streak_days": streak_days, "week_active_days": week_active_days}
+            "streak_days": streak_days, "week_active_days": week_active_days,
+            "learning": _learning_summary(uid)}
+
+
+@app.get("/api/learning/summary")
+def learning_summary():
+    """当前账号的知识点掌握度与近 7 天复习事件摘要。"""
+    return _learning_summary(current_uid())
 
 
 # ---------------------------- 路由：题目图片（按归属鉴权）--------------------
@@ -8429,7 +10896,7 @@ def make_variant(mid: int, request: Request, force: bool = False):
         quota_refund(uid, receipt)
         raise HTTPException(502, f"生成变式题失败：{e}")
     with closing(get_conn()) as conn, conn:
-        conn.execute("UPDATE mistakes SET variant_q=?, variant_a=? WHERE id=?",
+        conn.execute("UPDATE mistakes SET variant_q=?, variant_a=?, variant_verified=1 WHERE id=?",
                      (v["variant_question"], v["variant_analysis"], mid))
     return {"ok": True, "cached": False, "variant_q": v["variant_question"], "variant_a": v["variant_analysis"]}
 
@@ -8438,6 +10905,8 @@ def make_variant(mid: int, request: Request, force: bool = False):
 class ReviewReq(BaseModel):
     # right = 做对了 / wrong = 做错了 / skip = 还没做（撤回到未记录状态）
     result: str
+    # 自评把握：high / medium / low；猜对不会按“真会”来拉长间隔
+    confidence: str = "high"
 
 
 @app.post("/api/mistakes/{mid}/review")
@@ -8447,19 +10916,24 @@ def record_review(mid: int, req: ReviewReq):
 
     这是全应用**唯一**能证伪「虚假精通」的信号：在此之前，孩子看完 AI 的讲解
     觉得懂了、和真的能独立做出来，在数据库里长得一模一样。
-    现在的规则很朴素：
-        做对 → 进一级，间隔拉长（1→3→7→16→35 天）
-        做错 → 归零，明天再来
-        还没做 → 撤回记录，但不改变已排的复习
+    新版调度（FSRS 风格）：
+        做对 → 稳定性 S 增长，按目标保持率换算间隔；难度 D 略降
+        做错 → 稳定性回退、难度升高，明天再来
+        skip → 撤回本次结果，不动排期
+    每次结果还会追加到 learning_events，供掌握度和后续回测使用。
     """
     if req.result not in ("right", "wrong", "skip"):
         raise HTTPException(400, "result 只能是 right / wrong / skip")
+    confidence = req.confidence if req.confidence in ("high", "medium", "low") else None
+    if not confidence:
+        raise HTTPException(400, "confidence 只能是 high / medium / low")
 
+    uid = current_uid()
+    now = datetime.now()
     with closing(get_conn()) as conn, conn:
         row = conn.execute(
-            "SELECT review_stage FROM mistakes"
-            " WHERE id=? AND user_id=? AND deleted_at=''",
-            (mid, current_uid())).fetchone()
+            "SELECT * FROM mistakes WHERE id=? AND user_id=? AND deleted_at=''",
+            (mid, uid)).fetchone()
         if not row:
             raise HTTPException(404, "错题不存在")
         stage = int(row["review_stage"] or 0)
@@ -8468,26 +10942,52 @@ def record_review(mid: int, req: ReviewReq):
             # 撤销误点：只清结果，不动复习排期
             conn.execute(
                 "UPDATE mistakes SET variant_result='', variant_done_at='' WHERE id=?", (mid,))
-            new_stage, due = stage, None
+            new_stage = stage
+            interval_days = int(REVIEW_INTERVALS[min(stage, len(REVIEW_INTERVALS) - 1)])
+            # 撤销也记一条事件，便于审计；掌握度统计会忽略 skip
+            try:
+                conn.execute(
+                    "INSERT INTO learning_events (user_id, mistake_id, event_type, result, stage,"
+                    " interval_days, stability, difficulty, retrievability, elapsed_days, confidence,"
+                    " created_at, source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (uid, mid, "review_skip", "skip", new_stage, interval_days,
+                     float(row["review_stability"] or 0), float(row["review_difficulty"] or 0),
+                     0.0, 0.0, "", now.strftime("%Y-%m-%d %H:%M:%S"), "variant"))
+            except Exception:
+                pass
+            sched = None
         else:
-            if req.result == "right":
-                new_stage = min(stage + 1, len(REVIEW_INTERVALS) - 1)
-            else:
-                new_stage = 0
-            days = REVIEW_INTERVALS[new_stage]
-            due = (datetime.now() + timedelta(days=days)).strftime("%Y-%m-%d")
+            sched = _schedule_review_state(row, req.result, now, confidence)
             conn.execute(
                 "UPDATE mistakes SET variant_result=?, variant_done_at=?,"
-                " review_stage=?, review_due_at=? WHERE id=?",
-                (req.result, datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                 new_stage, due, mid))
+                " review_stage=?, review_due_at=?, review_stability=?, review_difficulty=?,"
+                " review_reps=?, review_lapses=?, review_last_at=? WHERE id=?",
+                (req.result, sched["reviewed_at"], sched["stage"], sched["due_date"],
+                 sched["stability"], sched["difficulty"], sched["reps"], sched["lapses"],
+                 sched["reviewed_at"], mid))
+            new_stage = sched["stage"]
+            interval_days = sched["interval_days"]
+            try:
+                conn.execute(
+                    "INSERT INTO learning_events (user_id, mistake_id, event_type, result, stage,"
+                    " interval_days, stability, difficulty, retrievability, elapsed_days, confidence,"
+                    " created_at, source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (uid, mid, "review_" + req.result, req.result, new_stage, interval_days,
+                     sched["stability"], sched["difficulty"], sched["retrievability"],
+                     sched["elapsed_days"], confidence, sched["reviewed_at"], "variant"))
+            except Exception:
+                pass
 
         r = conn.execute("SELECT * FROM mistakes WHERE id=?", (mid,)).fetchone()
 
     return {"ok": True, "item": row_to_item(r),
             "stage": int(r["review_stage"] or 0),
             "next_due": r["review_due_at"],
-            "interval_days": REVIEW_INTERVALS[int(r["review_stage"] or 0)]}
+            "interval_days": interval_days,
+            "stability": float(r["review_stability"] or 0),
+            "difficulty": float(r["review_difficulty"] or 0),
+            "retrievability": (sched or {}).get("retrievability", 0.0),
+            "confidence": confidence}
 
 
 # ---------------------------- 路由：修改科目 ---------------------------------
@@ -8495,6 +10995,8 @@ class SubjectReq(BaseModel):
     subject: Optional[str] = None
     # 题型：AI 判错了可以改成另一个。不改的字段传 None 即可。
     kind: Optional[str] = None
+    # 结构化错因标签（可多选）；Null 表示不改
+    error_tags: Optional[List[str]] = None
 
 
 class RotateReq(BaseModel):
@@ -8520,6 +11022,15 @@ def update_mistake(mid: int, req: SubjectReq):
             raise HTTPException(400, f"题型必须是：{'、'.join(KINDS)}")
         sets.append("kind=?")
         args.append(req.kind)
+    if req.error_tags is not None:
+        clean: List[str] = []
+        for t in req.error_tags:
+            if t not in ERROR_TAGS:
+                raise HTTPException(400, "未知的错因标签：" + str(t))
+            if t not in clean:
+                clean.append(t)
+        sets.append("error_tags=?")
+        args.append(json.dumps(clean[:10], ensure_ascii=False))
     if not sets:
         raise HTTPException(400, "没有要修改的字段")
 
@@ -8528,7 +11039,8 @@ def update_mistake(mid: int, req: SubjectReq):
             raise HTTPException(404, "错题不存在")
         args.append(mid)
         conn.execute(f"UPDATE mistakes SET {', '.join(sets)} WHERE id=?", args)
-    return {"ok": True, "id": mid, "subject": req.subject, "kind": req.kind}
+    return {"ok": True, "id": mid, "subject": req.subject, "kind": req.kind,
+            "error_tags": req.error_tags}
 
 
 @app.post("/api/mistakes/{mid}/rotate")
@@ -8887,6 +11399,7 @@ def _purge_mistake(conn, row) -> List[str]:
     except OSError:
         pass
     conn.execute("DELETE FROM chats WHERE mistake_id=?", (mid,))
+    conn.execute("DELETE FROM learning_events WHERE mistake_id=?", (mid,))
     conn.execute("DELETE FROM mistakes WHERE id=?", (mid,))
     return failed
 
@@ -9194,6 +11707,16 @@ def export_pdf(req: ExportReq):
     content = req.content if req.content in ("new", "redo", "orig", "clean", "both") else "new"
     layout = "compact" if req.layout == "compact" else "roomy"
     if content == "new":
+        if req.with_answer_page:
+            # 答案与解析页：首次导出时按需生成并缓存（一道题只生成一次）。
+            # 这是同步 AI 调用，单次限制缺解析的题数，避免一个请求占满线程。
+            missing = [it for it in items if not _solution_usable(it.get("solution"))]
+            if len(missing) > EXPORT_SOLUTION_MAX_ITEMS:
+                raise HTTPException(
+                    400,
+                    f"这次有 {len(missing)} 道题需要生成答案解析，一次最多 "
+                    f"{EXPORT_SOLUTION_MAX_ITEMS} 道；请先分批导出，或稍后再试（已生成的会缓存）。")
+            ensure_solutions(items)
         try:
             pdf_bytes = build_new_pdf(
                 items, layout=layout,
@@ -9322,12 +11845,142 @@ def extract_missing_figures(force: bool = False) -> None:
     print(f"\n完成：有图 {ok}，无图 {none}，失败 {fail}。")
 
 
+def maintenance_cleanup() -> None:
+    """日常维护：清过期回收站 + 删除无主媒体文件（不动最近 1 小时的文件）。"""
+    init_db()
+    purged = _purge_expired_trash(force=True)
+    # AI 质量流水保留 180 天，够做回归分析即可，避免无限增长。
+    try:
+        cutoff = (datetime.now() - timedelta(days=180)).strftime("%Y-%m-%d %H:%M:%S")
+        with closing(get_conn()) as conn, conn:
+            conn.execute("DELETE FROM ai_quality_log WHERE created_at < ?", (cutoff,))
+    except Exception:
+        pass
+    now = time.time()
+    with closing(get_conn()) as conn:
+        rows = conn.execute("SELECT * FROM mistakes").fetchall()
+        chats = conn.execute("SELECT anim_url FROM chats WHERE anim_url<>''").fetchall()
+    active_paths = set()
+    thumbs = set()
+    for r in rows:
+        mid = int(r["id"])
+        for k in ("orig_path", "clean_path"):
+            rel = (r[k] or "").strip()
+            if rel:
+                active_paths.add(os.path.realpath(os.path.join(STATIC_DIR, rel)))
+        thumbs.add(os.path.realpath(thumb_path(mid)))
+        fig_data = parse_figure_json(r["figure_json"]) or {}
+        for f in (fig_data.get("figures") or []):
+            if not isinstance(f, dict):
+                continue
+            for k in ("clean_crop", "crop_path"):
+                rel = str(f.get(k) or "").strip()
+                if rel:
+                    active_paths.add(os.path.realpath(os.path.join(STATIC_DIR, rel)))
+            box = f.get("box")
+            # 没有落盘文件，仅裁剪框，不涉及路径
+    anim_paths = set()
+    for c in chats:
+        u = str(c["anim_url"] or "").strip()
+        if u.startswith("/anim/"):
+            anim_paths.add(os.path.realpath(os.path.join(ANIM_DIR, os.path.basename(u))))
+    removed = 0
+    freed = 0
+
+    def sweep(directory: str, keep: set, only_old: float = 3600.0) -> int:
+        nonlocal removed, freed
+        n = 0
+        try:
+            names = os.listdir(directory)
+        except OSError:
+            return 0
+        for fn in names:
+            path = os.path.join(directory, fn)
+            if not os.path.isfile(path):
+                continue
+            try:
+                if time.time() - os.path.getmtime(path) < only_old:
+                    continue
+                if os.path.realpath(path) in keep:
+                    continue
+                sz = os.path.getsize(path)
+                os.remove(path)
+                removed += 1
+                freed += sz
+                n += 1
+            except OSError:
+                continue
+        return n
+
+    n_orig = sweep(ORIGIN_DIR, active_paths)
+    n_clean = sweep(CLEAN_DIR, active_paths)
+    n_thumb = sweep(THUMB_DIR, thumbs)
+    n_anim = sweep(ANIM_DIR, anim_paths)
+    # figure/ 下的文件：保留 figure_json 里显式引用的；其余超过 1 小时清理
+    fig_keep = set()
+    for r in rows:
+        fd = parse_figure_json(r["figure_json"]) or {}
+        for f in (fd.get("figures") or []):
+            if isinstance(f, dict):
+                rel = str(f.get("clean_crop") or f.get("crop_path") or "").strip()
+                if rel:
+                    fig_keep.add(os.path.realpath(os.path.join(STATIC_DIR, rel)))
+    n_fig = sweep(FIGURE_DIR, fig_keep)
+    try:
+        with closing(get_conn()) as conn:
+            conn.execute("PRAGMA optimize")
+    except Exception:
+        pass
+    print(f"维护完成：回收站彻底删除 {purged} 道；清理孤儿文件 {removed} 个"
+          f"（原图 {n_orig} / 去红笔 {n_clean} / 缩略图 {n_thumb} / 动画 {n_anim} / 插图 {n_fig}），"
+          f"释放 {freed / 1024 / 1024:.1f} MB。")
+
+
+def backup_database(dest_dir: Optional[str] = None, keep: int = 14) -> str:
+    """SQLite 在线热备份（不锁服务），保留最近 keep 份。"""
+    init_db()
+    dest = dest_dir or os.getenv("BACKUP_DIR") or os.path.join(BASE_DIR, "backups")
+    os.makedirs(dest, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    path = os.path.join(dest, f"mistakes_{stamp}.db")
+    src = sqlite3.connect(DB_PATH, timeout=30)
+    try:
+        dst = sqlite3.connect(path)
+        try:
+            src.backup(dst)
+        finally:
+            dst.close()
+    finally:
+        src.close()
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
+    # 清理过旧的备份
+    files = sorted(
+        (f for f in os.listdir(dest) if f.startswith("mistakes_") and f.endswith(".db")),
+        reverse=True)
+    for old in files[max(1, int(keep)):]:
+        try:
+            os.remove(os.path.join(dest, old))
+        except OSError:
+            pass
+    print(path)
+    return path
+
+
 if __name__ == "__main__":
     import sys
     if "--reclean" in sys.argv:
         reclean_all()
     elif "--figures" in sys.argv:
         extract_missing_figures(force="--all" in sys.argv)
+    elif "--maintenance" in sys.argv:
+        maintenance_cleanup()
+    elif "--backup" in sys.argv:
+        i = sys.argv.index("--backup")
+        dest = sys.argv[i + 1] if i + 1 < len(sys.argv) and not sys.argv[i + 1].startswith("-") else None
+        backup_database(dest)
     else:
         # host 必须是 0.0.0.0，手机才能通过局域网 IP 访问
         # 架了 Caddy 之后把 BIND_HOST 设成 127.0.0.1：8000 只给本机反代用，

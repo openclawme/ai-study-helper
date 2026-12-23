@@ -107,15 +107,16 @@ English（`en`）：
 
 ## 包
 
-- 只上传**一个** `MyAIErrorNotebook-1.0.2.msixbundle`（现代包，版本 1.0.2.0）
+- Store 提交只上传**一个** `MyAIErrorNotebook-1.0.6.msixbundle`（现代包，版本 1.0.6.0）
 - 不要上传 zip；Partner Center 只认 `.msixbundle` / `.appxbundle`
-- 旧设备兼容包：`MyAIErrorNotebook-1.0.2.classic.appxbundle`（版本 1.0.1.0）
+- 旧设备兼容包：`MyAIErrorNotebook-1.0.2.classic.appxbundle`（版本 1.0.1.0，站内下载保留，Store 可不传）
 - 这个包同时声明 `ZH-CN` + `EN-US` 两种资源语言，不再单独传英文包
 - 开始菜单 / 应用列表名称随系统语言变：
   - 中文 Windows：`我的AI错题本`（磁贴短名 `AI错题本`）
   - 英文 Windows：`My AI Error Notebook`（磁贴短名 `AI Error Notebook`）
   - 来自包内 `resources.pri` 的 `ms-resource:AppDisplayName`
-- 目录：`/home/admin/boardtool/storepkg/submission_20261216/out/`
+- Store 提交目录：`/home/admin/boardtool/storepkg/submission_20261216/out2/`
+- Store 上传打包：`/home/admin/boardtool/storepkg/submission_20261216/store_upload_final.zip`
 - 站内下载（部署后）：`https://goodgoodstudy.cc/download/MyAIErrorNotebook-1.0.2.msixbundle`
 - 不传 sideload / install.ps1
 
