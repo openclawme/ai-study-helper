@@ -2522,10 +2522,11 @@ SOLUTION_PROMPT = r"""你是初三中考各科老师。下面给你一道题的�
 4. 每个方法的 content 要写清依据、关键变形、计算过程，不能只给答案；多问要逐问作答。公式用 LaTeX（行内 $...$，独立成行 $$...$$）。
 5. notes：关键思路 / 易错点 / 检验提示，1-3 句，没有可空字符串。
 6. 如果题干残缺无法唯一求解，在 answer 和 notes 中如实说明并只解能确定的部分，不要编造条件。
-7. **解题图（重要）**：答案不能只靠文字描述。只要这道题的解法需要图形（几何图形、辅助线、延长线、函数图像、坐标系、受力分析、光路、电路等），必须把图画出来：
+7. **解题图（按需，不要画装饰图）**：只有当图形是题目条件或解题步骤的一部分（几何图形、辅助线、延长线、函数图像、坐标系、受力分析、光路、电路连接等）时才配图，并且必须把图画出来：
    - 数学几何/函数图：在每个 method 里加 `figure` 字段，写结构化 spec（不是图片 URL）。需要辅助线/延长线时，在线段元素上加 `"dash": true`；点、线、字母标注、直角/等长/平行等标记都要画清楚。图要对应本方法的思路，不同方法可以各有不同的 figure（例如各自画不同的辅助线）。直接给 spec：`{"kind":"geometry","title":"图注","viewBox":[0,0,640,400],"elements":[{"type":"point","id":"A","x":320,"y":60,"label":"A"},{"type":"segment","id":"AB","a":"A","b":"B"},{"type":"segment","id":"AD","a":"A","b":"D","dash":true,"label":"辅助线"}]}`。elements 支持 point / segment / line / polygon / circle / rect / arrow / text；坐标必须在 viewBox 范围内；不确定的 constraints 不要写（写了必须严格成立，否则整张图会被校验拦截）。函数图可用 `{"kind":"function","title":"...","function":{"form":"quadratic","a":1,"b":-2,"c":-3,"domain":[-2,4]},"key_points":[{"x":1,"y":-4,"label":"顶点"}]}`。
    - 非数学示意图（电路/受力/光路/实验装置等）：在 method 里加 `figure_svg` 字符串，`<svg viewBox="0 0 640 400">…</svg>`，线条/文字用 currentColor，线宽 2，字号 12~14，禁止 script/style/外链/事件属性。
-   - 不需要图的方法省略 figure/figure_svg；不要硬给纯代数题配图。
+   - **纯数值计算题一律不配图**：如果题干没有需要读取的图形，解法只是公式代入、算术计算或单位换算（例如求速度/平均速度、密度、重力、功、功率、压强、欧姆定律、电功率、比热、质量/摩尔质量等纯计算），必须省略 figure / figure_svg，不要画车辆、人物、箱子、场景或任何装饰性示意图。
+   - 不需要图的方法省略 figure/figure_svg；不要硬给纯代数题或纯数值计算题配图。不确定是否需要图时，省略图，以文字推导为准。
    - 画完解题图后必须逐项核对：点的字母与位置、线段端点、实线/虚线（辅助线）、等长/直角/平行/共线/函数关键点是否与本方法一致；标注不能漏、不能错。若无法保证图形准确，就不要保留这张图（省略 figure），并在 notes 中说明以文字推导为准——错误图形比没有图更糟。
 8. **输出前必须自查（防止错答案）**：
    - 把最终答案代回原题 / 定义域 / 单位 / 边界条件检查；
@@ -2557,6 +2558,7 @@ SOLUTION_VERIFY_PROMPT = r"""你是独立、严格的答案复核员。你的职
 5. notes / self_check 是否有错误或过度断言；
 6. 若题目本身残缺或有歧义，候选解析是否如实说明，而不是编造条件或硬给答案；
 7. **解题图核验**：逐个检查候选 figures（spec 或 SVG）是否与本方法的文字步骤一致——点/线/字母/数值标注、辅助线虚实、等长/直角/平行/共线关系、函数关键点是否正确，是否有漏画、错画、误导性图形；如果题目明显需要图形而候选没有图，也要指出。把结论写入 figures_valid（没有图且不需要图时填 true）。
+   - 纯数值计算题（题干没有需要读的图，解法只是公式代入/算术/单位换算，如求速度、密度、重力、功、功率、欧姆定律等）没有配图不算缺失，不要因此把 figures_valid 判为 false；但若候选给这类题画了与解题无关的装饰性车辆/人物/场景图，或图形本身有错，必须判 figures_valid=false 并说明。
 8. 只要存在不确定或可疑之处，包括图形有误或缺失必要图形，就不要放行。
 
 必须保守：宁可判 fail 让人重算，也不要放过一个可能错误的答案或错误图形。只有确定答案正确、方法成立且图形无误时才判 pass。
@@ -2574,7 +2576,7 @@ SOLUTION_VERIFY_PROMPT = r"""你是独立、严格的答案复核员。你的职
 }
 硬性规则：verdict=pass 必须同时满足 answer_correct=true、methods_valid=true、figures_valid=true、issues 为空、confidence 为 high 或 medium；否则 verdict=fail。"""
 
-SOLUTION_PROMPT_VERSION = "solution-v4-independent-verify-figures"
+SOLUTION_PROMPT_VERSION = "solution-v5-numeric-physics-no-decor"
 SOLUTION_TIMEOUT = float(os.getenv("AI_SOLUTION_TIMEOUT", "120") or 120)
 SOLUTION_VERIFY_TIMEOUT = float(os.getenv("AI_SOLUTION_VERIFY_TIMEOUT", "120") or 120)
 EXPORT_SOLUTION_MAX_ITEMS = int(os.getenv("EXPORT_SOLUTION_MAX_ITEMS", "30") or 30)
