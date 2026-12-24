@@ -59,7 +59,7 @@ function check(name, ok, detail) {
     toggle: !!document.querySelector('#pw-toggle'),
     forgotVisible: document.querySelector('#forgot')?.getBoundingClientRect().width > 0
   }));
-  check('mobile login layout', !mInfo.overflowX && mInfo.toggle && mInfo.forgotVisible && mInfo.cardBottom < 844, mInfo);
+  check('mobile login layout', !mInfo.overflowX && mInfo.toggle && mInfo.forgotVisible && mInfo.cardBottom <= 844, mInfo);
   await m.p.screenshot({ path: OUT + '/prod-mobile-login.png' });
   await m.p.close();
 

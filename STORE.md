@@ -106,10 +106,16 @@ Windows 包已用上述身份生成：
     `StorePackageUpdate.Mandatory`，存在强制更新时必须下载安装完成，否则只能重试或退出。
     顶部新增手动刷新同步按钮（网页端即时生效）。
     下载：`https://goodgoodstudy.cc/download/MyAIErrorNotebook-1.1.2.msixbundle`。
-  - 2026-12-24 准备 1.1.3 全球化版本（本地已构建，待部署/提审）：
+  - 2026-12-24 1.1.3 全球化版本已部署并提交 Store 审核：
     - 原生包 `/home/admin/boardtool/win_native_pkg/out/MyAIErrorNotebook-1.1.3.msixbundle`
+      （SHA-256 `6d09fa2511a024392f01fa5a3d3a6203f5223b349734fa21f2c271de74cd5672`）。
     - 清单与 `resources.pri` 声明 20 种语言；原生壳按 Windows 系统语言自动选择界面；
       强制更新/启动错误/保存文件/商店错误对话框支持 20 种语言。
+    - Web 端已部署到 `https://goodgoodstudy.cc`（`/opt/cuoti`），20 种语言词典、
+      5 套 Noto 字体与 1.1.3 下载文件已就位；生产冒烟 10/10 通过。
+    - Store 提交：Submission ID `1152921505702823568`，`targetPublishMode=Immediate`，
+      已 Commit 并进入 `PreProcessing`（0 错误；1.1.3.0 包 Uploaded、20 种语言、
+      20 个语言 listing 与 100 张本地化截图）。强制更新配置已沿用。
     - Store 提交载荷与上传包：
       `submission_20261216/localized_1_1_3/payload.json`、
       `submission_20261216/localized_1_1_3/upload.zip`
