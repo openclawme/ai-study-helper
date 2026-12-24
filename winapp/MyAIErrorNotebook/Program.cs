@@ -18,7 +18,7 @@ namespace MyAIErrorNotebook;
 internal static class Program
 {
     public const string AppUrl = "https://goodgoodstudy.cc/";
-    public const string AppVersion = "1.1.1";
+    public const string AppVersion = "1.1.3";
 
     [STAThread]
     private static void Main()
@@ -45,8 +45,7 @@ internal sealed class MainForm : Form
         ["gcl_boost"] = "9P8RSXV8TR0V",
     };
 
-    private static bool IsZh =>
-        System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+    private readonly string _locale = NativeText.DetectSystemLocale();
 
     private const string BridgeScript = @"(function () {
   if (!window.chrome || !window.chrome.webview) return;
@@ -60,7 +59,7 @@ internal sealed class MainForm : Form
     if (!p) return;
     delete pending[msg.id];
     if (msg.ok) p.resolve(msg.result || {});
-    else p.reject(new Error(msg.error || '原生商店操作失败'));
+    else p.reject(new Error(msg.error || __NATIVE_OP_FAILED__));
   });
   function call(action, payload) {
     return new Promise(function (resolve, reject) {
@@ -80,7 +79,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = IsZh ? "我的AI错题本" : "My AI Error Notebook";
+        Text = NativeText.T(_locale, "app_title");
         Width = 1280;
         Height = 860;
         MinimumSize = new Size(900, 620);
@@ -107,13 +106,19 @@ internal sealed class MainForm : Form
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "MyAIErrorNotebook", "WebView2");
             Directory.CreateDirectory(dataDir);
-            _env = await CoreWebView2Environment.CreateAsync(null, dataDir);
+            var options = new CoreWebView2EnvironmentOptions
+            {
+                AdditionalBrowserArguments = "--accept-lang=" + _locale
+            };
+            _env = await CoreWebView2Environment.CreateAsync(null, dataDir, options);
             await _web.EnsureCoreWebView2Async(_env);
             var core = _web.CoreWebView2;
             core.Settings.AreDevToolsEnabled = false;
             core.Settings.IsBuiltInErrorPageEnabled = true;
             core.Settings.UserAgent = core.Settings.UserAgent + " MyAIErrorNotebook/" + Program.AppVersion;
-            await core.AddScriptToExecuteOnDocumentCreatedAsync(BridgeScript);
+            var bridge = BridgeScript.Replace("__NATIVE_OP_FAILED__",
+                JsonSerializer.Serialize(NativeText.T(_locale, "native_op_failed")));
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(bridge);
             core.WebMessageReceived += OnWebMessage;
             core.NewWindowRequested += OnNewWindowRequested;
             core.NavigationStarting += OnNavigationStarting;
@@ -127,14 +132,19 @@ internal sealed class MainForm : Form
                 }
                 catch { }
             };
-            core.Navigate(Program.AppUrl);
+            // 强制更新检查：未安装 Microsoft Store 标记的 mandatory 更新前，不进入应用。
+            var store = GetStore();
+            if (store != null && !await EnsureMandatoryUpdateAsync(store))
+            {
+                Close();
+                return;
+            }
+            core.Navigate(Program.AppUrl + "?lang=" + Uri.EscapeDataString(_locale));
         }
         catch (Exception ex)
         {
-            var hint = IsZh
-                ? "无法启动内嵌浏览器。\n\n请确认已安装 Microsoft Edge WebView2 Runtime（Windows 11 通常自带）。\n\n" + ex.Message
-                : "Could not start the embedded browser.\n\nPlease make sure Microsoft Edge WebView2 Runtime is installed.\n\n" + ex.Message;
-            MessageBox.Show(this, hint, IsZh ? "启动失败" : "Startup error",
+            var hint = string.Format(NativeText.T(_locale, "startup_error_body"), ex.Message);
+            MessageBox.Show(this, hint, NativeText.T(_locale, "startup_error_title"),
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -223,7 +233,7 @@ internal sealed class MainForm : Form
                 "available" => await HandleAvailableAsync(),
                 "purchase" => await HandlePurchaseAsync(sku),
                 "restore" => await HandleRestoreAsync(),
-                _ => throw new InvalidOperationException("未知操作: " + action),
+                _ => throw new InvalidOperationException(NativeText.T(_locale, "unknown_action") + action),
             };
             Reply(id, true, result, null);
         }
@@ -327,6 +337,32 @@ internal sealed class MainForm : Form
         return owned;
     }
 
+    /// <summary>检查并强制安装 Store 标记为 Mandatory 的更新；返回 false 表示应用应退出。</summary>
+    private async Task<bool> EnsureMandatoryUpdateAsync(StoreContext ctx)
+    {
+        while (true)
+        {
+            IReadOnlyList<StorePackageUpdate> updates;
+            try
+            {
+                updates = await ctx.GetAppAndOptionalStorePackageUpdatesAsync();
+            }
+            catch
+            {
+                // 商店暂时不可用/离线时不阻塞启动；有更新时下一次启动仍会检查。
+                return true;
+            }
+            var mandatory = updates == null
+                ? new List<StorePackageUpdate>()
+                : updates.Where(u => u != null && u.Mandatory).ToList();
+            if (mandatory.Count == 0) return true;
+            using var dlg = new MandatoryUpdateDialog(_locale, ctx, mandatory);
+            var result = dlg.ShowDialog(this);
+            if (result == DialogResult.Retry) continue;
+            return false;
+        }
+    }
+
     private static bool LooksAlreadyOwnedText(string? msg)
     {
         if (string.IsNullOrEmpty(msg)) return false;
@@ -339,7 +375,7 @@ internal sealed class MainForm : Form
     private async Task<object> HandleAvailableAsync()
     {
         var ctx = GetStore();
-        if (ctx == null) return new { ok = false, error = _storeError ?? "Microsoft Store 不可用" };
+        if (ctx == null) return new { ok = false, error = _storeError ?? NativeText.T(_locale, "native_store_unavailable") };
         try
         {
             var prices = new Dictionary<string, string>();
@@ -388,9 +424,9 @@ internal sealed class MainForm : Form
     private async Task<object> HandlePurchaseAsync(string sku)
     {
         if (!StoreIdBySku.TryGetValue(sku, out var storeId))
-            return new { ok = false, status = "InvalidSku", error = "未知商品" };
+            return new { ok = false, status = "InvalidSku", error = NativeText.T(_locale, "unknown_product") };
         var ctx = GetStore();
-        if (ctx == null) return new { ok = false, status = "Unavailable", error = _storeError ?? "Microsoft Store 不可用" };
+        if (ctx == null) return new { ok = false, status = "Unavailable", error = _storeError ?? NativeText.T(_locale, "native_store_unavailable") };
         try
         {
             if (!string.Equals(sku, "gcl_boost", StringComparison.OrdinalIgnoreCase))
@@ -399,7 +435,7 @@ internal sealed class MainForm : Form
                 if (ownedNow.Contains(sku))
                 {
                     return new { ok = false, status = "AlreadyPurchased",
-                                 alreadyOwned = true, owned = true, error = "该订阅已拥有" };
+                                 alreadyOwned = true, owned = true, error = NativeText.T(_locale, "subscription_owned") };
                 }
             }
             var res = await ctx.RequestPurchaseAsync(storeId);
@@ -444,16 +480,16 @@ internal sealed class MainForm : Form
                 return new { ok = true, status, token, fulfilled, error = fulfillErr };
             }
             if (res.Status == StorePurchaseStatus.AlreadyPurchased || LooksAlreadyOwnedText(extText))
-                return new { ok = false, status = "AlreadyPurchased", alreadyOwned = true, error = "该商品已拥有" };
+                return new { ok = false, status = "AlreadyPurchased", alreadyOwned = true, error = NativeText.T(_locale, "product_owned") };
             if (res.Status == StorePurchaseStatus.NotPurchased)
-                return new { ok = false, status, canceled = true, error = "已取消购买" };
+                return new { ok = false, status, canceled = true, error = NativeText.T(_locale, "purchase_canceled") };
             var err = extText.Length > 0 ? ("Microsoft Store " + status + " (" + extText + ")") : ("Microsoft Store " + status);
             return new { ok = false, status, error = err };
         }
         catch (Exception ex)
         {
             if (LooksAlreadyOwnedText(ex.Message))
-                return new { ok = false, status = "AlreadyPurchased", alreadyOwned = true, error = "该商品已拥有" };
+                return new { ok = false, status = "AlreadyPurchased", alreadyOwned = true, error = NativeText.T(_locale, "product_owned") };
             return new { ok = false, status = "Exception", error = ex.Message };
         }
     }
@@ -461,7 +497,7 @@ internal sealed class MainForm : Form
     private async Task<object> HandleRestoreAsync()
     {
         var ctx = GetStore();
-        if (ctx == null) return new { ok = false, error = _storeError ?? "Microsoft Store 不可用" };
+        if (ctx == null) return new { ok = false, error = _storeError ?? NativeText.T(_locale, "native_store_unavailable") };
         try
         {
             var items = new List<Dictionary<string, string>>();
@@ -520,9 +556,13 @@ internal sealed class MainForm : Form
     {
         try
         {
+            if (uri.IndexOf("lang=", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                uri += (uri.Contains("?") ? "&" : "?") + "lang=" + Uri.EscapeDataString(_locale);
+            }
             var win = new Form
             {
-                Text = IsZh ? "我的AI错题本" : "My AI Error Notebook",
+                Text = NativeText.T(_locale, "app_title"),
                 Width = 1100,
                 Height = 820,
                 StartPosition = FormStartPosition.CenterParent,
@@ -569,7 +609,7 @@ internal sealed class MainForm : Form
             {
                 FileName = fileName,
                 OverwritePrompt = true,
-                Title = IsZh ? "保存文件" : "Save file",
+                Title = NativeText.T(_locale, "save_file"),
             };
             if (dlg.ShowDialog(this) == DialogResult.OK)
             {
@@ -583,5 +623,124 @@ internal sealed class MainForm : Form
             }
         }
         catch { }
+    }
+}
+
+/// <summary>强制更新对话框：下载安装期间不可关闭；失败只能重试或退出应用。</summary>
+internal sealed class MandatoryUpdateDialog : Form
+{
+    private readonly string _locale;
+    private readonly StoreContext _ctx;
+    private readonly IReadOnlyList<StorePackageUpdate> _updates;
+    private readonly Label _label;
+    private readonly ProgressBar _bar;
+    private readonly Button _retry;
+    private readonly Button _exit;
+    private bool _running;
+    private bool _allowClose;
+
+    private string T(string key) => NativeText.T(_locale, key);
+
+    public MandatoryUpdateDialog(string locale, StoreContext ctx, IReadOnlyList<StorePackageUpdate> updates)
+    {
+        _locale = NativeText.NormalizeLocale(locale);
+        _ctx = ctx;
+        _updates = updates;
+        Text = T("update_required_title");
+        ClientSize = new Size(460, 168);
+        StartPosition = FormStartPosition.CenterParent;
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = false;
+        MinimizeBox = false;
+        ControlBox = false;
+        ShowInTaskbar = false;
+        BackColor = Color.White;
+
+        _label = new Label
+        {
+            Location = new Point(20, 18),
+            Size = new Size(420, 64),
+            Font = new Font("Segoe UI", 10F),
+            Text = T("update_required_body"),
+        };
+        _bar = new ProgressBar
+        {
+            Location = new Point(20, 92),
+            Size = new Size(420, 18),
+            Style = ProgressBarStyle.Marquee,
+            MarqueeAnimationSpeed = 30,
+        };
+        _retry = new Button
+        {
+            Text = T("retry"),
+            Location = new Point(246, 122),
+            Size = new Size(96, 30),
+            Visible = false,
+        };
+        _exit = new Button
+        {
+            Text = T("exit"),
+            Location = new Point(350, 122),
+            Size = new Size(90, 30),
+            Visible = false,
+        };
+        Controls.AddRange(new Control[] { _label, _bar, _retry, _exit });
+        _retry.Click += async (_, _) => await RunUpdateAsync();
+        _exit.Click += (_, _) => { _allowClose = true; DialogResult = DialogResult.Cancel; Close(); };
+        Shown += async (_, _) => await RunUpdateAsync();
+        FormClosing += (_, e) =>
+        {
+            if (!_allowClose) e.Cancel = true;
+        };
+    }
+
+    private void ShowError(string? detail)
+    {
+        _bar.Visible = false;
+        _label.Text = T("update_failed_body")
+            + (string.IsNullOrWhiteSpace(detail) ? "" : "\n" + detail);
+        _retry.Visible = true;
+        _exit.Visible = true;
+    }
+
+    private async Task RunUpdateAsync()
+    {
+        if (_running) return;
+        _running = true;
+        _retry.Visible = false;
+        _exit.Visible = false;
+        _bar.Visible = true;
+        _bar.Style = ProgressBarStyle.Marquee;
+        _bar.MarqueeAnimationSpeed = 30;
+        _label.Text = T("update_required_body");
+        try
+        {
+            var result = await _ctx.RequestDownloadAndInstallStorePackageUpdatesAsync(_updates);
+            if (result != null && result.OverallState == StorePackageUpdateState.Completed)
+            {
+                _bar.Style = ProgressBarStyle.Continuous;
+                _bar.MarqueeAnimationSpeed = 0;
+                _bar.Value = 100;
+                _allowClose = true;
+                MessageBox.Show(this,
+                    T("update_complete_body"),
+                    T("update_complete_title"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                DialogResult = DialogResult.OK;
+                Close();
+            }
+            else
+            {
+                ShowError(result != null ? result.OverallState.ToString() : "Unknown state");
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowError(ex.Message);
+        }
+        finally
+        {
+            _running = false;
+        }
     }
 }

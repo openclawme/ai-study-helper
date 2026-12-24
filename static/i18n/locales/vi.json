@@ -1,0 +1,2029 @@
+{
+    "messages": {
+        "共": "Tổng cộng",
+        "道": "câu hỏi",
+        "停止": "Dừng",
+        "关闭": "Đóng",
+        "删除": "Xóa",
+        "发送": "Gửi",
+        "取消": "Hủy",
+        "图片": "Hình ảnh",
+        "复制": "Sao chép",
+        "宽松": "Thoáng",
+        "恢复": "Khôi phục",
+        "拍照": "Chụp ảnh",
+        "推荐": "Đề xuất",
+        "无图": "Không có hình ảnh",
+        "清除": "Xóa",
+        "紧凑": "Gọn",
+        "返回": "Quay lại",
+        "退出": "Đăng xuất",
+        "道题": "câu hỏi",
+        "额度": "Mức sử dụng",
+        "做对了": "Đúng",
+        "回收站": "Thùng rác",
+        "将导出": "Sẽ xuất",
+        "我来写": "Tôi sẽ viết",
+        "手机号": "Số điện thoại",
+        "改密码": "Đổi mật khẩu",
+        "无原图": "Không có ảnh gốc",
+        "知道了": "Đã hiểu",
+        "绑手机": "Liên kết số điện thoại",
+        "该复习": "Đến hạn ôn tập",
+        "还错着": "Vẫn sai",
+        "这里是": "Đây là ",
+        "选文件": "Chọn tệp",
+        "验证码": "Mã xác minh",
+        "③ 版式": "③ Bố cục",
+        "上传帮助": "Trợ giúp tải lên",
+        "上传题目": "Tải câu hỏi lên",
+        "举一反三": "Luyện biến thể",
+        "修改密码": "Đổi mật khẩu",
+        "停止生成": "Dừng tạo",
+        "全部题目": "Tất cả câu hỏi",
+        "加载中…": "Đang tải…",
+        "动画讲解": "Giải thích dạng hoạt hình",
+        "升级会员": "Nâng cấp",
+        "处理中…": "Đang xử lý…",
+        "当前密码": "Mật khẩu hiện tại",
+        "当前账号": "Tài khoản hiện tại",
+        "彻底删除": "Xóa vĩnh viễn",
+        "我做对了": "Tôi làm đúng",
+        "我做错了": "Tôi làm sai",
+        "最新优先": "Mới nhất trước",
+        "最早优先": "Cũ nhất trước",
+        "注销账号": "Xóa tài khoản",
+        "清空对话": "Xóa cuộc trò chuyện",
+        "清空选择": "Bỏ chọn",
+        "确定修改": "Lưu thay đổi",
+        "确认绑定": "Xác nhận",
+        "退出登录": "Đăng xuất",
+        "隐私政策": "Chính sách quyền riêng tư",
+        "6 位数字": "Mã 6 chữ số",
+        "今天该复习": "Đến hạn hôm nay",
+        "别先看解析": "Đừng xem trước lời giải",
+        "勾选的题目": "Câu hỏi đã chọn",
+        "发送验证码": "Gửi mã",
+        "后端未配置": "Chưa cấu hình backend",
+        "完全没思路": "Không biết bắt đầu từ đâu",
+        "按科目归组": "Nhóm theo môn học",
+        "正在看图…": "Đang xem hình ảnh…",
+        "清空回收站": "Dọn sạch thùng rác",
+        "电脑浏览器": "Trình duyệt máy tính",
+        "绑定手机号": "Liên kết số điện thoại",
+        "题目缩略图": "Ảnh thu nhỏ câu hỏi",
+        "AI 未完成": "AI chưa hoàn tất",
+        "· 每题一页": "· Mỗi trang một câu hỏi",
+        "① 导出范围": "① Phạm vi xuất",
+        "② 打印什么": "② Nội dung in",
+        "④ 附加内容": "④ Tùy chọn thêm",
+        "全科自由问答": "Mở Hỏi & Đáp · tất cả môn học",
+        "再滑一次退出": "Vuốt lần nữa để thoát",
+        "回收站是空的": "Thùng rác trống",
+        "复制纯净题干": "Sao chép câu hỏi sạch",
+        "导出 PDF": "Xuất PDF",
+        "导出打印文档": "Xuất tài liệu có thể in",
+        "打开动画 ↗": "Mở hoạt ảnh ↗",
+        "收起预览 ▴": "Ẩn xem trước ▴",
+        "智慧教育平台": "Nền tảng Giáo dục Thông minh",
+        "查看权限设置": "Kiểm tra quyền",
+        "正在查资料…": "Đang tìm kiếm…",
+        "点错了？撤销": "Sai câu? Hoàn tác",
+        "11 位手机号": "Số điện thoại 11 chữ số",
+        "AI 学习问答": "Hỏi & Đáp AI",
+        "B站·讲解": "Bilibili · Giải thích",
+        "⑤ 排序与标题": "⑤ Sắp xếp & tiêu đề",
+        "多题一页，省纸": "Nhiều câu hỏi mỗi trang để tiết kiệm giấy",
+        "拍照 / 图片": "Ảnh / hình ảnh",
+        "点击任意处关闭": "Nhấn bất kỳ đâu để đóng",
+        "照片 / 图片": "Ảnh / hình ảnh",
+        "AI 解析未生成": "Chưa tạo giải thích AI",
+        "在页面内预览 ▾": "Xem trước trong trang ▾",
+        "布局自检（实时）": "Kiểm tra bố cục (trực tiếp)",
+        "我的AI错题本": "My AI Error Notebook",
+        "页眉标题（可空）": "Tiêu đề đầu trang (tùy chọn)",
+        "iPhone 权限": "Quyền trên iPhone",
+        "文档 / 微信文件": "Tài liệu / tệp WeChat",
+        "正在看：今天该复习": "Đang xem: Đến hạn hôm nay",
+        "每题一页，留足空间": "Mỗi trang một câu hỏi, có chỗ để làm bài",
+        "输入你的用户名确认": "Nhập tên người dùng để xác nhận",
+        "问小灯学习问题": "Hỏi Đèn Nhỏ một câu hỏi học tập",
+        "Android 权限": "Quyền trên Android",
+        "按时间（新 → 旧）": "Mới nhất trước",
+        "按时间（旧 → 新）": "Cũ nhất trước",
+        "AI 识别有误时可以改": "Bạn có thể sửa lỗi của AI",
+        "搜索考点、题干关键词…": "Tìm khái niệm hoặc nội dung câu hỏi…",
+        "新密码（至少 6 位）": "Mật khẩu mới (từ 6 ký tự)",
+        "绑定手机号，找回密码用": "Liên kết số điện thoại để khôi phục mật khẩu",
+        "附上同考点变式题与解析": "Kèm một bài tập biến thể và lời giải",
+        "——不挂靠任何一道错题。": " — không gắn với câu hỏi nào.",
+        "相机、相册或文件没反应？": "Camera, thư viện ảnh hoặc tệp không phản hồi? ",
+        "今天没有要复习的，休息一下": "Hôm nay không có gì đến hạn—nghỉ ngơi nhé",
+        "取消订阅，否则可能继续扣费。": "Hủy đăng ký để tránh bị tính phí thêm.",
+        "版本B · 纯净题（考前重做）": "Phiên bản B · Câu hỏi sạch (làm lại trước kỳ thi)",
+        "逐页把整份卷子拆成一道一道的题": "tách từng trang của đề thành các câu hỏi riêng",
+        "问之前，先说说你试到哪一步了？": "Trước khi hỏi, hãy cho biết bạn bị mắc ở đâu.",
+        "卷末附「原图答案页」（做完再对）": "Đáp án kèm ảnh gốc ở cuối (kiểm tra sau khi làm xong)",
+        "卷末附「答案与解析页」（含解题过程、一题多解，做完再对）": "Trang đáp án & lời giải ở cuối (các bước giải và nhiều cách làm; kiểm tra sau khi làm xong)",
+        "—— 看着会做和真会做，是两回事。": "—Trông dễ và thực sự biết làm là hai chuyện khác nhau.",
+        "先在纸上做完这道题，再回来点结果。": "Hãy làm trên giấy trước, rồi quay lại đánh dấu kết quả.",
+        "（这条没有生成内容，可以再问一次）": "(Không có nội dung nào được tạo—hãy hỏi lại)",
+        "想讨论某道错题，点左边那道题就行了。": "Để thảo luận một câu hỏi, hãy chọn câu đó ở bên trái.",
+        "想问哪一步、哪一问，尽量在提问里说清楚": "Hãy nói rõ bước hoặc phần bạn đang hỏi.",
+        "改完当前登录不会掉，其它设备要重新登录。": "Bạn sẽ vẫn đăng nhập ở đây; các thiết bị khác sẽ cần đăng nhập lại.",
+        "照片 / PDF / Word / 文本": "Ảnh / PDF / Word / văn bản",
+        "网上搜来的可能过时或有错，自己判断一下。": "Kết quả tìm kiếm có thể lỗi thời hoặc sai—hãy tự kiểm tra.",
+        "AI 判错了可以改：这道题是错题还是经典好题": "AI có thể phân loại sai; hãy đổi xem đây là lỗi hay câu hỏi mẫu",
+        "免费额度用完后，开通会员继续使用 AI 功能。": "Đã hết hạn mức miễn phí—nâng cấp để tiếp tục dùng tính năng AI.",
+        "想不通关键一步、或想知道这类题的通法，直接问它": "Mắc ở bước quan trọng hay muốn biết phương pháp chung? Hãy hỏi trực tiếp.",
+        "打开 Microsoft Store 页面 →": "Mở trang Microsoft Store →",
+        "这道题来自文件，AI 手上只有题干文字，没有原图": "Câu hỏi này đến từ một tệp; AI chỉ có văn bản, không có ảnh gốc",
+        "AI 能看到这道题的原图，以及上面「好在哪里」的分析": "AI có thể xem ảnh gốc và phân tích ở trên về lý do đây là câu hỏi hay",
+        "七科的知识点、解题方法、复习计划、应试技巧都可以问": "Hỏi về khái niệm, phương pháp, kế hoạch học tập hoặc mẹo thi ở cả bảy môn học.",
+        "不挂靠某道错题——七科知识点、解题方法、复习计划都能问": "Không bị giới hạn ở một câu hỏi—hãy hỏi về khái niệm, phương pháp hoặc kế hoạch học tập ở cả bảy môn.",
+        "如果你有 Microsoft Store 订阅，请先在": "Nếu bạn có gói đăng ký Microsoft Store, trước tiên",
+        "AI 纯净题干未生成（检查 API Key 或重新上传）": "Chưa tạo được câu hỏi sạch bằng AI (kiểm tra API key hoặc tải lên lại)",
+        "AI 能看到这道题的原图（含你当时的手写和老师的红笔批改）": "AI có thể xem ảnh gốc, bao gồm chữ viết tay của bạn và dấu bút đỏ của giáo viên",
+        "：只选文档（PDF / Word / 纯文本）， AI 会": ": chỉ tài liệu (PDF / Word / văn bản); AI sẽ ",
+        "这会永久删除你的账号、全部错题、照片、对话和动画，无法恢复。": "Thao tác này sẽ xóa vĩnh viễn tài khoản, câu hỏi, ảnh, cuộc trò chuyện và hoạt ảnh của bạn. Không thể hoàn tác.",
+        "问点什么…（Enter 发送，Shift+Enter 换行）": "Hỏi điều gì đó… (Enter để gửi, Shift+Enter để xuống dòng)",
+        "：点「拍照 / 图片」，手机上可选「拍照」或「从相册选择」。": ": nhấn Ảnh / hình ảnh; trên điện thoại bạn có thể chụp ảnh hoặc chọn từ thư viện.",
+        "拍照上传 · AI 提炼考点 · 去红笔重做 · 变式举一反三": "Tải ảnh lên · AI trích xuất khái niệm · thử lại câu hỏi sạch · biến thể luyện tập",
+        "它会先引导你自己想，不直接给答案；实在想不出来再点下面的橙色按钮": "Nó hướng dẫn bạn suy nghĩ trước thay vì đưa đáp án; nếu bị kẹt, hãy dùng nút màu cam bên dưới.",
+        "每 1.2 秒自动重测。请点开一道错题后再看——那才是真实状态。": "Kiểm tra lại mỗi 1,2 giây. Mở một câu hỏi để xem trạng thái thực tế.",
+        "绑了手机号，忘记密码时可以直接用短信重置。手机号只用于登录验证，不会公开。": "Thêm số điện thoại để đặt lại mật khẩu qua SMS. Số này chỉ dùng để xác minh đăng nhập và không bao giờ công khai.",
+        "设置 → 应用 → 微信 / 浏览器 → 权限 → 相机、存储/照片和视频 → 允许。": "Cài đặt → Ứng dụng → WeChat / trình duyệt → Quyền → Camera, Bộ nhớ/Ảnh và video → Cho phép.",
+        "哪怕只写一句「我算到配方那步卡住了」也比直接要答案有用 —— AI 会从这里接着往下带。": "Ngay cả “Em bị kẹt ở bước hoàn thành bình phương” cũng hữu ích hơn là hỏi đáp án—AI sẽ tiếp tục từ đó.",
+        "点地址栏左侧的图标 → 网站设置 → 相机 / 文件 → 允许。图片点「图片」，文档点「选文件」。": "Nhấn biểu tượng bên trái thanh địa chỉ → Cài đặt trang web → Camera / Tệp → Cho phép. Dùng Ảnh cho hình ảnh và Chọn tệp cho tài liệu.",
+        "老师（管理员）把你的密码重置成了临时密码。请先在这里换成你自己的 —— 换好之前，其它功能都还不能用。": "Giáo viên (quản trị viên) đã đặt lại mật khẩu của bạn thành mật khẩu tạm thời. Hãy đổi mật khẩu tại đây trước—các tính năng khác sẽ không khả dụng cho đến khi bạn làm vậy.",
+        "订阅由 Microsoft Store 管理，可随时在 Store 账户里取消；加量包不随会员到期清零。": "Gói đăng ký được quản lý bởi Microsoft Store và có thể hủy trong tài khoản Store của bạn; các gói bổ sung không hết hạn theo gói đăng ký.",
+        "： 原图与去红笔图可正常保存，但「考点识别 / 纯净题干 / 变式题 / 解析」不会生成。配置后重启即可。": ": ảnh gốc và ảnh đã làm sạch vẫn được lưu, nhưng nhận diện khái niệm, câu hỏi sạch, biến thể và giải thích sẽ không được tạo. Khởi động lại sau khi cấu hình.",
+        "设置 → 微信 / 浏览器 → 照片、相机、文件 → 允许。若「文件」App 里找不到聊天文件，先在微信里保存到「文件」。": "Cài đặt → WeChat / trình duyệt → Ảnh, Camera, Tệp → Cho phép. Nếu không tìm thấy tệp trò chuyện trong Tệp, hãy lưu tệp đó vào Tệp từ WeChat trước.",
+        "：只选图片；手机上点开可选「拍照」或「从相册」。 一张图里有多道题会自动拆成多条；图片不裁切，整张原图共用。 上传前自动压缩，原图完整保留手写与红笔批改。": ": chỉ hình ảnh; trên điện thoại hãy chọn Camera hoặc Thư viện. Nhiều câu hỏi trong một ảnh sẽ được tự động tách; ảnh gốc không bị cắt. Hình ảnh được nén trước khi tải lên, vẫn giữ chữ viết tay và dấu bút đỏ.",
+        "本图由本机 OpenCV 处理：已抹掉红笔批改、阴影与灰底，保留全部印刷体与图形。 黑笔手写痕迹无法用像素方法安全剥离（会连带削掉印刷体），请看「纯净重排」里的 AI 文字版。": "Hình ảnh này đã được xử lý cục bộ bằng OpenCV: xóa dấu bút đỏ, bóng đổ và nền xám trong khi vẫn giữ nội dung in và sơ đồ. Chữ viết tay màu đen không thể xóa an toàn từng pixel (vì sẽ xóa cả phần in), nên hãy xem phiên bản văn bản AI trong Câu hỏi sạch.",
+        "：点「选文件」，只打开文档选择器（PDF / Word / 文本）。如果微信里点「选文件」只出现拍照/相册，可以先把聊天里的文件保存到手机/存储到文件，再回来选；或点微信右上角 ··· → 在浏览器打开。": ": nhấn Chọn tệp để mở trình chọn tài liệu (PDF / Word / văn bản). Nếu WeChat chỉ hiển thị camera/thư viện, hãy lưu tệp vào điện thoại hoặc Tệp trước, hoặc mở trang này trong trình duyệt qua ···.",
+        "密码": "Mật khẩu",
+        "注册": "Đăng ký",
+        "登录": "Đăng nhập",
+        "进入": "Tiếp tục",
+        "用户名": "Tên người dùng",
+        "邀请码": "Mã mời",
+        "先问后答": "Hướng dẫn trả lời trước",
+        "欢迎回来": "Chào mừng trở lại",
+        "忘记密码？": "Quên mật khẩu?",
+        "第 1 条": "Trang 1",
+        "第 2 条": "Trang 2",
+        "第 3 条": "Trang 3",
+        "练到会为止": "Luyện tập đến khi thật sự hiểu",
+        "讲到你真懂": "Hiểu thật sự",
+        "请输入密码": "Nhập mật khẩu của bạn",
+        "1 · 拍照": "1 · Chụp",
+        "2 · 听懂": "2 · Hiểu",
+        "3 · 练会": "3 · Thành thạo",
+        "产品功能介绍": "Tính năng sản phẩm",
+        "到期自动提醒": "Nhắc ôn tập tự động",
+        "好题要留住。": "Giữ lại những câu hay.",
+        "拍照就整理好": "Chụp và sắp xếp",
+        "自动拆题整理": "Tự động tách và sắp xếp",
+        "错题要弄懂，": "Học từ lỗi sai,",
+        "只属于你的题库": "Thư viện câu hỏi của riêng bạn",
+        "重新发送验证码": "Gửi lại mã",
+        "分步讲解，随时追问": "Giải thích từng bước, hỏi bất cứ lúc nào",
+        "变式练习，到期复习": "Luyện biến thể, ôn tập theo lịch",
+        "拍下题目，自动整理": "Chụp câu hỏi, tự động sắp xếp",
+        "管理员提供的邀请码": "Mã mời từ quản trị viên của bạn",
+        "开始整理我的错题 →": "Bắt đầu sắp xếp câu hỏi của tôi →",
+        "拍一张照，题目自动整理": "Chụp một lần, câu hỏi được sắp xếp",
+        "登录 / 注册后开始 →": "Đăng nhập / đăng ký để bắt đầu →",
+        "练到会，而不是存进去就忘": "Luyện tập đến khi nắm vững—đừng chỉ cất đi",
+        "错题和经典题，都只属于你": "Câu sai và câu mẫu—tất cả là của bạn",
+        "11 位手机号，只用于登录验证": "Số điện thoại 11 chữ số, chỉ dùng để xác minh đăng nhập",
+        "AI 不直接给答案，讲到你真懂": "AI không đưa đáp án; nó giải thích cho đến khi bạn hiểu",
+        "还没有账号？点上面的「注册」。": "Chưa có tài khoản? Nhấn Đăng ký ở trên.",
+        "3~20 位字母、数字、_ 或 -": "3–20 chữ cái, chữ số, _ hoặc -",
+        "每个账号只看到自己的题目、照片和对话。": "Mỗi tài khoản chỉ thấy câu hỏi, ảnh và cuộc trò chuyện của chính mình.",
+        "我的AI错题本 · 错题要弄懂，好题要留住": "My AI Error Notebook · Học từ lỗi sai, giữ lại những câu hay",
+        "错题和经典题放在同一个本子里，每个账号互相看不到。": "Câu sai và câu mẫu nằm trong cùng một thư viện, riêng tư cho từng tài khoản.",
+        "不直接甩答案，一步一步拆开讲；哪步没听明白，接着问。": "Không đưa đáp án ào ạt: chúng tôi phân tích từng bước, và bạn có thể hỏi tiếp về bất kỳ bước nào.",
+        "一次可选多张，自动擦掉笔迹和阴影；错题、经典题都能录。": "Tải lên nhiều ảnh cùng lúc; dấu viết tay và bóng đổ được làm sạch tự động. Câu sai và câu mẫu đều dùng được.",
+        "一步一步拆开讲，卡在哪就问哪；还能生成动画演示和同类变式题。": "Giải thích từng bước; hỏi bất cứ chỗ nào bạn bị kẹt. Bạn cũng có thể tạo hoạt ảnh và biến thể luyện tập.",
+        "多张一起传；自动拆题、去红笔、保留原图。错题和经典题都能收。": "Tải lên nhiều ảnh; tự động tách, xóa dấu đỏ, giữ ảnh gốc. Hỗ trợ cả câu sai và câu mẫu.",
+        "一键生成同类变式题；到期的题会进「今天该复习」，不会存进去就沉底。": "Tạo biến thể luyện tập chỉ với một lần nhấn; câu đến hạn sẽ chuyển vào Ôn tập hôm nay thay vì bị chôn vùi.",
+        "按 1/3/7/16/35 天安排复习；一键导出 A4 重做卷，纸上再走一遍。": "Ôn tập theo lịch vào các ngày 1/3/7/16/35; xuất phiếu làm lại A4 và làm trên giấy.",
+        "拍一张照就行：做错的题，AI 一步一步讲到你懂，再出同类变式题练到会；遇到值得反复琢磨的经典题，也收进同一个本子。": "Chỉ cần chụp ảnh: AI giải thích lỗi sai từng bước cho đến khi bạn hiểu, rồi đưa ra các bài tập biến thể cho đến khi bạn nắm vững. Những câu hỏi mẫu đáng xem lại sẽ được lưu vào cùng thư viện.",
+        "发送中…": "Đang gửi…",
+        "手机号 / 邮箱": "Số điện thoại / email",
+        "手机号，或当初注册用的邮箱": "Số điện thoại hoặc email bạn đã đăng ký",
+        "验证码已发到你的手机": "Mã đã gửi đến điện thoại của bạn",
+        "输入手机号或注册邮箱，我们把验证码发过去": "Nhập số điện thoại hoặc email đăng ký và chúng tôi sẽ gửi mã",
+        "输入收到的验证码，设置新密码": "Nhập mã và đặt mật khẩu mới",
+        "服务器还没有配置短信服务，暂时无法注册。<br>已有账号仍可登录；老用户仍可用邮箱找回密码。": "Dịch vụ SMS chưa được cấu hình nên tạm thời không thể đăng ký.<br>Tài khoản hiện có vẫn có thể đăng nhập; người dùng cũ vẫn có thể khôi phục mật khẩu qua email.",
+        "用户名注册后不能改。<br>密码至少 6 位；手机号只用于登录验证。": "Không thể đổi tên người dùng sau khi đăng ký.<br>Dùng ít nhất 6 ký tự; số điện thoại chỉ dùng để xác minh đăng nhập.",
+        "收不到？看看手机短信，或点下面的按钮重新发送。": "Không nhận được mã? Hãy kiểm tra tin nhắn hoặc nhấn Gửi lại bên dưới.",
+        "这个手机号/邮箱有没有注册过，我们都会给出同样的提示。": "Vì lý do riêng tư, chúng tôi hiển thị cùng một phản hồi dù số điện thoại/email có được đăng ký hay không.",
+        "重置成功后会自动登录，其它设备的登录状态不受影响。": "Sau khi đặt lại, bạn sẽ được đăng nhập tại đây; các thiết bị khác vẫn giữ trạng thái đăng nhập.",
+        "账号已注销，数据已删除": "Đã xóa tài khoản. Dữ liệu của bạn đã được xóa.",
+        "感谢使用。想重新开始，点上面的「注册」创建新账号。<br>": "Cảm ơn bạn đã sử dụng ứng dụng. Để bắt đầu lại, hãy nhấn Đăng ký ở trên.<br>",
+        "验证码已发送到 ": "Mã đã gửi đến ",
+        "新验证码已发送到 ": "Mã mới đã gửi đến ",
+        "如果这个账号注册过，验证码已经发出去了": "Nếu tài khoản này tồn tại, mã đã được gửi",
+        "收起 ▲": "Ẩn ▲",
+        "展开 ▼": "Hiện ▼",
+        "收起解析": "Ẩn lời giải",
+        "展开解题解析": "Hiện lời giải",
+        "再画一个": "Vẽ hình khác",
+        "生成动画讲解": "Tạo hoạt ảnh",
+        "生成变式题": "Tạo bài tập biến thể",
+        "生成中…（约 20~40 秒）": "Đang tạo… (khoảng 20–40 giây)",
+        "正在删除…": "Đang xóa…",
+        "永久删除": "Xóa vĩnh viễn",
+        "显示全部": "Hiện tất cả",
+        "开始 →": "Bắt đầu →",
+        "生成中…": "Đang tạo…",
+        "生成并下载": "Tạo & tải xuống",
+        "做错了": "Sai",
+        "全部科目": "Tất cả môn học",
+        "这里还没有题目": "Chưa có câu hỏi nào ở đây",
+        "换个题型看看，或上传一道": "Thử loại khác hoặc tải lên một câu hỏi",
+        "点上面的「拍照 / 从相册选择」开始吧": "Bắt đầu với Ảnh / Chọn từ thư viện ở trên",
+        "这里还没有错题": "Chưa có lỗi sai nào ở đây",
+        "这里还没有经典题": "Chưa có câu hỏi mẫu nào ở đây",
+        "和 AI 讨论这道题": "Thảo luận câu hỏi này với AI",
+        "AI 正在思考…": "AI đang suy nghĩ…",
+        "间隔会拉长，不用天天看它了。": "Khoảng cách sẽ dài hơn—bạn sẽ không cần ôn lại mỗi ngày.",
+        "明天它会回到「今天该复习」里，隔一天再做一遍。": "Câu hỏi sẽ quay lại mục Ôn tập hôm nay vào ngày mai; hãy thử lại sau một ngày.",
+        "正在画…（通常 1~3 分钟，最多 10 分钟）": "Đang vẽ… (thường 1–3 phút, tối đa 10 phút)",
+        "还想换个角度看？可以再让 AI 画一个 —— 比如换个解法、或者把某一步拆得更细。": "Muốn góc nhìn khác? Hãy nhờ AI vẽ hình khác—thử phương pháp khác hoặc chia nhỏ một bước hơn nữa.",
+        "让 AI 把这道题的解法画成「会动的图」：关键步骤一步步演示，能点「上一步 / 下一步」慢慢看，结论直接标在画面上。函数图像、几何动点、电路、受力分析、光路、化学实验装置这类题尤其好用。": "Nhờ AI chuyển lời giải thành sơ đồ chuyển động: các bước chính diễn ra lần lượt, có điều khiển Trước/Tiếp và kết luận được đánh dấu trên hình. Rất hữu ích cho đồ thị, điểm hình học chuyển động, mạch điện, lực, quang học và dụng cụ hóa học.",
+        "购买加量包": "Mua gói bổ sung",
+        "开通 ": "Kích hoạt ",
+        "重新发送（": "Gửi lại (",
+        "已选 ": "Đã chọn ",
+        "语文": "Tiếng Trung",
+        "数学": "Toán học",
+        "英语": "Tiếng Anh",
+        "物理": "Vật lý",
+        "化学": "Hóa học",
+        "历史": "Lịch sử",
+        "道德与法治": "Đạo đức & Pháp luật",
+        "道法": "Đạo đức & Pháp luật",
+        "中考": "Kỳ thi tuyển sinh THPT",
+        "七科的知识点、解题方法、复习计划、应试技巧都可以问。": "Hỏi về khái niệm, phương pháp, kế hoạch học tập hoặc mẹo thi ở cả bảy môn học.",
+        "全部": "Tất cả",
+        "全部题型": "Tất cả loại",
+        "错题": "Lỗi sai",
+        "经典题": "Kinh điển",
+        "怎么安排每天的复习时间？": "Tôi nên lên kế hoạch thời gian ôn tập hằng ngày thế nào?",
+        "考试总粗心丢分怎么办？": "Làm sao để không mất điểm vì lỗi bất cẩn?",
+        "帮我梳理一下这周该补什么": "Giúp tôi lên kế hoạch bù kiến thức trong tuần này",
+        "别直接说答案，引导我想": "Đừng cho tôi đáp án—hãy hướng dẫn tôi",
+        "AI 能把这道题的解法画成「会动的图」": "AI có thể chuyển lời giải này thành sơ đồ chuyển động",
+        "登录 · 我的AI错题本": "Đăng nhập · My AI Error Notebook",
+        "首页": "Trang chủ",
+        "—Not tied to any one question.": " — không gắn với câu hỏi nào.",
+        "用户名或密码不正确": "Tên đăng nhập hoặc mật khẩu không đúng",
+        "失败次数过多，请 10 分钟后再试": "Quá nhiều lần thử. Hãy thử lại sau 10 phút.",
+        "验证码不正确或已过期": "Mã không đúng hoặc đã hết hạn",
+        "该用户名已被注册": "Tên đăng nhập này đã được sử dụng",
+        "邀请码不正确": "Mã mời không đúng",
+        "密码至少 6 位": "Mật khẩu phải có ít nhất 6 ký tự",
+        "手机号格式不正确": "Số điện thoại không hợp lệ",
+        "发送过于频繁，请稍后再试": "Quá nhiều yêu cầu. Hãy thử lại sau ít phút.",
+        "服务器还没有配置短信服务": "Dịch vụ SMS chưa được cấu hình",
+        "网络连接中断了。检查一下手机的网络，稍后会自动恢复": "Mất kết nối mạng. Hãy kiểm tra kết nối; ứng dụng sẽ tự khôi phục.",
+        "注册需要手机验证，验证通过才算建成": "Đăng ký cần xác minh số điện thoại. Tài khoản của bạn được tạo sau khi mã được xác minh.",
+        "注册需要手机验证, 验证通过才算建成": "Đăng ký cần xác minh số điện thoại. Tài khoản của bạn được tạo sau khi mã được xác minh.",
+        "用户名注册后不能改。": "Không thể đổi tên đăng nhập sau khi đăng ký.",
+        "用户名注册后不能改.": "Không thể đổi tên đăng nhập sau khi đăng ký.",
+        "密码至少 6 位；手机号只用于登录验证。": "Dùng ít nhất 6 ký tự; số điện thoại chỉ dùng để xác minh khi đăng nhập.",
+        "密码至少 6 位; 手机号只用于登录验证.": "Dùng ít nhất 6 ký tự; số điện thoại chỉ dùng để xác minh khi đăng nhập.",
+        "服务器还没有配置短信服务，暂时无法注册。": "Dịch vụ SMS chưa được cấu hình nên tạm thời không thể đăng ký.",
+        "已有账号仍可登录；老用户仍可用邮箱找回密码。": "Tài khoản hiện có vẫn có thể đăng nhập; người dùng cũ có thể khôi phục mật khẩu qua email.",
+        "感谢使用。想重新开始，点上面的「注册」创建新账号。": "Cảm ơn bạn đã sử dụng ứng dụng. Để bắt đầu lại, hãy nhấn Đăng ký ở trên để tạo tài khoản mới.",
+        "验证码已发送到": "Mã đã gửi đến",
+        "新验证码已发送到": "Mã mới đã gửi đến",
+        "重发失败": "Gửi lại thất bại",
+        "失败": "Yêu cầu thất bại",
+        "网络错误：": "Lỗi mạng:",
+        "用户名、密码或手机号不正确": "Tên đăng nhập, mật khẩu hoặc số điện thoại không đúng",
+        "AI 讲解额度已用完，请升级 Pro / Pro Max 或购买加量包": "Bạn đã dùng hết hạn mức giải thích bằng AI. Nâng cấp lên Pro / Pro Max hoặc mua gói bổ sung.",
+        "PWA 资源缺失": "Thiếu tài nguyên PWA.",
+        "Store 上传包还没生成": "Gói tải lên cửa hàng chưa sẵn sàng.",
+        "Word 版还没生成，先在服务器上跑一次 存档.sh": "Phiên bản Word chưa được tạo.",
+        "i18n.js 缺失": "Thiếu tệp i18n.js.",
+        "index.html 缺失，请确认与 main.py 在同一目录": "Thiếu tệp index.html; hãy đảm bảo tệp nằm cùng thư mục với main.py.",
+        "result 只能是 right / wrong / skip": "Kết quả phải là đúng, sai hoặc bỏ qua.",
+        "上传的文件为空": "Tệp tải lên bị trống.",
+        "不存在": "Không tìm thấy.",
+        "任务不存在": "Không tìm thấy nhiệm vụ.",
+        "出血版展板还没生成": "Bảng sẵn sàng in chưa được tạo.",
+        "动画不存在": "Không tìm thấy hoạt ảnh.",
+        "原口令不正确": "Mật khẩu hiện tại không đúng.",
+        "原密码不正确": "Mật khẩu hiện tại không đúng.",
+        "口令不正确": "Mật khẩu không đúng.",
+        "后端未配置 DEEPSEEK_API_KEY，AI 答疑不可用": "DEEPSEEK_API_KEY chưa được cấu hình; không thể dùng gia sư AI.",
+        "后端未配置 DEEPSEEK_API_KEY，无法生成变式题": "DEEPSEEK_API_KEY chưa được cấu hình; không thể tạo biến thể bài luyện tập.",
+        "后端未配置 DEEPSEEK_API_KEY，无法识别题目": "DEEPSEEK_API_KEY chưa được cấu hình; không thể nhận dạng câu hỏi.",
+        "图标缺失": "Thiếu biểu tượng.",
+        "图片文件缺失": "Thiếu tệp hình ảnh.",
+        "图片过大（>40MB），请用手机默认相机压缩后再传": "Hình ảnh lớn hơn 40 MB. Hãy nén bằng camera điện thoại rồi thử lại.",
+        "安装包还没生成": "Gói chưa sẵn sàng.",
+        "密码不正确": "Mật khẩu không đúng.",
+        "密码太长了": "Mật khẩu quá dài.",
+        "展板还没生成": "Áp phích chưa được tạo.",
+        "手机号格式不正确，请填 11 位中国大陆手机号": "Hãy nhập số điện thoại di động Trung Quốc đại lục hợp lệ gồm 11 chữ số.",
+        "新口令和原口令一样，等于没改": "Mật khẩu mới phải khác mật khẩu hiện tại.",
+        "新密码太长了": "Mật khẩu mới quá dài.",
+        "服务器还没有配置短信服务，暂时无法注册。请联系管理员。": "Dịch vụ SMS chưa được cấu hình nên tạm thời không thể đăng ký. Hãy liên hệ quản trị viên.",
+        "服务器还没有配置短信服务，暂时无法重置密码。请联系管理员。": "Dịch vụ SMS chưa được cấu hình nên tạm thời không thể đặt lại mật khẩu. Hãy liên hệ quản trị viên.",
+        "服务器还没有配置邮件服务，暂时无法重置密码。请联系管理员。": "Dịch vụ email chưa được cấu hình nên tạm thời không thể đặt lại mật khẩu. Hãy liên hệ quản trị viên.",
+        "未知商品": "Sản phẩm không xác định.",
+        "没有待验证的注册，请重新填写注册信息": "Không tìm thấy đăng ký đang chờ. Vui lòng điền lại biểu mẫu đăng ký.",
+        "没有符合条件的错题（请检查导出范围，或先勾选几道）": "Không có câu hỏi nào khớp với phạm vi xuất. Hãy kiểm tra phạm vi hoặc chọn một vài câu.",
+        "没有要修改的字段": "Không có trường nào để cập nhật.",
+        "海报还没生成": "Áp phích chưa được tạo.",
+        "演讲稿还没生成，先在 ~/paper 里跑一次 mkdocx_speech.py": "Bản nháp bài phát biểu chưa được tạo.",
+        "版本号只能是数字": "Phiên bản phải là số.",
+        "用户不存在": "Không tìm thấy người dùng.",
+        "用户名需 3~20 位，只能是字母、数字、下划线或连字符，且以字母或数字开头": "Tên đăng nhập phải có 3–20 ký tự: chữ cái, chữ số, dấu gạch dưới hoặc dấu gạch nối, bắt đầu bằng chữ cái hoặc chữ số.",
+        "答辩 PPT 还没生成，先在 ~/paper 里跑一次 mkppt.py": "Slide bảo vệ chưa được tạo.",
+        "缺少 Store 购买凭证": "Thiếu bằng chứng mua hàng từ Microsoft Store.",
+        "缺少 X-Admin 头": "Thiếu tiêu đề X-Admin.",
+        "语言包不存在": "Không tìm thấy gói ngôn ngữ.",
+        "请先输入你的问题": "Hãy nhập câu hỏi của bạn trước.",
+        "请输入手机号或注册邮箱": "Nhập số điện thoại hoặc email đăng ký của bạn.",
+        "请输入正确的手机号或邮箱": "Nhập số điện thoại hoặc email hợp lệ.",
+        "账号不存在": "Không tìm thấy tài khoản.",
+        "输入的用户名不匹配": "Tên người dùng không khớp.",
+        "输入的用户名不匹配，已中止": "Tên người dùng không khớp; đã hủy.",
+        "这个手机号已经注册过了": "Số điện thoại này đã được đăng ký.",
+        "这个手机号已经被其他账号绑定了": "Số điện thoại này đã được liên kết với tài khoản khác.",
+        "这个用户名已经被注册了": "Tên người dùng này đã được sử dụng.",
+        "这个验证码试错太多次了，请重新获取": "Nhập sai mã quá nhiều lần. Hãy yêu cầu mã mới.",
+        "这是最后一个账号，删掉之后没人能登录，已拒绝": "Đây là tài khoản cuối cùng; xóa tài khoản này sẽ không còn ai có thể đăng nhập. Yêu cầu bị từ chối.",
+        "这次注册是在旧版发起的，请重新注册": "Lần đăng ký này được bắt đầu từ phiên bản cũ. Vui lòng đăng ký lại.",
+        "这道题没有图": "Câu hỏi này không có hình ảnh.",
+        "这道题没有这张图": "Hình ảnh này không khả dụng cho câu hỏi này.",
+        "错题不存在": "Không tìm thấy câu hỏi.",
+        "问答准备还没生成，先在 ~/paper 里生成 答辩问答.docx": "Tài liệu Hỏi & Đáp chưa được tạo.",
+        "问题太长了，请精简到 2000 字以内": "Câu hỏi quá dài; hãy giữ dưới 2.000 ký tự.",
+        "隐私政策页面缺失": "Thiếu trang chính sách quyền riêng tư.",
+        "额度功能未启用": "Hạn mức chưa được bật.",
+        "额度已用完，请升级 Pro / Pro Max 或购买加量包": "Đã hết hạn mức. Nâng cấp lên Pro / Pro Max hoặc mua gói bổ sung.",
+        "验证码不正确或已过期，请重新获取": "Mã không đúng hoặc đã hết hạn. Hãy yêu cầu mã mới.",
+        "第 {n} 页": "Trang {n}",
+        "错题专练": "Luyện tập lỗi sai",
+        "【同考点变式练习】": "[Biến thể luyện tập]",
+        "【变式题解析】": "[Lời giải biến thể]",
+        "作答区（请独立重做，不看原答案）": "Vùng trả lời (làm lại độc lập; không xem đáp án)",
+        "作答区": "Vùng trả lời",
+        "版本A · 原图（看错因）": "Phiên bản A · Gốc (tìm lỗi sai)",
+        "版本B · 重做题": "Phiên bản B · Làm lại",
+        "（本题缺少可用内容，请在网页端检查）": "(Không có nội dung khả dụng; hãy kiểm tra ứng dụng)",
+        "（本题无原图）": "(Không có ảnh gốc)",
+        "（本题无去红笔图）": "(Không có ảnh đã làm sạch)",
+        "答案与错因 · 【{subject}】{tag}": "Đáp án & phân tích lỗi · [{subject}] {tag}",
+        "原图（含当时的手写过程与老师红笔批改）": "Bản gốc (có chữ viết tay của bạn và dấu bút đỏ của giáo viên)",
+        "+100 条 AI 讲解": "+100 lời giải thích AI",
+        "+100 道题": "+100 câu hỏi",
+        "+5 个动画": "+5 hoạt ảnh",
+        "10 个动画 / 月": "10 hoạt ảnh / tháng",
+        "200 条 AI 讲解 / 月": "200 lời giải thích AI / tháng",
+        "200 道题 / 月": "200 câu hỏi / tháng",
+        "25 个动画 / 月": "25 hoạt ảnh / tháng",
+        "500 条 AI 讲解 / 月": "500 lời giải thích AI / tháng",
+        "500 道题 / 月": "500 câu hỏi / tháng",
+        "<h2>⚠️ 无法加载 Vue 3（CDN 不可达）</h2>": "<h2>⚠️ Không thể tải Vue 3 (không truy cập được CDN)</h2>",
+        "<p style=\"color:#64748b\">请检查本机网络，或把 CDN 换成本地文件后刷新。</p></div>": "<p style=\"color:#64748b\">Hãy kiểm tra mạng, hoặc chuyển CDN sang tệp cục bộ rồi làm mới.</p></div>",
+        "AI 没能从这张照片上看出具体错因（可能是只拍了题干、没有手写或批改痕迹）。": "AI không thể xác định lỗi cụ thể từ ảnh này (ảnh có thể chỉ có đề bài, không có chữ viết tay hoặc dấu của giáo viên).",
+        "AI 没能提炼出这道题的妙处。": "AI không thể xác định điều gì khiến đây là một câu hỏi hay.",
+        "AI 这次只讲了思路、没画成动画。再点一次，或把要求说得更具体": "Lần này AI chỉ giải thích ý tưởng và không tạo hoạt ảnh. Hãy thử lại hoặc nói cụ thể hơn.",
+        "AI错题本": "Sổ lỗi AI",
+        "AI错题本 build:": "Bản dựng Sổ lỗi AI:",
+        "current ? '关闭，回到 AI 自由问答' : ''": "current ? 'Đóng và quay lại Hỏi & Đáp đang mở' : ''",
+        "startAttempt('完全没思路，从零开始')": "startAttempt('Không biết bắt đầu từ đâu')",
+        "¥29.9/月": "¥29.9/tháng",
+        "¥59.9/月": "¥59.9/tháng",
+        "》拆出": "》 tách thành",
+        "一次最多 20 个文件，这次只处理前 20 个": "Tối đa 20 tệp mỗi lần; chỉ 20 tệp đầu tiên sẽ được xử lý.",
+        "上半页原图、下半页重做题": "Bản gốc ở trên, bản làm lại ở dưới",
+        "不随会员到期清零": "Không hết hạn theo gói thành viên",
+        "个文件没删掉": "tệp không thể xóa",
+        "中考 压轴 技巧": "Kỳ thi tuyển sinh THPT · mẹo thử thách",
+        "中考经典题": "Câu hỏi đề mẫu",
+        "中考错题": "Lỗi sai trong bài thi",
+        "举个例子": "Cho tôi một ví dụ",
+        "会员已开通": "Đã kích hoạt thành viên",
+        "修改失败：": "Thay đổi thất bại: ",
+        "入账失败 HTTP": "Đồng bộ giao dịch mua thất bại (HTTP ",
+        "再提示我一点": "Cho tôi gợi ý khác",
+        "再讲细一点": "Giải thích chi tiết hơn",
+        "出两道题考考我": "Cho tôi hai câu hỏi để thử",
+        "出错了：": "Đã xảy ra lỗi: ",
+        "分屏对比": "Tách",
+        "列表加载失败：": "Không thể tải danh sách: ",
+        "删除失败：": "Xóa thất bại: ",
+        "加量包": "Gói bổ trợ",
+        "加量包已到账": "Đã thêm gói bổ trợ",
+        "原图复习卷": "Phiếu bài gốc",
+        "原始照片，含当时手写与红笔批改，看错因": "Ảnh gốc có chữ viết tay và dấu của giáo viên—dùng để tìm lỗi",
+        "去掉红笔批改的题面": "Câu hỏi đã xóa dấu bút đỏ",
+        "去红笔卷": "Phiếu câu hỏi đã làm sạch",
+        "发送失败：": "Gửi thất bại: ",
+        "后台任务丢了，请重新上传": "Tác vụ nền đã bị mất. Vui lòng tải lên lại.",
+        "后台任务创建失败": "Không thể tạo tác vụ nền.",
+        "后台处理失败": "Xử lý nền thất bại.",
+        "后台处理完成，但没有新增题目": "Đã xử lý xong nhưng không có câu hỏi mới nào được thêm.",
+        "商店商品还没配置好，请稍后再试。": "Sản phẩm cửa hàng chưa được cấu hình. Vui lòng thử lại sau.",
+        "回收站加载失败：": "Không thể tải thùng rác: ",
+        "图片压缩失败": "Nén ảnh thất bại.",
+        "复制失败，请长按图片或手动选择文字": "Sao chép thất bại. Nhấn giữ ảnh hoặc chọn văn bản thủ công.",
+        "天内可以恢复。": "ngày để khôi phục.",
+        "字": "ký tự",
+        "它这里没讲清楚：": "Nó chưa giải thích rõ điều này: ",
+        "密码已修改": "Đã đổi mật khẩu",
+        "密码已改成你自己的了，现在都能用了": "Mật khẩu giờ là của riêng bạn và tất cả tính năng đều khả dụng.",
+        "对照卷": "Phiếu so sánh",
+        "已从《": "Từ “",
+        "已入库": "Đã lưu",
+        "已删除，但有": "Đã xóa, nhưng ",
+        "已复制纯净题干": "Đã sao chép câu hỏi sạch",
+        "已归档 1 道题": "Đã lưu 1 câu hỏi",
+        "已彻底删除": "Đã xóa vĩnh viễn",
+        "已恢复": "Đã khôi phục",
+        "已提交，后台处理中…": "Đã gửi; đang xử lý trong nền…",
+        "已清空（": "Đã làm trống (",
+        "已移进回收站": "Đã chuyển vào thùng rác",
+        "开通": "Kích hoạt",
+        "当前不是 Microsoft Store 安装版。请安装 Store 版，用同一账号登录后购买，网页端会自动同步。": "Bạn không dùng phiên bản Microsoft Store. Hãy cài ứng dụng Store, đăng nhập bằng cùng tài khoản và giao dịch mua sẽ đồng bộ với ứng dụng web.",
+        "当前在页面内预览哪个动画的 url": "URL của hoạt ảnh đang được xem trước",
+        "彻底删除这道题？照片、动画和它的答疑记录会一起删掉，不可恢复。": "Xóa vĩnh viễn câu hỏi này? Ảnh, hoạt ảnh và lịch sử trò chuyện của câu hỏi cũng sẽ bị xóa. Không thể hoàn tác.",
+        "思考过程 ·": "Suy luận · ",
+        "恢复失败：": "Khôi phục thất bại: ",
+        "我卡在这一步了": "Tôi bị kẹt ở bước này",
+        "我实在想不出来": "Tôi thực sự không hiểu ra được",
+        "我怀疑它这一步跳了：": "Tôi nghĩ nó đã bỏ qua một bước: ",
+        "我的思路对吗？": "Cách của tôi có đúng không?",
+        "手机号已绑定": "Đã liên kết số điện thoại",
+        "把这道题移进回收站？": "Chuyển câu hỏi này vào thùng rác?",
+        "把选中的": "Chuyển mục đã chọn ",
+        "文档处理失败：": "Xử lý tài liệu thất bại: ",
+        "最后 320 个字符": "320 ký tự cuối",
+        "有": "có ",
+        "正在上传": "Đang tải lên",
+        "正在分析第": "Đang phân tích trang ",
+        "正在压缩并提交…": "Đang nén và gửi…",
+        "没有可复制的纯净题干": "Không có câu hỏi sạch để sao chép",
+        "没有拿到商店购买凭证": "Không thể lấy bằng chứng mua hàng từ Store.",
+        "没有符合条件的错题": "Không có câu hỏi phù hợp.",
+        "注销失败，请稍后再试": "Xóa tài khoản thất bại. Vui lòng thử lại sau.",
+        "清空": "Xóa",
+        "清空回收站？里面的题会连同照片、动画和答疑记录一起彻底删除，不可恢复。": "Làm trống thùng rác? Tất cả câu hỏi, ảnh, hoạt ảnh và lịch sử trò chuyện sẽ bị xóa vĩnh viễn. Không thể hoàn tác.",
+        "清空失败：": "Làm trống thất bại: ",
+        "版本A·原图": "Gốc",
+        "版本B·去红笔": "Đã làm sạch",
+        "版本B·纯净重排": "Văn bản",
+        "现在在想什么": "Bạn đang nghĩ gì bây giờ?",
+        "生成一道同考点、同难度的新题 —— 保留这道题最妙的那个设计，数值情境全部换新。": "Tạo một câu hỏi mới cùng khái niệm và độ khó—giữ thiết kế thông minh nhưng thay đổi tất cả số liệu và bối cảnh.",
+        "生成一道同考点、同难度的新题，重点针对你这次的错因 —— 换个情境再练一遍。": "Tạo một câu hỏi mới cùng khái niệm và độ khó, nhắm vào lỗi của bạn—luyện tập trong bối cảnh mới.",
+        "登录已过期": "Phiên của bạn đã hết hạn.",
+        "的对话记录？": "lịch sử trò chuyện?",
+        "确定退出登录吗？下次需要重新输入口令。": "Đăng xuất? Bạn sẽ cần nhập lại mật khẩu.",
+        "第": "Không. ",
+        "纯净题 + 作答区，给孩子重新做": "Vùng câu hỏi + câu trả lời sạch để làm lại từ đầu",
+        "绑定成功：": "Đã liên kết: ",
+        "给我一点提示": "Gợi ý cho tôi",
+        "网络错误，请确认手机与电脑在同一 WiFi": "Lỗi mạng. Hãy đảm bảo điện thoại và máy tính của bạn dùng chung Wi-Fi.",
+        "网页版不能直接购买。请从 Microsoft Store 安装版用同一账号登录后购买，买完网页端会自动同步。": "Chỉ có thể mua trong phiên bản Microsoft Store. Hãy cài đặt và đăng nhập bằng cùng tài khoản; các giao dịch mua sẽ đồng bộ tại đây.",
+        "自由问答": "Mở Hỏi & Đáp",
+        "请先勾选要导出的错题": "Hãy chọn các câu hỏi cần xuất trước.",
+        "请填 11 位手机号": "Nhập số điện thoại gồm 11 chữ số.",
+        "请填写用户名和密码": "Nhập tên đăng nhập và mật khẩu của bạn.",
+        "请求超时（提交较慢，可稍后在列表中查看）": "Yêu cầu đã hết thời gian chờ (có thể hoàn tất sau; hãy kiểm tra danh sách).",
+        "请输入 6 位验证码": "Nhập mã gồm 6 chữ số",
+        "购买未完成：": "Chưa hoàn tất giao dịch mua: ",
+        "这些没传上去 ——": "Không thể tải lên các mục này — ",
+        "这份文件里没有识别到题目": "Không tìm thấy câu hỏi nào trong tệp này.",
+        "这张图读不出来，可能不是图片，或格式不支持（试试 JPG/PNG）": "Không thể đọc hình ảnh này. Có thể đây không phải là ảnh hoặc định dạng không được hỗ trợ (hãy thử JPG/PNG).",
+        "这道题": "Câu hỏi này",
+        "这道题好在哪里": "Vì sao đây là một câu hỏi hay?",
+        "这道题该从哪下手？": "Tôi nên bắt đầu câu hỏi này từ đâu?",
+        "这道题错在哪": "Tôi đã sai ở đâu?",
+        "这里还没有": "Chưa có gì ở đây: ",
+        "这题考哪个知识点？": "Câu hỏi này kiểm tra khái niệm nào?",
+        "道题移进回收站？\\n": "câu hỏi vào thùng rác?\\n",
+        "道）": ")",
+        "重做卷": "Trang thử lại",
+        "页…": "…",
+        "页…已入库": "… đã lưu",
+        "页没处理成功：": "trang bị lỗi: ",
+        "页没有题目，跳过": "trang không có câu hỏi; đã bỏ qua",
+        "页，开始逐页拆题…": "trang; đang tách từng trang một…",
+        "页：": "trang: ",
+        "（已停止生成）": "(Đã dừng tạo)",
+        "（暂无摘要）": "(Chưa có tóm tắt)",
+        "（比如「用动画演示抛物线怎么画出来」）": "(ví dụ: “hướng dẫn cách vẽ parabol bằng hoạt ảnh”)",
+        "（看错因、查卡点）": "(chỉ ra lỗi)",
+        "（题目原貌）": "(như hiển thị ban đầu)",
+        "注册验证": "xác minh đăng ký",
+        "重置密码": "đặt lại mật khẩu",
+        "【我的AI错题本】{what}验证码：{code}": "[My AI Error Notebook] Mã {what}: {code}",
+        "你的{what}验证码是：\n\n    {code}\n\n{minutes} 分钟内有效，只能使用一次。\n如果不是你本人操作，忽略这封邮件即可，你的账号不会有任何变化。\n\n—— 我的AI错题本": "Mã {what} của bạn là:\n\n    {code}\n\nMã có hiệu lực trong {minutes} phút và chỉ dùng được một lần.\nNếu bạn không yêu cầu mã này, bạn có thể bỏ qua email này; tài khoản của bạn sẽ không thay đổi gì.\n\n— My AI Error Notebook",
+        "手机号或邮箱，用于接收验证码": "Số điện thoại hoặc email để xác minh",
+        "注册需要手机或邮箱验证，验证通过才算建成": "Đăng ký cần xác minh số điện thoại hoặc email. Tài khoản của bạn được tạo sau khi xác minh.",
+        "验证码已发送，请查收": "Đã gửi mã xác minh—vui lòng kiểm tra tin nhắn của bạn.",
+        "密码至少 6 位；手机号或邮箱只用于登录验证。": "Dùng ít nhất 6 ký tự; số điện thoại hoặc email chỉ dùng để xác minh đăng nhập.",
+        "收不到？看看手机短信或邮箱，或点下面的按钮重新发送。": "Không nhận được? Hãy kiểm tra tin nhắn hoặc email, hoặc nhấn Gửi lại bên dưới.",
+        "服务器还没有配置短信或邮件服务，暂时无法注册。": "Dịch vụ SMS và email chưa được cấu hình nên tạm thời không thể đăng ký.",
+        "已有账号仍可登录。": "Tài khoản hiện có vẫn có thể đăng nhập.",
+        "这个邮箱已经注册过了": "Email này đã được đăng ký.",
+        "这个邮箱已经注册过了。": "Email này đã được đăng ký.",
+        "手机验证码服务暂不可用，请改用邮箱注册。": "Tạm thời không thể xác minh số điện thoại. Vui lòng đăng ký bằng email thay thế.",
+        "服务器还没有配置邮件服务，暂时无法用邮箱注册。请联系管理员。": "Dịch vụ email chưa được cấu hình nên tạm thời không thể đăng ký bằng email. Hãy liên hệ quản trị viên.",
+        "海外短信服务未配置，暂时无法重置密码。请改用邮箱。": "SMS quốc tế chưa được cấu hình; hãy đặt lại mật khẩu bằng email thay thế.",
+        "海外短信服务未配置": "SMS quốc tế chưa được cấu hình.",
+        "注册需要手机或邮箱验证": "Đăng ký cần xác minh số điện thoại hoặc email",
+        "手机号（海外请带国家码）或邮箱，用于接收验证码": "Số điện thoại (kèm mã quốc gia nếu ngoài Trung Quốc đại lục) hoặc email để xác minh",
+        "批改": "Chấm điểm",
+        "退出批改": "Thoát chấm điểm",
+        "批改模式": "Chế độ chấm điểm",
+        "批改模式：把你这次的答案或步骤发给我。": "Chế độ chấm điểm: gửi câu trả lời hoặc các bước bạn đã viết lần này.",
+        "我只指出错在哪，不解释原因，也不给正确答案。": "Tôi sẽ chỉ đánh dấu chỗ sai—không giải thích và không đưa đáp án đúng.",
+        "只标出错的位置，不解释原因、不给正确答案。把这次写的答案或步骤发给我。": "Chỉ vị trí lỗi—không giải thích và không đưa đáp án đúng. Hãy gửi câu trả lời hoặc các bước bạn đã viết lần này.",
+        "没有选中题目时，请把题目和你的答案一起发来。": "Khi không chọn câu hỏi nào, hãy gửi cả câu hỏi và câu trả lời của bạn.",
+        "粘贴你的答案或步骤…（只指出错在哪，不解释原因）": "Dán câu trả lời hoặc các bước… (chỉ chỗ sai)",
+        "我的答案：": "Câu trả lời của tôi: ",
+        "第(1)问我写的是：": "Với phần (1), tôi đã viết: ",
+        "题目：": "Câu hỏi: ",
+        "录入题目": "Thêm câu hỏi",
+        "批改作业": "Chấm bài",
+        "批改模式：逐题判断对错，只标出错的位置，不分析原因、不给正确答案；做对的题会显示「全对」。": "Chế độ chấm điểm: đánh dấu từng câu trả lời đúng hoặc sai, chỉ hiển thị chỗ sai—không giải thích và không đưa đáp án đúng. Câu trả lời đúng hiển thị “Tất cả đều đúng.”",
+        "批改结果": "Đã chấm",
+        "没有批改结果。": "Không có kết quả chấm điểm.",
+        "按这道题的批改结果，再练一道同考点、同难度的新题。": "Luyện thêm một câu cùng mức độ và chủ đề, dựa trên kết quả chấm này.",
+        "已批改 1 道题": "Đã chấm 1 câu",
+        "按经典题分析：写这道题好在哪里、关键一步、这一类题的通法，不写错因。": "Phân tích câu hỏi kinh điển: vì sao đây là câu hỏi hay, bước then chốt và phương pháp tổng quát—không nêu nguyên nhân sai.",
+        "按错题分析：写错在哪一步、为什么错，不写完整解答；看不出错因会如实说明。": "Phân tích lỗi sai: bước nào sai và vì sao—không đưa lời giải đầy đủ. Nếu không thấy lỗi, sẽ nói rõ.",
+        "检查答案": "Kiểm tra đáp án",
+        "退出检查": "Thoát kiểm tra",
+        "检查答案：把你这次的答案或步骤发给我。": "Kiểm tra đáp án: gửi đáp án hoặc các bước bạn đã viết.",
+        "已批改": "Đã chấm",
+        "管理": "Quản lý",
+        "完成": "Xong",
+        "全选": "Chọn tất cả",
+        "取消全选": "Bỏ chọn tất cả",
+        "更多": "Thêm",
+        "收起": "Bớt",
+        "今天想先做什么？": "Bạn muốn làm gì trước?",
+        "上传一道题，或者直接从下面开始复习。": "Tải câu hỏi lên, hoặc bắt đầu ôn tập bên dưới.",
+        "今日复习": "Đến hạn hôm nay",
+        "题库": "Thư viện",
+        "本周提问": "Đã hỏi tuần này",
+        "这次上传，想让 AI 怎么分析？": "AI nên phân tích tệp tải lên này thế nào?",
+        "三选一；上传后也能在列表里筛选。": "Chọn một—bạn có thể lọc theo lựa chọn này sau.",
+        "经典题：写这道题好在哪里、关键一步、这一类题的通法，不写错因。": "Kinh điển: vì sao đây là câu hỏi hay, bước then chốt và phương pháp tổng quát — không nêu nguyên nhân sai.",
+        "错题：写错在哪一步、为什么错，不写完整解答；看不出错因会如实说明。": "Lỗi sai: bước nào sai và vì sao — không đưa lời giải đầy đủ; nếu không thấy lỗi, sẽ nói rõ.",
+        "批改作业：逐题判断对错，只标出错的位置；不分析原因、不给正确答案。": "Chấm bài: đánh dấu từng đáp án đúng hoặc sai và chỉ chỉ ra chỗ sai — không nêu lý do, không đưa đáp án đúng.",
+        "当前：": "Hiện tại: ",
+        "拍照 / PDF / Word / 文本": "Ảnh / PDF / Word / văn bản",
+        "文档": "Tài liệu",
+        "点上面的「上传题目」开始吧": "Nhấn “Tải câu hỏi lên” ở trên để bắt đầu.",
+        "这里还没有批改结果": "Chưa có kết quả chấm nào ở đây",
+        "刚刚": "Vừa xong",
+        "昨天": "Hôm qua",
+        "道 · 今日复习": "câu · đến hạn hôm nay",
+        "切换语言": "Chuyển ngôn ngữ",
+        "账号菜单": "Menu tài khoản",
+        "显示密码": "Hiện mật khẩu",
+        "隐藏密码": "Ẩn mật khẩu",
+        "显示": "Hiện",
+        "隐藏": "Ẩn",
+        "选中即生效": "Áp dụng ngay",
+        "：一张图多道题会自动拆开，原图完整保留手写和红笔批改。": ": nhiều câu trong một ảnh sẽ được tự động tách; chữ viết tay và dấu bút đỏ được giữ nguyên.",
+        "：PDF / Word / 纯文本，逐页拆成一道一道的题。": ": PDF / Word / văn bản thuần, được tách thành từng câu theo từng trang.",
+        "先说说卡在哪一步？": "Trước tiên, bạn bị vướng ở đâu?",
+        "AI 会从这里接着带。": "AI sẽ tiếp tục từ đó.",
+        "没思路": "Không biết",
+        "对照": "So sánh",
+        "原图": "Bản gốc",
+        "去红笔": "Đã làm sạch",
+        "纯净题": "Văn bản sạch",
+        "把不会的，变成会的": "Biến điều bạn chưa biết thành điều bạn đã biết",
+        "今天有": "Hôm nay",
+        "道要复习": "câu cần ôn tập",
+        "错题本": "Sổ lỗi sai",
+        "今天，先弄懂一道题。": "Hãy hiểu một câu trước đã.",
+        "把卷子放在桌上，小灯会帮你拆题、找错因、陪你把它弄懂。": "Đặt tờ giấy lên bàn. Đèn Nhỏ sẽ tách câu, tìm lỗi sai và giúp bạn hiểu nó.",
+        "放一道题": "Thêm câu hỏi",
+        "问小灯": "Hỏi Đèn Nhỏ",
+        "弄懂一道题，比刷十道题更接近“会”。": "Hiểu một câu sẽ đưa bạn đến gần “Tôi làm được” hơn là vội vàng làm mười câu.",
+        "书桌还空着": "Bàn của bạn vẫn còn trống",
+        "今天已经清空啦": "Hôm nay đã xong hết",
+        "给自己倒杯水，明天再来看看。": "Uống chút nước và quay lại vào ngày mai nhé.",
+        "换个题型看看，或者放一道新题进来。": "Thử loại khác, hoặc thêm câu hỏi mới.",
+        "把卷子放在桌上，小灯会帮你拆成一道一道的题。": "Đặt một tờ giấy lên bàn; Đèn Nhỏ sẽ tách nó thành từng câu hỏi.",
+        "放第一道题": "Thêm câu hỏi đầu tiên của bạn",
+        "小灯正在翻你的本子…": "Đèn Nhỏ đang mở sổ của bạn…",
+        "小灯要怎么帮你？": "Đèn Nhỏ nên giúp thế nào?",
+        "和小灯讨论这道题": "Trao đổi câu hỏi này với Đèn Nhỏ",
+        "小灯正在想…": "Đèn Nhỏ đang suy nghĩ…",
+        "小灯正在看图…": "Đèn Nhỏ đang xem ảnh…",
+        "今天": "Hôm nay",
+        "我的": "Tôi",
+        "回到今天": "Quay lại hôm nay",
+        "我的账号": "Tài khoản của tôi",
+        "中午好": "Chào buổi chiều",
+        "早上好": "Chào buổi sáng",
+        "下午好": "Chào buổi chiều",
+        "晚上好": "Chào buổi tối",
+        "夜深了": "Đã khuya rồi",
+        "小灯正在整理": "Đèn Nhỏ đang sắp xếp",
+        "清空今日复习": "Xóa phần ôn tập hôm nay",
+        "问小灯一个为什么": "Hỏi Đèn Nhỏ một câu “vì sao”",
+        "整理一道题": "Sắp xếp một câu hỏi",
+        "主题": "Giao diện",
+        "切换主题": "Chuyển giao diện",
+        "换一张今天的桌面": "Chọn bàn học hôm nay",
+        "文字、卡片、图标和纸张会一起切换；选一个让你想坐下来的颜色。": "Chữ, thẻ, biểu tượng và giấy đổi cùng nhau. Hãy chọn màu khiến bạn muốn ngồi xuống học.",
+        "切换到": "Chuyển sang ",
+        "雾蓝": "Xanh sương",
+        "月白": "Trắng trăng",
+        "松石": "Ngọc bích",
+        "樱雾": "Sương hoa anh đào",
+        "暮山": "Đồi chiều",
+        "冰川": "Sông băng",
+        "熔金": "Vàng nóng chảy",
+        "星夜": "Đêm sao",
+        "紫霭": "Sương tím",
+        "晨光": "Ánh sáng ban mai",
+        "冷静专注": "Tập trung êm dịu",
+        "干净克制": "Gọn gàng tinh tế",
+        "安静生长": "Lớn lên lặng lẽ",
+        "温柔一点": "Dịu dàng hơn chút",
+        "沉静专注": "Tập trung lặng yên",
+        "清透清醒": "Đầu óc sáng suốt",
+        "夜里的灯": "Đèn trong đêm",
+        "深空专注": "Tập trung vũ trụ sâu",
+        "灵感流动": "Ý tưởng tuôn chảy",
+        "暖纸书桌": "Bàn giấy ấm áp",
+        "雾白": "Trắng sương mù",
+        "宣纸": "Giấy tuyên",
+        "青瓷": "Thanh thiên",
+        "暖阳": "Nắng ấm",
+        "水墨": "Tranh thủy mặc",
+        "紫棠": "Hoa tím",
+        "暖砂": "Cát ấm",
+        "黛蓝": "Đêm chàm",
+        "绛夜": "Đêm đỏ thẫm",
+        "墨夜": "Đêm mực",
+        "夜陶": "Gốm đêm",
+        "曜石": "Hắc diện thạch",
+        "冷白电蓝 · 默认": "Trắng mát · xanh điện · mặc định",
+        "暖纸墨青": "Giấy ấm · xanh mực",
+        "天青竹绿 · 清冷": "Thanh thiên · xanh tre · mát mẻ",
+        "茶金赭石 · 温厚": "Vàng trà · vàng đất · ấm áp",
+        "月光银蓝 · 清冽": "Bạc trăng · xanh dương · sắc nét",
+        "素纸单墨 · 极简": "Giấy trơn · một màu mực · tối giản",
+        "香雪紫影 · 柔润": "Tím tuyết thơm · dịu nhẹ",
+        "陶土暖白 · 克制的橙": "Đất nung · trắng ấm · cam tiết chế",
+        "夜航深墨 · 护眼": "Hành trình đêm · mực sâu · dịu mắt",
+        "暗绛暖夜 · 醇厚": "Đỏ thẫm · đêm ấm · êm dịu",
+        "暖黑夜墨 · 朱砂": "Đen ấm · mực · chu sa",
+        "暖黑陶土 · 低光橙": "Đen ấm · gốm · cam dịu",
+        "深空青蓝 · 冷冽": "Vũ trụ sâu · xanh lam · lạnh",
+        "AI错题本 · 拍题整理": "Sổ lỗi AI",
+        "道待复习": "câu hỏi cần ôn tập",
+        "天": "ngày",
+        "接着上次，再弄懂一点。": "Tiếp tục từ chỗ bạn dừng lại.",
+        "书桌已经铺好，小灯记得你上次停在哪。": "Bàn học đã sẵn sàng—Đèn Nhỏ nhớ bạn đã dừng ở đâu.",
+        "复习进度": "Tiến độ ôn tập",
+        "继续这道题": "Tiếp tục câu hỏi này",
+        "第一道题": "Câu hỏi đầu tiên",
+        "拍一张卷子，让小灯帮你拆开。": "Chụp ảnh phiếu bài tập để Đèn Nhỏ tách câu hỏi.",
+        "放一道题进来": "Thêm câu hỏi",
+        "连续学习": "Chuỗi ngày học",
+        "本周整理": "Đã thêm tuần này",
+        "已经弄懂": "Đã hiểu",
+        "导出 A4": "Xuất A4",
+        "本周节奏": "Nhịp tuần",
+        "满格，保持住": "Điểm tuyệt đối—tiếp tục phát huy",
+        "每天来一次就很好": "Mỗi ngày một lần là đủ",
+        "连续 3 天": "Chuỗi 3 ngày",
+        "弄懂 10 道": "Hiểu 10",
+        "本周 5 天": "5 ngày trong tuần này",
+        "桌面装饰": "Trang trí bàn học",
+        "顶栏的纸鹤与光斑": "Con hạc và ánh sáng ở đầu trang",
+        "轻触反馈": "Phản hồi rung",
+        "点按时的轻微震动（支持的手机）": "Rung nhẹ khi chạm (trên điện thoại hỗ trợ)",
+        "提示音": "Âm thanh",
+        "完成时一声很轻的“叮”": "Tiếng “ding” nhẹ khi hoàn tất",
+        "跟随晨昏": "Theo ánh sáng ban ngày",
+        "白天雾白，夜里自动换到墨夜": "Trắng sương ban ngày, Đêm mực khi trời tối",
+        "界面偏好": "Tùy chọn giao diện",
+        "动效 / 声音": "Chuyển động / âm thanh",
+        "动效和声音都可以关掉，不会影响学习和数据。": "Bạn có thể tắt chuyển động và âm thanh; dữ liệu học tập không bị ảnh hưởng.",
+        "让桌面更像你的": "Cá nhân hóa bàn học của bạn",
+        "滑块对比": "So sánh thanh trượt",
+        "并排看": "Đặt cạnh nhau",
+        "版本A · 原图": "Phiên bản A · Gốc",
+        "把图片 / PDF 拖到这里，或按 Ctrl + V 粘贴截图": "Thả ảnh / PDF vào đây, hoặc nhấn Ctrl + V để dán ảnh chụp màn hình",
+        "已取消这次上传": "Đã hủy tải lên",
+        "已提交": "Đã gửi",
+        "小灯：": "Đèn nhỏ: ",
+        "第一次来？先放一道题，小灯在这儿等你。": "Lần đầu đến đây? Hãy thêm câu hỏi—Đèn nhỏ đang chờ bạn.",
+        "今天该复习的清空了，去玩一会儿吧。": "Bạn đã hoàn thành ôn tập hôm nay—hãy nghỉ ngơi nhé.",
+        "连续好几天了，小灯有点佩服你。": "Nhiều ngày liên tiếp—Đèn nhỏ rất ấn tượng.",
+        "这周问得有点多，先自己试一步，再问小灯。": "Tuần này bạn đã hỏi khá nhiều. Hãy thử tự làm một bước trước khi hỏi Đèn nhỏ.",
+        "不用一次做完，先挑一道最想弄懂的。": "Không cần làm hết. Hãy bắt đầu với câu bạn muốn hiểu nhất.",
+        "今天清空啦": "Hôm nay đã xong hết",
+        "改分类": "Sửa thẻ",
+        "向左旋转 90°": "Xoay trái 90°",
+        "向右旋转 90°": "Xoay phải 90°",
+        "向左旋转图片": "Xoay ảnh sang trái",
+        "向右旋转图片": "Xoay ảnh sang phải",
+        "图片已转正": "Đã làm thẳng ảnh",
+        "已旋转，但有": "Đã xoay, nhưng một số ảnh không thể xử lý",
+        "待复习": "Cần ôn lại",
+        "旋转图片": "Xoay ảnh",
+        "旋转图片 90°": "Xoay ảnh 90°",
+        "护眼绿": "Xanh bảo vệ mắt",
+        "豆沙绿 · 低刺激": "Xanh xô thơm · dịu mắt",
+        "暖灰": "Xám ấm",
+        "暖灰纸 · 柔和": "Giấy xám ấm · nhẹ nhàng",
+        "深林": "Rừng sâu",
+        "深绿夜 · 护眼": "Đêm xanh thẳm · thân thiện với mắt",
+        "额度已用完，仍可继续使用；建议充值": "Đã hết hạn mức. Bạn vẫn có thể tiếp tục sử dụng; hãy cân nhắc nạp thêm.",
+        "部分额度已用完，仍可继续使用；建议充值": "Một phần hạn mức đã hết. Bạn vẫn có thể tiếp tục sử dụng; hãy cân nhắc nạp thêm.",
+        "导出讲解": "Xuất bài học",
+        "把当前题目和讲解过程导出为文件，或直接打印": "Xuất câu hỏi và bài học hiện tại thành tệp, hoặc in trực tiếp",
+        "导出当前题目与讲解": "Xuất câu hỏi & bài học hiện tại",
+        "导出内容：当前题目（纯净题干 + 插图）、错因/好题点评、已生成的答案解析，以及「和小灯讨论这道题」的全部对话记录。": "Bao gồm: câu hỏi hiện tại (văn bản sạch + hình ảnh), phân tích lỗi / điểm cần nhớ, phần giải thích đáp án đã tạo (nếu có), và toàn bộ cuộc trò chuyện với Đèn nhỏ về câu hỏi này.",
+        "导出 PDF 文件": "Tải PDF",
+        "直接打印": "In ngay",
+        "直接打印会打开打印预览，可选择打印机或“另存为 PDF”。": "In ngay sẽ mở bản xem trước khi in, nơi bạn có thể chọn máy in hoặc “Lưu thành PDF”.",
+        "浏览器拦截了新窗口，请允许弹出窗口后重试": "Trình duyệt đã chặn cửa sổ mới. Vui lòng cho phép cửa sổ bật lên và thử lại.",
+        "已导出讲解 PDF：": "Đã xuất PDF bài học: ",
+        "手机扫码使用": "Quét mã để dùng trên điện thoại",
+        "手机浏览器登录同一账号": "Đăng nhập bằng cùng tài khoản trên trình duyệt điện thoại",
+        "手机扫码或手机浏览器登录同一账号，在手机端继续操作": "Quét bằng điện thoại hoặc mở trên trình duyệt điện thoại và đăng nhập bằng cùng tài khoản",
+        "手机扫码或手机浏览器登录": "Mã QR điện thoại / đăng nhập trình duyệt điện thoại",
+        "手机扫码 / 手机浏览器登录": "Mã QR điện thoại / đăng nhập trình duyệt điện thoại",
+        "用手机相机或微信扫一扫，在手机浏览器打开；": "Quét bằng camera điện thoại hoặc WeChat để mở trên trình duyệt điện thoại;",
+        "登录同一账号，手机和电脑的题库自动同步。": "đăng nhập bằng cùng tài khoản và thư viện của bạn sẽ đồng bộ giữa điện thoại và máy tính.",
+        "复制链接": "Sao chép liên kết",
+        "手机端已适配：拍照 / 上传题目、AI 答疑、导出讲解和打印都可以用。": "Thân thiện với điện thoại: chụp ảnh / tải câu hỏi lên, trò chuyện với AI, xuất lời giải và in.",
+        "已复制手机访问链接": "Đã sao chép liên kết truy cập trên điện thoại",
+        "复制失败，请手动复制链接": "Sao chép thất bại. Vui lòng sao chép liên kết thủ công.",
+        "当前 Store 版没有拿到 Microsoft Store 支付接口": "Phiên bản Store này không thể truy cập API thanh toán của Microsoft Store",
+        "。请把 Microsoft Edge 更新到 134 或更高版本，然后完全退出并重新打开本应用再试。": ". Vui lòng cập nhật Microsoft Edge lên phiên bản 134 hoặc mới hơn, sau đó thoát hẳn và mở lại ứng dụng này.",
+        "没有查到已上架的商店商品：请确认 Microsoft Store 内购商品已发布，且当前账号地区可用。": "Không tìm thấy sản phẩm Store nào đã phát hành: vui lòng xác nhận các sản phẩm trong ứng dụng đã được phát hành và khả dụng ở khu vực tài khoản của bạn.",
+        "当前 Store 版无法连接 Microsoft Store 支付服务": "Phiên bản Store này không thể kết nối với dịch vụ thanh toán của Microsoft Store",
+        "：请确认 Edge 已更新到 134+，并从 Microsoft Store 重新打开本应用。": ": vui lòng đảm bảo Edge đã được cập nhật lên 134+ và mở lại ứng dụng này từ Microsoft Store.",
+        "首次生成缺少的答案解析会调用 AI，可能需要几十秒到几分钟；完成后会缓存，下次导出更快。": "Lần đầu tiên, AI có thể cần vài chục giây đến vài phút để tạo các lời giải còn thiếu. Sau đó chúng được lưu vào bộ nhớ đệm, nên các lần xuất sau sẽ nhanh hơn.",
+        "卷末附原图答案页（含当时手写与红笔批改）": "Thêm các trang bài làm gốc vào cuối (kèm bài làm viết tay và chấm điểm bằng bút đỏ)",
+        "原图 / 去红笔 / 对照卷不含答案与解析页；需要答案与解析页请选择「全新题」。": "Ảnh gốc / đã xóa bút đỏ / bảng so sánh không bao gồm trang đáp án & lời giải. Chọn “Câu hỏi mới” để bao gồm chúng.",
+        "AI 正在生成答案解析，请保持页面打开…": "AI đang tạo lời giải. Vui lòng giữ trang này mở…",
+        "正在生成，请保持页面打开…": "Đang tạo. Vui lòng giữ trang này mở…",
+        "正在生成 PDF，请保持页面打开…": "Đang tạo PDF. Vui lòng giữ trang này mở…",
+        "按 / 聚焦搜索": "Nhấn / để chuyển đến ô tìm kiếm",
+        "首次生成缺少的答案解析会调用 AI 并独立复核，可能需要几十秒到几分钟；未通过复核的答案不会展示，通过后会缓存。": "Lần đầu tiên, AI tạo và tự kiểm chứng các lời giải còn thiếu, có thể mất vài chục giây đến vài phút. Đáp án chưa được kiểm chứng sẽ không bao giờ hiển thị; các đáp án đã kiểm chứng được lưu vào bộ nhớ đệm để xuất nhanh hơn.",
+        "AI 正在生成并复核答案解析，请保持页面打开…": "AI đang tạo và tự kiểm chứng lời giải. Vui lòng giữ trang này mở…",
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；未通过复核的答案不会展示，通过后会缓存。": "Lần đầu tiên, AI tạo và tự kiểm chứng các lời giải và hình vẽ còn thiếu, có thể mất vài chục giây đến vài phút. Đáp án chưa được kiểm chứng sẽ không bao giờ hiển thị; các đáp án đã kiểm chứng được lưu vào bộ nhớ đệm để xuất nhanh hơn.",
+        "知识点掌握度": "Mức độ nắm vững khái niệm",
+        "最该补": "Trọng tâm tiếp theo",
+        "导出我的数据": "Xuất dữ liệu của tôi",
+        "正在打包我的数据，请稍候…": "Đang đóng gói dữ liệu của bạn, vui lòng chờ…",
+        "我这次错因（可多选，用于薄弱点分析）": "Nguyên nhân sai của tôi (chọn nhiều để phân tích điểm yếu)",
+        "做这道题时：": "Khi làm bài:",
+        "有把握": "Tự tin",
+        "不确定 / 猜的": "Không chắc / đoán",
+        "概念不清": "Chưa rõ khái niệm",
+        "方法不当": "Sai phương pháp",
+        "审题不清": "Đọc sai đề",
+        "计算失误": "Lỗi tính toán",
+        "步骤跳跃": "Bỏ qua bước",
+        "粗心": "Bất cẩn",
+        "公式遗忘": "Quên công thức",
+        "离线待上传": "Đang chờ ngoại tuyến:",
+        "网络已恢复": "Đã có mạng trở lại",
+        "离线照片": "Ảnh ngoại tuyến",
+        "保存错因失败：": "Không thể lưu nguyên nhân sai: ",
+        "先体验，不用注册": "Dùng thử ngay — không cần đăng ký",
+        "直接拍照使用；绑定手机号/邮箱后永久保存并同步 →": "Bắt đầu sử dụng ngay; liên kết số điện thoại/email sau để lưu vĩnh viễn và đồng bộ →",
+        "或使用账号": "Hoặc dùng tài khoản",
+        "用手机号 / 邮箱验证码登录": "Đăng nhập bằng mã qua số điện thoại / email",
+        "用用户名和密码登录": "Đăng nhập bằng tên đăng nhập & mật khẩu",
+        "输入手机号或邮箱，验证后自动创建账号，无需填写用户名和密码": "Nhập số điện thoại hoặc email, xác minh mã, tài khoản của bạn sẽ được tạo tự động — không cần tên đăng nhập hay mật khẩu",
+        "输入注册时用的手机号或邮箱，我们会发登录验证码": "Nhập số điện thoại hoặc email bạn đã đăng ký; chúng tôi sẽ gửi mã đăng nhập",
+        "输入收到的验证码，直接登录": "Nhập mã để đăng nhập",
+        "发送登录验证码": "Gửi mã đăng nhập",
+        "验证并登录": "Xác minh & đăng nhập",
+        "正在进入体验…": "Đang bắt đầu dùng thử…",
+        "进入失败，请稍后再试": "Không thể bắt đầu dùng thử. Vui lòng thử lại.",
+        "如果这个账号已注册，验证码已经发出去了": "Nếu tài khoản này tồn tại, mã đã được gửi",
+        "服务器还没有配置短信或邮件服务，暂时无法注册。<br>已有账号仍可登录，也可以先点「先体验」。": "SMS/email chưa được cấu hình nên chưa thể đăng ký.<br>Tài khoản hiện có vẫn có thể đăng nhập, hoặc bạn có thể dùng thử ngay.",
+        "每个账号只看到自己的题目、照片和对话。<br>还没有账号？点上面的「注册」，或先点「先体验」。": "Mỗi tài khoản chỉ thấy câu hỏi, ảnh và cuộc trò chuyện của riêng mình.<br>Chưa có tài khoản? Nhấn “Đăng ký” ở trên, hoặc dùng thử mà không cần đăng ký.",
+        "验证通过后会自动生成用户名并登录；也可以稍后在账号菜单里设置密码。<br>已有账号请直接登录。": "Sau khi xác minh, tên đăng nhập sẽ được tạo và bạn được đăng nhập. Bạn có thể đặt mật khẩu sau trong menu tài khoản.<br>Đã có tài khoản? Hãy đăng nhập thay thế.",
+        "用手机号或邮箱接收登录验证码；也可以切回密码登录。": "Nhận mã đăng nhập qua số điện thoại hoặc email, hoặc chuyển lại đăng nhập bằng mật khẩu.",
+        "验证码 5 分钟内有效；收不到可以重新发送。": "Mã có hiệu lực trong 5 phút; gửi lại nếu bạn không nhận được.",
+        "手机号（海外请带国家码）或邮箱": "Số điện thoại (kèm mã quốc gia nếu ngoài Trung Quốc đại lục) hoặc email",
+        "手机号或邮箱": "Số điện thoại hoặc email",
+        "注册时用的手机号或邮箱": "Số điện thoại hoặc email đã dùng khi đăng ký",
+        "体验账号": "Tài khoản dùng thử",
+        "当前是体验账号（题目/讲解额度有限）；绑定手机号/邮箱后永久保存并支持多端同步，已有题目和对话都会保留。": "Bạn đang dùng tài khoản dùng thử với hạn mức câu hỏi/AI giới hạn. Liên kết số điện thoại hoặc email để lưu vĩnh viễn và đồng bộ giữa các thiết bị; câu hỏi và cuộc trò chuyện của bạn sẽ được giữ lại.",
+        "绑定 / 保存": "Liên kết / Lưu",
+        "体验": "Dùng thử",
+        "绑定手机号 / 邮箱": "Liên kết số điện thoại / email",
+        "设置密码": "Đặt mật khẩu",
+        "体验额度": "Hạn mức dùng thử",
+        "体验额度已用完，绑定手机号/邮箱后继续使用": "Đã hết hạn mức dùng thử. Liên kết số điện thoại hoặc email để tiếp tục.",
+        "这个账号是通过手机号/邮箱验证码创建的，还没有密码。设置后可以用用户名 + 密码登录；用户名在账号菜单顶部可以看到。": "Tài khoản này được tạo bằng mã qua số điện thoại/email và chưa có mật khẩu. Hãy đặt mật khẩu để đăng nhập bằng tên đăng nhập + mật khẩu; tên đăng nhập của bạn hiển thị ở đầu menu tài khoản.",
+        "设置后可以使用用户名 + 密码登录，也可以继续用验证码登录。": "Sau khi đặt, bạn có thể đăng nhập bằng tên đăng nhập + mật khẩu hoặc tiếp tục dùng mã xác minh.",
+        "密码已设置": "Đã đặt mật khẩu",
+        "请输入手机号或邮箱": "Nhập số điện thoại hoặc email của bạn",
+        "绑定账号，永久保存": "Liên kết tài khoản để lưu vĩnh viễn",
+        "当前是体验账号。绑定手机号或邮箱后，题目、对话、复习记录都会保留，并可跨设备登录继续使用。": "Bạn đang dùng tài khoản dùng thử. Liên kết số điện thoại hoặc email để câu hỏi, cuộc trò chuyện và lịch sử ôn tập được lưu lại, dùng được trên nhiều thiết bị.",
+        "确认绑定并保存": "Liên kết & lưu",
+        "绑定中…": "Đang liên kết…",
+        "如果这个手机号/邮箱已经有正式账号，验证后会把体验数据合并到原账号并登录原账号。": "Nếu số điện thoại/email này đã có tài khoản đầy đủ, dữ liệu dùng thử của bạn sẽ được gộp vào đó và bạn sẽ đăng nhập vào tài khoản đó.",
+        "如果该手机号/邮箱尚未注册，会直接升级当前体验账号，所有题目和对话都保留。": "Nếu chưa được đăng ký, tài khoản dùng thử này sẽ được nâng cấp tại chỗ và toàn bộ câu hỏi, cuộc trò chuyện được giữ lại.",
+        "先继续体验": "Tiếp tục dùng thử trước",
+        "已合并到原账号，正在重新进入…": "Đã gộp vào tài khoản hiện có của bạn. Đang đăng nhập…",
+        "绑定成功，正在保存…": "Liên kết thành công. Đang lưu…",
+        "体验数据已合并到原账号": "Đã gộp dữ liệu dùng thử vào tài khoản hiện có của bạn",
+        "绑定成功，数据已永久保存": "Đã liên kết. Dữ liệu của bạn giờ được lưu vĩnh viễn",
+        "如果这个手机号/邮箱已经有正式账号": "Nếu số điện thoại/email này đã có tài khoản",
+        "手机号/邮箱": "Số điện thoại/email",
+        "这个手机号/邮箱已有账号时，验证后会把体验数据合并到原账号并登录原账号。": "Nếu số điện thoại/email này đã thuộc một tài khoản, dữ liệu dùng thử của bạn sẽ được gộp vào đó sau khi xác minh.",
+        "先体验中；绑定手机号/邮箱后永久保存并同步，题目和对话都会保留。": "Bạn đang ở chế độ dùng thử. Liên kết số điện thoại/email để lưu vĩnh viễn và đồng bộ; câu hỏi và cuộc trò chuyện được giữ lại.",
+        "绑定手机号/邮箱后可永久保存并继续使用。": "Liên kết số điện thoại hoặc email để lưu vĩnh viễn và tiếp tục sử dụng.",
+        "重试同步": "Thử đồng bộ lại",
+        "重新检查": "Kiểm tra lại",
+        "正在恢复…": "Đang khôi phục…",
+        "恢复购买": "Khôi phục giao dịch mua",
+        "由 Microsoft Store 安全支付，支持随时取消订阅": "Thanh toán an toàn qua Microsoft Store; hủy đăng ký bất cứ lúc nào",
+        "已同步之前未到账的购买，权益已生效": "Đã đồng bộ giao dịch mua trước đó; quyền lợi của bạn hiện đã có hiệu lực.",
+        "当前环境不支持恢复购买，请在 Microsoft Store 安装版中操作": "Không hỗ trợ khôi phục giao dịch mua tại đây. Vui lòng dùng phiên bản Microsoft Store.",
+        "购买记录已同步，会员权益已生效": "Đã khôi phục giao dịch mua; quyền lợi thành viên đã có hiệu lực.",
+        "已同步购买记录": "Đã đồng bộ hồ sơ giao dịch mua.",
+        "没有找到可恢复的订阅": "Không tìm thấy gói đăng ký nào có thể khôi phục.",
+        "恢复购买失败：": "Khôi phục thất bại: ",
+        "没有查到已上架的商店商品：请确认已登录 Microsoft Store，且商品在当前地区可用。": "Không tìm thấy sản phẩm nào khả dụng trên Store. Hãy chắc chắn bạn đã đăng nhập Microsoft Store và sản phẩm có sẵn ở khu vực của bạn.",
+        "已取消购买": "Đã hủy giao dịch mua.",
+        "该订阅已在当前 Microsoft 账户中拥有，正在同步权益…": "Gói đăng ký này đã thuộc về tài khoản Microsoft của bạn; đang đồng bộ quyền lợi…",
+        "Microsoft Store 未完成购买": "Microsoft Store chưa hoàn tất giao dịch mua.",
+        "付款已完成，但网络异常导致权益暂未到账；凭证已保存，恢复网络后会自动重试同步": "Thanh toán đã hoàn tất nhưng sự cố mạng làm chậm việc kích hoạt. Bằng chứng của bạn đã được lưu và sẽ tự động thử lại khi có mạng.",
+        "当前环境不支持原生支付，请重新打开 Microsoft Store 安装版": "Thanh toán gốc không khả dụng tại đây. Vui lòng mở lại phiên bản Microsoft Store.",
+        "（商店确认稍有延迟，不影响使用）": " (Xác nhận từ Store có thể bị chậm một chút; điều này không ảnh hưởng đến việc sử dụng)",
+        "无法连接 Microsoft Store 原生支付：": "Không thể kết nối với thanh toán gốc của Microsoft Store: ",
+        "。请确认已登录 Microsoft Store 后重新检查。": ". Hãy chắc chắn bạn đã đăng nhập Microsoft Store, sau đó kiểm tra lại.",
+        "无法打开 Microsoft Store 支付窗口：": "Không thể mở cửa sổ thanh toán Microsoft Store: ",
+        "同步未完成：": "Chưa hoàn tất đồng bộ: ",
+        "同步失败：": "Đồng bộ thất bại: ",
+        "体验记录已升级或不存在，请直接登录或重新开始": "Bản ghi dùng thử đã được nâng cấp hoặc không tồn tại. Vui lòng đăng nhập hoặc bắt đầu dùng thử mới.",
+        "体验记录已失效，可以重新开始体验": "Bản ghi dùng thử đã hết hạn. Bạn có thể bắt đầu dùng thử mới.",
+        "体验记录已失效，请重新开始体验": "Bản ghi dùng thử đã hết hạn. Vui lòng bắt đầu dùng thử mới.",
+        "体验账号已过期，请重新开始体验": "Tài khoản dùng thử đã hết hạn. Vui lòng bắt đầu dùng thử mới.",
+        "体验账号已升级或不存在，请直接登录或重新开始": "Tài khoản dùng thử đã được nâng cấp hoặc không tồn tại. Vui lòng đăng nhập hoặc bắt đầu dùng thử mới.",
+        "Microsoft Store 不可用": "Microsoft Store không khả dụng.",
+        "已拥有 · 同步权益": "Đã sở hữu · Đồng bộ quyền lợi",
+        "您已拥有该会员，权益已生效": "Bạn đã sở hữu gói thành viên này; quyền lợi của bạn đã có hiệu lực.",
+        "您已拥有 Pro Max，权益已生效": "Bạn đã sở hữu Pro Max; quyền lợi của bạn đã có hiệu lực.",
+        "当前 Microsoft 账户已拥有 Pro 订阅；如需升级 Pro Max，请先在 Microsoft Store 管理订阅": "Tài khoản Microsoft này đã sở hữu gói đăng ký Pro. Để nâng cấp lên Pro Max, vui lòng quản lý gói đăng ký trong Microsoft Store trước.",
+        "商店显示该订阅已拥有，但权益同步未完成；请确认使用同一 Microsoft 账号并点「恢复购买」": "Microsoft Store cho biết gói đăng ký này đã được sở hữu, nhưng chưa thể đồng bộ quyền lợi. Hãy chắc chắn bạn đang dùng cùng tài khoản Microsoft và nhấn \"Khôi phục giao dịch mua\".",
+        "商店显示该订阅已拥有；同步权益失败，请点「恢复购买」重试": "Microsoft Store cho biết gói đăng ký này đã được sở hữu, nhưng đồng bộ thất bại. Nhấn \"Khôi phục giao dịch mua\" để thử lại.",
+        "商店显示该加量包已拥有；如未到账请点「恢复购买」或联系客服": "Microsoft Store cho biết gói tiện ích bổ sung này đã được sở hữu. Nếu chưa nhận được, hãy nhấn \"Khôi phục giao dịch mua\" hoặc liên hệ hỗ trợ.",
+        "排序方式": "Thứ tự sắp xếp",
+        "题型": "Loại câu hỏi",
+        "科目": "Môn học",
+        "导出顺序": "Thứ tự xuất",
+        "刷新同步数据": "Làm mới từ máy chủ",
+        "正在从服务器同步…": "Đang đồng bộ từ máy chủ…",
+        "从服务器刷新最新数据": "Làm mới dữ liệu mới nhất từ máy chủ",
+        "已从服务器同步最新数据": "Đã đồng bộ dữ liệu mới nhất từ máy chủ",
+        "同步失败，请检查网络后重试": "Đồng bộ thất bại. Kiểm tra kết nối và thử lại.",
+        "手机号（含国家/地区代码，如 +81）或邮箱": "Số điện thoại (kèm mã quốc gia, ví dụ +81) hoặc email",
+        "手机号（含国家/地区代码）或注册邮箱": "Số điện thoại (kèm mã quốc gia) hoặc email đăng ký",
+        "注册时用的手机号（含国家/地区代码）或邮箱": "Số điện thoại (kèm mã quốc gia) hoặc email bạn đã dùng để đăng ký",
+        "手机号（含国家/地区代码，如 +81）或注册邮箱": "Số điện thoại (kèm mã quốc gia, ví dụ +81) hoặc email đăng ký",
+        "手机号（含国家/地区代码，如 +81）": "Số điện thoại (kèm mã quốc gia, ví dụ +81)",
+        "请输入正确的手机号（含国家/地区代码，如 +81）或邮箱": "Nhập số điện thoại hợp lệ (kèm mã quốc gia, ví dụ +81) hoặc địa chỉ email.",
+        "请输入手机号（含国家/地区代码，如 +81）或注册邮箱": "Nhập số điện thoại (kèm mã quốc gia, ví dụ +81) hoặc email đăng ký của bạn.",
+        "手机号格式不正确（请包含国家/地区代码，如 +81）": "Số điện thoại không hợp lệ. Hãy kèm mã quốc gia, ví dụ +81.",
+        "请输入含国家/地区代码的正确手机号，例如 +81 90 1234 5678": "Nhập số điện thoại hợp lệ kèm mã quốc gia, ví dụ +81 90 1234 5678.",
+        "该手机号所在地区的短信验证暂不可用，请改用邮箱。": "Xác minh SMS hiện không khả dụng cho khu vực của số điện thoại này. Vui lòng dùng email thay thế.",
+        "短信发送失败，请稍后重试": "Gửi SMS thất bại. Vui lòng thử lại sau.",
+        "文档文件": "Tệp tài liệu",
+        "：点「文件」，只打开文档选择器（PDF / Word / 文本）。如果只出现拍照/相册，可以先把文件保存到手机或「文件」App，再回来选择；或在浏览器菜单里选择「在浏览器中打开」。": ": nhấn Tệp để mở trình chọn tài liệu (PDF / Word / văn bản). Nếu chỉ hiện camera/ảnh, hãy lưu tệp vào điện thoại hoặc ứng dụng Tệp trước, rồi quay lại và chọn tệp, hoặc dùng menu trình duyệt để mở trang này trong trình duyệt.",
+        "设置 → 浏览器 → 照片、相机、文件 → 允许。若「文件」App 里找不到文件，请先把文件保存到「文件」App 再回来选择。": "Cài đặt → Trình duyệt → Ảnh, Camera, Tệp → Cho phép. Nếu không tìm thấy tệp trong ứng dụng Tệp, hãy lưu tệp vào Tệp trước, rồi quay lại và chọn tệp.",
+        "设置 → 应用 → 浏览器 → 权限 → 相机、存储/照片和视频 → 允许。": "Cài đặt → Ứng dụng → Trình duyệt → Quyền → Camera, Bộ nhớ/Ảnh và video → Cho phép.",
+        "用手机相机或系统扫码功能扫描，在手机浏览器打开；": "Quét bằng camera điện thoại hoặc trình quét QR để mở trong trình duyệt di động;",
+        "以商店为准": "Xem giá tại Store",
+        "先体验一下 →": "Dùng thử ngay →",
+        "没有账号？点「先体验」直接开始，或点上面的「注册」。": "Chưa có tài khoản? Nhấn “Dùng thử ngay” để bắt đầu, hoặc nhấn “Đăng ký” ở trên.",
+        "还没有账号？点上面的「注册」，或先点「先体验」。": "Chưa có tài khoản? Nhấn “Đăng ký” ở trên, hoặc dùng thử mà không cần đăng ký.",
+        "搜索题目": "Tìm câu hỏi",
+        "查看今天该复习的题": "Xem câu hỏi cần ôn tập hôm nay",
+        "主导航": "Điều hướng chính",
+        "体验账号创建过于频繁，请稍后再试，或直接注册账号": "Tài khoản dùng thử đang được tạo quá nhanh. Vui lòng thử lại sau hoặc tạo tài khoản.",
+        "请输入验证码": "Nhập mã xác minh.",
+        "服务器还没有配置邮件服务": "Dịch vụ email chưa được cấu hình trên máy chủ.",
+        "用户名、邮箱或手机号已经被注册": "Tên người dùng, email hoặc số điện thoại này đã được đăng ký.",
+        "当前账号不是体验账号，不需要再绑定": "Đây không phải tài khoản dùng thử; không cần liên kết.",
+        "体验账号请使用「绑定手机号/邮箱」升级账号": "Với tài khoản dùng thử, hãy dùng “Liên kết điện thoại / email” để nâng cấp tài khoản.",
+        "体验账号请先绑定手机号或邮箱，再设置密码": "Hãy liên kết số điện thoại hoặc email với tài khoản dùng thử trước khi đặt mật khẩu.",
+        "体验账号请先绑定手机号或邮箱后再购买": "Hãy liên kết số điện thoại hoặc email với tài khoản dùng thử trước khi mua.",
+        "购买凭证未通过服务端验证": "Máy chủ không xác minh được bằng chứng mua hàng.",
+        "购买到账过于频繁，请稍后再试": "Kích hoạt mua hàng quá nhiều lần. Vui lòng thử lại sau.",
+        "体验账号请先绑定手机号或邮箱后再同步购买记录": "Hãy liên kết số điện thoại hoặc email với tài khoản dùng thử trước khi đồng bộ giao dịch mua.",
+        "资源不存在": "Không tìm thấy tài nguyên.",
+        "原生 Store 安装包还没生成": "Gói Native Store chưa được tạo.",
+        "经典版 Store 上传包还没生成": "Gói tải lên Classic Store chưa được tạo.",
+        "答辩下载链接未配置": "Chưa cấu hình liên kết tải Defense.",
+        "文件还没生成": "Tệp chưa được tạo.",
+        "这道题还没有提取插图": "Chưa trích xuất được hình vẽ cho câu hỏi này.",
+        "插图不存在": "Không tìm thấy hình vẽ.",
+        "没有可用的插图裁剪": "Không có ảnh cắt hình vẽ.",
+        "这道题没有原图，无法提取插图": "Câu hỏi này không có ảnh gốc nên không thể trích xuất hình vẽ.",
+        "后端未配置 DEEPSEEK_API_KEY，无法提取插图": "DEEPSEEK_API_KEY chưa được cấu hình; không thể trích xuất hình vẽ.",
+        "AI 额度已用完，请升级 Pro / Pro Max 或购买加量包": "Hạn mức AI của bạn đã hết. Nâng cấp lên Pro / Pro Max hoặc mua gói bổ sung.",
+        "mode 只能是 redraw / crop": "mode phải là redraw hoặc crop.",
+        "文件为空": "Tệp trống.",
+        "擦除后的图片太大了": "Ảnh đã xóa quá lớn.",
+        "图片格式无法识别": "Không nhận diện được định dạng ảnh.",
+        "一次最多勾选 200 道导出，请分批操作": "Bạn chỉ có thể xuất tối đa 200 câu hỏi đã chọn mỗi lần. Vui lòng thực hiện theo từng đợt.",
+        "这道题没有可旋转的图片": "Câu hỏi này không có ảnh để xoay.",
+        "degrees 只能是 90 / -90 / 180": "degrees phải là 90, -90 hoặc 180.",
+        "confidence 只能是 high / medium / low": "confidence phải là high, medium hoặc low.",
+        "图片过大（>40MB），请用默认相机压缩后再传": "Ảnh quá lớn (>40 MB). Vui lòng nén trước khi tải lên.",
+        "模型没有返回正文": "Mô hình không trả về nội dung.",
+        "验证通过后会自动生成用户名并登录；也可以稍后在账号菜单里设置密码。": "Sau khi xác minh, tên người dùng được tạo tự động và bạn được đăng nhập; bạn có thể đặt mật khẩu sau trong menu tài khoản.",
+        "已有账号请直接登录。": "Đã có tài khoản? Đăng nhập ở trên.",
+        "把图片 / PDF 拖到这里，或按": "Kéo ảnh / PDF vào đây, hoặc nhấn",
+        "粘贴截图": "để dán ảnh chụp màn hình",
+        "相册多选": "Thư viện ảnh",
+        "文件": "Tệp",
+        "相册可一次选多张；拍照每拍一张会自动加入预览。再点「相册多选」或「拍照」会继续追加，不会顶掉前面的。": "Chọn nhiều ảnh từ thư viện; mỗi lần chụp camera được thêm vào phần xem trước. Nhấn lại Thư viện ảnh hoặc Camera sẽ thêm tiếp mà không xóa các mục trước đó.",
+        "：可先裁剪只保留这道题；一张图多道题会自动拆开，原图完整保留手写和红笔批改。": ": bạn có thể cắt để chỉ giữ câu hỏi này; nhiều câu hỏi trong một ảnh sẽ được tách tự động, còn ảnh gốc vẫn giữ chữ viết tay và dấu bút đỏ.",
+        "全新题": "Phiếu bài tập sạch",
+        "纯文本+图，空白无手写，公式按原样排版，适合打印重做": "Văn bản + hình vẽ sạch, nền trắng không chữ viết tay, công thức được dàn trang — lý tưởng để in và làm lại.",
+        "原始照片": "Ảnh gốc",
+        "直接导出原始照片，含当时手写与红笔批改": "Xuất trực tiếp ảnh gốc, bao gồm chữ viết tay và dấu bút đỏ.",
+        "上半页原图、下半页重做文字": "Ảnh gốc ở nửa trên, văn bản sạch để làm lại ở nửa dưới.",
+        "重做卷（旧文字版）": "Phiếu làm lại (văn bản cũ)",
+        "旧版纯文字排版，复杂数学符号可能走样": "Bố cục chỉ văn bản kiểu cũ; ký hiệu toán học phức tạp có thể hiển thị chưa hoàn hảo.",
+        "收藏主题": "Chủ đề yêu thích",
+        "取消收藏": "Bỏ yêu thích",
+        "切换到雾白": "Chuyển sang Sương trắng",
+        "切换到宣纸": "Chuyển sang Giấy Tuyên",
+        "切换到青瓷": "Chuyển sang Thanh từ",
+        "切换到暖阳": "Chuyển sang Nắng ấm",
+        "切换到月白": "Chuyển sang Trăng trắng",
+        "切换到水墨": "Chuyển sang Mực loang",
+        "切换到紫棠": "Chuyển sang Hoa tím",
+        "切换到暖砂": "Chuyển sang Cát ấm",
+        "切换到护眼绿": "Chuyển sang Xanh bảo vệ mắt",
+        "切换到暖灰": "Chuyển sang Xám ấm",
+        "切换到黛蓝": "Chuyển sang Đêm chàm",
+        "切换到绛夜": "Chuyển sang Đêm đỏ thẫm",
+        "切换到墨夜": "Chuyển sang Đêm mực",
+        "切换到夜陶": "Chuyển sang Gốm đêm",
+        "切换到曜石": "Chuyển sang Hắc diện thạch",
+        "切换到深林": "Chuyển sang Rừng sâu",
+        "：点「相册多选」一次选多张；点「拍照」一次拍一张。已选的图片不会被顶掉，再点按钮会继续追加。": ": nhấn Thư viện ảnh để chọn nhiều ảnh, hoặc Máy ảnh để chụp từng ảnh một. Ảnh đã chọn sẽ ở lại trong phần xem trước; nhấn lại các nút để thêm ảnh.",
+        "点地址栏左侧的图标 → 网站设置 → 相机 / 文件 → 允许。图片点「相册多选」，文档点「文件」。": "Nhấn biểu tượng bên trái thanh địa chỉ → Cài đặt trang web → Máy ảnh / Tệp → Cho phép. Dùng Thư viện ảnh cho hình ảnh và Tệp cho tài liệu.",
+        "手机访问二维码": "Mã QR để truy cập trên điện thoại",
+        "当前剩余：": "Còn lại: ",
+        "当前筛选：": "Bộ lọc: ",
+        "录入时间": "Đã thêm",
+        "· 编号 #": "· ID #",
+        "裁剪这道题": "Cắt câu hỏi này",
+        "关闭裁剪": "Đóng cắt ảnh",
+        "待裁剪图片": "Ảnh cần cắt",
+        "裁剪只改变上传的图片，不会动服务器上的原题；裁完可以继续调整。": "Cắt ảnh chỉ thay đổi ảnh sẽ tải lên và giữ nguyên câu hỏi gốc trên máy chủ; bạn có thể điều chỉnh lại sau khi cắt.",
+        "完成裁剪": "Hoàn tất cắt",
+        "保存": "Lưu",
+        "保存中…": "Đang lưu…",
+        "再裁一次": "Cắt lại",
+        "裁剪这张图": "Cắt ảnh này",
+        "已裁剪": "Đã cắt",
+        "选择这张图用于合并": "Chọn ảnh này để gộp",
+        "正在合并…": "Đang ghép…",
+        "双指缩放 · 双击放大 · 拖拽移动": "Chụm để thu phóng · Nhấn đúp để phóng to · Kéo để di chuyển",
+        "放大": "Phóng to",
+        "已取消": "Đã hủy",
+        "网络错误，请检查网络连接": "Lỗi mạng. Hãy kiểm tra kết nối của bạn.",
+        "服务器暂时没有响应": "Máy chủ hiện không phản hồi.",
+        "记下了。明天它会回到「今天该复习」里": "Đã lưu. Câu hỏi sẽ trở lại phần Ôn tập hôm nay vào ngày mai.",
+        "已撤销": "Đã hoàn tác.",
+        "变式题已生成": "Đã tạo biến thể luyện tập.",
+        "这道题已经生成过了": "Đã tạo biến thể cho câu hỏi này rồi.",
+        "已改用原图裁剪": "Đã chuyển sang cắt ảnh gốc.",
+        "已改回 AI 重画": "Đã chuyển lại sang AI vẽ lại.",
+        "插图加载失败": "Không tải được hình vẽ.",
+        "导出图片失败": "Không xuất được ảnh.",
+        "已裁剪，点「上传」提交": "Đã cắt. Nhấn Tải lên để gửi.",
+        "提取中…": "Đang trích xuất…",
+        "重新提取/重画": "Trích xuất / vẽ lại lần nữa",
+        "提取/重画插图": "Trích xuất / vẽ lại hình",
+        "原图裁剪": "Cắt ảnh gốc",
+        "AI 重画": "AI vẽ lại",
+        "用原图裁剪": "Dùng ảnh cắt gốc",
+        "查看原图裁剪 ↗": "Xem ảnh cắt gốc ↗",
+        "已开启跟随晨昏：白天雾白，夜里墨夜": "Đã bật theo ánh sáng ban ngày: Sương trắng vào ban ngày, Đêm mực vào ban đêm.",
+        "已关闭跟随晨昏": "Đã tắt theo ánh sáng ban ngày.",
+        "已补传 ": "Đã tải lên ",
+        "正在解析文件…": "Đang đọc tệp…",
+        "这个文件里没有可识别的页面": "Không tìm thấy trang nào có thể nhận dạng trong tệp này.",
+        "把解法演示出来": "Hiển thị cách giải",
+        "这轮是生成动画": "Đang tạo hoạt ảnh",
+        "小灯正在画动画…": "Đèn Nhỏ đang vẽ hoạt ảnh…",
+        "思考过程 · 进行中": "Suy luận · đang tiến hành",
+        "第一题": "Câu hỏi đầu tiên",
+        "新版本已准备好": "Phiên bản mới đã sẵn sàng",
+        "稍后": "Để sau",
+        "刷新": "Làm mới",
+        "选择界面语言": "Chọn ngôn ngữ giao diện",
+        "今日书桌": "Bàn làm việc hôm nay",
+        "表盘 · 桌面主题": "MẶT ĐỒNG HỒ · CHỦ ĐỀ BÀN",
+        "触感与反馈": "CẢM GIÁC & PHẢN HỒI",
+        "未登录或登录已过期，请重新登录": "Chưa đăng nhập hoặc phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại",
+        "题目额度已用完，请升级 Pro / Pro Max 或购买加量包": "Đã hết lượt hỏi bài, vui lòng nâng cấp Pro / Pro Max hoặc mua gói tăng thêm",
+        "这张图里没有识别到题目，换一张或确认照片拍全、拍清楚": "Không nhận diện được đề bài trong ảnh này. Hãy thử ảnh khác hoặc kiểm tra ảnh đã chụp đủ và rõ chưa",
+        "已收到，后台处理中；好了会自动出现在列表": "Đã nhận, đang xử lý ở nền; khi xong sẽ tự động xuất hiện trong danh sách",
+        "已收到，排队处理中…": "Đã nhận, đang xếp hàng xử lý…",
+        "需要管理员登录": "Cần đăng nhập quản trị viên",
+        "清空这道题的对话记录？": "Xóa lịch sử trò chuyện của câu hỏi này?",
+        "清空自由问答的对话记录？": "Xóa lịch sử trò chuyện hỏi đáp tự do?",
+        "请用可交互的动画把这道题的解法演示出来：关键步骤一步步画，能点「上一步 / 下一步」慢慢看，最后把关键结论直接标在画面上。": "Hãy dùng hoạt ảnh tương tác để minh họa cách giải bài này: vẽ từng bước quan trọng, cho phép bấm «Bước trước / Bước sau» để xem từ từ, cuối cùng đánh dấu trực tiếp kết luận chính lên hình.",
+        "完全没思路，从零开始": "Hoàn toàn không có ý tưởng, bắt đầu từ đầu",
+        "我试到哪了：": "Tôi đã thử đến đây: ",
+        "一次最多合并 4 张，请少选几张": "Mỗi lần gộp tối đa 4 ảnh, vui lòng chọn ít hơn",
+        "已保存，导出时会使用擦除后的插图": "Đã lưu, khi xuất sẽ dùng hình minh họa sau khi xóa",
+        "没有识别到插图（如果是纯文字题就正常）": "Không nhận diện được hình minh họa (nếu là đề chỉ có chữ thì bình thường)",
+        "这里只能添加图片；文档请重新选择": "Ở đây chỉ có thể thêm ảnh; vui lòng chọn lại tài liệu",
+        "当前浏览器不支持离线队列": "Trình duyệt hiện tại không hỗ trợ hàng đợi ngoại tuyến",
+        "离线队列写入失败": "Ghi vào hàng đợi ngoại tuyến thất bại",
+        "离线队列已中止": "Hàng đợi ngoại tuyến đã bị hủy",
+        "离线队列打开失败": "Mở hàng đợi ngoại tuyến thất bại",
+        "浏览器无法生成合并图": "Trình duyệt không thể tạo ảnh gộp",
+        "浏览器无法生成裁剪图": "Trình duyệt không thể tạo ảnh cắt",
+        "动画额度已用完，请升级 Pro / Pro Max 或购买加量包": "Đã hết lượt hoạt ảnh, vui lòng nâng cấp Pro / Pro Max hoặc mua gói tăng thêm",
+        "讲解额度已用完，请升级 Pro / Pro Max 或购买加量包": "Đã hết lượt giải thích, vui lòng nâng cấp Pro / Pro Max hoặc mua gói tăng thêm",
+        "入库失败：": "Lưu vào thư viện thất bại: ",
+        "文件解析失败：": "Phân tích tệp thất bại: ",
+        "离线保存失败：": "Lưu ngoại tuyến thất bại: ",
+        "离线补传：": "Tải bù ngoại tuyến: ",
+        "图形渲染失败": "Hiển thị hình vẽ thất bại",
+        "图形规格解析失败": "Phân tích đặc tả hình vẽ thất bại",
+        "AI 返回的 figure-spec 不是合法 JSON。": "figure-spec do AI trả về không phải JSON hợp lệ.",
+        "没有画图，请以原图为准。": "Không vẽ hình, vui lòng dựa vào ảnh gốc.",
+        "这张图暂时无法预览": "Tạm thời không thể xem trước ảnh này.",
+        "可视化动画": "Hoạt ảnh trực quan",
+        "批改…": "Đang chấm…",
+        "拆题…": "Đang tách đề…",
+        "网络异常": "Lỗi mạng",
+        "永久保存": "Lưu vĩnh viễn",
+        "插图（全新题导出用）": "Hình minh họa (dùng khi xuất đề mới)",
+        "未识别到插图": "Không nhận diện được hình minh họa",
+        "用回 AI 重画": "Dùng AI vẽ lại",
+        "擦除辅助线…": "Xóa đường phụ…",
+        "AI 只画印刷体，学生手写的辅助线/答案不会画进去。重画不像时，可以切到「原图裁剪」， 再用「擦除辅助线」把黑笔/铅笔线涂掉。": "AI chỉ vẽ phần in, không vẽ đường phụ/đáp án viết tay của học sinh. Nếu vẽ lại không giống, có thể chuyển sang «Cắt ảnh gốc», rồi dùng «Xóa đường phụ» để tô xóa nét bút mực/bút chì.",
+        "对照原图：": "Đối chiếu ảnh gốc:",
+        "还没有提取插图。点上面按钮，AI 会按原图重画这道题的插图并去掉手写/辅助线； 导出「全新题」时就会带上这张图。": "Chưa trích xuất hình minh họa. Bấm nút phía trên, AI sẽ vẽ lại hình minh họa của câu này theo ảnh gốc và xóa chữ viết tay/đường phụ; khi xuất «Đề mới» sẽ kèm hình này.",
+        "额度用完后仍可继续使用；开通会员可获得更多额度。": "Sau khi hết lượt vẫn có thể tiếp tục sử dụng; mở thành viên để nhận thêm lượt.",
+        "输入关键词，下面的题库会实时过滤。": "Nhập từ khóa, thư viện đề bên dưới sẽ lọc theo thời gian thực.",
+        "一道题": "Một câu hỏi",
+        "长题或跨页：勾选多张 → 「合并为一道题」，再按一道题识别；单张也可以直接裁。": "Đề dài hoặc trải nhiều trang: chọn nhiều ảnh → «Gộp thành một câu», rồi nhận diện như một câu; ảnh đơn cũng có thể cắt trực tiếp.",
+        "立即上传": "Tải lên ngay",
+        "拖四角调整范围，只留下要拍的题。": "Kéo bốn góc để điều chỉnh vùng, chỉ giữ lại đề cần chụp.",
+        "重置": "Đặt lại",
+        "用原图": "Dùng ảnh gốc",
+        "擦除辅助线": "Xóa đường phụ",
+        "用鼠标或手指涂掉学生画的辅助线/铅笔线，涂过的地方会变白。": "Dùng chuột hoặc ngón tay tô xóa đường phụ/nét bút chì học sinh đã vẽ, vùng đã tô sẽ chuyển trắng.",
+        "笔刷大小": "Cỡ cọ",
+        "还原": "Khôi phục",
+        "正在加载题目": "Đang tải đề bài",
+        "修改题型或科目": "Sửa loại câu hoặc môn học",
+        "完成修改": "Hoàn tất sửa",
+        "对比滑块": "Thanh trượt so sánh",
+        "左上角": "Góc trên trái",
+        "右上角": "Góc trên phải",
+        "左下角": "Góc dưới trái",
+        "右下角": "Góc dưới phải",
+        "题目图片": "Ảnh đề bài",
+        "缩小": "Thu nhỏ",
+        "插图": "Hình minh họa",
+        "图形": "Hình vẽ",
+        "查看原图 →": "Xem ảnh gốc →",
+        "查看原图": "Xem ảnh gốc",
+        "图形校验未通过": "Kiểm tra hình vẽ không đạt",
+        "没有画这张图，避免给你一个错误的图形；请对照原图。": "Không vẽ hình này để tránh đưa cho bạn một hình vẽ sai; vui lòng đối chiếu với ảnh gốc.",
+        "没有画这张图，避免给你一个错误的图形；请以原图为准。": "Không vẽ hình này để tránh đưa cho bạn một hình vẽ sai; vui lòng lấy ảnh gốc làm chuẩn.",
+        "已按条件校验": "Đã kiểm tra theo điều kiện",
+        "上一步": "Bước trước",
+        "下一步": "Bước tiếp theo",
+        "播放": "Phát",
+        "暂停": "Tạm dừng",
+        "图形讲解": "Giải thích hình vẽ",
+        "图形规格无效": "Thông số hình vẽ không hợp lệ",
+        "AI 没有给出可解析的图形规格。": "AI không cung cấp thông số hình vẽ có thể phân tích.",
+        "请回原题查看原图。": "Vui lòng quay lại câu hỏi gốc để xem ảnh gốc.",
+        "图形组件未加载": "Thành phần hình vẽ chưa được tải",
+        "函数图缺少 function 规格": "Đồ thị hàm số thiếu thông số function",
+        "函数类型只支持 quadratic / linear / inverse": "Loại hàm chỉ hỗ trợ quadratic / linear / inverse",
+        "函数定义域不合法": "Miền xác định của hàm không hợp lệ",
+        "关键点坐标不完整": "Tọa độ điểm quan trọng không đầy đủ",
+        "图形规格为空": "Thông số hình vẽ trống",
+        "缺少图形元素": "Thiếu phần tử hình vẽ",
+        "点缺少 id": "Điểm thiếu id",
+        "多边形至少需要 3 个点": "Đa giác cần ít nhất 3 điểm",
+        "圆半径不合法": "Bán kính đường tròn không hợp lệ",
+        "矩形尺寸不合法": "Kích thước hình chữ nhật không hợp lệ",
+        "文字元素不完整": "Phần tử văn bản không đầy đủ",
+        "箭头端点不存在": "Điểm cuối mũi tên không tồn tại",
+        "等长约束至少需要两条线段": "Ràng buộc bằng nhau cần ít nhất hai đoạn thẳng",
+        "等长约束的线段不存在": "Đoạn thẳng trong ràng buộc bằng nhau không tồn tại",
+        "直角约束的顶点或边不存在": "Đỉnh hoặc cạnh trong ràng buộc góc vuông không tồn tại",
+        "直角约束的边长度为零": "Cạnh trong ràng buộc góc vuông có độ dài bằng không",
+        "平行约束的线段不存在": "Đoạn thẳng trong ràng buộc song song không tồn tại",
+        "共线约束的点不存在": "Điểm trong ràng buộc thẳng hàng không tồn tại",
+        "共点约束的线段不存在": "Đoạn thẳng trong ràng buộc đồng quy không tồn tại",
+        "共点约束中有平行线": "Ràng buộc đồng quy có đường thẳng song song",
+        "共点不成立": "Điều kiện đồng quy không thỏa mãn",
+        "请以原图为准。": "Vui lòng sử dụng hình ảnh gốc làm tài liệu tham khảo.",
+        "关闭，回到 AI 自由问答": "Đóng và quay lại hỏi đáp tự do với AI",
+        "来自": "Từ",
+        "照片": "Ảnh"
+    },
+    "patterns": [
+        {
+            "re": "^Total 1 questions$",
+            "to": "Tổng 1 câu hỏi"
+        },
+        {
+            "re": "^1 questions$",
+            "to": "1 câu hỏi"
+        },
+        {
+            "re": "^1 due for review today$",
+            "to": "1 câu đến hạn ôn tập hôm nay"
+        },
+        {
+            "re": "^共 (\\d+) 道$",
+            "to": "Tổng {1} câu hỏi"
+        },
+        {
+            "re": "^(\\d+) 道$",
+            "to": "{1} câu hỏi"
+        },
+        {
+            "re": "^(\\d+) 道题$",
+            "to": "{1} câu hỏi"
+        },
+        {
+            "re": "^今天该复习 (\\d+) 道$",
+            "to": "{1} câu đến hạn ôn tập hôm nay"
+        },
+        {
+            "re": "^本周问小灯 (\\d+) 次$",
+            "to": "{1} câu hỏi gửi Đèn Nhỏ tuần này"
+        },
+        {
+            "re": "^全选本页（(\\d+)）$",
+            "to": "Chọn tất cả trên trang này ({1})"
+        },
+        {
+            "re": "^已选 (\\d+) 道$",
+            "to": "Đã chọn {1}"
+        },
+        {
+            "re": "^· 已选 (\\d+)$",
+            "to": "· Đã chọn {1}"
+        },
+        {
+            "re": "^(\\d+) 条$",
+            "to": "{1} tin nhắn"
+        },
+        {
+            "re": "^(\\d+) 个$",
+            "to": "{1} hoạt ảnh"
+        },
+        {
+            "re": "^(\\d+) 张$",
+            "to": "{1} mục"
+        },
+        {
+            "re": "^当前剩余：(.*)$",
+            "to": "Còn lại: {1}"
+        },
+        {
+            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Đã gửi đến {1}; có hiệu lực trong {2} phút."
+        },
+        {
+            "re": "^联网查了 (\\d+) 次$",
+            "to": "Đã tìm kiếm trực tuyến {1} lần"
+        },
+        {
+            "re": "^后台处理中 (\\d+) 张，处理完会自动出现在列表…$",
+            "to": "Đang xử lý {1} trong nền; chúng sẽ tự động xuất hiện…"
+        },
+        {
+            "re": "^录入时间 (.*) · 编号 #(\\d+)$",
+            "to": "Đã thêm {1} · Số #{2}"
+        },
+        {
+            "re": "^搜索词：(.*)$",
+            "to": "Tìm kiếm: {1}"
+        },
+        {
+            "re": "^当前筛选： (.*)$",
+            "to": "Bộ lọc: {1}"
+        },
+        {
+            "re": "^版本A · 原图（题目原貌）$",
+            "to": "Phiên bản A · Bản gốc (như đã nộp)"
+        },
+        {
+            "re": "^版本A · 原图（看错因、查卡点）$",
+            "to": "Phiên bản A · Bản gốc (tìm lỗi)"
+        },
+        {
+            "re": "^（第 (\\d+) 级）$",
+            "to": "(Cấp độ {1})"
+        },
+        {
+            "re": "^（AI 未完成：(.*)）$",
+            "to": "(AI chưa hoàn chỉnh: {1})"
+        },
+        {
+            "re": "^思考过程 · (\\d+) 字$",
+            "to": "Lập luận · {1} ký tự"
+        },
+        {
+            "re": "^重新发送（(\\d+)s）$",
+            "to": "Gửi lại ({1}s)"
+        },
+        {
+            "re": "^开通 (.*)$",
+            "to": "Kích hoạt {1}"
+        },
+        {
+            "re": "^购买加量包$",
+            "to": "Mua gói bổ sung"
+        },
+        {
+            "re": "^失败（HTTP (\\d+)）$",
+            "to": "Yêu cầu thất bại (HTTP {1})"
+        },
+        {
+            "re": "^重发失败（HTTP (\\d+)）$",
+            "to": "Gửi lại thất bại (HTTP {1})"
+        },
+        {
+            "re": "^网络错误：(.*)$",
+            "to": "Lỗi mạng: {1}"
+        },
+        {
+            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Đã gửi đến {1}; có hiệu lực trong {2} phút."
+        },
+        {
+            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Đã gửi mã mới đến {1}; có hiệu lực trong {2} phút."
+        },
+        {
+            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Đã gửi mã đến {1}; có hiệu lực trong {2} phút."
+        },
+        {
+            "re": "^(\\d+) 道$",
+            "to": "{1} câu hỏi"
+        },
+        {
+            "re": "^全部 (\\d+)$",
+            "to": "Tất cả {1}"
+        },
+        {
+            "re": "^错题 (\\d+)$",
+            "to": "Lỗi sai {1}"
+        },
+        {
+            "re": "^经典题 (\\d+)$",
+            "to": "Câu hỏi mẫu {1}"
+        },
+        {
+            "re": "^(.+) (\\d+)$",
+            "to": "{1} {2}"
+        },
+        {
+            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Đã gửi mã đến {1}; có hiệu lực trong {2} phút."
+        },
+        {
+            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Đã gửi mã mới đến {1}; có hiệu lực trong {2} phút."
+        },
+        {
+            "re": "^重发失败（HTTP (\\d+)）$",
+            "to": "Gửi lại thất bại (HTTP {1})"
+        },
+        {
+            "re": "^失败（HTTP (\\d+)）$",
+            "to": "Yêu cầu thất bại (HTTP {1})"
+        },
+        {
+            "re": "^网络错误：(.*)$",
+            "to": "Lỗi mạng: {1}"
+        },
+        {
+            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Đã gửi đến {1}; có hiệu lực trong {2} phút."
+        },
+        {
+            "re": "^已删除，但有 (\\d+) 个文件没删掉$",
+            "to": "Đã xóa, nhưng không thể xóa {1} tệp"
+        },
+        {
+            "re": "^已清空（(\\d+) 道）$",
+            "to": "Đã làm trống ({1} câu hỏi)"
+        },
+        {
+            "re": "^已恢复 (\\d+) 道$",
+            "to": "Đã khôi phục {1} câu hỏi"
+        },
+        {
+            "re": "^已归档 (\\d+) 道题$",
+            "to": "Đã lưu {1} câu hỏi"
+        },
+        {
+            "re": "^把选中的 (\\d+) 道题移进回收站？$",
+            "to": "Chuyển {1} câu hỏi đã chọn vào thùng rác?"
+        },
+        {
+            "re": "^把选中的 (\\d+) 道题移进回收站？\\\\n.*$",
+            "to": "Chuyển {1} câu hỏi đã chọn vào thùng rác?"
+        },
+        {
+            "re": "^正在分析第 (\\d+) / (\\d+) 页…$",
+            "to": "Đang phân tích trang {1} trên {2}…"
+        },
+        {
+            "re": "^第 (\\d+) 页…已入库$",
+            "to": "Đã lưu trang {1}"
+        },
+        {
+            "re": "^第 (\\d+) 页没有题目，跳过$",
+            "to": "Trang {1} không có câu hỏi; đã bỏ qua"
+        },
+        {
+            "re": "^第 (\\d+) 页没处理成功：(.*)$",
+            "to": "Trang {1} thất bại: {2}"
+        },
+        {
+            "re": "^已从《(.*)》拆出 (\\d+) 道$",
+            "to": "Đã tách {2} câu hỏi từ “{1}”"
+        },
+        {
+            "re": "^已入库 (\\d+) 道$",
+            "to": "Đã lưu {1} câu hỏi"
+        },
+        {
+            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Đã gửi mã đến {1}; có hiệu lực trong {2} phút."
+        },
+        {
+            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Đã gửi mã mới đến {1}; có hiệu lực trong {2} phút."
+        },
+        {
+            "re": "^共 (\\d+) 道 · 今日复习 (\\d+) 道$",
+            "to": "Tổng {1} câu hỏi · {2} đến hạn hôm nay"
+        },
+        {
+            "re": "^题目 (\\d+) · 讲解 (\\d+) · 动画 (\\d+)$",
+            "to": "Câu hỏi {1} · Trò chuyện {2} · Hoạt ảnh {3}"
+        },
+        {
+            "re": "^(\\d+) 分钟前$",
+            "to": "{1} phút trước"
+        },
+        {
+            "re": "^(\\d+) 小时前$",
+            "to": "{1} giờ trước"
+        },
+        {
+            "re": "^(\\d+) 天前$",
+            "to": "{1} ngày trước"
+        },
+        {
+            "re": "^已旋转，但有 (\\d+) 张图没能处理$",
+            "to": "Đã xoay, nhưng không thể xử lý {1} hình ảnh"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张，正在自动补传…$",
+            "to": "{1} ảnh ngoại tuyến đang chờ, tự động tải lên…"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张，联网后自动上传$",
+            "to": "{1} ảnh ngoại tuyến đang chờ; chúng sẽ tải lên khi có mạng"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张$",
+            "to": "{1} ảnh ngoại tuyến đang chờ"
+        },
+        {
+            "re": "^已离线保存 (\\d+) 张，恢复网络后会自动上传$",
+            "to": "Đã lưu {1} ảnh ngoại tuyến; chúng sẽ tự động tải lên khi có mạng"
+        },
+        {
+            "re": "^已补传 (\\d+) 张离线照片，后台处理中$",
+            "to": "Đã tải lên {1} ảnh ngoại tuyến; đang xử lý trong nền"
+        },
+        {
+            "re": "^当前体验额度剩余：题目 (\\d+) · 讲解 (\\d+) · 动画 (\\d+)。绑定手机号/邮箱后永久保存并支持多端同步。$",
+            "to": "Hạn mức dùng thử còn lại: câu hỏi {1} · giải thích {2} · hoạt ảnh {3}. Liên kết số điện thoại/email để lưu vĩnh viễn và đồng bộ trên các thiết bị."
+        },
+        {
+            "re": "^有 (\\d+) 笔购买等待同步到账号（已保存凭证，不会丢失）。$",
+            "to": "{1} giao dịch mua đang chờ đồng bộ vào tài khoản của bạn (đã lưu bằng chứng; sẽ không bị mất)."
+        },
+        {
+            "re": "^已同步 (\\d+) 笔待入账购买$",
+            "to": "Đã đồng bộ {1} giao dịch mua đang chờ."
+        },
+        {
+            "re": "^付款已完成，但权益入账失败：(.*)。凭证已保存，请点「重试同步」或联系客服$",
+            "to": "Thanh toán hoàn tất nhưng kích hoạt thất bại: {1}. Bằng chứng của bạn đã được lưu; hãy nhấn \"Thử đồng bộ lại\" hoặc liên hệ hỗ trợ."
+        },
+        {
+            "re": "^付款已完成，权益同步暂时失败（(.*)），凭证已保存并会自动重试$",
+            "to": "Thanh toán hoàn tất nhưng đồng bộ tạm thời thất bại ({1}). Bằng chứng của bạn đã được lưu và sẽ tự động thử lại."
+        },
+        {
+            "re": "^该订阅已在当前 Microsoft 账户中拥有，正在同步权益…$",
+            "to": "Gói đăng ký này đã thuộc về tài khoản Microsoft của bạn; đang đồng bộ quyền lợi…"
+        },
+        {
+            "re": "^无法连接 Microsoft Store 原生支付：(.*)。请确认已登录 Microsoft Store 后重新检查。$",
+            "to": "Không thể kết nối với thanh toán Microsoft Store gốc: {1}. Hãy đảm bảo bạn đã đăng nhập Microsoft Store, sau đó kiểm tra lại."
+        },
+        {
+            "re": "^无法打开 Microsoft Store 支付窗口：(.*)$",
+            "to": "Không thể mở cửa sổ thanh toán Microsoft Store: {1}"
+        },
+        {
+            "re": "^恢复购买失败：(.*)$",
+            "to": "Khôi phục thất bại: {1}"
+        },
+        {
+            "re": "^同步未完成：(.*)$",
+            "to": "Đồng bộ chưa hoàn tất: {1}"
+        },
+        {
+            "re": "^同步失败：(.*)$",
+            "to": "Đồng bộ thất bại: {1}"
+        },
+        {
+            "re": "^购买未完成：(.*)$",
+            "to": "Giao dịch mua chưa hoàn tất: {1}"
+        },
+        {
+            "re": "^生成讲解 PDF 失败：(.*)$",
+            "to": "Không thể tạo PDF giải thích: {1}"
+        },
+        {
+            "re": "^生成讲解页面失败：(.*)$",
+            "to": "Không thể tạo trang giải thích: {1}"
+        },
+        {
+            "re": "^失败次数过多，请 (\\d+) 分钟后再试$",
+            "to": "Quá nhiều lần thử. Hãy thử lại sau {1} phút."
+        },
+        {
+            "re": "^尝试次数过多，请 (\\d+) 分钟后再试$",
+            "to": "Quá nhiều lần thử. Hãy thử lại sau {1} phút."
+        },
+        {
+            "re": "^密码至少 (\\d+) 位$",
+            "to": "Mật khẩu phải có ít nhất {1} ký tự"
+        },
+        {
+            "re": "^新密码至少 (\\d+) 位$",
+            "to": "Mật khẩu mới phải có ít nhất {1} ký tự"
+        },
+        {
+            "re": "^新口令至少 (\\d+) 位$",
+            "to": "Mật khẩu mới phải có ít nhất {1} ký tự"
+        },
+        {
+            "re": "^口令至少 (\\d+) 位$",
+            "to": "Mật khẩu phải có ít nhất {1} ký tự"
+        },
+        {
+            "re": "^验证码刚发过，请 (\\d+) 秒后再试$",
+            "to": "Mã vừa được gửi. Vui lòng chờ {1} giây rồi thử lại."
+        },
+        {
+            "re": "^验证码发送失败：(.*)$",
+            "to": "Không thể gửi mã xác minh: {1}"
+        },
+        {
+            "re": "^短信发送失败：(.*)$",
+            "to": "Không thể gửi SMS: {1}"
+        },
+        {
+            "re": "^后台页面不在服务器上：(.*)$",
+            "to": "Thiếu trang quản trị trên máy chủ: {1}"
+        },
+        {
+            "re": "^论文文件不在服务器上：(.*)$",
+            "to": "Thiếu tệp đề trên máy chủ: {1}"
+        },
+        {
+            "re": "^没有 v(.*) 这个版本，去 /paper/versions 看有哪些$",
+            "to": "Không tìm thấy phiên bản v{1}. Xem /paper/versions để biết các phiên bản hiện có."
+        },
+        {
+            "re": "^保存失败，口令未改动：(.*)$",
+            "to": "Lưu thất bại; mật khẩu chưa được thay đổi: {1}"
+        },
+        {
+            "re": "^插图提取失败：(.*)$",
+            "to": "Trích xuất hình ảnh thất bại: {1}"
+        },
+        {
+            "re": "^科目必须是：(.*)$",
+            "to": "Môn học phải là một trong: {1}"
+        },
+        {
+            "re": "^题型必须是：(.*)$",
+            "to": "Loại câu hỏi phải là một trong: {1}"
+        },
+        {
+            "re": "^图片解析失败，请换一张 JPG/PNG 图片重试（(.*)）$",
+            "to": "Không thể đọc ảnh. Vui lòng thử ảnh JPG/PNG khác. ({1})"
+        },
+        {
+            "re": "^文件过大（>(\\d+)MB）$",
+            "to": "Tệp quá lớn (>{1} MB)."
+        },
+        {
+            "re": "^生成变式题失败：(.*)$",
+            "to": "Không thể tạo biến thể luyện tập: {1}"
+        },
+        {
+            "re": "^未知的错因标签：(.*)$",
+            "to": "Thẻ lỗi không xác định: {1}"
+        },
+        {
+            "re": "^AI 答疑失败：(.*)$",
+            "to": "Gia sư AI thất bại: {1}"
+        },
+        {
+            "re": "^一次最多导出 200 道（当前 (\\d+) 道），请缩小范围或分批$",
+            "to": "Bạn chỉ có thể xuất tối đa 200 câu hỏi mỗi lần (hiện có {1}). Hãy thu hẹp phạm vi hoặc xuất theo từng đợt."
+        },
+        {
+            "re": "^这次有 (\\d+) 道题需要生成答案解析，一次最多 (\\d+) 道；请先分批导出，或稍后再试（已生成的会缓存）。$",
+            "to": "Lần này có {1} câu hỏi cần giải thích đáp án; tối đa {2} câu có thể được tạo cùng lúc. Hãy xuất theo từng đợt hoặc thử lại sau (các giải thích đã tạo được lưu trong bộ nhớ đệm)."
+        },
+        {
+            "re": "^删除的题在这里保留 (\\d+) 天，到期自动彻底删除。恢复后照片和答疑都还在。$",
+            "to": "Các câu hỏi đã xóa được giữ ở đây trong {1} ngày, sau đó sẽ bị xóa vĩnh viễn. Ảnh và cuộc trò chuyện sẽ được khôi phục cùng chúng."
+        },
+        {
+            "re": "^还剩 (\\d+) 天$",
+            "to": "Còn {1} ngày"
+        },
+        {
+            "re": "^还剩 1 天$",
+            "to": "Còn 1 ngày"
+        },
+        {
+            "re": "^合并选中的 (\\d+) 张为一道题$",
+            "to": "Gộp {1} ảnh đã chọn thành một câu hỏi"
+        },
+        {
+            "re": "^已添加 (\\d+) 张，继续裁剪或上传$",
+            "to": "Đã thêm {1} ảnh; hãy tiếp tục cắt hoặc tải lên ngay."
+        },
+        {
+            "re": "^已合并 (\\d+) 张为一道题$",
+            "to": "Đã gộp {1} ảnh thành một câu hỏi."
+        },
+        {
+            "re": "^一张图拆成了 (\\d+) 道题$",
+            "to": "Tách một ảnh thành {1} câu hỏi"
+        },
+        {
+            "re": "^一张图批改了 (\\d+) 道题$",
+            "to": "Đã chấm {1} câu hỏi từ một ảnh"
+        },
+        {
+            "re": "^记下了。下次复习 (.*)（(\\d+) 天后）$",
+            "to": "Đã lưu. Lần ôn tập tiếp theo {1} (sau {2} ngày)."
+        },
+        {
+            "re": "^生成失败：(.*)$",
+            "to": "Tạo thất bại: {1}"
+        },
+        {
+            "re": "^切换失败：(.*)$",
+            "to": "Chuyển đổi thất bại: {1}"
+        },
+        {
+            "re": "^保存失败：(.*)$",
+            "to": "Lưu thất bại: {1}"
+        },
+        {
+            "re": "^旋转失败：(.*)$",
+            "to": "Xoay thất bại: {1}"
+        },
+        {
+            "re": "^裁剪失败：(.*)$",
+            "to": "Cắt thất bại: {1}"
+        },
+        {
+            "re": "^合并失败：(.*)$",
+            "to": "Gộp thất bại: {1}"
+        },
+        {
+            "re": "^导出失败：(.*)$",
+            "to": "Xuất thất bại: {1}"
+        },
+        {
+            "re": "^已提取 (\\d+) 张插图，可对照原图看看像不像$",
+            "to": "Đã trích xuất {1} hình; hãy so sánh chúng với ảnh gốc."
+        },
+        {
+            "re": "^文件解析失败：(.*)$",
+            "to": "Phân tích tệp thất bại: {1}"
+        },
+        {
+            "re": "^共 (\\d+) 页，开始逐页拆题…$",
+            "to": "Tổng cộng {1} trang; đang tách câu hỏi theo từng trang…"
+        },
+        {
+            "re": "^正在分析第 (\\d+)/(\\d+) 页…$",
+            "to": "Đang phân tích trang {1}/{2}…"
+        },
+        {
+            "re": "^正在上传 (\\d+) 张.*$",
+            "to": "Đang tải lên {1} ảnh…"
+        },
+        {
+            "re": "^发送失败：(.*)$",
+            "to": "Gửi thất bại: {1}"
+        },
+        {
+            "re": "^拆出 (\\d+) 道，已保存 (\\d+)/(\\d+)$",
+            "to": "Đã tách {1} câu hỏi, đã lưu {2}/{3}"
+        },
+        {
+            "re": "^error:图片预处理失败 (.*)$",
+            "to": "lỗi: tiền xử lý ảnh thất bại: {1}"
+        },
+        {
+            "re": "^记录失败：(.*)$",
+            "to": "Lưu thất bại: {1}"
+        },
+        {
+            "re": "^已提交 (\\d+) 张，后台处理中；你可以继续用，好了会自动出现$",
+            "to": "Đã gửi {1} ảnh. Đang xử lý ở nền; bạn có thể tiếp tục dùng ứng dụng và chúng sẽ tự động xuất hiện."
+        },
+        {
+            "re": "^一次最多 20 个文件，这次只添加前 (\\d+) 张$",
+            "to": "Mỗi lần chỉ có thể thêm tối đa 20 tệp; lần này chỉ thêm {1} tệp đầu tiên."
+        },
+        {
+            "re": "^把这道题移进回收站？(\\d+) 天内可以恢复。$",
+            "to": "Chuyển bài này vào thùng rác? Bạn có thể khôi phục trong vòng {1} ngày."
+        },
+        {
+            "re": "^把选中的 (\\d+) 道题移进回收站？[\\s\\S]*$",
+            "to": "Chuyển {1} bài đã chọn vào thùng rác? Bạn có thể khôi phục chúng từ thùng rác sau."
+        },
+        {
+            "re": "^AI 这次只讲了思路、没画成动画。再点一次，或把要求说得更具体（比如「用动画演示抛物线怎么画出来」）$",
+            "to": "Lần này AI chỉ giải thích ý tưởng và chưa tạo hoạt ảnh. Hãy thử lại hoặc nêu yêu cầu cụ thể hơn (ví dụ: “làm hoạt ảnh cách vẽ parabol”)."
+        },
+        {
+            "re": "^第 (\\d+)/(\\d+) 张：(.*)$",
+            "to": "Ảnh {1}/{2}: {3}"
+        },
+        {
+            "re": "^第 (\\d+) 张：(.*)$",
+            "to": "Ảnh {1}: {2}"
+        },
+        {
+            "re": "^第 (\\d+) 张$",
+            "to": "Ảnh {1}"
+        },
+        {
+            "re": "^第 (\\d+)/(\\d+) 张$",
+            "to": "Ảnh {1}/{2}"
+        },
+        {
+            "re": "^已经跑了 (.*)，超过上限，已中断$",
+            "to": "Đã chạy {1} — vượt quá giới hạn và bị dừng."
+        },
+        {
+            "re": "^连续 (\\d+) 秒没有响应，已中断$",
+            "to": "Không có phản hồi trong {1} giây — đã dừng."
+        },
+        {
+            "re": "^（思考时间较长，正在改用快速模式重新回答…）$",
+            "to": "(Đang suy nghĩ hơi lâu; thử lại ở chế độ nhanh…)"
+        },
+        {
+            "re": "^(.*)。换个更具体的问法会快很多，比如只问某一步、某一问。$",
+            "to": "{1} Hãy hỏi cụ thể hơn, ví dụ chỉ hỏi về một bước hoặc một câu nhỏ."
+        },
+        {
+            "re": "^（(.*)，还没来得及写出内容。换个更具体的问法会快很多，比如只问某一步、某一问。）$",
+            "to": "({1} — không tạo được câu trả lời kịp thời. Hãy hỏi cụ thể hơn, ví dụ chỉ hỏi về một bước hoặc một câu nhỏ.)"
+        },
+        {
+            "re": "^（(.*)。上面是已经生成的部分，可以先看看；想继续就把问题问得更具体一点，比如只问某一步。）$",
+            "to": "({1}. Phần đã tạo được hiển thị ở trên; để tiếp tục, hãy hỏi cụ thể hơn, ví dụ về một bước.)"
+        },
+        {
+            "re": "^（生成失败：(.*)）$",
+            "to": "(Tạo thất bại: {1})"
+        },
+        {
+            "re": "^(\\d+) 分钟$",
+            "to": "{1} phút"
+        },
+        {
+            "re": "^(\\d+) 秒$",
+            "to": "{1} giây"
+        },
+        {
+            "re": "^已生成 (\\d+) 道题的 PDF（(.*?) MB）：(.*)$",
+            "to": "Đã tạo PDF cho {1} câu hỏi ({2} MB): {3}"
+        },
+        {
+            "re": "^选择 (.*)$",
+            "to": "Chọn {1}"
+        },
+        {
+            "re": "^裁剪 (.*)$",
+            "to": "Cắt {1}"
+        },
+        {
+            "re": "^函数系数 (.*) 不是数字$",
+            "to": "Hệ số {1} không phải là số"
+        },
+        {
+            "re": "^关键点 (.*) 不在函数图像上$",
+            "to": "Điểm quan trọng {1} không nằm trên đồ thị hàm số"
+        },
+        {
+            "re": "^图形元素过多（上限 (\\d+)）$",
+            "to": "Quá nhiều phần tử hình vẽ (giới hạn {1})"
+        },
+        {
+            "re": "^第 (\\d+) 个元素缺少 type$",
+            "to": "Phần tử {1} thiếu loại"
+        },
+        {
+            "re": "^点 (.*) 坐标不是数字$",
+            "to": "Tọa độ điểm {1} không phải là số"
+        },
+        {
+            "re": "^点 (.*) 超出画布$",
+            "to": "Điểm {1} nằm ngoài khung vẽ"
+        },
+        {
+            "re": "^线段 (.*) 端点不存在$",
+            "to": "Đoạn thẳng {1} thiếu điểm cuối"
+        },
+        {
+            "re": "^线段 (.*) 两个端点相同$",
+            "to": "Đoạn thẳng {1} có hai điểm cuối trùng nhau"
+        },
+        {
+            "re": "^多边形点 (.*) 不存在$",
+            "to": "Điểm {1} của đa giác không tồn tại"
+        },
+        {
+            "re": "^圆心 (.*) 不存在$",
+            "to": "Tâm {1} của đường tròn không tồn tại"
+        },
+        {
+            "re": "^等长约束的线段 (.*) 不存在$",
+            "to": "Đoạn thẳng {1} trong ràng buộc bằng nhau không tồn tại"
+        },
+        {
+            "re": "^等长不成立：(.*) 与 (.*)$",
+            "to": "Điều kiện bằng nhau không thỏa mãn: {1} và {2}"
+        },
+        {
+            "re": "^直角不成立：(.*)$",
+            "to": "Điều kiện góc vuông không thỏa mãn: {1}"
+        },
+        {
+            "re": "^平行不成立：(.*)$",
+            "to": "Điều kiện song song không thỏa mãn: {1}"
+        },
+        {
+            "re": "^共线不成立：(.*)$",
+            "to": "Điều kiện thẳng hàng không thỏa mãn: {1}"
+        },
+        {
+            "re": "^（当前 Edge (.*?)）$",
+            "to": "(Cạnh hiện tại {1})"
+        },
+        {
+            "re": "^（第 (\\d+)/(\\d+) 份）$",
+            "to": "(Tệp {1}/{2})"
+        },
+        {
+            "re": "^（第 (\\d+)/(\\d+) 份）(.*)$",
+            "to": "(Tệp {1}/{2}) {3}"
+        },
+        {
+            "re": "^已从「(.*)」改到「(.*)」$",
+            "to": "Đã thay đổi từ “{1}” thành “{2}”"
+        },
+        {
+            "re": "^已从《(.*)》拆出 (\\d+) 道题$",
+            "to": "Đã tách {2} câu hỏi từ “{1}”"
+        },
+        {
+            "re": "^已从《(.*)》批改 (\\d+) 道题$",
+            "to": "Đã chấm {2} câu hỏi từ “{1}”"
+        },
+        {
+            "re": "^上传 (\\d+) 张图片$",
+            "to": "Tải lên {1} ảnh"
+        },
+        {
+            "re": "^还没有(错题|经典题|批改)$",
+            "to": "Chưa có {1}"
+        },
+        {
+            "re": "^切换到(.*)$",
+            "to": "Chuyển sang {1}"
+        },
+        {
+            "re": "^共 (\\d+) 页，开始逐页批改…$",
+            "to": "Tổng cộng {1} trang; đang chấm từng trang…"
+        },
+        {
+            "re": "^正在上传 (.*)…$",
+            "to": "Đang tải lên {1}…"
+        },
+        {
+            "re": "^正在分析第 (\\d+) 页…已入库 (\\d+) 道$",
+            "to": "Đang phân tích trang {1}… đã lưu {2} câu hỏi"
+        },
+        {
+            "re": "^第 (\\d+) 页：(.*)$",
+            "to": "Trang {1}: {2}"
+        },
+        {
+            "re": "^有 (\\d+) 页没处理成功：(.*)$",
+            "to": "Không thể xử lý {1} trang: {2}"
+        },
+        {
+            "re": "^这份文件里没有识别到题目（(.*)）$",
+            "to": "Không tìm thấy câu hỏi nào trong tệp này ({1})."
+        },
+        {
+            "re": "^小灯正在整理 (\\d+) 张…$",
+            "to": "Đèn Nhỏ đang sắp xếp {1} ảnh…"
+        },
+        {
+            "re": "^后台处理中 (\\d+) 张…$",
+            "to": "Đang xử lý {1} ảnh…"
+        },
+        {
+            "re": "^当前 Store 版没有拿到 Microsoft Store 支付接口（当前 Edge (.*?)）。请把 Microsoft Edge 更新到 (\\d+) 或更高版本，然后完全退出并重新打开本应用再试。$",
+            "to": "Phiên bản Store này không thể truy cập API thanh toán của Microsoft Store (Edge hiện tại {1}). Vui lòng cập nhật Microsoft Edge lên phiên bản {2} hoặc mới hơn, sau đó thoát hoàn toàn và mở lại ứng dụng này."
+        },
+        {
+            "re": "^当前 Store 版没有拿到 Microsoft Store 支付接口。请把 Microsoft Edge 更新到 (\\d+) 或更高版本，然后完全退出并重新打开本应用再试。$",
+            "to": "Phiên bản Store này không thể truy cập API thanh toán của Microsoft Store. Vui lòng cập nhật Microsoft Edge lên phiên bản {1} hoặc mới hơn, sau đó thoát hoàn toàn và mở lại ứng dụng này."
+        },
+        {
+            "re": "^当前 Store 版无法连接 Microsoft Store 支付服务（当前 Edge (.*?)）：请确认 Edge 已更新到 (\\d+)\\+，并从 Microsoft Store 重新打开本应用。$",
+            "to": "Phiên bản Store này không thể kết nối với dịch vụ thanh toán của Microsoft Store (Edge hiện tại {1}): vui lòng đảm bảo Edge đã được cập nhật lên {2}+ và mở lại ứng dụng này từ Microsoft Store."
+        },
+        {
+            "re": "^当前 Store 版无法连接 Microsoft Store 支付服务：请确认 Edge 已更新到 (\\d+)\\+，并从 Microsoft Store 重新打开本应用。$",
+            "to": "Phiên bản Store này không thể kết nối với dịch vụ thanh toán của Microsoft Store: vui lòng đảm bảo Edge đã được cập nhật lên {1}+ và mở lại ứng dụng này từ Microsoft Store."
+        },
+        {
+            "re": "^当前讲解：(\\d+) 条对话$",
+            "to": "Hướng dẫn hiện tại: {1} tin nhắn"
+        },
+        {
+            "re": "^· 编号 #(\\d+)$",
+            "to": "· ID #{1}"
+        },
+        {
+            "re": "^《(.*)》第 (\\d+) 页$",
+            "to": "“{1}”, trang {2}"
+        },
+        {
+            "re": "^《(.*)》$",
+            "to": "“{1}”"
+        },
+        {
+            "re": "^error:模型返回内容为空或不是合法 json（官方已知偶发问题）$",
+            "to": "error: mô hình trả về nội dung trống hoặc JSON không hợp lệ (một lỗi thỉnh thoảng đã biết)"
+        },
+        {
+            "re": "^error:推理占满 token 预算被截断（finish_reason=length，reasoning_tokens=(.*)，上限 (\\d+)）$",
+            "to": "error: phần suy luận đã dùng hết ngân sách token và bị cắt ngắn (finish_reason=length, reasoning_tokens={1}, giới hạn {2})"
+        }
+    ],
+    "manifest": {
+        "name": "My AI Error Notebook",
+        "short_name": "AI Error Notebook",
+        "description": "Chụp lỗi sai và câu hỏi mẫu, nhận hướng dẫn từng bước từ AI, ôn tập theo lịch và xuất phiếu bài tập gọn gàng.",
+        "shortcut_name": "Mở sổ tay",
+        "shortcut_short_name": "Sổ tay",
+        "screenshot_home": "Thư viện câu hỏi và Hỏi đáp AI",
+        "screenshot_detail": "Câu hỏi gốc so với câu hỏi sạch và giải thích của AI"
+    },
+    "offline": {
+        "title": "Bạn đang ngoại tuyến",
+        "desc": "Kết nối lại và làm mới để tiếp tục. Câu hỏi, ảnh và cuộc trò chuyện của bạn được lưu an toàn trên máy chủ.",
+        "retry": "Kết nối lại",
+        "home": "Quay lại trang chủ",
+        "doc_title": "Ngoại tuyến · My AI Error Notebook"
+    },
+    "subjects": {
+        "catalog": [
+            "数学",
+            "英语",
+            "物理",
+            "化学",
+            "生物",
+            "历史",
+            "地理",
+            "信息技术"
+        ],
+        "labels": {
+            "数学": "Toán",
+            "英语": "Tiếng Anh",
+            "物理": "Vật lý",
+            "化学": "Hóa học",
+            "生物": "Sinh học",
+            "历史": "Lịch sử",
+            "地理": "Địa lý",
+            "信息技术": "Tin học"
+        }
+    },
+    "export": {
+        "subject_practice": "Luyện tập",
+        "answer_area": "Vùng trả lời (làm lại độc lập không xem đáp án)",
+        "variant_practice": "[Biến thể luyện tập]",
+        "variant_analysis": "[Giải thích biến thể]",
+        "answer_head": "Đáp án & giải thích",
+        "ref_answer": "[Đáp án tham khảo]",
+        "multiple_methods": "[Nhiều cách giải]",
+        "solution_steps": "[Các bước giải]",
+        "key_points": "[Trọng tâm / Lỗi thường gặp]",
+        "error_analysis": "[Phân tích lỗi]",
+        "classic_analysis": "[Vì sao câu hỏi này có giá trị]",
+        "graded_result": "[Kết quả chấm]",
+        "method_prefix": "Phương pháp",
+        "original_photo": "Ảnh gốc",
+        "original_photo_alt": "Ảnh gốc (có chữ viết tay và chấm bằng bút đỏ)",
+        "original_photo_caption": "Ảnh gốc (có chữ viết tay và chấm điểm, để đối chiếu)",
+        "no_solution_note": "(Chưa có lời giải đáp án đã kiểm chứng; đang hiển thị ảnh gốc)",
+        "ai_disclaimer": "Lời giải này do AI tạo và được kiểm duyệt độc lập, chỉ mang tính tham khảo. Nếu khác với giáo viên hoặc đáp án chính thức, hãy tin giáo viên và đề bài gốc.",
+        "explain_title": "Hướng dẫn giải câu hỏi",
+        "explain_question": "Câu hỏi",
+        "explain_no_text": "(Không có nội dung câu hỏi)",
+        "explain_process": "Hướng dẫn giải (trò chuyện với Đèn Nhỏ)",
+        "explain_no_chat": "(Chưa có cuộc trò chuyện với Đèn Nhỏ)",
+        "explain_no_solution": "(Chưa có lời giải đáp án đã kiểm chứng)",
+        "explain_me": "Tôi",
+        "explain_ai": "Đèn Nhỏ",
+        "explain_online_refs": "Tài liệu tham khảo trên web:",
+        "explain_animation": "Hoạt ảnh tương tác: ",
+        "explain_exported_at": "Xuất lúc ",
+        "solution_section": "Đáp án tham khảo & giải thích",
+        "solution_fig_invalid": "(Sơ đồ lời giải không vượt qua kiểm tra hình học và đã bị lược bỏ; hãy dựa vào các bước giải và đề bài gốc.)",
+        "online_refs": "Tài liệu tham khảo trên web:",
+        "print_toolbar_hint": "Câu hỏi hiện tại & hướng dẫn giải · chọn máy in hoặc “Lưu thành PDF” trong hộp thoại in",
+        "print_btn": "In / Lưu thành PDF",
+        "export_default_title": "Xuất sổ ghi lỗi",
+        "explain_export_default": "Hướng dẫn giải câu hỏi",
+        "no_content": "(Không có nội dung nào được tạo)",
+        "figure_parse_error_title": "Không thể phân tích đặc tả hình vẽ",
+        "figure_parse_error_body": "figure-spec do AI trả về không phải là JSON hợp lệ; không có hình vẽ nào được tạo.",
+        "figure_verify_failed_title": "Xác thực hình vẽ thất bại",
+        "figure_verify_failed_body": "Xác thực hình vẽ thất bại",
+        "figure_render_error_title": "Hiển thị hình vẽ thất bại",
+        "please_refer_original": "vui lòng tham khảo hình ảnh gốc",
+        "figure_alt": "Hình minh họa"
+    }
+}

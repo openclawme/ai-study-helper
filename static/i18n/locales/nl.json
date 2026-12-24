@@ -1,0 +1,2029 @@
+{
+    "messages": {
+        "共": "Totaal",
+        "道": "vragen",
+        "停止": "Stoppen",
+        "关闭": "Sluiten",
+        "删除": "Verwijderen",
+        "发送": "Verzenden",
+        "取消": "Annuleren",
+        "图片": "Afbeelding",
+        "复制": "Kopiëren",
+        "宽松": "Luchtig",
+        "恢复": "Herstellen",
+        "拍照": "Foto maken",
+        "推荐": "Aanbevolen",
+        "无图": "Geen afbeelding",
+        "清除": "Wissen",
+        "紧凑": "Compact",
+        "返回": "Terug",
+        "退出": "Uitloggen",
+        "道题": "vragen",
+        "额度": "Gebruik",
+        "做对了": "Correct",
+        "回收站": "Prullenbak",
+        "将导出": "Wordt geëxporteerd",
+        "我来写": "Ik schrijf het",
+        "手机号": "Telefoonnummer",
+        "改密码": "Wachtwoord wijzigen",
+        "无原图": "Geen originele afbeelding",
+        "知道了": "Begrepen",
+        "绑手机": "Telefoon koppelen",
+        "该复习": "Herhalen",
+        "还错着": "Nog steeds fout",
+        "这里是": "Dit is ",
+        "选文件": "Bestand kiezen",
+        "验证码": "Verificatiecode",
+        "③ 版式": "③ Indeling",
+        "上传帮助": "Uploadhulp",
+        "上传题目": "Vragen uploaden",
+        "举一反三": "Varianten oefenen",
+        "修改密码": "Wachtwoord wijzigen",
+        "停止生成": "Genereren stoppen",
+        "全部题目": "Alle vragen",
+        "加载中…": "Laden…",
+        "动画讲解": "Geanimeerde uitleg",
+        "升级会员": "Upgraden",
+        "处理中…": "Verwerken…",
+        "当前密码": "Huidig wachtwoord",
+        "当前账号": "Huidig account",
+        "彻底删除": "Permanent verwijderen",
+        "我做对了": "Ik had het goed",
+        "我做错了": "Ik had het fout",
+        "最新优先": "Nieuwste eerst",
+        "最早优先": "Oudste eerst",
+        "注销账号": "Account verwijderen",
+        "清空对话": "Chat wissen",
+        "清空选择": "Selectie wissen",
+        "确定修改": "Wijzigingen opslaan",
+        "确认绑定": "Bevestigen",
+        "退出登录": "Uitloggen",
+        "隐私政策": "Privacybeleid",
+        "6 位数字": "6-cijferige code",
+        "今天该复习": "Vandaag herhalen",
+        "别先看解析": "Niet naar de oplossing kijken",
+        "勾选的题目": "Geselecteerde vragen",
+        "发送验证码": "Code verzenden",
+        "后端未配置": "Backend niet geconfigureerd",
+        "完全没思路": "Geen idee waar ik moet beginnen",
+        "按科目归组": "Groeperen op vak",
+        "正在看图…": "Afbeelding bekijken…",
+        "清空回收站": "Prullenbak legen",
+        "电脑浏览器": "Desktopbrowser",
+        "绑定手机号": "Telefoonnummer koppelen",
+        "题目缩略图": "Vraagminiatuur",
+        "AI 未完成": "AI onvolledig",
+        "· 每题一页": "· Eén vraag per pagina",
+        "① 导出范围": "① Exportbereik",
+        "② 打印什么": "② Wat afdrukken",
+        "④ 附加内容": "④ Extra's",
+        "全科自由问答": "V&A openen · alle vakken",
+        "再滑一次退出": "Veeg nogmaals om af te sluiten",
+        "回收站是空的": "Prullenbak is leeg",
+        "复制纯净题干": "Schone vraag kopiëren",
+        "导出 PDF": "PDF exporteren",
+        "导出打印文档": "Afdrukbaar document exporteren",
+        "打开动画 ↗": "Animatie openen ↗",
+        "收起预览 ▴": "Voorbeeld verbergen ▴",
+        "智慧教育平台": "Slim onderwijsplatform",
+        "查看权限设置": "Machtigingen controleren",
+        "正在查资料…": "Zoeken…",
+        "点错了？撤销": "Verkeerde? Ongedaan maken",
+        "11 位手机号": "11-cijferig telefoonnummer",
+        "AI 学习问答": "AI V&A",
+        "B站·讲解": "Bilibili · Uitleg",
+        "⑤ 排序与标题": "⑤ Sorteren & titel",
+        "多题一页，省纸": "Meerdere vragen per pagina om papier te besparen",
+        "拍照 / 图片": "Foto / afbeelding",
+        "点击任意处关闭": "Klik ergens om te sluiten",
+        "照片 / 图片": "Foto / afbeelding",
+        "AI 解析未生成": "AI-uitleg niet gegenereerd",
+        "在页面内预览 ▾": "Voorbeeld op pagina ▾",
+        "布局自检（实时）": "Lay-outcontrole (live)",
+        "我的AI错题本": "My AI Error Notebook",
+        "页眉标题（可空）": "Kopteksttitel (optioneel)",
+        "iPhone 权限": "iPhone-machtigingen",
+        "文档 / 微信文件": "Document / WeChat-bestand",
+        "正在看：今天该复习": "Weergave: Vandaag verschuldigd",
+        "每题一页，留足空间": "Eén vraag per pagina, met ruimte om te werken",
+        "输入你的用户名确认": "Typ je gebruikersnaam om te bevestigen",
+        "问小灯学习问题": "Stel Lampje een studievraag",
+        "Android 权限": "Android-machtigingen",
+        "按时间（新 → 旧）": "Nieuwste eerst",
+        "按时间（旧 → 新）": "Oudste eerst",
+        "AI 识别有误时可以改": "Je kunt AI-fouten corrigeren",
+        "搜索考点、题干关键词…": "Zoek begrippen of vraagtekst…",
+        "新密码（至少 6 位）": "Nieuw wachtwoord (6+ tekens)",
+        "绑定手机号，找回密码用": "Koppel een telefoonnummer voor wachtwoordherstel",
+        "附上同考点变式题与解析": "Inclusief een oefenvariant en uitleg",
+        "——不挂靠任何一道错题。": " — niet gekoppeld aan één vraag.",
+        "相机、相册或文件没反应？": "Camera, galerij of bestanden reageren niet? ",
+        "今天没有要复习的，休息一下": "Vandaag niets verschuldigd—neem een pauze",
+        "取消订阅，否则可能继续扣费。": "Annuleer het abonnement om verdere kosten te voorkomen.",
+        "版本B · 纯净题（考前重做）": "Versie B · Schone vraag (opnieuw proberen vóór het examen)",
+        "逐页把整份卷子拆成一道一道的题": "elke pagina van het papier opsplitsen in afzonderlijke vragen",
+        "问之前，先说说你试到哪一步了？": "Deel eerst waar je vastloopt voordat je het vraagt.",
+        "卷末附「原图答案页」（做完再对）": "Antwoordsleutel met de originele afbeelding aan het einde (controleren na het afronden)",
+        "卷末附「答案与解析页」（含解题过程、一题多解，做完再对）": "Antwoord- en uitwerkingspagina's aan het einde (uitgewerkte stappen en meerdere methoden; controleren na het afronden)",
+        "—— 看着会做和真会做，是两回事。": "—Iets makkelijk vinden en het echt kennen zijn verschillende dingen.",
+        "先在纸上做完这道题，再回来点结果。": "Maak het eerst op papier af en kom dan terug om het resultaat te markeren.",
+        "（这条没有生成内容，可以再问一次）": "(Geen inhoud gegenereerd—vraag opnieuw)",
+        "想讨论某道错题，点左边那道题就行了。": "Selecteer links een vraag om erover te discussiëren.",
+        "想问哪一步、哪一问，尽量在提问里说清楚": "Wees specifiek over de stap of het onderdeel waar je naar vraagt.",
+        "改完当前登录不会掉，其它设备要重新登录。": "Je blijft hier ingelogd; op andere apparaten moet je opnieuw inloggen.",
+        "照片 / PDF / Word / 文本": "Foto / PDF / Word / tekst",
+        "网上搜来的可能过时或有错，自己判断一下。": "Zoekresultaten kunnen verouderd of onjuist zijn—controleer ze zelf.",
+        "AI 判错了可以改：这道题是错题还是经典好题": "AI kan verkeerd classificeren; wijzig of dit een fout of een modelvraag is",
+        "免费额度用完后，开通会员继续使用 AI 功能。": "Gratis quotum opgebruikt—upgrade om AI-functies te blijven gebruiken.",
+        "想不通关键一步、或想知道这类题的通法，直接问它": "Vastgelopen bij een belangrijke stap of wil je de algemene methode? Vraag het direct.",
+        "打开 Microsoft Store 页面 →": "Microsoft Store-pagina openen →",
+        "这道题来自文件，AI 手上只有题干文字，没有原图": "Deze vraag kwam uit een bestand; AI heeft alleen de tekst, niet de originele afbeelding",
+        "AI 能看到这道题的原图，以及上面「好在哪里」的分析": "AI kan de originele afbeelding en de bovenstaande analyse zien van waarom dit een goede vraag is",
+        "七科的知识点、解题方法、复习计划、应试技巧都可以问": "Vraag naar begrippen, methoden, studieplannen of examentips voor alle zeven vakken.",
+        "不挂靠某道错题——七科知识点、解题方法、复习计划都能问": "Niet gebonden aan één vraag—vraag naar concepten, methoden of studieplannen voor alle zeven vakken.",
+        "如果你有 Microsoft Store 订阅，请先在": "Als je een Microsoft Store-abonnement hebt, eerst",
+        "AI 纯净题干未生成（检查 API Key 或重新上传）": "AI schone vraag niet gegenereerd (controleer API-sleutel of upload opnieuw)",
+        "AI 能看到这道题的原图（含你当时的手写和老师的红笔批改）": "AI kan de originele afbeelding zien, inclusief je handschrift en de roodpenmarkeringen van de leraar",
+        "：只选文档（PDF / Word / 纯文本）， AI 会": ": alleen documenten (PDF / Word / tekst); AI zal ",
+        "这会永久删除你的账号、全部错题、照片、对话和动画，无法恢复。": "Hiermee worden je account, vragen, foto's, chats en animaties permanent verwijderd. Dit kan niet ongedaan worden gemaakt.",
+        "问点什么…（Enter 发送，Shift+Enter 换行）": "Stel iets… (Enter om te verzenden, Shift+Enter voor een nieuwe regel)",
+        "：点「拍照 / 图片」，手机上可选「拍照」或「从相册选择」。": ": tik op Foto / afbeelding; op mobiel kun je een foto maken of uit je galerij kiezen.",
+        "拍照上传 · AI 提炼考点 · 去红笔重做 · 变式举一反三": "Foto-upload · AI-conceptextractie · schone herkansing · oefenvarianten",
+        "它会先引导你自己想，不直接给答案；实在想不出来再点下面的橙色按钮": "Het begeleidt je om eerst na te denken in plaats van het antwoord te geven; als je vastzit, gebruik de oranje knop hieronder.",
+        "每 1.2 秒自动重测。请点开一道错题后再看——那才是真实状态。": "Controleert elke 1,2s opnieuw. Open een vraag om de echte status te zien.",
+        "绑了手机号，忘记密码时可以直接用短信重置。手机号只用于登录验证，不会公开。": "Voeg een telefoonnummer toe om je wachtwoord per sms opnieuw in te stellen. Het wordt alleen gebruikt voor inlogverificatie en is nooit openbaar.",
+        "设置 → 应用 → 微信 / 浏览器 → 权限 → 相机、存储/照片和视频 → 允许。": "Instellingen → Apps → WeChat / browser → Machtigingen → Camera, Opslag/Foto's en video's → Toestaan.",
+        "哪怕只写一句「我算到配方那步卡住了」也比直接要答案有用 —— AI 会从这里接着往下带。": "Zelfs “ik liep vast bij kwadraat afsplitsen” is nuttiger dan om het antwoord vragen—AI pakt het vanaf daar op.",
+        "点地址栏左侧的图标 → 网站设置 → 相机 / 文件 → 允许。图片点「图片」，文档点「选文件」。": "Klik op het pictogram links van de adresbalk → Site-instellingen → Camera / Bestanden → Toestaan. Gebruik Foto voor afbeeldingen en Bestand kiezen voor documenten.",
+        "老师（管理员）把你的密码重置成了临时密码。请先在这里换成你自己的 —— 换好之前，其它功能都还不能用。": "Een leraar (beheerder) heeft je wachtwoord opnieuw ingesteld op een tijdelijk wachtwoord. Vervang het hier eerst—andere functies blijven ontoegankelijk totdat je dat doet.",
+        "订阅由 Microsoft Store 管理，可随时在 Store 账户里取消；加量包不随会员到期清零。": "Abonnementen worden beheerd door Microsoft Store en kunnen in je Store-account worden opgezegd; add-onpakketten verlopen niet met het abonnement.",
+        "： 原图与去红笔图可正常保存，但「考点识别 / 纯净题干 / 变式题 / 解析」不会生成。配置后重启即可。": ": originele en opgeschoonde afbeeldingen worden nog steeds opgeslagen, maar conceptherkenning, schone vraag, varianten en uitleg worden niet gegenereerd. Herstart na het configureren.",
+        "设置 → 微信 / 浏览器 → 照片、相机、文件 → 允许。若「文件」App 里找不到聊天文件，先在微信里保存到「文件」。": "Instellingen → WeChat / browser → Foto's, Camera, Bestanden → Toestaan. Als je een chatbestand niet kunt vinden in Bestanden, sla het dan eerst vanuit WeChat op in Bestanden.",
+        "：只选图片；手机上点开可选「拍照」或「从相册」。 一张图里有多道题会自动拆成多条；图片不裁切，整张原图共用。 上传前自动压缩，原图完整保留手写与红笔批改。": ": alleen afbeeldingen; kies op mobiel Camera of Galerij. Meerdere vragen in één afbeelding worden automatisch gesplitst; het origineel wordt niet bijgesneden. Afbeeldingen worden gecomprimeerd vóór upload, met behoud van handschrift en roodpenmarkeringen.",
+        "本图由本机 OpenCV 处理：已抹掉红笔批改、阴影与灰底，保留全部印刷体与图形。 黑笔手写痕迹无法用像素方法安全剥离（会连带削掉印刷体），请看「纯净重排」里的 AI 文字版。": "Deze afbeelding is lokaal verwerkt met OpenCV: roodpenmarkeringen, schaduwen en grijze achtergrond verwijderd terwijl gedrukte inhoud en diagrammen behouden blijven. Zwart handschrift kan niet veilig pixel voor pixel worden verwijderd (dat zou ook de print wissen), dus bekijk de AI-tekstversie in Schone vraag.",
+        "：点「选文件」，只打开文档选择器（PDF / Word / 文本）。如果微信里点「选文件」只出现拍照/相册，可以先把聊天里的文件保存到手机/存储到文件，再回来选；或点微信右上角 ··· → 在浏览器打开。": ": tik op Bestand kiezen om de documentkiezer te openen (PDF / Word / tekst). Als WeChat alleen camera/galerij toont, sla het bestand dan eerst op je telefoon of in Bestanden op, of open deze pagina in je browser via ···.",
+        "密码": "Wachtwoord",
+        "注册": "Registreren",
+        "登录": "Inloggen",
+        "进入": "Doorgaan",
+        "用户名": "Gebruikersnaam",
+        "邀请码": "Uitnodigingscode",
+        "先问后答": "Eerst begeleide antwoorden",
+        "欢迎回来": "Welkom terug",
+        "忘记密码？": "Wachtwoord vergeten?",
+        "第 1 条": "Dia 1",
+        "第 2 条": "Dia 2",
+        "第 3 条": "Dia 3",
+        "练到会为止": "Oefen tot het kwartje valt",
+        "讲到你真懂": "Begrijp het echt",
+        "请输入密码": "Voer je wachtwoord in",
+        "1 · 拍照": "1 · Vastleggen",
+        "2 · 听懂": "2 · Begrijpen",
+        "3 · 练会": "3 · Beheersen",
+        "产品功能介绍": "Productfuncties",
+        "到期自动提醒": "Automatische herinneringen voor herhaling",
+        "好题要留住。": "Bewaar de goede.",
+        "拍照就整理好": "Vastleggen en ordenen",
+        "自动拆题整理": "Automatisch splitsen en ordenen",
+        "错题要弄懂，": "Leer van fouten,",
+        "只属于你的题库": "Je eigen vragenbibliotheek",
+        "重新发送验证码": "Code opnieuw verzenden",
+        "分步讲解，随时追问": "Stapsgewijze uitleg, altijd vragen stellen",
+        "变式练习，到期复习": "Oefenvarianten, herhalen volgens schema",
+        "拍下题目，自动整理": "Leg een vraag vast, automatisch ordenen",
+        "管理员提供的邀请码": "Uitnodigingscode van je beheerder",
+        "开始整理我的错题 →": "Begin met het ordenen van mijn vragen →",
+        "拍一张照，题目自动整理": "Eén keer vastleggen, vragen geordend",
+        "登录 / 注册后开始 →": "Log in / registreer om te beginnen →",
+        "练到会，而不是存进去就忘": "Oefen tot je het kent—berg het niet alleen op",
+        "错题和经典题，都只属于你": "Fouten en voorbeeldvragen—allemaal van jou",
+        "11 位手机号，只用于登录验证": "11-cijferig telefoonnummer, alleen gebruikt voor inlogverificatie",
+        "AI 不直接给答案，讲到你真懂": "AI geeft geen antwoorden; het legt uit tot je het begrijpt",
+        "还没有账号？点上面的「注册」。": "Geen account? Tik hierboven op Registreren.",
+        "3~20 位字母、数字、_ 或 -": "3–20 letters, cijfers, _ of -",
+        "每个账号只看到自己的题目、照片和对话。": "Elk account ziet alleen zijn eigen vragen, foto's en chats.",
+        "我的AI错题本 · 错题要弄懂，好题要留住": "Mijn AI-foutenschrift · Leer van fouten, bewaar de goede",
+        "错题和经典题放在同一个本子里，每个账号互相看不到。": "Fouten en voorbeeldvragen staan in één bibliotheek, privé per account.",
+        "不直接甩答案，一步一步拆开讲；哪步没听明白，接着问。": "Geen antwoorden dumpen: we splitsen het stap voor stap, en je kunt over elke stap blijven doorvragen.",
+        "一次可选多张，自动擦掉笔迹和阴影；错题、经典题都能录。": "Upload er meerdere tegelijk; handschriftmarkeringen en schaduwen worden automatisch opgeschoond. Zowel fouten als voorbeeldvragen werken.",
+        "一步一步拆开讲，卡在哪就问哪；还能生成动画演示和同类变式题。": "Stapsgewijze uitleg; vraag waar je vastzit. Je kunt ook animaties en oefenvarianten genereren.",
+        "多张一起传；自动拆题、去红笔、保留原图。错题和经典题都能收。": "Upload meerdere; automatisch splitsen, roodmarkeringen verwijderen, originelen behouden. Zowel fouten als voorbeeldvragen ondersteund.",
+        "一键生成同类变式题；到期的题会进「今天该复习」，不会存进去就沉底。": "Genereer oefenvarianten met één tik; vragen die aan de beurt zijn gaan naar Vandaag herhalen in plaats van te verdwijnen.",
+        "按 1/3/7/16/35 天安排复习；一键导出 A4 重做卷，纸上再走一遍。": "Geplande herhalingen na 1/3/7/16/35 dagen; exporteer een A4-herhaalwerkblad en werk het op papier door.",
+        "拍一张照就行：做错的题，AI 一步一步讲到你懂，再出同类变式题练到会；遇到值得反复琢磨的经典题，也收进同一个本子。": "Maak gewoon een foto: AI legt fouten stap voor stap uit tot je het begrijpt en geeft daarna oefenvarianten tot het kwartje valt. Modelvragen die je opnieuw wilt bekijken, komen in dezelfde bibliotheek.",
+        "发送中…": "Verzenden…",
+        "手机号 / 邮箱": "Telefoon / e-mail",
+        "手机号，或当初注册用的邮箱": "Telefoonnummer of het e-mailadres waarmee je je hebt aangemeld",
+        "验证码已发到你的手机": "Code verzonden naar je telefoon",
+        "输入手机号或注册邮箱，我们把验证码发过去": "Voer je telefoonnummer of aanmeld-e-mailadres in en we sturen een code",
+        "输入收到的验证码，设置新密码": "Voer de code in en stel een nieuw wachtwoord in",
+        "服务器还没有配置短信服务，暂时无法注册。<br>已有账号仍可登录；老用户仍可用邮箱找回密码。": "SMS-service is niet geconfigureerd, dus aanmelden is tijdelijk niet beschikbaar.<br>Bestaande accounts kunnen nog steeds inloggen; terugkerende gebruikers kunnen hun wachtwoord nog steeds per e-mail herstellen.",
+        "用户名注册后不能改。<br>密码至少 6 位；手机号只用于登录验证。": "Gebruikersnamen kunnen na aanmelding niet worden gewijzigd.<br>Gebruik minstens 6 tekens; het telefoonnummer wordt alleen gebruikt voor inlogverificatie.",
+        "收不到？看看手机短信，或点下面的按钮重新发送。": "Niets ontvangen? Controleer je berichten of tik hieronder op Opnieuw verzenden.",
+        "这个手机号/邮箱有没有注册过，我们都会给出同样的提示。": "Voor je privacy tonen we dezelfde reactie, ongeacht of het telefoonnummer/e-mailadres is geregistreerd.",
+        "重置成功后会自动登录，其它设备的登录状态不受影响。": "Na het resetten word je hier ingelogd; andere apparaten blijven ingelogd.",
+        "账号已注销，数据已删除": "Account verwijderd. Je gegevens zijn gewist.",
+        "感谢使用。想重新开始，点上面的「注册」创建新账号。<br>": "Bedankt voor het gebruik van de app. Tik hierboven op Aanmelden om opnieuw te beginnen.<br>",
+        "验证码已发送到 ": "Code verzonden naar ",
+        "新验证码已发送到 ": "Nieuwe code verzonden naar ",
+        "如果这个账号注册过，验证码已经发出去了": "Als dit account bestaat, is er een code verzonden",
+        "收起 ▲": "Verbergen ▲",
+        "展开 ▼": "Tonen ▼",
+        "收起解析": "Oplossing verbergen",
+        "展开解题解析": "Oplossing tonen",
+        "再画一个": "Nog een tekenen",
+        "生成动画讲解": "Animatie genereren",
+        "生成变式题": "Oefenvariant genereren",
+        "生成中…（约 20~40 秒）": "Genereren… (ongeveer 20–40s)",
+        "正在删除…": "Verwijderen…",
+        "永久删除": "Permanent verwijderen",
+        "显示全部": "Alles tonen",
+        "开始 →": "Start →",
+        "生成中…": "Genereren…",
+        "生成并下载": "Genereren en downloaden",
+        "做错了": "Onjuist",
+        "全部科目": "Alle vakken",
+        "这里还没有题目": "Nog geen vragen hier",
+        "换个题型看看，或上传一道": "Probeer een ander type of upload een vraag",
+        "点上面的「拍照 / 从相册选择」开始吧": "Begin met Foto / Kies uit galerij hierboven",
+        "这里还没有错题": "Nog geen fouten hier",
+        "这里还没有经典题": "Nog geen modelvragen hier",
+        "和 AI 讨论这道题": "Bespreek deze vraag met AI",
+        "AI 正在思考…": "AI denkt na…",
+        "间隔会拉长，不用天天看它了。": "De tussenpozen worden langer—je hoeft het niet elke dag te herhalen.",
+        "明天它会回到「今天该复习」里，隔一天再做一遍。": "Het komt morgen terug bij Vandaag herhalen; probeer het een dag later opnieuw.",
+        "正在画…（通常 1~3 分钟，最多 10 分钟）": "Tekenen… (meestal 1–3 minuten, tot 10)",
+        "还想换个角度看？可以再让 AI 画一个 —— 比如换个解法、或者把某一步拆得更细。": "Wil je een andere invalshoek? Vraag AI om nog een tekening—probeer een andere methode of splits een stap verder op.",
+        "让 AI 把这道题的解法画成「会动的图」：关键步骤一步步演示，能点「上一步 / 下一步」慢慢看，结论直接标在画面上。函数图像、几何动点、电路、受力分析、光路、化学实验装置这类题尤其好用。": "Vraag AI om de oplossing om te zetten in een bewegend diagram: belangrijke stappen worden één voor één afgespeeld, met Vorige/Volgende-knoppen en conclusies gemarkeerd op de afbeelding. Ideaal voor grafieken, bewegende meetkundepunten, schakelingen, krachten, optica en scheikunde-apparatuur.",
+        "购买加量包": "Add-onpakket kopen",
+        "开通 ": "Activeren ",
+        "重新发送（": "Opnieuw verzenden (",
+        "已选 ": "Geselecteerd ",
+        "语文": "Chinees",
+        "数学": "Wiskunde",
+        "英语": "Engels",
+        "物理": "Natuurkunde",
+        "化学": "Scheikunde",
+        "历史": "Geschiedenis",
+        "道德与法治": "Ethiek & Recht",
+        "道法": "Ethiek & Recht",
+        "中考": "Toelatingsexamen middelbare school",
+        "七科的知识点、解题方法、复习计划、应试技巧都可以问。": "Vraag naar concepten, methoden, studieplannen of examentips voor alle zeven vakken.",
+        "全部": "Alle",
+        "全部题型": "Alle typen",
+        "错题": "Fouten",
+        "经典题": "Klassiek",
+        "怎么安排每天的复习时间？": "Hoe moet ik mijn dagelijkse herhaaltijd plannen?",
+        "考试总粗心丢分怎么办？": "Hoe kan ik voorkomen dat ik punten verlies door slordige fouten?",
+        "帮我梳理一下这周该补什么": "Help me plannen wat ik deze week moet inhalen",
+        "别直接说答案，引导我想": "Geef me niet het antwoord—begeleid me",
+        "AI 能把这道题的解法画成「会动的图」": "AI kan deze oplossing omzetten in een bewegend diagram",
+        "登录 · 我的AI错题本": "Inloggen · My AI Error Notebook",
+        "首页": "Start",
+        "—Not tied to any one question.": " — niet gekoppeld aan één specifieke vraag.",
+        "用户名或密码不正确": "Onjuiste gebruikersnaam of wachtwoord",
+        "失败次数过多，请 10 分钟后再试": "Te veel pogingen. Probeer het over 10 minuten opnieuw.",
+        "验证码不正确或已过期": "Onjuiste of verlopen code",
+        "该用户名已被注册": "Die gebruikersnaam is al in gebruik",
+        "邀请码不正确": "Onjuiste uitnodigingscode",
+        "密码至少 6 位": "Wachtwoord moet minstens 6 tekens bevatten",
+        "手机号格式不正确": "Ongeldig telefoonnummer",
+        "发送过于频繁，请稍后再试": "Te veel verzoeken. Probeer het binnenkort opnieuw.",
+        "服务器还没有配置短信服务": "SMS-service is niet geconfigureerd",
+        "网络连接中断了。检查一下手机的网络，稍后会自动恢复": "Netwerkverbinding verbroken. Controleer je verbinding; deze wordt automatisch hersteld.",
+        "注册需要手机验证，验证通过才算建成": "Registratie vereist telefoonverificatie. Je account wordt aangemaakt nadat de code is geverifieerd.",
+        "注册需要手机验证, 验证通过才算建成": "Registratie vereist telefoonverificatie. Je account wordt aangemaakt nadat de code is geverifieerd.",
+        "用户名注册后不能改。": "Gebruikersnamen kunnen na registratie niet meer worden gewijzigd.",
+        "用户名注册后不能改.": "Gebruikersnamen kunnen na registratie niet meer worden gewijzigd.",
+        "密码至少 6 位；手机号只用于登录验证。": "Gebruik minstens 6 tekens; het telefoonnummer wordt alleen gebruikt voor verificatie bij aanmelden.",
+        "密码至少 6 位; 手机号只用于登录验证.": "Gebruik minstens 6 tekens; het telefoonnummer wordt alleen gebruikt voor verificatie bij aanmelden.",
+        "服务器还没有配置短信服务，暂时无法注册。": "SMS-service is niet geconfigureerd, dus registratie is tijdelijk niet beschikbaar.",
+        "已有账号仍可登录；老用户仍可用邮箱找回密码。": "Bestaande accounts kunnen nog steeds aanmelden; terugkerende gebruikers kunnen hun wachtwoord per e-mail herstellen.",
+        "感谢使用。想重新开始，点上面的「注册」创建新账号。": "Bedankt voor het gebruik van de app. Om opnieuw te beginnen, tik je hierboven op Registreren om een nieuw account aan te maken.",
+        "验证码已发送到": "Code verzonden naar",
+        "新验证码已发送到": "Nieuwe code verzonden naar",
+        "重发失败": "Opnieuw verzenden mislukt",
+        "失败": "Verzoek mislukt",
+        "网络错误：": "Netwerkfout:",
+        "用户名、密码或手机号不正确": "Onjuiste gebruikersnaam, wachtwoord of telefoonnummer",
+        "AI 讲解额度已用完，请升级 Pro / Pro Max 或购买加量包": "Je AI-uitlegquotum is opgebruikt. Upgrade naar Pro / Pro Max of koop een add-onpakket.",
+        "PWA 资源缺失": "PWA-resource ontbreekt.",
+        "Store 上传包还没生成": "Uploadpakket voor de store is niet gereed.",
+        "Word 版还没生成，先在服务器上跑一次 存档.sh": "De Word-versie is nog niet gegenereerd.",
+        "i18n.js 缺失": "i18n.js ontbreekt.",
+        "index.html 缺失，请确认与 main.py 在同一目录": "index.html ontbreekt; zorg dat het naast main.py staat.",
+        "result 只能是 right / wrong / skip": "Resultaat moet goed, fout of overslaan zijn.",
+        "上传的文件为空": "Het geüploade bestand is leeg.",
+        "不存在": "Niet gevonden.",
+        "任务不存在": "Taak niet gevonden.",
+        "出血版展板还没生成": "Het afdrukkklare bord is nog niet gegenereerd.",
+        "动画不存在": "Animatie niet gevonden.",
+        "原口令不正确": "Huidig wachtwoord is onjuist.",
+        "原密码不正确": "Huidig wachtwoord is onjuist.",
+        "口令不正确": "Wachtwoord is onjuist.",
+        "后端未配置 DEEPSEEK_API_KEY，AI 答疑不可用": "DEEPSEEK_API_KEY is niet geconfigureerd; AI-begeleiding is niet beschikbaar.",
+        "后端未配置 DEEPSEEK_API_KEY，无法生成变式题": "DEEPSEEK_API_KEY is niet geconfigureerd; oefenvarianten zijn niet beschikbaar.",
+        "后端未配置 DEEPSEEK_API_KEY，无法识别题目": "DEEPSEEK_API_KEY is niet geconfigureerd; vraagherkenning is niet beschikbaar.",
+        "图标缺失": "Pictogram ontbreekt.",
+        "图片文件缺失": "Afbeeldingsbestand ontbreekt.",
+        "图片过大（>40MB），请用手机默认相机压缩后再传": "Afbeelding is groter dan 40 MB. Comprimeer deze met je telefooncamera en probeer het opnieuw.",
+        "安装包还没生成": "Pakket is niet gereed.",
+        "密码不正确": "Wachtwoord is onjuist.",
+        "密码太长了": "Wachtwoord is te lang.",
+        "展板还没生成": "Poster is nog niet gegenereerd.",
+        "手机号格式不正确，请填 11 位中国大陆手机号": "Voer een geldig 11-cijferig telefoonnummer voor het Chinese vasteland in.",
+        "新口令和原口令一样，等于没改": "Nieuw wachtwoord moet verschillen van het huidige.",
+        "新密码太长了": "Nieuw wachtwoord is te lang.",
+        "服务器还没有配置短信服务，暂时无法注册。请联系管理员。": "SMS-service is niet geconfigureerd, dus registratie is tijdelijk niet beschikbaar. Neem contact op met de beheerder.",
+        "服务器还没有配置短信服务，暂时无法重置密码。请联系管理员。": "SMS-service is niet geconfigureerd, dus wachtwoordherstel is tijdelijk niet beschikbaar. Neem contact op met de beheerder.",
+        "服务器还没有配置邮件服务，暂时无法重置密码。请联系管理员。": "E-mailservice is niet geconfigureerd, dus wachtwoordherstel is tijdelijk niet beschikbaar. Neem contact op met de beheerder.",
+        "未知商品": "Onbekend product.",
+        "没有待验证的注册，请重新填写注册信息": "Geen openstaande registratie gevonden. Vul het registratieformulier opnieuw in.",
+        "没有符合条件的错题（请检查导出范围，或先勾选几道）": "Geen vragen komen overeen met het exportbereik. Controleer het bereik of selecteer er een paar.",
+        "没有要修改的字段": "Geen velden om bij te werken.",
+        "海报还没生成": "Poster is nog niet gegenereerd.",
+        "演讲稿还没生成，先在 ~/paper 里跑一次 mkdocx_speech.py": "De spraaktekst is nog niet gegenereerd.",
+        "版本号只能是数字": "Versie moet numeriek zijn.",
+        "用户不存在": "Gebruiker niet gevonden.",
+        "用户名需 3~20 位，只能是字母、数字、下划线或连字符，且以字母或数字开头": "Gebruikersnaam moet 3–20 tekens zijn: letters, cijfers, underscores of koppeltekens, beginnend met een letter of cijfer.",
+        "答辩 PPT 还没生成，先在 ~/paper 里跑一次 mkppt.py": "De verdedigingsslides zijn nog niet gegenereerd.",
+        "缺少 Store 购买凭证": "Bewijs van aankoop in Microsoft Store ontbreekt.",
+        "缺少 X-Admin 头": "X-Admin-header ontbreekt.",
+        "语言包不存在": "Taalpakket niet gevonden.",
+        "请先输入你的问题": "Voer eerst je vraag in.",
+        "请输入手机号或注册邮箱": "Voer je telefoonnummer of e-mailadres voor registratie in.",
+        "请输入正确的手机号或邮箱": "Voer een geldig telefoonnummer of e-mailadres in.",
+        "账号不存在": "Account niet gevonden.",
+        "输入的用户名不匹配": "De gebruikersnaam komt niet overeen.",
+        "输入的用户名不匹配，已中止": "De gebruikersnaam komt niet overeen; geannuleerd.",
+        "这个手机号已经注册过了": "Dit telefoonnummer is al geregistreerd.",
+        "这个手机号已经被其他账号绑定了": "Dit telefoonnummer is al gekoppeld aan een ander account.",
+        "这个用户名已经被注册了": "Deze gebruikersnaam is al in gebruik.",
+        "这个验证码试错太多次了，请重新获取": "Te veel onjuiste code-invoerpogingen. Vraag een nieuwe code aan.",
+        "这是最后一个账号，删掉之后没人能登录，已拒绝": "Dit is het laatste account; als je het verwijdert, kan niemand meer inloggen. Verzoek geweigerd.",
+        "这次注册是在旧版发起的，请重新注册": "Deze registratie is gestart door een oudere versie. Registreer je opnieuw.",
+        "这道题没有图": "Deze vraag heeft geen afbeelding.",
+        "这道题没有这张图": "Deze afbeelding is niet beschikbaar voor deze vraag.",
+        "错题不存在": "Vraag niet gevonden.",
+        "问答准备还没生成，先在 ~/paper 里生成 答辩问答.docx": "Het Q&A-document is nog niet gegenereerd.",
+        "问题太长了，请精简到 2000 字以内": "De vraag is te lang; houd deze onder 2.000 tekens.",
+        "隐私政策页面缺失": "De pagina met het privacybeleid ontbreekt.",
+        "额度功能未启用": "Quota is niet ingeschakeld.",
+        "额度已用完，请升级 Pro / Pro Max 或购买加量包": "Quota is opgebruikt. Upgrade naar Pro / Pro Max of koop een add-onpakket.",
+        "验证码不正确或已过期，请重新获取": "Onjuiste of verlopen code. Vraag een nieuwe aan.",
+        "第 {n} 页": "Pagina {n}",
+        "错题专练": "Fouten oefenen",
+        "【同考点变式练习】": "[Oefenvariant]",
+        "【变式题解析】": "[Oplossing variant]",
+        "作答区（请独立重做，不看原答案）": "Antwoordvak (opnieuw zelfstandig maken; kijk niet naar het antwoord)",
+        "作答区": "Antwoordvak",
+        "版本A · 原图（看错因）": "Versie A · Origineel (vind de fout)",
+        "版本B · 重做题": "Versie B · Opnieuw proberen",
+        "（本题缺少可用内容，请在网页端检查）": "(Geen bruikbare inhoud; controleer de app)",
+        "（本题无原图）": "(Geen originele afbeelding)",
+        "（本题无去红笔图）": "(Geen opgeschoonde afbeelding)",
+        "答案与错因 · 【{subject}】{tag}": "Antwoord & foutenanalyse · [{subject}] {tag}",
+        "原图（含当时的手写过程与老师红笔批改）": "Origineel (met je handschrift en de rode penmarkeringen van de docent)",
+        "+100 条 AI 讲解": "+100 AI-uitleg",
+        "+100 道题": "+100 vragen",
+        "+5 个动画": "+5 animaties",
+        "10 个动画 / 月": "10 animaties / maand",
+        "200 条 AI 讲解 / 月": "200 AI-uitleg / maand",
+        "200 道题 / 月": "200 vragen / maand",
+        "25 个动画 / 月": "25 animaties / maand",
+        "500 条 AI 讲解 / 月": "500 AI-uitleg / maand",
+        "500 道题 / 月": "500 vragen / maand",
+        "<h2>⚠️ 无法加载 Vue 3（CDN 不可达）</h2>": "<h2>⚠️ Vue 3 kon niet worden geladen (CDN niet bereikbaar)</h2>",
+        "<p style=\"color:#64748b\">请检查本机网络，或把 CDN 换成本地文件后刷新。</p></div>": "<p style=\"color:#64748b\">Controleer je netwerk, of schakel de CDN over naar een lokaal bestand en vernieuw.</p></div>",
+        "AI 没能从这张照片上看出具体错因（可能是只拍了题干、没有手写或批改痕迹）。": "AI kon geen specifieke fout in deze foto herkennen (mogelijk staat er alleen de vraag op, zonder handschrift of markeringen van de docent).",
+        "AI 没能提炼出这道题的妙处。": "AI kon niet herkennen wat dit een goede vraag maakt.",
+        "AI 这次只讲了思路、没画成动画。再点一次，或把要求说得更具体": "AI heeft deze keer alleen het idee uitgelegd en geen animatie gemaakt. Probeer het opnieuw of wees specifieker.",
+        "AI错题本": "AI Error Notebook",
+        "AI错题本 build:": "AI Error Notebook-build:",
+        "current ? '关闭，回到 AI 自由问答' : ''": "current ? 'Sluiten en terug naar open Q&A' : ''",
+        "startAttempt('完全没思路，从零开始')": "startAttempt('Geen idee waar ik moet beginnen')",
+        "¥29.9/月": "¥29,9/maand",
+        "¥59.9/月": "¥59,9/maand",
+        "》拆出": "》 gesplitst in",
+        "一次最多 20 个文件，这次只处理前 20 个": "Maximaal 20 bestanden tegelijk; alleen de eerste 20 worden verwerkt.",
+        "上半页原图、下半页重做题": "Origineel boven, opnieuw proberen onder",
+        "不随会员到期清零": "Verloopt niet met het lidmaatschap",
+        "个文件没删掉": "bestanden konden niet worden verwijderd",
+        "中考 压轴 技巧": "Toelatingsexamen middelbare school · uitdagende tips",
+        "中考经典题": "Voorbeeldvraag examen",
+        "中考错题": "Examenfout",
+        "举个例子": "Geef me een voorbeeld",
+        "会员已开通": "Lidmaatschap geactiveerd",
+        "修改失败：": "Wijzigen mislukt: ",
+        "入账失败 HTTP": "Aankoopsynchronisatie mislukt (HTTP ",
+        "再提示我一点": "Geef me nog een hint",
+        "再讲细一点": "Leg dat gedetailleerder uit",
+        "出两道题考考我": "Geef me twee vragen om te proberen",
+        "出错了：": "Er is iets misgegaan: ",
+        "分屏对比": "Splitsen",
+        "列表加载失败：": "Kon de lijst niet laden: ",
+        "删除失败：": "Verwijderen mislukt: ",
+        "加量包": "Add-onpakket",
+        "加量包已到账": "Add-onpakket toegevoegd",
+        "原图复习卷": "Origineel beoordelingsblad",
+        "原始照片，含当时手写与红笔批改，看错因": "Originele foto met handschrift en docentmarkeringen—gebruik deze om de fout te vinden",
+        "去掉红笔批改的题面": "Vraag zonder rood-penmarkeringen",
+        "去红笔卷": "Opgeschoonde vragenlijst",
+        "发送失败：": "Verzenden mislukt: ",
+        "后台任务丢了，请重新上传": "De achtergrondtaak is verloren gegaan. Upload opnieuw.",
+        "后台任务创建失败": "Kon de achtergrondtaak niet aanmaken.",
+        "后台处理失败": "Achtergrondverwerking mislukt.",
+        "后台处理完成，但没有新增题目": "Verwerking voltooid, maar er zijn geen nieuwe vragen toegevoegd.",
+        "商店商品还没配置好，请稍后再试。": "Winkelproducten zijn nog niet geconfigureerd. Probeer het later opnieuw.",
+        "回收站加载失败：": "Kon de prullenbak niet laden: ",
+        "图片压缩失败": "Afbeeldingscompressie mislukt.",
+        "复制失败，请长按图片或手动选择文字": "Kopiëren mislukt. Houd de afbeelding ingedrukt of selecteer de tekst handmatig.",
+        "天内可以恢复。": "dagen om het te herstellen.",
+        "字": "tekens",
+        "它这里没讲清楚：": "Het legde dit niet duidelijk uit: ",
+        "密码已修改": "Wachtwoord gewijzigd",
+        "密码已改成你自己的了，现在都能用了": "Je wachtwoord is nu van jou en alle functies zijn beschikbaar.",
+        "对照卷": "Vergelijkingsblad",
+        "已从《": "Van “",
+        "已入库": "Opgeslagen",
+        "已删除，但有": "Verwijderd, maar ",
+        "已复制纯净题干": "Opgeschoonde vraag gekopieerd",
+        "已归档 1 道题": "1 vraag opgeslagen",
+        "已彻底删除": "Permanent verwijderd",
+        "已恢复": "Hersteld",
+        "已提交，后台处理中…": "Ingediend; verwerking op de achtergrond…",
+        "已清空（": "Geleegd (",
+        "已移进回收站": "Naar prullenbak verplaatst",
+        "开通": "Activeren",
+        "当前不是 Microsoft Store 安装版。请安装 Store 版，用同一账号登录后购买，网页端会自动同步。": "Je gebruikt niet de Microsoft Store-versie. Installeer de Store-app, meld je aan met hetzelfde account en aankopen worden gesynchroniseerd met de webapp.",
+        "当前在页面内预览哪个动画的 url": "De URL van de animatie die momenteel wordt voorbeeldweergegeven",
+        "彻底删除这道题？照片、动画和它的答疑记录会一起删掉，不可恢复。": "Deze vraag permanent verwijderen? De foto's, animaties en chatgeschiedenis worden ook verwijderd. Dit kan niet ongedaan worden gemaakt.",
+        "思考过程 ·": "Redenering · ",
+        "恢复失败：": "Herstellen mislukt: ",
+        "我卡在这一步了": "Ik loop vast bij deze stap",
+        "我实在想不出来": "Ik kom er echt niet uit",
+        "我怀疑它这一步跳了：": "Ik denk dat er een stap is overgeslagen: ",
+        "我的思路对吗？": "Is mijn aanpak juist?",
+        "手机号已绑定": "Telefoonnummer gekoppeld",
+        "把这道题移进回收站？": "Deze vraag naar de prullenbak verplaatsen?",
+        "把选中的": "Verplaats de geselecteerde ",
+        "文档处理失败：": "Documentverwerking mislukt: ",
+        "最后 320 个字符": "Laatste 320 tekens",
+        "有": "heeft ",
+        "正在上传": "Uploaden",
+        "正在分析第": "Pagina analyseren ",
+        "正在压缩并提交…": "Comprimeren en indienen…",
+        "没有可复制的纯净题干": "Geen opgeschoonde vraag om te kopiëren",
+        "没有拿到商店购买凭证": "Kon het aankoopbewijs van de Store niet ophalen.",
+        "没有符合条件的错题": "Geen overeenkomende vragen.",
+        "注销失败，请稍后再试": "Account verwijderen mislukt. Probeer het later opnieuw.",
+        "清空": "Wissen",
+        "清空回收站？里面的题会连同照片、动画和答疑记录一起彻底删除，不可恢复。": "Prullenbak legen? Alle vragen, foto's, animaties en chatgeschiedenis worden permanent verwijderd. Dit kan niet ongedaan worden gemaakt.",
+        "清空失败：": "Legen mislukt: ",
+        "版本A·原图": "Origineel",
+        "版本B·去红笔": "Opgeschoond",
+        "版本B·纯净重排": "Tekst",
+        "现在在想什么": "Waar denk je nu aan?",
+        "生成一道同考点、同难度的新题 —— 保留这道题最妙的那个设计，数值情境全部换新。": "Maak een nieuwe vraag over hetzelfde concept en dezelfde moeilijkheidsgraad—behoud het slimme ontwerp maar verander alle getallen en context.",
+        "生成一道同考点、同难度的新题，重点针对你这次的错因 —— 换个情境再练一遍。": "Maak een nieuwe vraag over hetzelfde concept en dezelfde moeilijkheidsgraad, gericht op jouw fout—oefen het in een nieuwe context.",
+        "登录已过期": "Je sessie is verlopen.",
+        "的对话记录？": "chatgeschiedenis?",
+        "确定退出登录吗？下次需要重新输入口令。": "Afmelden? Je moet je wachtwoord opnieuw invoeren.",
+        "第": "Nee. ",
+        "纯净题 + 作答区，给孩子重新做": "Schone vraag- en antwoordruimte voor een nieuwe poging",
+        "绑定成功：": "Gekoppeld: ",
+        "给我一点提示": "Geef me een hint",
+        "网络错误，请确认手机与电脑在同一 WiFi": "Netwerkfout. Zorg dat je telefoon en computer op dezelfde Wi-Fi zitten.",
+        "网页版不能直接购买。请从 Microsoft Store 安装版用同一账号登录后购买，买完网页端会自动同步。": "Aankopen zijn alleen beschikbaar in de Microsoft Store-versie. Installeer deze en meld je aan met hetzelfde account; aankopen worden hier gesynchroniseerd.",
+        "自由问答": "Vraag & antwoord openen",
+        "请先勾选要导出的错题": "Selecteer eerst de vragen die je wilt exporteren.",
+        "请填 11 位手机号": "Voer een telefoonnummer van 11 cijfers in.",
+        "请填写用户名和密码": "Voer je gebruikersnaam en wachtwoord in.",
+        "请求超时（提交较慢，可稍后在列表中查看）": "Verzoek verlopen (het kan later nog voltooien; controleer de lijst).",
+        "请输入 6 位验证码": "Voer de 6-cijferige code in",
+        "购买未完成：": "Aankoop niet voltooid: ",
+        "这些没传上去 ——": "Deze konden niet worden geüpload — ",
+        "这份文件里没有识别到题目": "Er zijn geen vragen gevonden in dit bestand.",
+        "这张图读不出来，可能不是图片，或格式不支持（试试 JPG/PNG）": "Deze afbeelding kon niet worden gelezen. Het is mogelijk geen afbeelding of het formaat wordt niet ondersteund (probeer JPG/PNG).",
+        "这道题": "Deze vraag",
+        "这道题好在哪里": "Waarom is dit een goede vraag?",
+        "这道题该从哪下手？": "Waar moet ik beginnen met deze vraag?",
+        "这道题错在哪": "Waar ging ik de fout in?",
+        "这里还没有": "Nog niets hier: ",
+        "这题考哪个知识点？": "Welk concept wordt hiermee getest?",
+        "道题移进回收站？\\n": "vragen naar de prullenbak?\\n",
+        "道）": ")",
+        "重做卷": "Opnieuw proberen",
+        "页…": "…",
+        "页…已入库": "… opgeslagen",
+        "页没处理成功：": "pagina mislukt: ",
+        "页没有题目，跳过": "pagina had geen vragen; overgeslagen",
+        "页，开始逐页拆题…": "pagina's; ze één voor één splitsen…",
+        "页：": "pagina: ",
+        "（已停止生成）": "(Generatie gestopt)",
+        "（暂无摘要）": "(Nog geen samenvatting)",
+        "（比如「用动画演示抛物线怎么画出来」）": "(bijvoorbeeld: “laat zien hoe je een parabool tekent met een animatie”)",
+        "（看错因、查卡点）": "(vind de fout)",
+        "（题目原貌）": "(zoals oorspronkelijk weergegeven)",
+        "注册验证": "registratieverificatie",
+        "重置密码": "wachtwoord opnieuw instellen",
+        "【我的AI错题本】{what}验证码：{code}": "[My AI Error Notebook] {what}-code: {code}",
+        "你的{what}验证码是：\n\n    {code}\n\n{minutes} 分钟内有效，只能使用一次。\n如果不是你本人操作，忽略这封邮件即可，你的账号不会有任何变化。\n\n—— 我的AI错题本": "Je {what}-code is:\n\n    {code}\n\nDeze is {minutes} minuten geldig en kan één keer worden gebruikt.\nAls je dit niet hebt aangevraagd, kun je deze e-mail negeren; er verandert niets aan je account.\n\n— My AI Error Notebook",
+        "手机号或邮箱，用于接收验证码": "Telefoonnummer of e-mailadres voor verificatie",
+        "注册需要手机或邮箱验证，验证通过才算建成": "Registratie vereist verificatie via telefoon of e-mail. Je account wordt aangemaakt na verificatie.",
+        "验证码已发送，请查收": "Verificatiecode verzonden—controleer je berichten.",
+        "密码至少 6 位；手机号或邮箱只用于登录验证。": "Gebruik minstens 6 tekens; het telefoonnummer of e-mailadres wordt alleen gebruikt voor verificatie bij aanmelden.",
+        "收不到？看看手机短信或邮箱，或点下面的按钮重新发送。": "Niets ontvangen? Controleer je berichten of e-mail, of tik hieronder op Opnieuw verzenden.",
+        "服务器还没有配置短信或邮件服务，暂时无法注册。": "SMS- en e-maildiensten zijn niet geconfigureerd, dus registratie is tijdelijk niet beschikbaar.",
+        "已有账号仍可登录。": "Bestaande accounts kunnen nog steeds inloggen.",
+        "这个邮箱已经注册过了": "Dit e-mailadres is al geregistreerd.",
+        "这个邮箱已经注册过了。": "Dit e-mailadres is al geregistreerd.",
+        "手机验证码服务暂不可用，请改用邮箱注册。": "Telefoonverificatie is tijdelijk niet beschikbaar. Registreer je in plaats daarvan met e-mail.",
+        "服务器还没有配置邮件服务，暂时无法用邮箱注册。请联系管理员。": "E-maildienst is niet geconfigureerd, dus registratie met e-mail is tijdelijk niet beschikbaar. Neem contact op met de beheerder.",
+        "海外短信服务未配置，暂时无法重置密码。请改用邮箱。": "Buitenlandse SMS is niet geconfigureerd; stel je wachtwoord opnieuw in via e-mail.",
+        "海外短信服务未配置": "Buitenlandse SMS is niet geconfigureerd.",
+        "注册需要手机或邮箱验证": "Registratie vereist verificatie via telefoon of e-mail",
+        "手机号（海外请带国家码）或邮箱，用于接收验证码": "Telefoon (inclusief landcode buiten het vasteland van China) of e-mailadres voor verificatie",
+        "批改": "Nakijken",
+        "退出批改": "Nakijken afsluiten",
+        "批改模式": "Nakijkmodus",
+        "批改模式：把你这次的答案或步骤发给我。": "Nakijkmodus: stuur het antwoord of de stappen die je deze keer hebt geschreven.",
+        "我只指出错在哪，不解释原因，也不给正确答案。": "Ik markeer alleen waar het fout is—geen redenen en geen juiste antwoord.",
+        "只标出错的位置，不解释原因、不给正确答案。把这次写的答案或步骤发给我。": "Alleen de locatie van fouten—geen redenen en geen juiste antwoord. Stuur het antwoord of de stappen die je deze keer hebt geschreven.",
+        "没有选中题目时，请把题目和你的答案一起发来。": "Als er geen vraag is geselecteerd, voeg dan zowel de vraag als je antwoord toe.",
+        "粘贴你的答案或步骤…（只指出错在哪，不解释原因）": "Plak je antwoord of stappen… (alleen waar het fout is)",
+        "我的答案：": "Mijn antwoord: ",
+        "第(1)问我写的是：": "Voor onderdeel (1) schreef ik: ",
+        "题目：": "Vraag: ",
+        "录入题目": "Vragen toevoegen",
+        "批改作业": "Werk nakijken",
+        "批改模式：逐题判断对错，只标出错的位置，不分析原因、不给正确答案；做对的题会显示「全对」。": "Nakijkmodus: markeer elk antwoord goed of fout, toon alleen waar het fout is—geen redenen en geen juiste antwoord. Bij juiste antwoorden staat “Alles goed.”",
+        "批改结果": "Nagekeken",
+        "没有批改结果。": "Geen nakijkresultaat.",
+        "按这道题的批改结果，再练一道同考点、同难度的新题。": "Oefen nog één vraag op hetzelfde niveau en over hetzelfde onderwerp, op basis van dit beoordelingsresultaat.",
+        "已批改 1 道题": "1 vraag beoordeeld",
+        "按经典题分析：写这道题好在哪里、关键一步、这一类题的通法，不写错因。": "Analyse van klassieke vragen: wat maakt het een goede vraag, de sleutelstap en de algemene methode — geen foutoorzaken.",
+        "按错题分析：写错在哪一步、为什么错，不写完整解答；看不出错因会如实说明。": "Foutenanalyse: welke stap ging mis en waarom — geen volledige oplossing. Als de fout niet zichtbaar is, wordt dat vermeld.",
+        "检查答案": "Antwoord controleren",
+        "退出检查": "Controle afsluiten",
+        "检查答案：把你这次的答案或步骤发给我。": "Antwoord controleren: stuur het antwoord of de stappen die je hebt geschreven.",
+        "已批改": "Beoordeeld",
+        "管理": "Beheren",
+        "完成": "Klaar",
+        "全选": "Alles selecteren",
+        "取消全选": "Alles deselecteren",
+        "更多": "Meer",
+        "收起": "Minder",
+        "今天想先做什么？": "Wat wil je eerst doen?",
+        "上传一道题，或者直接从下面开始复习。": "Upload een vraag of begin hieronder met herhalen.",
+        "今日复习": "Vandaag aan de beurt",
+        "题库": "Bibliotheek",
+        "本周提问": "Deze week gevraagd",
+        "这次上传，想让 AI 怎么分析？": "Hoe moet AI deze upload analyseren?",
+        "三选一；上传后也能在列表里筛选。": "Kies er één — je kunt er later op filteren.",
+        "经典题：写这道题好在哪里、关键一步、这一类题的通法，不写错因。": "Klassiek: wat maakt het een goede vraag, de sleutelstap en de algemene methode — geen foutoorzaken.",
+        "错题：写错在哪一步、为什么错，不写完整解答；看不出错因会如实说明。": "Fout: welke stap ging mis en waarom — geen volledige oplossing; als de fout niet zichtbaar is, wordt dat vermeld.",
+        "批改作业：逐题判断对错，只标出错的位置；不分析原因、不给正确答案。": "Werk beoordelen: markeer elk antwoord goed of fout en toon alleen waar het fout is — geen redenen, geen juiste antwoord.",
+        "当前：": "Huidig: ",
+        "拍照 / PDF / Word / 文本": "Foto / PDF / Word / tekst",
+        "文档": "Documenten",
+        "点上面的「上传题目」开始吧": "Tik hierboven op “Vragen uploaden” om te beginnen.",
+        "这里还没有批改结果": "Nog geen beoordelingsresultaten hier",
+        "刚刚": "Zojuist",
+        "昨天": "Gisteren",
+        "道 · 今日复习": "vragen · vandaag aan de beurt",
+        "切换语言": "Taal wisselen",
+        "账号菜单": "Accountmenu",
+        "显示密码": "Wachtwoord tonen",
+        "隐藏密码": "Wachtwoord verbergen",
+        "显示": "Tonen",
+        "隐藏": "Verbergen",
+        "选中即生效": "Geldt direct",
+        "：一张图多道题会自动拆开，原图完整保留手写和红笔批改。": ": meerdere vragen in één afbeelding worden automatisch gesplitst; handschrift en rode penmarkeringen blijven behouden.",
+        "：PDF / Word / 纯文本，逐页拆成一道一道的题。": ": PDF / Word / platte tekst, pagina voor pagina gesplitst in vragen.",
+        "先说说卡在哪一步？": "Waar liep je eerst vast?",
+        "AI 会从这里接着带。": "AI gaat daar verder.",
+        "没思路": "Geen idee",
+        "对照": "Vergelijken",
+        "原图": "Origineel",
+        "去红笔": "Opgeschoond",
+        "纯净题": "Schone tekst",
+        "把不会的，变成会的": "Maak van wat je niet weet wat je wel weet",
+        "今天有": "Vandaag",
+        "道要复习": "vragen om te herhalen",
+        "错题本": "Foutenschrift",
+        "今天，先弄懂一道题。": "Laten we eerst één vraag begrijpen.",
+        "把卷子放在桌上，小灯会帮你拆题、找错因、陪你把它弄懂。": "Leg het papier op tafel. Kleine Lamp splitst het, vindt de fout en helpt je het te begrijpen.",
+        "放一道题": "Vraag toevoegen",
+        "问小灯": "Vraag het Kleine Lamp",
+        "弄懂一道题，比刷十道题更接近“会”。": "Eén vraag begrijpen brengt je dichter bij “ik kan het” dan tien vragen haastig doorlopen.",
+        "书桌还空着": "Je tafel is nog leeg",
+        "今天已经清空啦": "Vandaag alles klaar",
+        "给自己倒杯水，明天再来看看。": "Drink wat water en kom morgen terug.",
+        "换个题型看看，或者放一道新题进来。": "Probeer een ander type of voeg een nieuwe vraag toe.",
+        "把卷子放在桌上，小灯会帮你拆成一道一道的题。": "Leg een papier op tafel; Kleine Lamp splitst het in vragen.",
+        "放第一道题": "Voeg je eerste vraag toe",
+        "小灯正在翻你的本子…": "Kleine Lamp opent je schrift…",
+        "小灯要怎么帮你？": "Hoe moet Kleine Lamp helpen?",
+        "和小灯讨论这道题": "Bespreek deze vraag met Kleine Lamp",
+        "小灯正在想…": "Kleine Lamp denkt na…",
+        "小灯正在看图…": "Kleine Lamp bekijkt de afbeelding…",
+        "今天": "Vandaag",
+        "我的": "Ik",
+        "回到今天": "Terug naar vandaag",
+        "我的账号": "Mijn account",
+        "中午好": "Goedemiddag",
+        "早上好": "Goedemorgen",
+        "下午好": "Goedemiddag",
+        "晚上好": "Goedenavond",
+        "夜深了": "Het is laat",
+        "小灯正在整理": "Kleine Lamp is aan het ordenen",
+        "清空今日复习": "Wis de herhaling van vandaag",
+        "问小灯一个为什么": "Stel Kleine Lamp één “waarom”",
+        "整理一道题": "Orden één vraag",
+        "主题": "Thema",
+        "切换主题": "Thema wisselen",
+        "换一张今天的桌面": "Kies het bureau van vandaag",
+        "文字、卡片、图标和纸张会一起切换；选一个让你想坐下来的颜色。": "Tekst, kaarten, iconen en papier wisselen samen. Kies een kleur waardoor je graag gaat zitten.",
+        "切换到": "Wissel naar ",
+        "雾蓝": "Nevelblauw",
+        "月白": "Maanwit",
+        "松石": "Jade",
+        "樱雾": "Sakura-nevel",
+        "暮山": "Schemerheuvels",
+        "冰川": "Gletsjer",
+        "熔金": "Gesmolten goud",
+        "星夜": "Sterrennacht",
+        "紫霭": "Violette nevel",
+        "晨光": "Ochtendlicht",
+        "冷静专注": "Rustige focus",
+        "干净克制": "Zuivere eenvoud",
+        "安静生长": "Stille groei",
+        "温柔一点": "Een tikje zachter",
+        "沉静专注": "Stille focus",
+        "清透清醒": "Helder hoofd",
+        "夜里的灯": "Lamp in de nacht",
+        "深空专注": "Diepruimtefocus",
+        "灵感流动": "Vloeiende ideeën",
+        "暖纸书桌": "Warm papieren bureau",
+        "雾白": "Nevelwit",
+        "宣纸": "Xuan-papier",
+        "青瓷": "Seladon",
+        "暖阳": "Warme zon",
+        "水墨": "Inktwassing",
+        "紫棠": "Violette bloesem",
+        "暖砂": "Warm zand",
+        "黛蓝": "Indigonacht",
+        "绛夜": "Karmozijnrode nacht",
+        "墨夜": "Inktnacht",
+        "夜陶": "Nachtkeramiek",
+        "曜石": "Obsidiaan",
+        "冷白电蓝 · 默认": "Koel wit · elektrisch blauw · standaard",
+        "暖纸墨青": "Warm papier · inktgroen",
+        "天青竹绿 · 清冷": "Luchtseladon · bamboegroen · koel",
+        "茶金赭石 · 温厚": "Theegoud · oker · warm",
+        "月光银蓝 · 清冽": "Maanzilver · blauw · scherp",
+        "素纸单墨 · 极简": "Plat papier · één inkt · minimaal",
+        "香雪紫影 · 柔润": "Geurige sneeuwviolet · zacht",
+        "陶土暖白 · 克制的橙": "Terracotta · warm wit · ingetogen oranje",
+        "夜航深墨 · 护眼": "Nachtvaart · diepe inkt · prettig voor de ogen",
+        "暗绛暖夜 · 醇厚": "Donker karmozijn · warme nacht · zacht",
+        "暖黑夜墨 · 朱砂": "Warm zwart · inkt · cinnaber",
+        "暖黑陶土 · 低光橙": "Warm zwart · keramiek · laag oranje",
+        "深空青蓝 · 冷冽": "Diepe ruimte · cyaanblauw · koud",
+        "AI错题本 · 拍题整理": "AI Error Notebook",
+        "道待复习": "vragen om te herhalen",
+        "天": "dagen",
+        "接着上次，再弄懂一点。": "Ga verder waar je gebleven was.",
+        "书桌已经铺好，小灯记得你上次停在哪。": "Je bureau staat klaar—Kleine Lamp onthoudt waar je gestopt bent.",
+        "复习进度": "Voortgang herhalen",
+        "继续这道题": "Ga verder met deze vraag",
+        "第一道题": "Eerste vraag",
+        "拍一张卷子，让小灯帮你拆开。": "Maak een foto van een werkblad en laat Kleine Lamp het opsplitsen.",
+        "放一道题进来": "Een vraag toevoegen",
+        "连续学习": "Leesreeks",
+        "本周整理": "Deze week toegevoegd",
+        "已经弄懂": "Begrepen",
+        "导出 A4": "Exporteer A4",
+        "本周节奏": "Wekelijks ritme",
+        "满格，保持住": "Volle punten—ga zo door",
+        "每天来一次就很好": "Eén keer per dag is genoeg",
+        "连续 3 天": "3 dagen op rij",
+        "弄懂 10 道": "Begrijp 10",
+        "本周 5 天": "5 dagen deze week",
+        "桌面装饰": "Bureaubladdecoratie",
+        "顶栏的纸鹤与光斑": "De kraanvogel en het licht in de kop",
+        "轻触反馈": "Haptische feedback",
+        "点按时的轻微震动（支持的手机）": "Een lichte trilling (op ondersteunde telefoons)",
+        "提示音": "Geluid",
+        "完成时一声很轻的“叮”": "Een zachte “ding” wanneer iets klaar is",
+        "跟随晨昏": "Volg daglicht",
+        "白天雾白，夜里自动换到墨夜": "Nevelwit overdag, Inktnacht na donker",
+        "界面偏好": "Interfacevoorkeuren",
+        "动效 / 声音": "Beweging / geluid",
+        "动效和声音都可以关掉，不会影响学习和数据。": "Je kunt beweging en geluid uitzetten; je studiegegevens blijven ongewijzigd.",
+        "让桌面更像你的": "Maak het bureaublad van jou",
+        "滑块对比": "Schuifvergelijking",
+        "并排看": "Naast elkaar",
+        "版本A · 原图": "Versie A · Origineel",
+        "把图片 / PDF 拖到这里，或按 Ctrl + V 粘贴截图": "Sleep afbeeldingen / PDF's hierheen, of druk op Ctrl + V om een screenshot te plakken",
+        "已取消这次上传": "Upload geannuleerd",
+        "已提交": "Ingediend",
+        "小灯：": "Klein Lampje: ",
+        "第一次来？先放一道题，小灯在这儿等你。": "Voor het eerst hier? Voeg een vraag toe—Klein Lampje wacht.",
+        "今天该复习的清空了，去玩一会儿吧。": "Je hebt de herhaling van vandaag afgerond—neem een pauze.",
+        "连续好几天了，小灯有点佩服你。": "Meerdere dagen op rij—Klein Lampje is onder de indruk.",
+        "这周问得有点多，先自己试一步，再问小灯。": "Je hebt deze week veel gevraagd. Probeer eerst zelf een stap voordat je Klein Lampje vraagt.",
+        "不用一次做完，先挑一道最想弄懂的。": "Je hoeft niet alles af te maken. Begin met degene die je het liefst wilt begrijpen.",
+        "今天清空啦": "Vandaag alles klaar",
+        "改分类": "Tags bewerken",
+        "向左旋转 90°": "90° naar links draaien",
+        "向右旋转 90°": "90° naar rechts draaien",
+        "向左旋转图片": "Afbeelding naar links draaien",
+        "向右旋转图片": "Afbeelding naar rechts draaien",
+        "图片已转正": "Afbeelding rechtgezet",
+        "已旋转，但有": "Gedraaid, maar sommige afbeeldingen konden niet worden verwerkt",
+        "待复习": "Te herhalen",
+        "旋转图片": "Afbeelding draaien",
+        "旋转图片 90°": "Afbeelding 90° draaien",
+        "护眼绿": "Oogvriendelijk groen",
+        "豆沙绿 · 低刺激": "Saliegroen · weinig glare",
+        "暖灰": "Warmgrijs",
+        "暖灰纸 · 柔和": "Warmgrijs papier · zacht",
+        "深林": "Diep bos",
+        "深绿夜 · 护眼": "Diepgroene nacht · oogvriendelijk",
+        "额度已用完，仍可继续使用；建议充值": "Quota opgebruikt. Je kunt het blijven gebruiken; overweeg op te waarderen.",
+        "部分额度已用完，仍可继续使用；建议充值": "Een deel van het quota is opgebruikt. Je kunt het blijven gebruiken; overweeg op te waarderen.",
+        "导出讲解": "Les exporteren",
+        "把当前题目和讲解过程导出为文件，或直接打印": "Exporteer de huidige vraag en les als bestand, of print direct",
+        "导出当前题目与讲解": "Huidige vraag & les exporteren",
+        "导出内容：当前题目（纯净题干 + 插图）、错因/好题点评、已生成的答案解析，以及「和小灯讨论这道题」的全部对话记录。": "Bevat: huidige vraag (schone tekst + figuren), foutanalyse / belangrijkste inzicht, eventuele gegenereerde antwoorduitleg, en de volledige chat met Klein Lampje over deze vraag.",
+        "导出 PDF 文件": "PDF downloaden",
+        "直接打印": "Nu printen",
+        "直接打印会打开打印预览，可选择打印机或“另存为 PDF”。": "Nu printen opent het afdrukvoorbeeld, waar je een printer of “Opslaan als PDF” kunt kiezen.",
+        "浏览器拦截了新窗口，请允许弹出窗口后重试": "De browser heeft het nieuwe venster geblokkeerd. Sta pop-ups toe en probeer het opnieuw.",
+        "已导出讲解 PDF：": "Geëxporteerde les-PDF: ",
+        "手机扫码使用": "Scan om op telefoon te gebruiken",
+        "手机浏览器登录同一账号": "Log in met hetzelfde account in een mobiele browser",
+        "手机扫码或手机浏览器登录同一账号，在手机端继续操作": "Scan met je telefoon of open in een mobiele browser en log in met hetzelfde account",
+        "手机扫码或手机浏览器登录": "Telefoon-QR / mobiele browser-login",
+        "手机扫码 / 手机浏览器登录": "Telefoon-QR / mobiele browser-login",
+        "用手机相机或微信扫一扫，在手机浏览器打开；": "Scan met je telefooncamera of WeChat om in je mobiele browser te openen;",
+        "登录同一账号，手机和电脑的题库自动同步。": "log in met hetzelfde account en je bibliotheek synchroniseert tussen telefoon en computer.",
+        "复制链接": "Link kopiëren",
+        "手机端已适配：拍照 / 上传题目、AI 答疑、导出讲解和打印都可以用。": "Mobielvriendelijk: maak foto's / upload vragen, chat met AI, exporteer uitleg en print.",
+        "已复制手机访问链接": "Mobiele toegangslink gekopieerd",
+        "复制失败，请手动复制链接": "Kopiëren mislukt. Kopieer de link handmatig.",
+        "当前 Store 版没有拿到 Microsoft Store 支付接口": "Deze Store-versie kon geen toegang krijgen tot de Microsoft Store-betaal-API",
+        "。请把 Microsoft Edge 更新到 134 或更高版本，然后完全退出并重新打开本应用再试。": ". Werk Microsoft Edge bij naar versie 134 of nieuwer, sluit deze app volledig af en open hem opnieuw.",
+        "没有查到已上架的商店商品：请确认 Microsoft Store 内购商品已发布，且当前账号地区可用。": "Geen gepubliceerde Store-producten gevonden: controleer of de in-app-producten zijn gepubliceerd en beschikbaar zijn in de regio van je account.",
+        "当前 Store 版无法连接 Microsoft Store 支付服务": "Deze Store-versie kon geen verbinding maken met de Microsoft Store-betaalservice",
+        "：请确认 Edge 已更新到 134+，并从 Microsoft Store 重新打开本应用。": ": zorg ervoor dat Edge is bijgewerkt naar 134+ en open deze app opnieuw vanuit Microsoft Store.",
+        "首次生成缺少的答案解析会调用 AI，可能需要几十秒到几分钟；完成后会缓存，下次导出更快。": "De eerste keer kan AI tientallen seconden tot een paar minuten nodig hebben om ontbrekende antwoorduitleg te genereren. Daarna wordt het gecachet, zodat latere exports sneller zijn.",
+        "卷末附原图答案页（含当时手写与红笔批改）": "Voeg originele antwoordpagina's toe aan het einde (met je handgeschreven werk en correctie in rode pen)",
+        "原图 / 去红笔 / 对照卷不含答案与解析页；需要答案与解析页请选择「全新题」。": "Originele foto / rode pen verwijderd / vergelijkingsbladen bevatten geen antwoord- en oplossingspagina's. Kies “Nieuwe vraag” om ze toe te voegen.",
+        "AI 正在生成答案解析，请保持页面打开…": "AI genereert antwoorduitleg. Houd deze pagina open…",
+        "正在生成，请保持页面打开…": "Bezig met genereren. Houd deze pagina open…",
+        "正在生成 PDF，请保持页面打开…": "PDF genereren. Houd deze pagina open…",
+        "按 / 聚焦搜索": "Druk op / om te zoeken",
+        "首次生成缺少的答案解析会调用 AI 并独立复核，可能需要几十秒到几分钟；未通过复核的答案不会展示，通过后会缓存。": "De eerste keer genereert en verifieert AI ontbrekende antwoorduitleg onafhankelijk, wat tientallen seconden tot een paar minuten kan duren. Niet-geverifieerde antwoorden worden nooit getoond; geverifieerde antwoorden worden gecachet voor snellere exports.",
+        "AI 正在生成并复核答案解析，请保持页面打开…": "AI genereert en verifieert antwoorduitleg onafhankelijk. Houd deze pagina open…",
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；未通过复核的答案不会展示，通过后会缓存。": "De eerste keer genereert en verifieert AI ontbrekende antwoorduitleg en diagrammen onafhankelijk, wat tientallen seconden tot een paar minuten kan duren. Niet-geverifieerde antwoorden worden nooit getoond; geverifieerde antwoorden worden gecachet voor snellere exports.",
+        "知识点掌握度": "Beheersing van concepten",
+        "最该补": "Volgende focus",
+        "导出我的数据": "Mijn gegevens exporteren",
+        "正在打包我的数据，请稍候…": "Je gegevens worden verpakt, even geduld…",
+        "我这次错因（可多选，用于薄弱点分析）": "Mijn foutoorzaken (meervoudige selectie voor zwakke-puntenanalyse)",
+        "做这道题时：": "Tijdens het oplossen:",
+        "有把握": "Zeker",
+        "不确定 / 猜的": "Onzeker / gegokt",
+        "概念不清": "Concept onduidelijk",
+        "方法不当": "Verkeerde methode",
+        "审题不清": "Vraag verkeerd gelezen",
+        "计算失误": "Rekenfout",
+        "步骤跳跃": "Stappen overgeslagen",
+        "粗心": "Onzorgvuldig",
+        "公式遗忘": "Formule vergeten",
+        "离线待上传": "Offline wachten:",
+        "网络已恢复": "Weer online",
+        "离线照片": "Offline foto",
+        "保存错因失败：": "Foutoorzaken opslaan mislukt: ",
+        "先体验，不用注册": "Probeer het nu — geen aanmelding nodig",
+        "直接拍照使用；绑定手机号/邮箱后永久保存并同步 →": "Begin direct; koppel later een telefoon/e-mail om permanent op te slaan en te synchroniseren →",
+        "或使用账号": "Of gebruik een account",
+        "用手机号 / 邮箱验证码登录": "Inloggen met telefoon / e-mailcode",
+        "用用户名和密码登录": "Inloggen met gebruikersnaam & wachtwoord",
+        "输入手机号或邮箱，验证后自动创建账号，无需填写用户名和密码": "Voer je telefoonnummer of e-mail in, verifieer de code en je account wordt automatisch aangemaakt — geen gebruikersnaam of wachtwoord nodig",
+        "输入注册时用的手机号或邮箱，我们会发登录验证码": "Voer het telefoonnummer of e-mailadres in waarmee je je hebt geregistreerd; we sturen een inlogcode",
+        "输入收到的验证码，直接登录": "Voer de code in om in te loggen",
+        "发送登录验证码": "Inlogcode versturen",
+        "验证并登录": "Verifiëren & inloggen",
+        "正在进入体验…": "Proefperiode starten…",
+        "进入失败，请稍后再试": "Kon proefperiode niet starten. Probeer het opnieuw.",
+        "如果这个账号已注册，验证码已经发出去了": "Als dit account bestaat, is er een code verstuurd",
+        "服务器还没有配置短信或邮件服务，暂时无法注册。<br>已有账号仍可登录，也可以先点「先体验」。": "SMS/e-mail is nog niet ingesteld, dus registratie is niet beschikbaar.<br>Bestaande accounts kunnen nog steeds inloggen, of je kunt het nu proberen.",
+        "每个账号只看到自己的题目、照片和对话。<br>还没有账号？点上面的「注册」，或先点「先体验」。": "Elk account ziet alleen zijn eigen vragen, foto's en chats.<br>Nog geen account? Tik hierboven op “Registreren”, of probeer het zonder aanmelding.",
+        "验证通过后会自动生成用户名并登录；也可以稍后在账号菜单里设置密码。<br>已有账号请直接登录。": "Na verificatie wordt een gebruikersnaam gegenereerd en ben je ingelogd. Je kunt later een wachtwoord instellen in het accountmenu.<br>Heb je al een account? Log dan in.",
+        "用手机号或邮箱接收登录验证码；也可以切回密码登录。": "Ontvang een inlogcode via telefoon of e-mail, of schakel terug naar inloggen met wachtwoord.",
+        "验证码 5 分钟内有效；收不到可以重新发送。": "De code is 5 minuten geldig; verstuur opnieuw als je hem niet ontvangt.",
+        "手机号（海外请带国家码）或邮箱": "Telefoon (inclusief landcode buiten het Chinese vasteland) of e-mail",
+        "手机号或邮箱": "Telefoon of e-mail",
+        "注册时用的手机号或邮箱": "Telefoon of e-mail gebruikt bij registratie",
+        "体验账号": "Proefaccount",
+        "当前是体验账号（题目/讲解额度有限）；绑定手机号/邮箱后永久保存并支持多端同步，已有题目和对话都会保留。": "Je gebruikt een proefaccount met beperkte vraag-/AI-quota. Koppel een telefoon of e-mail om permanent op te slaan en te synchroniseren tussen apparaten; je vragen en chats blijven behouden.",
+        "绑定 / 保存": "Koppelen / Opslaan",
+        "体验": "Proef",
+        "绑定手机号 / 邮箱": "Telefoon / e-mail koppelen",
+        "设置密码": "Wachtwoord instellen",
+        "体验额度": "Proefquota",
+        "体验额度已用完，绑定手机号/邮箱后继续使用": "Proefquota opgebruikt. Koppel een telefoon of e-mail om verder te gaan.",
+        "这个账号是通过手机号/邮箱验证码创建的，还没有密码。设置后可以用用户名 + 密码登录；用户名在账号菜单顶部可以看到。": "Dit account is aangemaakt met een telefoon-/e-mailcode en heeft nog geen wachtwoord. Stel er een in om in te loggen met gebruikersnaam + wachtwoord; je gebruikersnaam staat bovenaan het accountmenu.",
+        "设置后可以使用用户名 + 密码登录，也可以继续用验证码登录。": "Na het instellen kun je inloggen met gebruikersnaam + wachtwoord of blijven inloggen met verificatiecodes.",
+        "密码已设置": "Wachtwoord ingesteld",
+        "请输入手机号或邮箱": "Voer je telefoonnummer of e-mailadres in",
+        "绑定账号，永久保存": "Koppel een account om permanent op te slaan",
+        "当前是体验账号。绑定手机号或邮箱后，题目、对话、复习记录都会保留，并可跨设备登录继续使用。": "Je gebruikt een proefaccount. Koppel een telefoonnummer of e-mailadres en je vragen, chats en herhaalgeschiedenis blijven opgeslagen en zijn beschikbaar op al je apparaten.",
+        "确认绑定并保存": "Koppelen en opslaan",
+        "绑定中…": "Koppelen…",
+        "如果这个手机号/邮箱已经有正式账号，验证后会把体验数据合并到原账号并登录原账号。": "Als dit telefoonnummer/e-mailadres al een volledig account heeft, worden je proefgegevens daarin samengevoegd en word je daar aangemeld.",
+        "如果该手机号/邮箱尚未注册，会直接升级当前体验账号，所有题目和对话都保留。": "Als het nog niet is geregistreerd, wordt dit proefaccount ter plaatse geüpgraded en blijven alle vragen en chats behouden.",
+        "先继续体验": "Eerst blijven proberen",
+        "已合并到原账号，正在重新进入…": "Samengevoegd met je bestaande account. Aanmelden…",
+        "绑定成功，正在保存…": "Succesvol gekoppeld. Opslaan…",
+        "体验数据已合并到原账号": "Proefgegevens samengevoegd met je bestaande account",
+        "绑定成功，数据已永久保存": "Gekoppeld. Je gegevens worden nu permanent opgeslagen",
+        "如果这个手机号/邮箱已经有正式账号": "Als dit telefoonnummer/e-mailadres al een account heeft",
+        "手机号/邮箱": "Telefoonnummer/e-mailadres",
+        "这个手机号/邮箱已有账号时，验证后会把体验数据合并到原账号并登录原账号。": "Als dit telefoonnummer/e-mailadres al bij een account hoort, worden je proefgegevens na verificatie daarin samengevoegd.",
+        "先体验中；绑定手机号/邮箱后永久保存并同步，题目和对话都会保留。": "Je bent in proefmodus. Koppel een telefoonnummer/e-mailadres om permanent op te slaan en te synchroniseren; vragen en chats blijven behouden.",
+        "绑定手机号/邮箱后可永久保存并继续使用。": "Koppel een telefoonnummer of e-mailadres om permanent op te slaan en verder te gaan.",
+        "重试同步": "Synchronisatie opnieuw proberen",
+        "重新检查": "Opnieuw controleren",
+        "正在恢复…": "Herstellen…",
+        "恢复购买": "Aankopen herstellen",
+        "由 Microsoft Store 安全支付，支持随时取消订阅": "Veilige betaling via Microsoft Store; je abonnement kun je altijd opzeggen",
+        "已同步之前未到账的购买，权益已生效": "Eerdere aankoop gesynchroniseerd; je voordelen zijn nu actief.",
+        "当前环境不支持恢复购买，请在 Microsoft Store 安装版中操作": "Aankopen herstellen wordt hier niet ondersteund. Gebruik de Microsoft Store-versie.",
+        "购买记录已同步，会员权益已生效": "Aankoop hersteld; lidmaatschapsvoordelen zijn actief.",
+        "已同步购买记录": "Aankooprecord gesynchroniseerd.",
+        "没有找到可恢复的订阅": "Geen herstelbaar abonnement gevonden.",
+        "恢复购买失败：": "Herstellen mislukt: ",
+        "没有查到已上架的商店商品：请确认已登录 Microsoft Store，且商品在当前地区可用。": "Geen beschikbare Store-producten gevonden. Zorg dat je bent aangemeld bij Microsoft Store en dat de producten beschikbaar zijn in je regio.",
+        "已取消购买": "Aankoop geannuleerd.",
+        "该订阅已在当前 Microsoft 账户中拥有，正在同步权益…": "Dit abonnement is al in bezit van je Microsoft-account; voordelen synchroniseren…",
+        "Microsoft Store 未完成购买": "Microsoft Store heeft de aankoop niet voltooid.",
+        "付款已完成，但网络异常导致权益暂未到账；凭证已保存，恢复网络后会自动重试同步": "Betaling voltooid, maar een netwerkprobleem heeft de activering vertraagd. Je bewijs is opgeslagen en wordt automatisch opnieuw geprobeerd zodra je online bent.",
+        "当前环境不支持原生支付，请重新打开 Microsoft Store 安装版": "Native betaling is hier niet beschikbaar. Open de Microsoft Store-versie opnieuw.",
+        "（商店确认稍有延迟，不影响使用）": " (Store-bevestiging kan iets vertraagd zijn; dit heeft geen invloed op het gebruik)",
+        "无法连接 Microsoft Store 原生支付：": "Kan geen verbinding maken met native Microsoft Store-betaling: ",
+        "。请确认已登录 Microsoft Store 后重新检查。": ". Zorg dat je bent aangemeld bij Microsoft Store en controleer het opnieuw.",
+        "无法打开 Microsoft Store 支付窗口：": "Kan het betalingsvenster van Microsoft Store niet openen: ",
+        "同步未完成：": "Synchronisatie niet voltooid: ",
+        "同步失败：": "Synchronisatie mislukt: ",
+        "体验记录已升级或不存在，请直接登录或重新开始": "Proefrecord is geüpgraded of bestaat niet. Meld je aan of start een nieuwe proefperiode.",
+        "体验记录已失效，可以重新开始体验": "Proefrecord is verlopen. Je kunt een nieuwe proefperiode starten.",
+        "体验记录已失效，请重新开始体验": "Proefrecord is verlopen. Start een nieuwe proefperiode.",
+        "体验账号已过期，请重新开始体验": "Proefaccount is verlopen. Start een nieuwe proefperiode.",
+        "体验账号已升级或不存在，请直接登录或重新开始": "Proefaccount is geüpgraded of bestaat niet. Meld je aan of start een nieuwe proefperiode.",
+        "Microsoft Store 不可用": "Microsoft Store is niet beschikbaar.",
+        "已拥有 · 同步权益": "In bezit · Voordelen synchroniseren",
+        "您已拥有该会员，权益已生效": "Je hebt dit lidmaatschap al; je voordelen zijn actief.",
+        "您已拥有 Pro Max，权益已生效": "Je hebt Pro Max al; je voordelen zijn actief.",
+        "当前 Microsoft 账户已拥有 Pro 订阅；如需升级 Pro Max，请先在 Microsoft Store 管理订阅": "Dit Microsoft-account heeft al een Pro-abonnement. Om te upgraden naar Pro Max, beheer je abonnement eerst in Microsoft Store.",
+        "商店显示该订阅已拥有，但权益同步未完成；请确认使用同一 Microsoft 账号并点「恢复购买」": "Microsoft Store geeft aan dat dit abonnement al in bezit is, maar de voordelen konden nog niet worden gesynchroniseerd. Zorg dat je hetzelfde Microsoft-account gebruikt en klik op \"Aankopen herstellen\".",
+        "商店显示该订阅已拥有；同步权益失败，请点「恢复购买」重试": "Microsoft Store geeft aan dat dit abonnement al in bezit is, maar synchroniseren is mislukt. Klik op \"Aankopen herstellen\" om het opnieuw te proberen.",
+        "商店显示该加量包已拥有；如未到账请点「恢复购买」或联系客服": "Microsoft Store geeft aan dat dit add-onpakket al in bezit is. Als het niet is aangekomen, klik dan op \"Aankopen herstellen\" of neem contact op met support.",
+        "排序方式": "Sorteervolgorde",
+        "题型": "Vraagtype",
+        "科目": "Vak",
+        "导出顺序": "Volgorde exporteren",
+        "刷新同步数据": "Vernieuwen vanaf server",
+        "正在从服务器同步…": "Synchroniseren vanaf server…",
+        "从服务器刷新最新数据": "Nieuwste gegevens van server vernieuwen",
+        "已从服务器同步最新数据": "Nieuwste gegevens van server gesynchroniseerd",
+        "同步失败，请检查网络后重试": "Synchronisatie mislukt. Controleer je verbinding en probeer het opnieuw.",
+        "手机号（含国家/地区代码，如 +81）或邮箱": "Telefoonnummer (met landcode, bijv. +81) of e-mailadres",
+        "手机号（含国家/地区代码）或注册邮箱": "Telefoonnummer (met landcode) of e-mailadres waarmee je je hebt aangemeld",
+        "注册时用的手机号（含国家/地区代码）或邮箱": "Het telefoonnummer (met landcode) of e-mailadres waarmee je je hebt aangemeld",
+        "手机号（含国家/地区代码，如 +81）或注册邮箱": "Telefoonnummer (met landcode, bijv. +81) of e-mailadres waarmee je je hebt aangemeld",
+        "手机号（含国家/地区代码，如 +81）": "Telefoonnummer (met landcode, bijv. +81)",
+        "请输入正确的手机号（含国家/地区代码，如 +81）或邮箱": "Voer een geldig telefoonnummer (met landcode, bijv. +81) of e-mailadres in.",
+        "请输入手机号（含国家/地区代码，如 +81）或注册邮箱": "Voer je telefoonnummer (met landcode, bijv. +81) of e-mailadres waarmee je je hebt aangemeld in.",
+        "手机号格式不正确（请包含国家/地区代码，如 +81）": "Ongeldig telefoonnummer. Voeg de landcode toe, bijv. +81.",
+        "请输入含国家/地区代码的正确手机号，例如 +81 90 1234 5678": "Voer een geldig telefoonnummer in met landcode, bijv. +81 90 1234 5678.",
+        "该手机号所在地区的短信验证暂不可用，请改用邮箱。": "Sms-verificatie is momenteel niet beschikbaar voor de regio van dit telefoonnummer. Gebruik in plaats daarvan e-mail.",
+        "短信发送失败，请稍后重试": "Sms verzenden mislukt. Probeer het later opnieuw.",
+        "文档文件": "Documentbestand",
+        "：点「文件」，只打开文档选择器（PDF / Word / 文本）。如果只出现拍照/相册，可以先把文件保存到手机或「文件」App，再回来选择；或在浏览器菜单里选择「在浏览器中打开」。": ": tik op Bestanden om de bestandskiezer te openen (PDF / Word / tekst). Als alleen camera/foto's verschijnen, sla het bestand dan eerst op je telefoon of in de Bestanden-app op, kom terug en selecteer het, of gebruik het browsermenu om deze pagina in de browser te openen.",
+        "设置 → 浏览器 → 照片、相机、文件 → 允许。若「文件」App 里找不到文件，请先把文件保存到「文件」App 再回来选择。": "Instellingen → Browser → Foto's, Camera, Bestanden → Toestaan. Als je het bestand niet kunt vinden in de Bestanden-app, sla het dan eerst op in Bestanden, kom terug en selecteer het.",
+        "设置 → 应用 → 浏览器 → 权限 → 相机、存储/照片和视频 → 允许。": "Instellingen → Apps → Browser → Machtigingen → Camera, Opslag/Foto's en video's → Toestaan.",
+        "用手机相机或系统扫码功能扫描，在手机浏览器打开；": "Scan met de camera van je telefoon of een QR-scanner om het in je mobiele browser te openen;",
+        "以商店为准": "Zie Store voor prijzen",
+        "先体验一下 →": "Nu proberen →",
+        "没有账号？点「先体验」直接开始，或点上面的「注册」。": "Geen account? Tik op “Nu proberen” om te beginnen, of tik hierboven op “Registreren”.",
+        "还没有账号？点上面的「注册」，或先点「先体验」。": "Nog geen account? Tik hierboven op “Registreren”, of probeer het zonder je aan te melden.",
+        "搜索题目": "Vragen zoeken",
+        "查看今天该复习的题": "Vragen bekijken die vandaag herhaald moeten worden",
+        "主导航": "Hoofdnavigatie",
+        "体验账号创建过于频繁，请稍后再试，或直接注册账号": "Er worden te snel proefaccounts aangemaakt. Probeer het later opnieuw of maak een account aan.",
+        "请输入验证码": "Voer de verificatiecode in.",
+        "服务器还没有配置邮件服务": "E-mailservice is nog niet op de server geconfigureerd.",
+        "用户名、邮箱或手机号已经被注册": "Deze gebruikersnaam, dit e-mailadres of dit telefoonnummer is al geregistreerd.",
+        "当前账号不是体验账号，不需要再绑定": "Dit is geen proefaccount; koppelen is niet nodig.",
+        "体验账号请使用「绑定手机号/邮箱」升级账号": "Gebruik voor proefaccounts “Telefoon / e-mail koppelen” om het account te upgraden.",
+        "体验账号请先绑定手机号或邮箱，再设置密码": "Koppel een telefoonnummer of e-mailadres aan je proefaccount voordat je een wachtwoord instelt.",
+        "体验账号请先绑定手机号或邮箱后再购买": "Koppel een telefoonnummer of e-mailadres aan je proefaccount voordat je iets koopt.",
+        "购买凭证未通过服务端验证": "Serververificatie van het aankoopbewijs is mislukt.",
+        "购买到账过于频繁，请稍后再试": "Te veel aankoopactiveringen. Probeer het later opnieuw.",
+        "体验账号请先绑定手机号或邮箱后再同步购买记录": "Koppel een telefoonnummer of e-mailadres aan je proefaccount voordat je aankopen synchroniseert.",
+        "资源不存在": "Bron niet gevonden.",
+        "原生 Store 安装包还没生成": "Native Store-pakket is nog niet gegenereerd.",
+        "经典版 Store 上传包还没生成": "Uploadpakket voor Classic Store is nog niet gegenereerd.",
+        "答辩下载链接未配置": "Downloadlink voor Defense is niet geconfigureerd.",
+        "文件还没生成": "Bestand is nog niet gegenereerd.",
+        "这道题还没有提取插图": "Er is nog geen afbeelding voor deze vraag geëxtraheerd.",
+        "插图不存在": "Afbeelding niet gevonden.",
+        "没有可用的插图裁剪": "Geen uitsnede van de afbeelding beschikbaar.",
+        "这道题没有原图，无法提取插图": "Deze vraag heeft geen originele afbeelding, dus er kan geen afbeelding worden geëxtraheerd.",
+        "后端未配置 DEEPSEEK_API_KEY，无法提取插图": "DEEPSEEK_API_KEY is niet geconfigureerd; afbeeldingsextractie is niet beschikbaar.",
+        "AI 额度已用完，请升级 Pro / Pro Max 或购买加量包": "Je AI-quota is opgebruikt. Upgrade naar Pro / Pro Max of koop een add-onpakket.",
+        "mode 只能是 redraw / crop": "mode moet redraw of crop zijn.",
+        "文件为空": "Bestand is leeg.",
+        "擦除后的图片太大了": "De gewiste afbeelding is te groot.",
+        "图片格式无法识别": "Afbeeldingsformaat niet herkend.",
+        "一次最多勾选 200 道导出，请分批操作": "Je kunt maximaal 200 geselecteerde vragen tegelijk exporteren. Doe het in batches.",
+        "这道题没有可旋转的图片": "Deze vraag heeft geen afbeelding om te draaien.",
+        "degrees 只能是 90 / -90 / 180": "degrees moet 90, -90 of 180 zijn.",
+        "confidence 只能是 high / medium / low": "confidence moet high, medium of low zijn.",
+        "图片过大（>40MB），请用默认相机压缩后再传": "Afbeelding is te groot (>40 MB). Comprimeer deze voordat je uploadt.",
+        "模型没有返回正文": "Het model heeft geen inhoud geretourneerd.",
+        "验证通过后会自动生成用户名并登录；也可以稍后在账号菜单里设置密码。": "Na verificatie wordt automatisch een gebruikersnaam gegenereerd en ben je aangemeld; je kunt later een wachtwoord instellen in het accountmenu.",
+        "已有账号请直接登录。": "Heb je al een account? Meld je hierboven aan.",
+        "把图片 / PDF 拖到这里，或按": "Sleep afbeeldingen / PDF hierheen, of druk op",
+        "粘贴截图": "om een screenshot te plakken",
+        "相册多选": "Fotobibliotheek",
+        "文件": "Bestanden",
+        "相册可一次选多张；拍照每拍一张会自动加入预览。再点「相册多选」或「拍照」会继续追加，不会顶掉前面的。": "Kies meerdere foto's uit je bibliotheek; elke camerafoto wordt aan de voorvertoning toegevoegd. Als je opnieuw op Fotobibliotheek of Camera tikt, worden meer items toegevoegd zonder eerdere items te verwijderen.",
+        "：可先裁剪只保留这道题；一张图多道题会自动拆开，原图完整保留手写和红笔批改。": ": je kunt bijsnijden om alleen deze vraag te behouden; meerdere vragen in één afbeelding worden automatisch gesplitst, terwijl de originele afbeelding handschrift en rode penmarkeringen behoudt.",
+        "全新题": "Schoon werkblad",
+        "纯文本+图，空白无手写，公式按原样排版，适合打印重做": "Schone tekst + afbeeldingen, leeg zonder handschrift, opgemaakte formules — ideaal om te printen en opnieuw te maken.",
+        "原始照片": "Originele foto's",
+        "直接导出原始照片，含当时手写与红笔批改": "Exporteer de originele foto's rechtstreeks, inclusief handschrift en rode penmarkeringen.",
+        "上半页原图、下半页重做文字": "Originele afbeelding in de bovenste helft, schone tekst om opnieuw te maken in de onderste helft.",
+        "重做卷（旧文字版）": "Herhaalblad (verouderde tekst)",
+        "旧版纯文字排版，复杂数学符号可能走样": "Verouderde indeling met alleen tekst; complexe wiskundige symbolen kunnen onvolmaakt worden weergegeven.",
+        "收藏主题": "Thema favoriet maken",
+        "取消收藏": "Favoriet verwijderen",
+        "切换到雾白": "Overschakelen naar Mistwit",
+        "切换到宣纸": "Overschakelen naar Xuan-papier",
+        "切换到青瓷": "Overschakelen naar Seladon",
+        "切换到暖阳": "Overschakelen naar Warme zon",
+        "切换到月白": "Overschakelen naar Maanwit",
+        "切换到水墨": "Overschakelen naar Inktwas",
+        "切换到紫棠": "Overschakelen naar Viooltjesbloesem",
+        "切换到暖砂": "Overschakelen naar Warm zand",
+        "切换到护眼绿": "Overschakelen naar Oogvriendelijk groen",
+        "切换到暖灰": "Overschakelen naar Warm grijs",
+        "切换到黛蓝": "Overschakelen naar Indigo nacht",
+        "切换到绛夜": "Overschakelen naar Karmozijn nacht",
+        "切换到墨夜": "Overschakelen naar Inkt nacht",
+        "切换到夜陶": "Overschakelen naar Nachtkeramiek",
+        "切换到曜石": "Overschakelen naar Obsidiaan",
+        "切换到深林": "Overschakelen naar Diep bos",
+        "：点「相册多选」一次选多张；点「拍照」一次拍一张。已选的图片不会被顶掉，再点按钮会继续追加。": ": tik op Fotobibliotheek om meerdere foto's te kiezen, of op Camera om er één tegelijk te maken. Geselecteerde afbeeldingen blijven in de voorvertoning; door opnieuw op de knoppen te tikken voeg je meer toe.",
+        "点地址栏左侧的图标 → 网站设置 → 相机 / 文件 → 允许。图片点「相册多选」，文档点「文件」。": "Klik op het pictogram links van de adresbalk → Site-instellingen → Camera / Bestanden → Toestaan. Gebruik Fotobibliotheek voor afbeeldingen en Bestanden voor documenten.",
+        "手机访问二维码": "QR-code voor mobiele toegang",
+        "当前剩余：": "Resterend: ",
+        "当前筛选：": "Filter: ",
+        "录入时间": "Toegevoegd",
+        "· 编号 #": "· ID #",
+        "裁剪这道题": "Deze vraag bijsnijden",
+        "关闭裁剪": "Bijsnijden sluiten",
+        "待裁剪图片": "Afbeelding om bij te snijden",
+        "裁剪只改变上传的图片，不会动服务器上的原题；裁完可以继续调整。": "Bijsnijden wijzigt alleen de afbeelding die wordt geüpload en laat de oorspronkelijke vraag op de server ongemoeid; je kunt het na het bijsnijden opnieuw aanpassen.",
+        "完成裁剪": "Bijsnijden voltooien",
+        "保存": "Opslaan",
+        "保存中…": "Opslaan…",
+        "再裁一次": "Opnieuw bijsnijden",
+        "裁剪这张图": "Deze afbeelding bijsnijden",
+        "已裁剪": "Bijgesneden",
+        "选择这张图用于合并": "Deze afbeelding selecteren om samen te voegen",
+        "正在合并…": "Samenvoegen…",
+        "双指缩放 · 双击放大 · 拖拽移动": "Knijp om te zoomen · Dubbeltik om te vergroten · Sleep om te verplaatsen",
+        "放大": "Inzoomen",
+        "已取消": "Geannuleerd",
+        "网络错误，请检查网络连接": "Netwerkfout. Controleer je verbinding.",
+        "服务器暂时没有响应": "De server reageert momenteel niet.",
+        "记下了。明天它会回到「今天该复习」里": "Opgeslagen. Het komt morgen terug in de herhaling van vandaag.",
+        "已撤销": "Ongedaan gemaakt.",
+        "变式题已生成": "Oefenvariant gegenereerd.",
+        "这道题已经生成过了": "Er is al een variant gegenereerd voor deze vraag.",
+        "已改用原图裁剪": "Overgeschakeld naar bijsnijden van de originele afbeelding.",
+        "已改回 AI 重画": "Teruggeschakeld naar AI-hertekening.",
+        "插图加载失败": "Kan de afbeelding niet laden.",
+        "导出图片失败": "Kan de afbeelding niet exporteren.",
+        "已裁剪，点「上传」提交": "Bijgesneden. Tik op Uploaden om te verzenden.",
+        "提取中…": "Extractie…",
+        "重新提取/重画": "Opnieuw extraheren / hertekenen",
+        "提取/重画插图": "Afbeelding extraheren / hertekenen",
+        "原图裁剪": "Originele uitsnede",
+        "AI 重画": "AI-hertekening",
+        "用原图裁剪": "Originele uitsnede gebruiken",
+        "查看原图裁剪 ↗": "Originele uitsnede bekijken ↗",
+        "已开启跟随晨昏：白天雾白，夜里墨夜": "Daglicht volgen ingeschakeld: Mistwit overdag, Inkt nacht 's nachts.",
+        "已关闭跟随晨昏": "Daglicht volgen uitgeschakeld.",
+        "已补传 ": "Geüpload ",
+        "正在解析文件…": "Bestand lezen…",
+        "这个文件里没有可识别的页面": "Er zijn geen herkenbare pagina's gevonden in dit bestand.",
+        "把解法演示出来": "Toon hoe je het oplost",
+        "这轮是生成动画": "Animatie genereren",
+        "小灯正在画动画…": "Kleine Lamp tekent de animatie…",
+        "思考过程 · 进行中": "Redeneren · bezig",
+        "第一题": "Eerste vraag",
+        "新版本已准备好": "Een nieuwe versie is klaar",
+        "稍后": "Later",
+        "刷新": "Vernieuwen",
+        "选择界面语言": "Kies de taal van de interface",
+        "今日书桌": "Bureau van vandaag",
+        "表盘 · 桌面主题": "HORLOGE · BUREAUTHEMA",
+        "触感与反馈": "GEVOEL & FEEDBACK",
+        "未登录或登录已过期，请重新登录": "Niet ingelogd of je sessie is verlopen. Log opnieuw in.",
+        "题目额度已用完，请升级 Pro / Pro Max 或购买加量包": "Je vraagquota is op. Upgrade naar Pro / Pro Max of koop een extra pakket.",
+        "这张图里没有识别到题目，换一张或确认照片拍全、拍清楚": "Er is geen vraag herkend in deze afbeelding. Probeer een andere foto en zorg dat de hele pagina zichtbaar en scherp is.",
+        "已收到，后台处理中；好了会自动出现在列表": "Ontvangen. Wordt op de achtergrond verwerkt; zodra het klaar is, verschijnt het automatisch in je lijst.",
+        "已收到，排队处理中…": "Ontvangen. In de wachtrij…",
+        "需要管理员登录": "Beheerdersaanmelding vereist.",
+        "清空这道题的对话记录？": "Gespreksgeschiedenis voor deze vraag wissen?",
+        "清空自由问答的对话记录？": "Gespreksgeschiedenis van het vrije vraaggesprek wissen?",
+        "请用可交互的动画把这道题的解法演示出来：关键步骤一步步画，能点「上一步 / 下一步」慢慢看，最后把关键结论直接标在画面上。": "Laat de oplossing van deze vraag zien met een interactieve animatie: teken de belangrijkste stappen stap voor stap, laat me met Vorige / Volgende rustig doorlopen en markeer de belangrijkste conclusie direct op het beeld.",
+        "完全没思路，从零开始": "Ik heb geen idee waar ik moet beginnen.",
+        "我试到哪了：": "Dit heb ik al geprobeerd: ",
+        "一次最多合并 4 张，请少选几张": "Je kunt maximaal 4 afbeeldingen tegelijk samenvoegen. Selecteer er minder.",
+        "已保存，导出时会使用擦除后的插图": "Opgeslagen. Bij het exporteren wordt de gewiste afbeelding gebruikt.",
+        "没有识别到插图（如果是纯文字题就正常）": "Geen afbeelding herkend (dit is normaal bij een vraag met alleen tekst).",
+        "这里只能添加图片；文档请重新选择": "Hier kunnen alleen afbeeldingen worden toegevoegd; kies documenten opnieuw.",
+        "当前浏览器不支持离线队列": "Deze browser ondersteunt de offline wachtrij niet.",
+        "离线队列写入失败": "Opslaan in de offline wachtrij mislukt.",
+        "离线队列已中止": "De offline wachtrij is afgebroken.",
+        "离线队列打开失败": "De offline wachtrij kon niet worden geopend.",
+        "浏览器无法生成合并图": "De browser kon de samengevoegde afbeelding niet maken.",
+        "浏览器无法生成裁剪图": "De browser kon de bijgesneden afbeelding niet maken.",
+        "动画额度已用完，请升级 Pro / Pro Max 或购买加量包": "Je animatiequota is op. Upgrade naar Pro / Pro Max of koop een extra pakket.",
+        "讲解额度已用完，请升级 Pro / Pro Max 或购买加量包": "Je uitlegquota is op. Upgrade naar Pro / Pro Max of koop een extra pakket.",
+        "入库失败：": "Opslaan mislukt: ",
+        "文件解析失败：": "Bestand kon niet worden verwerkt: ",
+        "离线保存失败：": "Offline opslaan mislukt: ",
+        "离线补传：": "Offline upload: ",
+        "图形渲染失败": "Weergave van de afbeelding mislukt",
+        "图形规格解析失败": "Kon de afbeeldingsspecificatie niet verwerken",
+        "AI 返回的 figure-spec 不是合法 JSON。": "De figure-spec van AI is geen geldige JSON.",
+        "没有画图，请以原图为准。": "Er is geen afbeelding getekend; gebruik de originele afbeelding.",
+        "这张图暂时无法预览": "Deze afbeelding kan nu niet worden voorvertoond.",
+        "可视化动画": "Interactieve animatie",
+        "批改…": "Nakijken…",
+        "拆题…": "Vragen splitsen…",
+        "网络异常": "Netwerkfout",
+        "永久保存": "Permanent opgeslagen",
+        "插图（全新题导出用）": "Afbeeldingen (voor export van schone opgaven)",
+        "未识别到插图": "Geen afbeeldingen herkend",
+        "用回 AI 重画": "AI opnieuw laten tekenen",
+        "擦除辅助线…": "Hulplijnen wissen…",
+        "AI 只画印刷体，学生手写的辅助线/答案不会画进去。重画不像时，可以切到「原图裁剪」， 再用「擦除辅助线」把黑笔/铅笔线涂掉。": "AI tekent alleen gedrukte figuren; handgeschreven hulplijnen en antwoorden worden niet meegenomen. Als het opnieuw tekenen niet lijkt te kloppen, schakel dan over naar “Origineel bijsnijden” en gebruik “Hulplijnen wissen” om pen- en potloodstrepen weg te vegen.",
+        "对照原图：": "Vergelijk met origineel:",
+        "还没有提取插图。点上面按钮，AI 会按原图重画这道题的插图并去掉手写/辅助线； 导出「全新题」时就会带上这张图。": "Er zijn nog geen afbeeldingen geëxtraheerd. Klik op de knop hierboven en AI tekent de afbeeldingen van deze vraag opnieuw op basis van het origineel en verwijdert handschrift en hulplijnen. Bij het exporteren van een schone opgave wordt deze afbeelding meegenomen.",
+        "额度用完后仍可继续使用；开通会员可获得更多额度。": "Je kunt de app blijven gebruiken als je quota op is; word lid voor meer quota.",
+        "输入关键词，下面的题库会实时过滤。": "Voer trefwoorden in om je bibliotheek direct te filteren.",
+        "一道题": "Eén vraag",
+        "长题或跨页：勾选多张 → 「合并为一道题」，再按一道题识别；单张也可以直接裁。": "Lange vraag of over meerdere pagina's: selecteer meerdere afbeeldingen → “Samenvoegen tot één vraag” en herken ze als één vraag; één afbeelding kun je ook direct bijsnijden.",
+        "立即上传": "Nu uploaden",
+        "拖四角调整范围，只留下要拍的题。": "Sleep de vier hoeken om het kader aan te passen en alleen de vraag te behouden die je wilt vastleggen.",
+        "重置": "Herstellen",
+        "用原图": "Origineel gebruiken",
+        "擦除辅助线": "Hulplijnen wissen",
+        "用鼠标或手指涂掉学生画的辅助线/铅笔线，涂过的地方会变白。": "Veeg met de muis of je vinger over handgeschreven hulplijnen en potloodstrepen; de bewerkte plekken worden wit.",
+        "笔刷大小": "Penseelgrootte",
+        "还原": "Herstellen",
+        "正在加载题目": "Vragen laden",
+        "修改题型或科目": "Type of vak wijzigen",
+        "完成修改": "Wijzigingen opslaan",
+        "对比滑块": "Vergelijkingsschuif",
+        "左上角": "Linksboven",
+        "右上角": "Rechtsboven",
+        "左下角": "Linksonder",
+        "右下角": "Rechtsonder",
+        "题目图片": "Vraagafbeelding",
+        "缩小": "Uitzoomen",
+        "插图": "Figuur",
+        "图形": "Diagram",
+        "查看原图 →": "Bekijk originele afbeelding →",
+        "查看原图": "Bekijk originele afbeelding",
+        "图形校验未通过": "Figuurvalidatie mislukt",
+        "没有画这张图，避免给你一个错误的图形；请对照原图。": "Deze figuur is niet getekend om je geen onjuist diagram te geven; vergelijk met de originele afbeelding.",
+        "没有画这张图，避免给你一个错误的图形；请以原图为准。": "Deze figuur is niet getekend om je geen onjuist diagram te geven; gebruik de originele afbeelding als referentie.",
+        "已按条件校验": "Gevalideerd volgens de gegeven voorwaarden",
+        "上一步": "Vorige",
+        "下一步": "Volgende",
+        "播放": "Afspelen",
+        "暂停": "Pauzeren",
+        "图形讲解": "Uitleg bij diagram",
+        "图形规格无效": "Ongeldige figuurspecificatie",
+        "AI 没有给出可解析的图形规格。": "AI heeft geen parseerbare figuurspecificatie gegeven.",
+        "请回原题查看原图。": "Ga terug naar de oorspronkelijke vraag om de originele afbeelding te bekijken.",
+        "图形组件未加载": "Figuurcomponent niet geladen",
+        "函数图缺少 function 规格": "Functiegrafiek mist de function-specificatie",
+        "函数类型只支持 quadratic / linear / inverse": "Functietype ondersteunt alleen quadratic / linear / inverse",
+        "函数定义域不合法": "Ongeldig functiedomein",
+        "关键点坐标不完整": "Onvolledige coördinaten van sleutelpunten",
+        "图形规格为空": "Figuurspecificatie is leeg",
+        "缺少图形元素": "Geen figuurelementen opgegeven",
+        "点缺少 id": "Punt mist een id",
+        "多边形至少需要 3 个点": "Een veelhoek heeft minstens 3 punten nodig",
+        "圆半径不合法": "Ongeldige cirkelstraal",
+        "矩形尺寸不合法": "Ongeldige rechthoekafmetingen",
+        "文字元素不完整": "Onvolledig tekstelement",
+        "箭头端点不存在": "Eindpunt van pijl bestaat niet",
+        "等长约束至少需要两条线段": "Een gelijke-lengtebeperking vereist minstens twee lijnstukken",
+        "等长约束的线段不存在": "Lijnstuk in gelijke-lengtebeperking bestaat niet",
+        "直角约束的顶点或边不存在": "Hoekpunt of been in rechte-hoekbeperking bestaat niet",
+        "直角约束的边长度为零": "Beenlengte in rechte-hoekbeperking is nul",
+        "平行约束的线段不存在": "Lijnstuk in evenwijdigheidsbeperking bestaat niet",
+        "共线约束的点不存在": "Punt in collineariteitsbeperking bestaat niet",
+        "共点约束的线段不存在": "Lijnstuk in concurrentiebeperking bestaat niet",
+        "共点约束中有平行线": "Concurrentiebeperking bevat evenwijdige lijnen",
+        "共点不成立": "Concurrentievoorwaarde geldt niet",
+        "请以原图为准。": "Gebruik de originele afbeelding als referentie.",
+        "关闭，回到 AI 自由问答": "Sluiten en terug naar vrije AI-vragen",
+        "来自": "Van",
+        "照片": "Foto"
+    },
+    "patterns": [
+        {
+            "re": "^Total 1 questions$",
+            "to": "Totaal 1 vraag"
+        },
+        {
+            "re": "^1 questions$",
+            "to": "1 vraag"
+        },
+        {
+            "re": "^1 due for review today$",
+            "to": "1 vandaag te herhalen"
+        },
+        {
+            "re": "^共 (\\d+) 道$",
+            "to": "Totaal {1} vragen"
+        },
+        {
+            "re": "^(\\d+) 道$",
+            "to": "{1} vragen"
+        },
+        {
+            "re": "^(\\d+) 道题$",
+            "to": "{1} vragen"
+        },
+        {
+            "re": "^今天该复习 (\\d+) 道$",
+            "to": "{1} vandaag te herhalen"
+        },
+        {
+            "re": "^本周问小灯 (\\d+) 次$",
+            "to": "{1} vragen aan Little Lamp deze week"
+        },
+        {
+            "re": "^全选本页（(\\d+)）$",
+            "to": "Alles op deze pagina selecteren ({1})"
+        },
+        {
+            "re": "^已选 (\\d+) 道$",
+            "to": "{1} geselecteerd"
+        },
+        {
+            "re": "^· 已选 (\\d+)$",
+            "to": "· {1} geselecteerd"
+        },
+        {
+            "re": "^(\\d+) 条$",
+            "to": "{1} berichten"
+        },
+        {
+            "re": "^(\\d+) 个$",
+            "to": "{1} animaties"
+        },
+        {
+            "re": "^(\\d+) 张$",
+            "to": "{1} items"
+        },
+        {
+            "re": "^当前剩余：(.*)$",
+            "to": "Resterend: {1}"
+        },
+        {
+            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Verzonden naar {1}; geldig voor {2} minuten."
+        },
+        {
+            "re": "^联网查了 (\\d+) 次$",
+            "to": "{1} keer online gezocht"
+        },
+        {
+            "re": "^后台处理中 (\\d+) 张，处理完会自动出现在列表…$",
+            "to": "{1} wordt op de achtergrond verwerkt; ze verschijnen automatisch…"
+        },
+        {
+            "re": "^录入时间 (.*) · 编号 #(\\d+)$",
+            "to": "{1} toegevoegd · Nr. #{2}"
+        },
+        {
+            "re": "^搜索词：(.*)$",
+            "to": "Zoeken: {1}"
+        },
+        {
+            "re": "^当前筛选： (.*)$",
+            "to": "Filter: {1}"
+        },
+        {
+            "re": "^版本A · 原图（题目原貌）$",
+            "to": "Versie A · Origineel (zoals ingediend)"
+        },
+        {
+            "re": "^版本A · 原图（看错因、查卡点）$",
+            "to": "Versie A · Origineel (vind de fout)"
+        },
+        {
+            "re": "^（第 (\\d+) 级）$",
+            "to": "(Niveau {1})"
+        },
+        {
+            "re": "^（AI 未完成：(.*)）$",
+            "to": "(AI onvolledig: {1})"
+        },
+        {
+            "re": "^思考过程 · (\\d+) 字$",
+            "to": "Redenering · {1} tekens"
+        },
+        {
+            "re": "^重新发送（(\\d+)s）$",
+            "to": "Opnieuw verzenden ({1}s)"
+        },
+        {
+            "re": "^开通 (.*)$",
+            "to": "{1} activeren"
+        },
+        {
+            "re": "^购买加量包$",
+            "to": "Add-onpakket kopen"
+        },
+        {
+            "re": "^失败（HTTP (\\d+)）$",
+            "to": "Verzoek mislukt (HTTP {1})"
+        },
+        {
+            "re": "^重发失败（HTTP (\\d+)）$",
+            "to": "Opnieuw verzenden mislukt (HTTP {1})"
+        },
+        {
+            "re": "^网络错误：(.*)$",
+            "to": "Netwerkfout: {1}"
+        },
+        {
+            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Verzonden naar {1}; geldig voor {2} minuten."
+        },
+        {
+            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Nieuwe code verzonden naar {1}; geldig voor {2} minuten."
+        },
+        {
+            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Code verzonden naar {1}; geldig voor {2} minuten."
+        },
+        {
+            "re": "^(\\d+) 道$",
+            "to": "{1} vragen"
+        },
+        {
+            "re": "^全部 (\\d+)$",
+            "to": "Alle {1}"
+        },
+        {
+            "re": "^错题 (\\d+)$",
+            "to": "Fouten {1}"
+        },
+        {
+            "re": "^经典题 (\\d+)$",
+            "to": "Modelvragen {1}"
+        },
+        {
+            "re": "^(.+) (\\d+)$",
+            "to": "{1} {2}"
+        },
+        {
+            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Code verzonden naar {1}; geldig voor {2} minuten."
+        },
+        {
+            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Nieuwe code verzonden naar {1}; geldig voor {2} minuten."
+        },
+        {
+            "re": "^重发失败（HTTP (\\d+)）$",
+            "to": "Opnieuw verzenden mislukt (HTTP {1})"
+        },
+        {
+            "re": "^失败（HTTP (\\d+)）$",
+            "to": "Verzoek mislukt (HTTP {1})"
+        },
+        {
+            "re": "^网络错误：(.*)$",
+            "to": "Netwerkfout: {1}"
+        },
+        {
+            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Verzonden naar {1}; geldig voor {2} minuten."
+        },
+        {
+            "re": "^已删除，但有 (\\d+) 个文件没删掉$",
+            "to": "Verwijderd, maar {1} bestanden konden niet worden verwijderd"
+        },
+        {
+            "re": "^已清空（(\\d+) 道）$",
+            "to": "Geleegd ({1} vragen)"
+        },
+        {
+            "re": "^已恢复 (\\d+) 道$",
+            "to": "{1} vragen hersteld"
+        },
+        {
+            "re": "^已归档 (\\d+) 道题$",
+            "to": "{1} vragen opgeslagen"
+        },
+        {
+            "re": "^把选中的 (\\d+) 道题移进回收站？$",
+            "to": "De geselecteerde {1} vragen naar de prullenbak verplaatsen?"
+        },
+        {
+            "re": "^把选中的 (\\d+) 道题移进回收站？\\\\n.*$",
+            "to": "De geselecteerde {1} vragen naar de prullenbak verplaatsen?"
+        },
+        {
+            "re": "^正在分析第 (\\d+) / (\\d+) 页…$",
+            "to": "Pagina {1} van {2} analyseren…"
+        },
+        {
+            "re": "^第 (\\d+) 页…已入库$",
+            "to": "Pagina {1} opgeslagen"
+        },
+        {
+            "re": "^第 (\\d+) 页没有题目，跳过$",
+            "to": "Pagina {1} had geen vragen; overgeslagen"
+        },
+        {
+            "re": "^第 (\\d+) 页没处理成功：(.*)$",
+            "to": "Pagina {1} mislukt: {2}"
+        },
+        {
+            "re": "^已从《(.*)》拆出 (\\d+) 道$",
+            "to": "{2} vragen gesplitst uit “{1}”"
+        },
+        {
+            "re": "^已入库 (\\d+) 道$",
+            "to": "{1} vragen opgeslagen"
+        },
+        {
+            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Code verzonden naar {1}; geldig voor {2} minuten."
+        },
+        {
+            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Nieuwe code verzonden naar {1}; geldig voor {2} minuten."
+        },
+        {
+            "re": "^共 (\\d+) 道 · 今日复习 (\\d+) 道$",
+            "to": "Totaal {1} vragen · {2} vandaag te herhalen"
+        },
+        {
+            "re": "^题目 (\\d+) · 讲解 (\\d+) · 动画 (\\d+)$",
+            "to": "Vragen {1} · Chats {2} · Animaties {3}"
+        },
+        {
+            "re": "^(\\d+) 分钟前$",
+            "to": "{1} min geleden"
+        },
+        {
+            "re": "^(\\d+) 小时前$",
+            "to": "{1} uur geleden"
+        },
+        {
+            "re": "^(\\d+) 天前$",
+            "to": "{1} dagen geleden"
+        },
+        {
+            "re": "^已旋转，但有 (\\d+) 张图没能处理$",
+            "to": "Gedraaid, maar {1} afbeeldingen konden niet worden verwerkt"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张，正在自动补传…$",
+            "to": "{1} offline foto's in wachtrij, automatisch uploaden…"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张，联网后自动上传$",
+            "to": "{1} offline foto's in wachtrij; ze worden geüpload zodra je online bent"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张$",
+            "to": "{1} offline foto's in wachtrij"
+        },
+        {
+            "re": "^已离线保存 (\\d+) 张，恢复网络后会自动上传$",
+            "to": "{1} foto's offline opgeslagen; ze worden automatisch geüpload zodra je online bent"
+        },
+        {
+            "re": "^已补传 (\\d+) 张离线照片，后台处理中$",
+            "to": "{1} offline foto's geüpload; verwerking op de achtergrond"
+        },
+        {
+            "re": "^当前体验额度剩余：题目 (\\d+) · 讲解 (\\d+) · 动画 (\\d+)。绑定手机号/邮箱后永久保存并支持多端同步。$",
+            "to": "Resterend proefquotum: vragen {1} · uitleg {2} · animaties {3}. Koppel een telefoonnummer/e-mailadres om permanent op te slaan en te synchroniseren tussen apparaten."
+        },
+        {
+            "re": "^有 (\\d+) 笔购买等待同步到账号（已保存凭证，不会丢失）。$",
+            "to": "{1} aankoop(en) wachten op synchronisatie met je account (bewijs opgeslagen; er gaat niets verloren)."
+        },
+        {
+            "re": "^已同步 (\\d+) 笔待入账购买$",
+            "to": "{1} openstaande aankoop(en) gesynchroniseerd."
+        },
+        {
+            "re": "^付款已完成，但权益入账失败：(.*)。凭证已保存，请点「重试同步」或联系客服$",
+            "to": "Betaling voltooid, maar activering mislukt: {1}. Je bewijs is opgeslagen; klik op \"Opnieuw synchroniseren\" of neem contact op met support."
+        },
+        {
+            "re": "^付款已完成，权益同步暂时失败（(.*)），凭证已保存并会自动重试$",
+            "to": "Betaling voltooid, maar synchronisatie is tijdelijk mislukt ({1}). Je bewijs is opgeslagen en wordt automatisch opnieuw geprobeerd."
+        },
+        {
+            "re": "^该订阅已在当前 Microsoft 账户中拥有，正在同步权益…$",
+            "to": "Dit abonnement is al gekoppeld aan je Microsoft-account; voordelen worden gesynchroniseerd…"
+        },
+        {
+            "re": "^无法连接 Microsoft Store 原生支付：(.*)。请确认已登录 Microsoft Store 后重新检查。$",
+            "to": "Kan geen verbinding maken met de native betaling van Microsoft Store: {1}. Zorg dat je bent aangemeld bij Microsoft Store en controleer het opnieuw."
+        },
+        {
+            "re": "^无法打开 Microsoft Store 支付窗口：(.*)$",
+            "to": "Kan het betalingsvenster van Microsoft Store niet openen: {1}"
+        },
+        {
+            "re": "^恢复购买失败：(.*)$",
+            "to": "Herstellen mislukt: {1}"
+        },
+        {
+            "re": "^同步未完成：(.*)$",
+            "to": "Synchronisatie niet voltooid: {1}"
+        },
+        {
+            "re": "^同步失败：(.*)$",
+            "to": "Synchronisatie mislukt: {1}"
+        },
+        {
+            "re": "^购买未完成：(.*)$",
+            "to": "Aankoop niet voltooid: {1}"
+        },
+        {
+            "re": "^生成讲解 PDF 失败：(.*)$",
+            "to": "Kan uitleg-PDF niet genereren: {1}"
+        },
+        {
+            "re": "^生成讲解页面失败：(.*)$",
+            "to": "Kan uitlegpagina niet genereren: {1}"
+        },
+        {
+            "re": "^失败次数过多，请 (\\d+) 分钟后再试$",
+            "to": "Te veel pogingen. Probeer het over {1} minuten opnieuw."
+        },
+        {
+            "re": "^尝试次数过多，请 (\\d+) 分钟后再试$",
+            "to": "Te veel pogingen. Probeer het over {1} minuten opnieuw."
+        },
+        {
+            "re": "^密码至少 (\\d+) 位$",
+            "to": "Wachtwoord moet minstens {1} tekens bevatten"
+        },
+        {
+            "re": "^新密码至少 (\\d+) 位$",
+            "to": "Nieuw wachtwoord moet minstens {1} tekens bevatten"
+        },
+        {
+            "re": "^新口令至少 (\\d+) 位$",
+            "to": "Nieuw wachtwoord moet minstens {1} tekens bevatten"
+        },
+        {
+            "re": "^口令至少 (\\d+) 位$",
+            "to": "Wachtwoord moet minstens {1} tekens bevatten"
+        },
+        {
+            "re": "^验证码刚发过，请 (\\d+) 秒后再试$",
+            "to": "Er is zojuist een code verzonden. Wacht {1} seconden en probeer het opnieuw."
+        },
+        {
+            "re": "^验证码发送失败：(.*)$",
+            "to": "Kan verificatiecode niet verzenden: {1}"
+        },
+        {
+            "re": "^短信发送失败：(.*)$",
+            "to": "Kan sms niet verzenden: {1}"
+        },
+        {
+            "re": "^后台页面不在服务器上：(.*)$",
+            "to": "Beheerderspagina ontbreekt op de server: {1}"
+        },
+        {
+            "re": "^论文文件不在服务器上：(.*)$",
+            "to": "Papierbestand ontbreekt op de server: {1}"
+        },
+        {
+            "re": "^没有 v(.*) 这个版本，去 /paper/versions 看有哪些$",
+            "to": "Versie v{1} niet gevonden. Zie /paper/versions voor beschikbare versies."
+        },
+        {
+            "re": "^保存失败，口令未改动：(.*)$",
+            "to": "Opslaan mislukt; wachtwoord is niet gewijzigd: {1}"
+        },
+        {
+            "re": "^插图提取失败：(.*)$",
+            "to": "Figuurextractie mislukt: {1}"
+        },
+        {
+            "re": "^科目必须是：(.*)$",
+            "to": "Vak moet een van de volgende zijn: {1}"
+        },
+        {
+            "re": "^题型必须是：(.*)$",
+            "to": "Vraagtype moet een van de volgende zijn: {1}"
+        },
+        {
+            "re": "^图片解析失败，请换一张 JPG/PNG 图片重试（(.*)）$",
+            "to": "Kan de afbeelding niet lezen. Probeer een andere JPG/PNG-afbeelding. ({1})"
+        },
+        {
+            "re": "^文件过大（>(\\d+)MB）$",
+            "to": "Bestand is te groot (>{1} MB)."
+        },
+        {
+            "re": "^生成变式题失败：(.*)$",
+            "to": "Kan oefenvariant niet genereren: {1}"
+        },
+        {
+            "re": "^未知的错因标签：(.*)$",
+            "to": "Onbekende fouttag: {1}"
+        },
+        {
+            "re": "^AI 答疑失败：(.*)$",
+            "to": "AI-begeleiding mislukt: {1}"
+        },
+        {
+            "re": "^一次最多导出 200 道（当前 (\\d+) 道），请缩小范围或分批$",
+            "to": "Je kunt maximaal 200 vragen tegelijk exporteren (momenteel {1}). Verklein het bereik of exporteer in batches."
+        },
+        {
+            "re": "^这次有 (\\d+) 道题需要生成答案解析，一次最多 (\\d+) 道；请先分批导出，或稍后再试（已生成的会缓存）。$",
+            "to": "{1} vragen hebben dit keer antwoorduitleg nodig; er kunnen maximaal {2} tegelijk worden gegenereerd. Exporteer in batches of probeer het later opnieuw (gegenereerde uitleg wordt gecachet)."
+        },
+        {
+            "re": "^删除的题在这里保留 (\\d+) 天，到期自动彻底删除。恢复后照片和答疑都还在。$",
+            "to": "Verwijderde vragen worden hier {1} dagen bewaard en daarna permanent verwijderd. Foto's en chats worden ermee hersteld."
+        },
+        {
+            "re": "^还剩 (\\d+) 天$",
+            "to": "Nog {1} dagen"
+        },
+        {
+            "re": "^还剩 1 天$",
+            "to": "Nog 1 dag"
+        },
+        {
+            "re": "^合并选中的 (\\d+) 张为一道题$",
+            "to": "{1} geselecteerde afbeeldingen samenvoegen tot één vraag"
+        },
+        {
+            "re": "^已添加 (\\d+) 张，继续裁剪或上传$",
+            "to": "{1} afbeeldingen toegevoegd; blijf bijsnijden of upload nu."
+        },
+        {
+            "re": "^已合并 (\\d+) 张为一道题$",
+            "to": "{1} afbeeldingen samengevoegd tot één vraag."
+        },
+        {
+            "re": "^一张图拆成了 (\\d+) 道题$",
+            "to": "Eén afbeelding splitsen in {1} vragen"
+        },
+        {
+            "re": "^一张图批改了 (\\d+) 道题$",
+            "to": "{1} vragen beoordeeld uit één afbeelding"
+        },
+        {
+            "re": "^记下了。下次复习 (.*)（(\\d+) 天后）$",
+            "to": "Opgeslagen. Volgende herhaling {1} (over {2} dagen)."
+        },
+        {
+            "re": "^生成失败：(.*)$",
+            "to": "Genereren mislukt: {1}"
+        },
+        {
+            "re": "^切换失败：(.*)$",
+            "to": "Wisselen mislukt: {1}"
+        },
+        {
+            "re": "^保存失败：(.*)$",
+            "to": "Opslaan mislukt: {1}"
+        },
+        {
+            "re": "^旋转失败：(.*)$",
+            "to": "Draaien mislukt: {1}"
+        },
+        {
+            "re": "^裁剪失败：(.*)$",
+            "to": "Bijsnijden mislukt: {1}"
+        },
+        {
+            "re": "^合并失败：(.*)$",
+            "to": "Samenvoegen mislukt: {1}"
+        },
+        {
+            "re": "^导出失败：(.*)$",
+            "to": "Exporteren mislukt: {1}"
+        },
+        {
+            "re": "^已提取 (\\d+) 张插图，可对照原图看看像不像$",
+            "to": "{1} figuren geëxtraheerd; vergelijk ze met de originele afbeelding."
+        },
+        {
+            "re": "^文件解析失败：(.*)$",
+            "to": "Bestand parseren mislukt: {1}"
+        },
+        {
+            "re": "^共 (\\d+) 页，开始逐页拆题…$",
+            "to": "{1} pagina's in totaal; vragen worden pagina voor pagina gesplitst…"
+        },
+        {
+            "re": "^正在分析第 (\\d+)/(\\d+) 页…$",
+            "to": "Pagina {1}/{2} analyseren…"
+        },
+        {
+            "re": "^正在上传 (\\d+) 张.*$",
+            "to": "{1} afbeeldingen uploaden…"
+        },
+        {
+            "re": "^发送失败：(.*)$",
+            "to": "Verzenden mislukt: {1}"
+        },
+        {
+            "re": "^拆出 (\\d+) 道，已保存 (\\d+)/(\\d+)$",
+            "to": "{1} opgaven gesplitst, {2}/{3} opgeslagen"
+        },
+        {
+            "re": "^error:图片预处理失败 (.*)$",
+            "to": "fout: voorbewerking van afbeelding mislukt: {1}"
+        },
+        {
+            "re": "^记录失败：(.*)$",
+            "to": "Opslaan mislukt: {1}"
+        },
+        {
+            "re": "^已提交 (\\d+) 张，后台处理中；你可以继续用，好了会自动出现$",
+            "to": "{1} afbeelding(en) ingediend. Wordt op de achtergrond verwerkt; je kunt de app blijven gebruiken en ze verschijnen automatisch."
+        },
+        {
+            "re": "^一次最多 20 个文件，这次只添加前 (\\d+) 张$",
+            "to": "Je kunt maximaal 20 bestanden tegelijk toevoegen; deze keer zijn alleen de eerste {1} toegevoegd."
+        },
+        {
+            "re": "^把这道题移进回收站？(\\d+) 天内可以恢复。$",
+            "to": "Deze opgave naar de prullenbak verplaatsen? Je kunt hem binnen {1} dagen herstellen."
+        },
+        {
+            "re": "^把选中的 (\\d+) 道题移进回收站？[\\s\\S]*$",
+            "to": "De geselecteerde {1} opgaven naar de prullenbak verplaatsen? Je kunt ze later uit de prullenbak herstellen."
+        },
+        {
+            "re": "^AI 这次只讲了思路、没画成动画。再点一次，或把要求说得更具体（比如「用动画演示抛物线怎么画出来」）$",
+            "to": "AI heeft deze keer alleen de aanpak uitgelegd en geen animatie gemaakt. Probeer het opnieuw of maak je verzoek specifieker (bijvoorbeeld: “animeer hoe de parabool wordt getekend”)."
+        },
+        {
+            "re": "^第 (\\d+)/(\\d+) 张：(.*)$",
+            "to": "Afbeelding {1} van {2}: {3}"
+        },
+        {
+            "re": "^第 (\\d+) 张：(.*)$",
+            "to": "Afbeelding {1}: {2}"
+        },
+        {
+            "re": "^第 (\\d+) 张$",
+            "to": "Afbeelding {1}"
+        },
+        {
+            "re": "^第 (\\d+)/(\\d+) 张$",
+            "to": "Afbeelding {1} van {2}"
+        },
+        {
+            "re": "^已经跑了 (.*)，超过上限，已中断$",
+            "to": "{1} gedraaid — limiet overschreden en gestopt."
+        },
+        {
+            "re": "^连续 (\\d+) 秒没有响应，已中断$",
+            "to": "{1} seconden geen reactie — gestopt."
+        },
+        {
+            "re": "^（思考时间较长，正在改用快速模式重新回答…）$",
+            "to": "(Denken duurt even; opnieuw proberen in snelle modus…)"
+        },
+        {
+            "re": "^(.*)。换个更具体的问法会快很多，比如只问某一步、某一问。$",
+            "to": "{1} Stel een specifiekere vraag, bijvoorbeeld over één stap of één deelvraag."
+        },
+        {
+            "re": "^（(.*)，还没来得及写出内容。换个更具体的问法会快很多，比如只问某一步、某一问。）$",
+            "to": "({1} — er is niet op tijd een antwoord gemaakt. Stel een specifiekere vraag, bijvoorbeeld over één stap of één deelvraag.)"
+        },
+        {
+            "re": "^（(.*)。上面是已经生成的部分，可以先看看；想继续就把问题问得更具体一点，比如只问某一步。）$",
+            "to": "({1}. Het gegenereerde deel staat hierboven; stel voor een vervolg een specifiekere vraag, bijvoorbeeld over één stap.)"
+        },
+        {
+            "re": "^（生成失败：(.*)）$",
+            "to": "(Genereren mislukt: {1})"
+        },
+        {
+            "re": "^(\\d+) 分钟$",
+            "to": "{1} minuten"
+        },
+        {
+            "re": "^(\\d+) 秒$",
+            "to": "{1} seconden"
+        },
+        {
+            "re": "^已生成 (\\d+) 道题的 PDF（(.*?) MB）：(.*)$",
+            "to": "PDF gegenereerd voor {1} opgave(n) ({2} MB): {3}"
+        },
+        {
+            "re": "^选择 (.*)$",
+            "to": "{1} selecteren"
+        },
+        {
+            "re": "^裁剪 (.*)$",
+            "to": "{1} bijsnijden"
+        },
+        {
+            "re": "^函数系数 (.*) 不是数字$",
+            "to": "Coëfficiënt {1} is geen getal"
+        },
+        {
+            "re": "^关键点 (.*) 不在函数图像上$",
+            "to": "Sleutelpunt {1} ligt niet op de functiegrafiek"
+        },
+        {
+            "re": "^图形元素过多（上限 (\\d+)）$",
+            "to": "Te veel figuurelementen (limiet {1})"
+        },
+        {
+            "re": "^第 (\\d+) 个元素缺少 type$",
+            "to": "Element {1} mist een type"
+        },
+        {
+            "re": "^点 (.*) 坐标不是数字$",
+            "to": "Coördinaten van punt {1} zijn geen getallen"
+        },
+        {
+            "re": "^点 (.*) 超出画布$",
+            "to": "Punt {1} ligt buiten het canvas"
+        },
+        {
+            "re": "^线段 (.*) 端点不存在$",
+            "to": "Lijnstuk {1} mist een eindpunt"
+        },
+        {
+            "re": "^线段 (.*) 两个端点相同$",
+            "to": "Lijnstuk {1} heeft identieke eindpunten"
+        },
+        {
+            "re": "^多边形点 (.*) 不存在$",
+            "to": "Punt {1} van veelhoek bestaat niet"
+        },
+        {
+            "re": "^圆心 (.*) 不存在$",
+            "to": "Middelpunt {1} van cirkel bestaat niet"
+        },
+        {
+            "re": "^等长约束的线段 (.*) 不存在$",
+            "to": "Lijnstuk {1} in gelijke-lengtebeperking bestaat niet"
+        },
+        {
+            "re": "^等长不成立：(.*) 与 (.*)$",
+            "to": "Gelijke-lengtevoorwaarde geldt niet: {1} en {2}"
+        },
+        {
+            "re": "^直角不成立：(.*)$",
+            "to": "Rechte-hoekvoorwaarde geldt niet: {1}"
+        },
+        {
+            "re": "^平行不成立：(.*)$",
+            "to": "Evenwijdigheidsvoorwaarde geldt niet: {1}"
+        },
+        {
+            "re": "^共线不成立：(.*)$",
+            "to": "Collineariteitsvoorwaarde geldt niet: {1}"
+        },
+        {
+            "re": "^（当前 Edge (.*?)）$",
+            "to": "(Huidige rand {1})"
+        },
+        {
+            "re": "^（第 (\\d+)/(\\d+) 份）$",
+            "to": "(Bestand {1} van {2})"
+        },
+        {
+            "re": "^（第 (\\d+)/(\\d+) 份）(.*)$",
+            "to": "(Bestand {1} van {2}) {3}"
+        },
+        {
+            "re": "^已从「(.*)」改到「(.*)」$",
+            "to": "Gewijzigd van “{1}” naar “{2}”"
+        },
+        {
+            "re": "^已从《(.*)》拆出 (\\d+) 道题$",
+            "to": "{2} vragen gesplitst uit “{1}”"
+        },
+        {
+            "re": "^已从《(.*)》批改 (\\d+) 道题$",
+            "to": "{2} vragen beoordeeld uit “{1}”"
+        },
+        {
+            "re": "^上传 (\\d+) 张图片$",
+            "to": "{1} afbeeldingen uploaden"
+        },
+        {
+            "re": "^还没有(错题|经典题|批改)$",
+            "to": "Nog geen {1}"
+        },
+        {
+            "re": "^切换到(.*)$",
+            "to": "Overschakelen naar {1}"
+        },
+        {
+            "re": "^共 (\\d+) 页，开始逐页批改…$",
+            "to": "{1} pagina's in totaal; pagina voor pagina beoordelen…"
+        },
+        {
+            "re": "^正在上传 (.*)…$",
+            "to": "{1} uploaden…"
+        },
+        {
+            "re": "^正在分析第 (\\d+) 页…已入库 (\\d+) 道$",
+            "to": "Pagina {1} analyseren… {2} vragen opgeslagen"
+        },
+        {
+            "re": "^第 (\\d+) 页：(.*)$",
+            "to": "Pagina {1}: {2}"
+        },
+        {
+            "re": "^有 (\\d+) 页没处理成功：(.*)$",
+            "to": "{1} pagina('s) konden niet worden verwerkt: {2}"
+        },
+        {
+            "re": "^这份文件里没有识别到题目（(.*)）$",
+            "to": "Er zijn geen vragen gevonden in dit bestand ({1})."
+        },
+        {
+            "re": "^小灯正在整理 (\\d+) 张…$",
+            "to": "Klein Lampje organiseert {1} afbeelding(en)…"
+        },
+        {
+            "re": "^后台处理中 (\\d+) 张…$",
+            "to": "{1} afbeelding(en) verwerken…"
+        },
+        {
+            "re": "^当前 Store 版没有拿到 Microsoft Store 支付接口（当前 Edge (.*?)）。请把 Microsoft Edge 更新到 (\\d+) 或更高版本，然后完全退出并重新打开本应用再试。$",
+            "to": "Deze Store-versie kon geen toegang krijgen tot de Microsoft Store-betaal-API (huidige Edge {1}). Werk Microsoft Edge bij naar versie {2} of nieuwer, sluit deze app volledig af en open hem opnieuw."
+        },
+        {
+            "re": "^当前 Store 版没有拿到 Microsoft Store 支付接口。请把 Microsoft Edge 更新到 (\\d+) 或更高版本，然后完全退出并重新打开本应用再试。$",
+            "to": "Deze Store-versie kon geen toegang krijgen tot de Microsoft Store-betaal-API. Werk Microsoft Edge bij naar versie {1} of nieuwer, sluit deze app volledig af en open hem opnieuw."
+        },
+        {
+            "re": "^当前 Store 版无法连接 Microsoft Store 支付服务（当前 Edge (.*?)）：请确认 Edge 已更新到 (\\d+)\\+，并从 Microsoft Store 重新打开本应用。$",
+            "to": "Deze Store-versie kon geen verbinding maken met de Microsoft Store-betaalservice (huidige Edge {1}): zorg ervoor dat Edge is bijgewerkt naar {2}+ en open deze app opnieuw vanuit Microsoft Store."
+        },
+        {
+            "re": "^当前 Store 版无法连接 Microsoft Store 支付服务：请确认 Edge 已更新到 (\\d+)\\+，并从 Microsoft Store 重新打开本应用。$",
+            "to": "Deze Store-versie kon geen verbinding maken met de Microsoft Store-betaalservice: zorg ervoor dat Edge is bijgewerkt naar {1}+ en open deze app opnieuw vanuit Microsoft Store."
+        },
+        {
+            "re": "^当前讲解：(\\d+) 条对话$",
+            "to": "Huidige doorloop: {1} bericht(en)"
+        },
+        {
+            "re": "^· 编号 #(\\d+)$",
+            "to": "· ID #{1}"
+        },
+        {
+            "re": "^《(.*)》第 (\\d+) 页$",
+            "to": "“{1}”, pagina {2}"
+        },
+        {
+            "re": "^《(.*)》$",
+            "to": "“{1}”"
+        },
+        {
+            "re": "^error:模型返回内容为空或不是合法 json（官方已知偶发问题）$",
+            "to": "error: het model retourneerde lege inhoud of ongeldige JSON (een bekend incidenteel probleem)"
+        },
+        {
+            "re": "^error:推理占满 token 预算被截断（finish_reason=length，reasoning_tokens=(.*)，上限 (\\d+)）$",
+            "to": "error: redenering heeft het tokenbudget verbruikt en is afgekapt (finish_reason=length, reasoning_tokens={1}, limiet {2})"
+        }
+    ],
+    "manifest": {
+        "name": "My AI Error Notebook",
+        "short_name": "AI Error Notebook",
+        "description": "Maak foto's van fouten en modelvragen, krijg stapsgewijze AI-coaching, herhaal op schema en exporteer overzichtelijke werkbladen.",
+        "shortcut_name": "Notitieboek openen",
+        "shortcut_short_name": "Notitieboek",
+        "screenshot_home": "Vragenbibliotheek en AI-vragen en -antwoorden",
+        "screenshot_detail": "Originele versus opgeschoonde vraag en AI-uitleg"
+    },
+    "offline": {
+        "title": "Je bent offline",
+        "desc": "Maak opnieuw verbinding en vernieuw om verder te gaan. Je vragen, foto's en chats zijn veilig opgeslagen op de server.",
+        "retry": "Opnieuw verbinden",
+        "home": "Terug naar start",
+        "doc_title": "Offline · My AI Error Notebook"
+    },
+    "subjects": {
+        "catalog": [
+            "数学",
+            "英语",
+            "物理",
+            "化学",
+            "生物",
+            "历史",
+            "地理",
+            "信息技术"
+        ],
+        "labels": {
+            "数学": "Wiskunde",
+            "英语": "Engels",
+            "物理": "Natuurkunde",
+            "化学": "Scheikunde",
+            "生物": "Biologie",
+            "历史": "Geschiedenis",
+            "地理": "Aardrijkskunde",
+            "信息技术": "Informatica"
+        }
+    },
+    "export": {
+        "subject_practice": "Oefenen",
+        "answer_area": "Antwoordvak (opnieuw zelfstandig maken zonder naar het antwoord te kijken)",
+        "variant_practice": "[Oefenvariant]",
+        "variant_analysis": "[Uitleg variant]",
+        "answer_head": "Antwoord & uitleg",
+        "ref_answer": "[Referentieantwoord]",
+        "multiple_methods": "[Meerdere methoden]",
+        "solution_steps": "[Uitwerkingsstappen]",
+        "key_points": "[Kernpunten / Veelgemaakte fouten]",
+        "error_analysis": "[Foutenanalyse]",
+        "classic_analysis": "[Waarom deze vraag waardevol is]",
+        "graded_result": "[Beoordelingsresultaat]",
+        "method_prefix": "Methode",
+        "original_photo": "Originele foto",
+        "original_photo_alt": "Originele foto (met handschrift en correctie in rood)",
+        "original_photo_caption": "Originele foto (met handschrift en beoordeling, ter vergelijking)",
+        "no_solution_note": "(Geen gecontroleerde antwoorduitleg beschikbaar; originele foto wordt getoond)",
+        "ai_disclaimer": "Deze uitleg is door AI gegenereerd en onafhankelijk gecontroleerd, alleen ter referentie. Als deze afwijkt van je docent of het officiële antwoord, vertrouw dan op de docent en de originele vraag.",
+        "explain_title": "Uitwerking van de vraag",
+        "explain_question": "Vraag",
+        "explain_no_text": "(Geen vraagtekst)",
+        "explain_process": "Uitwerking (chat met Lampje)",
+        "explain_no_chat": "(Nog geen chat met Lampje)",
+        "explain_no_solution": "(Nog geen gecontroleerde antwoorduitleg)",
+        "explain_me": "Ik",
+        "explain_ai": "Lampje",
+        "explain_online_refs": "Webreferenties:",
+        "explain_animation": "Interactieve animatie: ",
+        "explain_exported_at": "Geëxporteerd op ",
+        "solution_section": "Referentieantwoord & uitleg",
+        "solution_fig_invalid": "(De oplossingsfiguur is niet door de geometriecontrole gekomen en weggelaten; vertrouw op de uitgewerkte stappen en de originele vraag.)",
+        "online_refs": "Webreferenties:",
+        "print_toolbar_hint": "Huidige vraag & uitwerking · kies een printer of “Opslaan als pdf” in het afdrukvenster",
+        "print_btn": "Afdrukken / Opslaan als pdf",
+        "export_default_title": "Export foutenschrift",
+        "explain_export_default": "Uitwerking van de vraag",
+        "no_content": "(Er is geen inhoud gegenereerd)",
+        "figure_parse_error_title": "Kan de figuurspecificatie niet parseren",
+        "figure_parse_error_body": "De door AI geretourneerde figure-spec is geen geldige JSON; er is geen figuur getekend.",
+        "figure_verify_failed_title": "Figuurvalidatie mislukt",
+        "figure_verify_failed_body": "Figuurvalidatie mislukt",
+        "figure_render_error_title": "Figuurweergave mislukt",
+        "please_refer_original": "raadpleeg de oorspronkelijke afbeelding",
+        "figure_alt": "Figuur"
+    }
+}

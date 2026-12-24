@@ -68,10 +68,43 @@
 <body>
   <main class="card">
     <div class="logo" aria-hidden="true">📘</div>
-    <h1>暂时离线</h1>
-    <p>网络恢复后刷新一下就好。你的错题、照片和对话都还在服务器上，不会丢。</p>
-    <button type="button" onclick="location.reload()">重新连接</button>
-    <div class="link"><a href="/">返回首页</a></div>
+    <h1 id="off-title">暂时离线</h1>
+    <p id="off-desc">网络恢复后刷新一下就好。你的错题、照片和对话都还在服务器上，不会丢。</p>
+    <button type="button" id="off-retry" onclick="location.reload()">重新连接</button>
+    <div class="link"><a id="off-home" href="/">返回首页</a></div>
   </main>
+<script>
+(function(){
+  var T = {"zh-CN":{"title":"暂时离线","desc":"网络恢复后刷新一下就好。你的错题、照片和对话都还在服务器上，不会丢。","retry":"重新连接","home":"返回首页","doc_title":"暂时离线 · 我的AI错题本"},"zh-TW":{"title":"暫時離線","desc":"請重新連線並重新整理以繼續。您的題目、照片和對話已安全儲存在伺服器上。","retry":"重新連線","home":"返回首頁","doc_title":"暫時離線 · 我的AI錯題本"},"en-US":{"title":"You are offline","desc":"Reconnect and refresh to continue. Your questions, photos and chats are safely stored on the server.","retry":"Reconnect","home":"Back to home","doc_title":"Offline · My AI Error Notebook"},"es":{"title":"Estás sin conexión","desc":"Vuelve a conectarte y actualiza para continuar. Tus preguntas, fotos y chats se guardan de forma segura en el servidor.","retry":"Volver a conectar","home":"Volver al inicio","doc_title":"Sin conexión · My AI Error Notebook"},"pt":{"title":"Você está offline","desc":"Reconecte-se e atualize para continuar. Suas perguntas, fotos e conversas estão salvas com segurança no servidor.","retry":"Reconectar","home":"Voltar ao início","doc_title":"Offline · My AI Error Notebook"},"fr":{"title":"Vous êtes hors ligne","desc":"Reconnectez-vous et actualisez pour continuer. Vos questions, photos et discussions sont enregistrées en toute sécurité sur le serveur.","retry":"Se reconnecter","home":"Retour à l'accueil","doc_title":"Hors ligne · My AI Error Notebook"},"de":{"title":"Du bist offline","desc":"Verbinde dich erneut und aktualisiere, um fortzufahren. Deine Fragen, Fotos und Chats sind sicher auf dem Server gespeichert.","retry":"Erneut verbinden","home":"Zurück zur Startseite","doc_title":"Offline · My AI Error Notebook"},"it":{"title":"Sei offline","desc":"Riconnettiti e aggiorna per continuare. Le tue domande, foto e chat sono salvate al sicuro sul server.","retry":"Riconnettiti","home":"Torna alla home","doc_title":"Offline · My AI Error Notebook"},"nl":{"title":"Je bent offline","desc":"Maak opnieuw verbinding en vernieuw om verder te gaan. Je vragen, foto's en chats zijn veilig opgeslagen op de server.","retry":"Opnieuw verbinden","home":"Terug naar start","doc_title":"Offline · My AI Error Notebook"},"pl":{"title":"Jesteś offline","desc":"Połącz się ponownie i odśwież, aby kontynuować. Twoje pytania, zdjęcia i czaty są bezpiecznie przechowywane na serwerze.","retry":"Połącz ponownie","home":"Powrót do strony głównej","doc_title":"Offline · My AI Error Notebook"},"ru":{"title":"Вы не в сети","desc":"Восстановите подключение и обновите страницу, чтобы продолжить. Ваши вопросы, фото и чаты надёжно сохранены на сервере.","retry":"Восстановить подключение","home":"На главную","doc_title":"Не в сети · My AI Error Notebook"},"tr":{"title":"Çevrimdışısınız","desc":"Devam etmek için yeniden bağlanın ve yenileyin. Sorularınız, fotoğraflarınız ve sohbetleriniz sunucuda güvenle saklanıyor.","retry":"Yeniden bağlan","home":"Ana sayfaya dön","doc_title":"Çevrimdışı · My AI Error Notebook"},"ar":{"title":"أنت غير متصل بالإنترنت","desc":"أعد الاتصال وحدّث الصفحة للمتابعة. أسئلتك وصورك ومحادثاتك محفوظة بأمان على الخادم.","retry":"إعادة الاتصال","home":"العودة إلى الصفحة الرئيسية","doc_title":"غير متصل · My AI Error Notebook"},"hi":{"title":"आप ऑफ़लाइन हैं","desc":"जारी रखने के लिए फिर से कनेक्ट करें और रीफ़्रेश करें। आपके प्रश्न, फ़ोटो और चैट सर्वर पर सुरक्षित रूप से संग्रहीत हैं।","retry":"फिर से कनेक्ट करें","home":"होम पर वापस जाएँ","doc_title":"ऑफ़लाइन · My AI Error Notebook"},"id":{"title":"Anda sedang offline","desc":"Sambungkan kembali dan muat ulang untuk melanjutkan. Pertanyaan, foto, dan obrolan Anda tersimpan dengan aman di server.","retry":"Sambungkan kembali","home":"Kembali ke beranda","doc_title":"Offline · My AI Error Notebook"},"ms":{"title":"Anda di luar talian","desc":"Sambung semula dan muat semula untuk meneruskan. Soalan, foto dan sembang anda disimpan dengan selamat di pelayan.","retry":"Sambung semula","home":"Kembali ke halaman utama","doc_title":"Luar talian · My AI Error Notebook"},"ja":{"title":"オフラインです","desc":"再接続して更新すると続けられます。質問、写真、チャットはサーバーに安全に保存されています。","retry":"再接続","home":"ホームに戻る","doc_title":"オフライン · My AI Error Notebook"},"ko":{"title":"오프라인 상태입니다","desc":"다시 연결하고 새로고침하여 계속하세요. 질문, 사진, 채팅은 서버에 안전하게 저장되어 있습니다.","retry":"다시 연결","home":"홈으로 돌아가기","doc_title":"오프라인 · My AI Error Notebook"},"th":{"title":"คุณออฟไลน์อยู่","desc":"เชื่อมต่อและรีเฟรชอีกครั้งเพื่อดำเนินการต่อ คำถาม รูปภาพ และแชทของคุณถูกบันทึกไว้บนเซิร์ฟเวอร์อย่างปลอดภัย","retry":"เชื่อมต่ออีกครั้ง","home":"กลับหน้าแรก","doc_title":"ออฟไลน์ · My AI Error Notebook"},"vi":{"title":"Bạn đang ngoại tuyến","desc":"Kết nối lại và làm mới để tiếp tục. Câu hỏi, ảnh và cuộc trò chuyện của bạn được lưu an toàn trên máy chủ.","retry":"Kết nối lại","home":"Quay lại trang chủ","doc_title":"Ngoại tuyến · My AI Error Notebook"}};
+  function getCookie(k){var m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';}
+  function norm(v){
+    v=String(v||'').trim().replace(/_/g,'-'); if(!v) return '';
+    var low=v.toLowerCase();
+    if(low==='zh'||low==='zh-cn'||low==='zh-sg'||low.indexOf('zh-hans')===0) return 'zh-CN';
+    if(low==='zh-tw'||low==='zh-hk'||low==='zh-mo'||low.indexOf('zh-hant')===0) return 'zh-TW';
+    if(low==='en'||low.indexOf('en-')===0) return 'en-US';
+    var base=low.split('-')[0];
+    if(T[base]) return base;
+    if(base==='zh') return 'zh-CN';
+    return '';
+  }
+  var saved=''; try{saved=localStorage.getItem('gcl_lang')||'';}catch(e){}
+  var manual=''; try{manual=localStorage.getItem('gcl_lang_manual')||'';}catch(e){}
+  var navLoc='';
+  var prefs=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];
+  for(var i=0;i<prefs.length;i++){ var nv=norm(prefs[i]); if(nv){navLoc=nv;break;} }
+  if(!navLoc && prefs.length) navLoc='en-US';
+  var loc=norm(manual)||norm(new URLSearchParams(location.search).get('lang'))||navLoc
+    ||norm(saved)||norm(getCookie('gcl_lang'))||'en-US';
+  var t=T[loc]||T['en-US'];
+  document.documentElement.lang=loc;
+  document.documentElement.dir=loc==='ar'?'rtl':'ltr';
+  document.title=t.doc_title;
+  document.getElementById('off-title').textContent=t.title;
+  document.getElementById('off-desc').textContent=t.desc;
+  document.getElementById('off-retry').textContent=t.retry;
+  document.getElementById('off-home').textContent=t.home;
+})();
+</script>
 </body>
 </html>

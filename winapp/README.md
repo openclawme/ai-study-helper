@@ -22,7 +22,15 @@ DOTNET_CLI_HOME=/home/admin/boardtool/dotnet-home \
 
 ## MSIX 打包
 
-- 清单位于 `winapp/AppxManifest.xml`（Identity `16388WzzT.AI`，Version `1.1.1.0`，x64，FullTrust）
+- 清单位于 `winapp/AppxManifest.xml`（Identity `16388WzzT.AI`，Version `1.1.3.0`，x64，FullTrust）
 - 资源图标与 `resources.pri` 复用 `~/boardtool/storepkg/submission_20261216/final_build/modern_layout_107/`
-- 产物：`~/boardtool/win_native_pkg/out/MyAIErrorNotebook-1.1.1.msixbundle`
+- 产物：`~/boardtool/win_native_pkg/out/MyAIErrorNotebook-1.1.3.msixbundle`
 - 注意：商店包需要先部署新版网页（前端识别 `window.__gclNativeStore`），再提交到 Partner Center。
+
+
+## 1.1.3 全球化
+
+- 原生壳与 MSIX 清单声明 20 种语言资源（resources.pri 含 20 种语言的开始菜单名称/描述）。
+- 启动时读取 Windows 首选显示语言（`Windows.Globalization.ApplicationLanguages.Languages`），通过 `?lang=` 与 WebView2 `--accept-lang` 传入网页；首次安装即自动匹配，无需先点语言切换。
+- 强制更新/启动错误/保存文件/商店错误等原生对话文案由 `NativeText.Generated.cs` 提供 20 种语言（由 `ops/translate_native.py` 生成）。
+- 界面语言仍可在网页内手动切换；手动选择保存在 `gcl_lang_manual`，优先级高于系统语言。

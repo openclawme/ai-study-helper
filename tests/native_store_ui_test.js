@@ -40,7 +40,7 @@ async function clickText(p, sel, text) {
 (async () => {
   const cookie = await loginCookie();
   const browser = await puppeteer.launch({
-    executablePath: CHROME, args: ['--no-sandbox', '--disable-dev-shm-usage']
+    executablePath: CHROME, args: ['--no-sandbox', '--disable-dev-shm-usage', '--accept-lang=zh-CN']
   });
   const p = await browser.newPage();
   await p.setViewport({ width: 1366, height: 850 });

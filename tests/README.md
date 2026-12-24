@@ -185,3 +185,14 @@ CHROME_PATH=/path/to/chrome node deep_ui_test.js
 导出弹窗、回收站恢复/彻底删除、账号菜单/改密弹窗/退出登录、移动端 320/390 原生付费墙、
 管理后台登录退出、可见控件无障碍名称/标签/重复 id 扫描与全流程控制台错误检查。
 报告写入 `tests/.artifacts/deep-report.json`，截图在 `tests/.artifacts/deep/`。
+
+## 11. 全球化 / 国际化回归
+
+```bash
+python3 tests/seed_ui_user.py
+cd tests
+CHROME_PATH=/path/to/chrome node globalization_ui_test.js
+```
+
+覆盖 20 种界面语言（zh、zh-TW、en、es、pt、fr、de、it、nl、pl、ru、tr、ar、hi、id、ms、ja、ko、th、vi）逐一加载、系统语言自动决定界面（旧 Cookie 不锁死）、不支持语言与缺失词条回退英文、阿拉伯语 RTL、语言选择器、按语言切换科目目录（中文保留语文/道法，国际语言使用数学/英语/物理/化学/生物/历史/地理/信息技术，繁体台湾用國文/公民與社會）、中性手机号文案、英文界面弹窗无残留中文、服务端错误/验证邮件/PWA manifest/离线页本地化、国际手机号绑定校验、付费墙兜底不显示人民币、时间戳时区偏移。词表由 `ops/translate_locales.py` 从 `static/i18n/locales/en-US.json` 生成并校验占位符；科目目录与导出标签由 `ops/translate_meta.py` 生成；测试数据与截图工具在 `ops/store_localize.py`、`ops/generate_store_screenshots.py`。
+报告写入 `tests/.artifacts/globalization-report.json`。

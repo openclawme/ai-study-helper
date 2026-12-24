@@ -41,7 +41,14 @@
     explain_exported_at: '导出时间 ',
     solution_section: '参考答案与解析',
     solution_fig_invalid: '（解题图未通过几何校验，已省略；请以文字推导和原题为准）',
-    online_refs: '联网参考：'
+    online_refs: '联网参考：',
+    figure_parse_error_title: '图形规格解析失败',
+    figure_parse_error_body: 'AI 返回的 figure-spec 不是合法 JSON，未画图。',
+    figure_verify_failed_title: '图形校验未通过',
+    figure_verify_failed_body: '未通过图形校验',
+    figure_render_error_title: '图形渲染失败',
+    please_refer_original: '请以原图为准',
+    figure_alt: '插图'
   };
   var L = DEFAULT_LABELS;
   function label(k, fallback) { return (L && L[k]) || fallback || DEFAULT_LABELS[k] || k; }
@@ -205,7 +212,9 @@
       var raw = decodeEntities(code).trim();
       var spec;
       try { spec = JSON.parse(raw); } catch (e) {
-        return '<figure class="fig"><div style="border:1px solid #fca5a5;background:#fef2f2;color:#991b1b;padding:2mm 3mm;border-radius:1.5mm;font-size:9pt;text-align:left"><b>图形规格解析失败</b>：AI 返回的 figure-spec 不是合法 JSON，未画图。</div></figure>';
+        return '<figure class="fig"><div style="border:1px solid #fca5a5;background:#fef2f2;color:#991b1b;padding:2mm 3mm;border-radius:1.5mm;font-size:9pt;text-align:left"><b>' +
+          escapeHtml(label('figure_parse_error_title')) + '</b>: ' +
+          escapeHtml(label('figure_parse_error_body')) + '</div></figure>';
       }
       try {
         var r = window.FigureSpec.render(normalizeSpec(spec));
@@ -213,12 +222,14 @@
           var cap = spec.title ? '<figcaption>' + escapeHtml(spec.title) + '</figcaption>' : '';
           return '<figure class="fig">' + r.svg + cap + '</figure>';
         }
-        var msg = (r && r.errors && r.errors.length) ? r.errors.join('；') : '未通过图形校验';
-        return '<figure class="fig"><div style="border:1px solid #fca5a5;background:#fef2f2;color:#991b1b;padding:2mm 3mm;border-radius:1.5mm;font-size:9pt;text-align:left"><b>图形校验未通过</b>：' +
-          escapeHtml(msg) + '（请以原图为准）</div></figure>';
+        var msg = (r && r.errors && r.errors.length) ? r.errors.join('; ') : label('figure_verify_failed_body');
+        return '<figure class="fig"><div style="border:1px solid #fca5a5;background:#fef2f2;color:#991b1b;padding:2mm 3mm;border-radius:1.5mm;font-size:9pt;text-align:left"><b>' +
+          escapeHtml(label('figure_verify_failed_title')) + '</b>: ' +
+          escapeHtml(msg) + ' (' + escapeHtml(label('please_refer_original')) + ')</div></figure>';
       } catch (e) {
-        return '<figure class="fig"><div style="border:1px solid #fca5a5;background:#fef2f2;color:#991b1b;padding:2mm 3mm;border-radius:1.5mm;font-size:9pt;text-align:left"><b>图形渲染失败</b>：' +
-          escapeHtml(e && e.message ? e.message : String(e)) + '（请以原图为准）</div></figure>';
+        return '<figure class="fig"><div style="border:1px solid #fca5a5;background:#fef2f2;color:#991b1b;padding:2mm 3mm;border-radius:1.5mm;font-size:9pt;text-align:left"><b>' +
+          escapeHtml(label('figure_render_error_title')) + '</b>: ' +
+          escapeHtml(e && e.message ? e.message : String(e)) + ' (' + escapeHtml(label('please_refer_original')) + ')</div></figure>';
       }
     });
   }
@@ -295,7 +306,7 @@
       } catch (e) { /* fallthrough */ }
     }
     if (f.crop) {
-      return '<figure class="fig"><img src="' + f.crop + '" alt="' + escapeHtml(f.title || '插图') + '">' + cap + '</figure>';
+      return '<figure class="fig"><img src="' + f.crop + '" alt="' + escapeHtml(f.title || label('figure_alt')) + '">' + cap + '</figure>';
     }
     return '';
   }
@@ -563,37 +574,10 @@
         if (!hasSol && !it.analysis && !it.answer_img) return;
         var sec = el('section', 'answer-page');
         sec.appendChild(el('h2', 'answer-head',
-          label('answer_head') + ' · 【' + (it.subject || '') + '】' + (it.tag || '')));
+          label('answer_head') + ' · ' + (it.subject || '') + ' · ' + (it.tag || '')));
         sec.appendChild(el('div', 'ai-disclaimer', label('ai_disclaimer')));
         if (hasSol) {
-          if (sol.answer) {
-            appendAnswerBlock(sec, '【参考答案】', sol.answer, 'answer-answer');
-          }
-          appendSolutionFigure(sec, sol.figure);
-          if (methods.length > 1) {
-            sec.appendChild(el('div', 'answer-sec-title', '【一题多解】'));
-            methods.forEach(function (m, i) {
-              var mbox = el('div', 'method');
-              mbox.appendChild(el('div', 'method-title', m.title || (label('method_prefix') + (i + 1))));
-              var mrich = el('div', 'rich');
-              paintRich(mrich, m.content);
-              mbox.appendChild(mrich);
-              appendSolutionFigure(mbox, m.figure);
-              sec.appendChild(mbox);
-            });
-          } else if (methods.length === 1) {
-            sec.appendChild(el('div', 'answer-sec-title', '【解题过程】'));
-            var mbox = el('div', 'method');
-            if (methods[0].title) mbox.appendChild(el('div', 'method-title', methods[0].title));
-            var mrich = el('div', 'rich');
-            paintRich(mrich, methods[0].content);
-            mbox.appendChild(mrich);
-            appendSolutionFigure(mbox, methods[0].figure);
-            sec.appendChild(mbox);
-          }
-          if (sol.notes) {
-            appendAnswerBlock(sec, '【关键点 / 易错点】', sol.notes, 'answer-notes');
-          }
+          appendSolutionCore(sec, sol);
         } else {
           sec.appendChild(el('div', 'answer-block-title', label('no_solution_note')));
         }

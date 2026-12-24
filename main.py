@@ -66,6 +66,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
                                RedirectResponse, StreamingResponse)
 from starlette.background import BackgroundTask
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.concurrency import run_in_threadpool
 from openai import OpenAI
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -207,6 +208,10 @@ STORE_NATIVE_BUNDLE_PATH = os.path.join(
     STATIC_DIR, "storepkg", "MyAIErrorNotebook-1.1.0.msixbundle")
 STORE_NATIVE_BUNDLE_111_PATH = os.path.join(
     STATIC_DIR, "storepkg", "MyAIErrorNotebook-1.1.1.msixbundle")
+STORE_NATIVE_BUNDLE_112_PATH = os.path.join(
+    STATIC_DIR, "storepkg", "MyAIErrorNotebook-1.1.2.msixbundle")
+STORE_NATIVE_BUNDLE_113_PATH = os.path.join(
+    STATIC_DIR, "storepkg", "MyAIErrorNotebook-1.1.3.msixbundle")
 # 隐私政策联系渠道；可用环境变量替换成邮箱（mailto:...）或支持页面
 PRIVACY_CONTACT = os.getenv("PRIVACY_CONTACT", "https://github.com/openclawme/ai-study-helper/issues").strip()
 PRIVACY_PAGE_FILE = os.path.join(STATIC_DIR, "privacy.html")
@@ -214,11 +219,16 @@ PRIVACY_EN_PAGE_FILE = os.path.join(STATIC_DIR, "privacy-en.html")
 I18N_DIR = os.path.join(STATIC_DIR, "i18n")
 
 SUBJECTS = ["语文", "数学", "英语", "物理", "化学", "历史", "道法"]
+# 国际化通用科目：非中文界面使用；所有合法科目并集用于校验/解析（老数据继续兼容）。
+INTL_SUBJECTS = ["数学", "英语", "物理", "化学", "生物", "历史", "地理", "信息技术"]
+ALL_SUBJECTS = ["语文", "数学", "英语", "物理", "化学", "生物", "历史", "道法", "地理", "信息技术"]
 
 
 def _canon_subject(s: str) -> str:
-    """旧数据/旧标签里的「道德与法治」统一成「道法」。"""
-    return "道法" if s == "道德与法治" else s
+    """旧数据/旧标签里的「道德与法治」统一成「道法」，并兼容本地化科目名。"""
+    if s == "道德与法治":
+        return "道法"
+    return _resolve_subject(s, s) if s else s
 
 # ── 额度与 Windows Store 内购 ─────────────────────────────────────────────
 # 账号、额度和会员状态是全局的：网页版和 Store 版登录同一个账号，共享同一份额度。
@@ -1128,9 +1138,20 @@ def _solution_usable(sol: Any) -> bool:
             and bool(sol.get("answer") or sol.get("methods")))
 
 
+def _iso_local_time(s: Any) -> str:
+    """把库里无时区的本地时间字符串转成带服务器时区偏移的 ISO 时间，供全球用户按本地时区显示。"""
+    try:
+        dt = datetime.strptime(str(s or "")[:19], "%Y-%m-%d %H:%M:%S")
+        return dt.astimezone().isoformat(timespec="seconds")
+    except Exception:
+        return ""
+
+
 def row_to_item(row: sqlite3.Row) -> Dict[str, Any]:
     """DB 行 -> 前端 JSON（附带可直接使用的静态资源 URL）。"""
     d = dict(row)
+    if d.get("created_at"):
+        d["created_at_iso"] = _iso_local_time(d.get("created_at"))
     # 走按归属鉴权的路由，不再直接暴露 /static 路径（见 serve_media 的说明）
     mid = d.get("id")
     rev = int(d.get("img_rev") or 0)
@@ -1331,8 +1352,10 @@ def _concept_key(tag: str, subject: str = "") -> str:
     t = str(tag or "").strip()
     if not t:
         return str(subject or "未分类").strip() or "未分类"
-    m = re.match(r"^(?:语文|数学|英语|物理|化学|历史|道法|道德与法治)\s*[-－—]\s*(.+)$", t)
-    return (m.group(1).strip() if m else t) or str(subject or "未分类")
+    m = re.match(r"^\s*([^\-－—–]+?)\s*[\-－—–]\s*(.+)$", t)
+    if m and _resolve_subject(m.group(1), ""):
+        return m.group(2).strip() or str(subject or "未分类")
+    return t or str(subject or "未分类")
 
 
 def _learning_summary(uid: int) -> Dict[str, Any]:
@@ -1922,11 +1945,19 @@ def call_deepseek(image_path: str, subject: str,
     except Exception as e:
         return _ai_fail(f"error:图片预处理失败 {e}")
 
-    user_text = (
-        f"这张照片来自一位初三学生，学生已选定的科目是【{subject}】。\n"
-        f"请按系统要求，以 json 输出 kind / tag / analysis / clean_text 四个字段。"
-        + (json_hint or JSON_HINT)
-    )
+    loc = _locale_ctx.get() or "zh-CN"
+    if loc == "zh-CN":
+        user_text = (
+            f"这张照片来自一位初三学生，学生已选定的科目是【{subject}】。\n"
+            f"请按系统要求，以 json 输出 kind / tag / analysis / clean_text 四个字段。"
+            + (json_hint or JSON_HINT)
+        )
+    else:
+        user_text = (
+            f"This photo is from a lower-secondary student. The selected subject is {_subject_label(subject)}.\n"
+            "Follow the system instructions and return json with kind / tag / analysis / clean_text."
+            + (json_hint or JSON_HINT)
+        )
     messages = [
         {"role": "system", "content": (prompt or SYSTEM_PROMPT) + _locale_instruction()},
         {
@@ -2198,13 +2229,21 @@ def call_split_page(page: Dict[str, Any], prompt: Optional[str] = None) -> List[
     失败抛异常，由调用方决定是跳过这一页还是整体报错。
     prompt 可覆盖系统提示：照片拆题固定用纯拆题版，不掺定位，避免模型把整页均分。
     """
+    loc = _locale_ctx.get() or "zh-CN"
     if page["kind"] == "text":
-        user_text = ("下面这一页的**文字**来自一个文本文件，请按系统要求拆成一道一道的题目。\n"
-                     "因为是纯文字、没有页面图像，top/bottom 一律给 0 和 1。\n\n"
-                     "——————\n" + page["text"][:12000])
+        if loc == "zh-CN":
+            user_text = ("下面这一页的**文字**来自一个文本文件，请按系统要求拆成一道一道的题目。\n"
+                         "因为是纯文字、没有页面图像，top/bottom 一律给 0 和 1。\n\n"
+                         "——————\n" + page["text"][:12000])
+        else:
+            user_text = ("The following page text comes from a text file. Split it into individual questions "
+                         "following the system instructions. Because there is no page image, set top to 0 and bottom to 1.\n\n"
+                         "——————\n" + page["text"][:12000])
         content: Any = user_text
     else:
-        user_text = "下面这一页是一整页试卷，请按系统要求拆成一道一道的题目，输出 json。"
+        user_text = ("下面这一页是一整页试卷，请按系统要求拆成一道一道的题目，输出 json。"
+                     if loc == "zh-CN" else
+                     "The following image is a worksheet page. Split it into individual questions following the system instructions and return json.")
         # 开裁题时才发带尺子的那张（模型靠刻度定位），裁的时候用原图（比例一致，见 add_ruler）
         shot = add_ruler(page["raw"]) if DOC_AUTO_CROP else page["raw"]
         content = [
@@ -2790,7 +2829,7 @@ def _solution_question_text(it: Dict[str, Any], include_analysis: bool = True) -
     kind = norm_kind(it.get("kind"))
     analysis = (it.get("analysis") or "").strip() if include_analysis else ""
     ctx = [
-        f"科目：{it.get('subject') or '未知'}",
+        f"科目：{_subject_label(it.get('subject') or '未知')}",
         f"考点：{it.get('tag') or '未标注'}",
         f"题型：{KINDS.get(kind, '错题')}",
     ]
@@ -3163,8 +3202,10 @@ def ensure_solutions(items: List[Dict[str, Any]]) -> None:
     if len(missing) == 1:
         _ensure_one_solution(missing[0], uid)
         return
+    import contextvars as _contextvars
+    ctx = _contextvars.copy_context()
     with ThreadPoolExecutor(max_workers=min(4, len(missing))) as pool:
-        list(pool.map(lambda it: _ensure_one_solution(it, uid), missing))
+        list(pool.map(lambda it: ctx.copy().run(_ensure_one_solution, it, uid), missing))
 
 
 def make_title(clean_text: str, tag: str, subject: str) -> str:
@@ -4002,7 +4043,9 @@ def _spawn_figure_extraction(mid: int) -> None:
         except Exception as e:
             print(f"  ⚠️  插图提取失败 mid={mid}: {type(e).__name__}: {e}", flush=True)
 
-    threading.Thread(target=_work, daemon=True, name=f"fig-{mid}").start()
+    import contextvars as _contextvars
+    worker_ctx = _contextvars.copy_context()
+    threading.Thread(target=lambda: worker_ctx.run(_work), daemon=True, name=f"fig-{mid}").start()
 
 
 # =============================================================================
@@ -4341,7 +4384,7 @@ def build_pdf(items: List[Dict[str, Any]], *, content: str = "redo", layout: str
         c.setFillColorRGB(0.10, 0.12, 0.16)
         c.setFont(font, 12 if not compact else 11)
         tag = f"　{it.get('tag')}" if it.get("tag") else ""
-        c.drawString(M, y, f"{idx}. [{_tr(it['subject'])}]{tag}")
+        c.drawString(M, y, f"{idx}. [{_subject_label(it['subject'])}]{tag}")
         c.setFont(font, 7.5)
         c.setFillColorRGB(0.55, 0.55, 0.55)
         c.drawRightString(page_w - M, y + 1, str(it.get("created_at", ""))[:10])
@@ -4485,7 +4528,7 @@ def build_pdf(items: List[Dict[str, Any]], *, content: str = "redo", layout: str
                 y = new_page()
                 need_subject_bar = True
             if need_subject_bar:
-                y = subject_bar(y, it["subject"])
+                y = subject_bar(y, _subject_label(it["subject"]))
                 last_subject = it["subject"]
             y = draw_item(y, idx, it, compact=True)
             if content == "redo":
@@ -4499,7 +4542,7 @@ def build_pdf(items: List[Dict[str, Any]], *, content: str = "redo", layout: str
                 y = new_page()
                 need_subject_bar = True
             if need_subject_bar:
-                y = subject_bar(y, it["subject"])
+                y = subject_bar(y, _subject_label(it["subject"]))
                 last_subject = it["subject"]
             # 底部先扣掉作答区高度，题目内容不许压过去
             limit["bottom"] = M + (150.0 if content == "redo" else 40.0)
@@ -4512,7 +4555,7 @@ def build_pdf(items: List[Dict[str, Any]], *, content: str = "redo", layout: str
         for it in items:
             y = new_page()
             c.setFont(font, 14)
-            c.drawString(M, y - 4, _trf("答案与错因 · 【{subject}】{tag}", subject=_tr(it["subject"]), tag=it.get("tag") or ""))
+            c.drawString(M, y - 4, _export_labels().get("answer_head", "答案与解析") + " · " + _subject_label(it["subject"]) + " · " + (it.get("tag") or ""))
             y -= 26
             y, ok = draw_image(it.get("orig_path") or "", y, (page_h - 2 * M) * 0.72,
                                label=_tr("原图（含当时的手写过程与老师红笔批改）"))
@@ -4522,6 +4565,139 @@ def build_pdf(items: List[Dict[str, Any]], *, content: str = "redo", layout: str
 
     c.save()
     return buf.getvalue()
+
+
+def build_legacy_pdf(items: List[Dict[str, Any]], *, content: str = "redo",
+                      layout: str = "roomy", with_variant: bool = False,
+                      with_answer_page: bool = False, title: str = "") -> bytes:
+    """用 Chromium HTML 打印旧版导出模式（原始照片/去红笔/对照/重做）。
+
+    这样阿拉伯语、印地语、泰语、韩语等复杂文字也能正确整形和显示，
+    不再受 ReportLab 单字体限制。
+    """
+    ui_loc = _normalize_locale(_locale_ctx.get() or "zh-CN")
+    ui_dir = "rtl" if ui_loc == "ar" else "ltr"
+    labels = _export_labels()
+    compact = (layout == "compact")
+    doc_title = (title or "").strip()
+
+    def esc(x: Any) -> str:
+        return html.escape(str(x or ""))
+
+    def abs_of(rel: str) -> str:
+        p = os.path.join(STATIC_DIR, rel) if rel else ""
+        return p if p and os.path.exists(p) else ""
+
+    def img_tag(rel: str, max_edge: int = 1600) -> str:
+        p = abs_of(rel)
+        if not p:
+            return ""
+        try:
+            uri = image_to_data_uri(p, max_edge=max_edge)
+            return '<img class="q-img" src="' + uri + '" alt="">'
+        except Exception:
+            return ""
+
+    parts: List[str] = []
+    if doc_title:
+        parts.append('<h1 class="doc-title">' + esc(doc_title) + '</h1>')
+    last_subject = None
+    for idx, it in enumerate(items, 1):
+        subject = _subject_label(it.get("subject") or "")
+        subj_raw = it.get("subject") or ""
+        cls = "q" + ("" if compact else " page-break")
+        p_list: List[str] = []
+        if subj_raw != last_subject:
+            p_list.append('<div class="subject-bar">' + esc(subject + " · " + labels.get("subject_practice", "Practice")) + '</div>')
+            last_subject = subj_raw
+        date = str(it.get("created_at") or "")[:10]
+        p_list.append('<div class="q-head"><span class="q-idx">' + str(idx) + '.</span> '
+                      '<span class="q-subj">[' + esc(subject) + ']</span>'
+                      '<span class="q-tag">' + esc(str(it.get("tag") or "")) + '</span>'
+                      '<span class="q-date">' + esc(date) + '</span></div>')
+        redo_text = latex_to_plain(it.get("clean_text") or "")
+        clean_img_rel = it.get("clean_path") or ""
+        orig_img_rel = it.get("orig_path") or ""
+        if content == "orig":
+            img = img_tag(orig_img_rel)
+            p_list.append(img or ('<div class="muted">' + esc(redo_text or _tr("（本题无原图）")) + '</div>'))
+        elif content == "clean":
+            img = img_tag(clean_img_rel)
+            p_list.append(img or ('<div class="muted">' + esc(redo_text or _tr("（本题无去红笔图）")) + '</div>'))
+        elif content == "redo":
+            if redo_text:
+                p_list.append('<div class="q-text">' + esc(redo_text) + '</div>')
+            else:
+                img = img_tag(clean_img_rel) or img_tag(orig_img_rel)
+                if img:
+                    p_list.append(img)
+                else:
+                    p_list.append('<div class="muted error">' + esc(_tr("（本题缺少可用内容，请在网页端检查）")) + '</div>')
+            p_list.append('<div class="answer-area"><div class="answer-label">' + esc(labels.get("answer_area", "")) + '</div><div class="answer-lines" aria-hidden="true"></div></div>')
+        else:  # both
+            img = img_tag(orig_img_rel)
+            if img:
+                p_list.append('<div class="img-label">' + esc(_tr("版本A · 原图（看错因）")) + '</div>' + img)
+            p_list.append('<div class="img-label">' + esc(_tr("版本B · 重做题")) + '</div>')
+            if redo_text:
+                p_list.append('<div class="q-text">' + esc(redo_text) + '</div>')
+            else:
+                img2 = img_tag(clean_img_rel)
+                if img2:
+                    p_list.append(img2)
+        if with_variant and (it.get("variant_q") or it.get("variant_a")):
+            p_list.append('<div class="variant">')
+            if it.get("variant_q"):
+                p_list.append('<div class="variant-title">' + esc(_tr("【同考点变式练习】")) + '</div>')
+                p_list.append('<div class="q-text">' + esc(latex_to_plain(it.get("variant_q") or "")) + '</div>')
+            if it.get("variant_a"):
+                p_list.append('<div class="variant-title">' + esc(_tr("【变式题解析】")) + '</div>')
+                p_list.append('<div class="q-text small">' + esc(latex_to_plain(it.get("variant_a") or "")) + '</div>')
+            p_list.append('</div>')
+        parts.append('<section class="' + cls + '">' + ''.join(p_list) + '</section>')
+
+    if with_answer_page and content == "redo":
+        for it in items:
+            img = img_tag(it.get("orig_path") or "", max_edge=1600)
+            subj = _subject_label(it.get("subject") or "")
+            head = labels.get("answer_head", "答案与解析") + " · " + subj + " · " + (it.get("tag") or "")
+            parts.append('<section class="q page-break answer-page"><h2 class="answer-head">' + esc(head) + '</h2>' +
+                         (('<div class="img-label">' + esc(_tr("原图（含当时的手写过程与老师红笔批改）")) + '</div>' + img) if img
+                          else '<div class="muted">' + esc(_tr("（本题无原图）")) + '</div>') + '</section>')
+
+    font_faces = _export_font_faces()
+    css = """
+__FONT_FACES__
+@page { size: A4; margin: 14mm 13mm 15mm 13mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; color: #111827; background: #fff; }
+body { font-family: 'PDFCJK', 'PDFKR', 'PDFDevanagari', 'PDFThai', 'PDFArabic', 'Noto Sans SC', 'Microsoft YaHei', 'Segoe UI', 'Noto Sans', sans-serif;
+       font-size: 10.5pt; line-height: 1.7; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.doc-title { font-size: 16pt; text-align: center; margin: 0 0 5mm; font-weight: 700; }
+.subject-bar { background: #4f46e5; color: #fff; padding: 1.8mm 3mm; border-radius: 1.5mm; font-weight: 700; font-size: 11pt; margin: 0 0 3mm; }
+.q.page-break { page-break-after: always; }
+.q:last-child { page-break-after: auto; }
+.q-head { display: flex; gap: 2mm; align-items: baseline; font-weight: 700; font-size: 11.5pt; margin: 0 0 2mm; border-bottom: 0.5pt solid #d1d5db; padding-bottom: 1.2mm; }
+.q-subj { color: #4338ca; } .q-tag { flex: 1; } .q-date { color: #6b7280; font-size: 8.5pt; font-weight: 400; }
+.q-text { white-space: pre-wrap; font-size: 10.5pt; line-height: 1.75; }
+.q-text.small { font-size: 9.2pt; }
+.q-img { display: block; max-width: 100%; max-height: 190mm; margin: 2mm auto; object-fit: contain; }
+.muted { color: #6b7280; text-align: center; padding: 6mm 0; }
+.muted.error { color: #b91c1c; }
+.img-label { color: #4b5563; font-size: 8.5pt; margin: 2mm 0 1mm; }
+.answer-area { margin-top: 5mm; border-top: 0.7pt dashed #9ca3af; padding-top: 2mm; }
+.answer-label { color: #4b5563; font-size: 8.8pt; margin-bottom: 1mm; }
+.answer-lines { height: 55mm; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 8.4mm, #e5e7eb 8.4mm, #e5e7eb 8.7mm); }
+.q:not(.page-break) .answer-lines { height: 32mm; }
+.variant { margin-top: 4mm; padding-top: 2mm; border-top: 0.5pt dashed #cbd5e1; }
+.variant-title { color: #4338ca; font-weight: 700; font-size: 9.5pt; margin: 1mm 0; }
+.answer-page .answer-head { font-size: 13pt; margin: 0 0 3mm; }
+"""
+    css = css.replace("__FONT_FACES__", font_faces)
+    doc = ('<!doctype html>\n<html lang="' + esc(ui_loc) + '" dir="' + ui_dir + '"><head><meta charset="utf-8">\n'
+           '<title>' + esc(doc_title or labels.get("export_default_title", "Export")) + '</title>\n'
+           '<style>' + css + '</style>\n</head><body>\n' + ''.join(parts) + '\n</body></html>\n')
+    return build_html_pdf(doc)
 
 
 # =============================================================================
@@ -4558,12 +4734,34 @@ def _file_uri(path: str) -> str:
     return "file://" + quote(os.path.abspath(path))
 
 
+_EXPORT_FONT_FACES = [
+    ("PDFCJK", "NotoSansSC.ttf"),
+    ("PDFKR", "NotoSansKR.ttf"),
+    ("PDFDevanagari", "NotoSansDevanagari.ttf"),
+    ("PDFThai", "NotoSansThai.ttf"),
+    ("PDFArabic", "NotoSansArabic.ttf"),
+]
+
+
+def _export_font_faces() -> str:
+    """Embed all bundled script fonts so PDFs render CJK, Korean, Hindi, Thai, Arabic."""
+    out = []
+    for family, filename in _EXPORT_FONT_FACES:
+        path = os.path.join(FONT_DIR, filename)
+        if os.path.exists(path):
+            out.append(
+                "@font-face { font-family: '" + family + "'; src: url('" +
+                _file_uri(path) + "') format('truetype'); }"
+            )
+    return "\n".join(out)
+
+
 _EXPORT_CSS = """
-@font-face { font-family: 'PDFCJK'; src: url('__CJK_FONT_URI__') format('truetype'); }
+__FONT_FACES__
 @page { size: A4; margin: 14mm 13mm 15mm 13mm; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; color: #111827; background: #fff; }
-body { font-family: 'PDFCJK', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+body { font-family: 'PDFCJK', 'PDFKR', 'PDFDevanagari', 'PDFThai', 'PDFArabic', 'Noto Sans SC', 'Microsoft YaHei', 'Segoe UI', 'Noto Sans', sans-serif;
        font-size: 10.8pt; line-height: 1.75;
        -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .doc-title { font-size: 16pt; text-align: center; margin: 0 0 5mm; font-weight: 700; }
@@ -4693,6 +4891,13 @@ _EXPORT_LABELS_ZH = {
     "export_default_title": "错题导出",
     "explain_export_default": "题目讲解",
     "no_content": "（这条没有生成内容）",
+    "figure_parse_error_title": "图形规格解析失败",
+    "figure_parse_error_body": "AI 返回的 figure-spec 不是合法 JSON，未画图。",
+    "figure_verify_failed_title": "图形校验未通过",
+    "figure_verify_failed_body": "未通过图形校验",
+    "figure_render_error_title": "图形渲染失败",
+    "please_refer_original": "请以原图为准",
+    "figure_alt": "插图",
 }
 _EXPORT_LABELS_EN = {
     "subject_practice": "Practice",
@@ -4732,12 +4937,29 @@ _EXPORT_LABELS_EN = {
     "export_default_title": "Error notebook export",
     "explain_export_default": "Question walkthrough",
     "no_content": "(No content was generated)",
+    "figure_parse_error_title": "Could not parse the figure specification",
+    "figure_parse_error_body": "The figure-spec returned by AI is not valid JSON; no figure was drawn.",
+    "figure_verify_failed_title": "Figure validation failed",
+    "figure_verify_failed_body": "Figure validation failed",
+    "figure_render_error_title": "Figure rendering failed",
+    "please_refer_original": "please refer to the original image",
+    "figure_alt": "Figure",
 }
 
 
 def _export_labels(lang: Optional[str] = None) -> Dict[str, str]:
-    loc = (lang or _locale_ctx.get() or "zh-CN").lower()
-    return _EXPORT_LABELS_EN if loc.startswith("en") else _EXPORT_LABELS_ZH
+    loc = _normalize_locale(lang or _locale_ctx.get() or "zh-CN")
+    if loc == "zh-CN":
+        return dict(_EXPORT_LABELS_ZH)
+    if loc == "en-US":
+        return dict(_EXPORT_LABELS_EN)
+    table = _i18n_table(loc).get("export") or {}
+    if not table and loc != "en-US":
+        table = _i18n_table("en-US").get("export") or _EXPORT_LABELS_EN
+    out = dict(_EXPORT_LABELS_EN)
+    if isinstance(table, dict):
+        out.update({k: str(v) for k, v in table.items() if k in out and v})
+    return out
 
 
 def _export_figure_payload(it: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -4805,7 +5027,7 @@ def build_export_html(items: List[Dict[str, Any]], *,
     for i, it in enumerate(items, 1):
         row: Dict[str, Any] = {
             "idx": i,
-            "subject": it.get("subject") or "",
+            "subject": _subject_label(it.get("subject") or ""),
             "tag": it.get("tag") or "",
             "date": str(it.get("created_at") or "")[:10],
             "clean_text": it.get("clean_text") or "",
@@ -4842,18 +5064,15 @@ def build_export_html(items: List[Dict[str, Any]], *,
     }
     data_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
 
-    font_path = os.path.join(FONT_DIR, "NotoSansSC.ttf")
-    font_uri = _file_uri(font_path) if os.path.exists(font_path) else ""
-    css = _EXPORT_CSS.replace("__CJK_FONT_URI__", font_uri)
-    # 没装中文字体时去掉 @font-face 那行（否则会去加载一个空 URL）
-    if not font_uri:
-        css = re.sub(r"@font-face\s*\{[^}]*\}\s*", "", css, count=1)
+    css = _EXPORT_CSS.replace("__FONT_FACES__", _export_font_faces())
 
     def js_uri(key: str) -> str:
         return _file_uri(assets[key])
 
+    ui_loc = _locale_ctx.get() or "zh-CN"
+    ui_dir = "rtl" if ui_loc == "ar" else "ltr"
     return (
-        "<!doctype html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\">\n"
+        "<!doctype html>\n<html lang=\"" + html.escape(ui_loc) + "\" dir=\"" + ui_dir + "\"><head><meta charset=\"utf-8\">\n"
         "<title>" + html.escape((title or labels.get("export_default_title") or "错题导出")) + "</title>\n"
         "<link rel=\"stylesheet\" href=\"" + _file_uri(assets["katex_css"]) + "\">\n"
         "<style>" + css + "</style>\n"
@@ -4862,6 +5081,7 @@ def build_export_html(items: List[Dict[str, Any]], *,
         "<script src=\"" + js_uri("purify") + "\"></script>\n"
         "<script src=\"" + js_uri("katex") + "\"></script>\n"
         "<script src=\"" + js_uri("katex_auto") + "\"></script>\n"
+        + _figspec_i18n_script(ui_loc) +
         "<script src=\"" + js_uri("figspec") + "\"></script>\n"
         "<script id=\"export-data\" type=\"application/json\">" + data_json + "</script>\n"
         "<script src=\"" + js_uri("render") + "\"></script>\n"
@@ -4975,7 +5195,7 @@ def build_explain_payload(mid: int) -> Optional[Dict[str, Any]]:
         })
 
     question = {
-        "subject": it.get("subject") or "",
+        "subject": _subject_label(it.get("subject") or ""),
         "tag": it.get("tag") or "",
         "date": str(it.get("created_at") or "")[:10],
         "clean_text": clean_text,
@@ -5007,7 +5227,7 @@ def build_explain_html(data: Dict[str, Any], *, for_browser: bool = False,
             '<script src="/vendor/purify.min.js"></script>\n'
             '<script src="/vendor/katex/katex.min.js"></script>\n'
             '<script src="/vendor/katex/contrib/auto-render.min.js"></script>\n'
-            '<script src="/figspec.js?v=1"></script>\n'
+            '<script src="/figspec.js?v=2"></script>\n'
         )
         font_uri = ""
     else:
@@ -5019,12 +5239,7 @@ def build_explain_html(data: Dict[str, Any], *, for_browser: bool = False,
             '<script src="' + _file_uri(assets["katex_auto"]) + '"></script>\n'
             '<script src="' + _file_uri(assets["figspec"]) + '"></script>\n'
         )
-        font_path = os.path.join(FONT_DIR, "NotoSansSC.ttf")
-        font_uri = _file_uri(font_path) if os.path.exists(font_path) else ""
-
-    css = _EXPORT_CSS.replace("__CJK_FONT_URI__", font_uri) + _EXPLAIN_CSS
-    if not font_uri:
-        css = re.sub(r"@font-face\s*\{[^}]*\}\s*", "", css, count=1)
+    css = _EXPORT_CSS.replace("__FONT_FACES__", "" if for_browser else _export_font_faces()) + _EXPLAIN_CSS
 
     labels = data.get("labels") if isinstance(data.get("labels"), dict) else _export_labels(data.get("lang"))
     toolbar = ""
@@ -5049,8 +5264,10 @@ def build_explain_html(data: Dict[str, Any], *, for_browser: bool = False,
             '  setTimeout(ready, 80);\n'
             '})();\n</script>\n'
         )
+    ui_loc = _normalize_locale(data.get("lang") or _locale_ctx.get() or "zh-CN")
+    ui_dir = "rtl" if ui_loc == "ar" else "ltr"
     return (
-        "<!doctype html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\">\n"
+        "<!doctype html>\n<html lang=\"" + html.escape(ui_loc) + "\" dir=\"" + ui_dir + "\"><head><meta charset=\"utf-8\">\n"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
         "<title>" + title_esc + "</title>\n"
         "<link rel=\"stylesheet\" href=\"" + katex_css + "\">\n"
@@ -5058,7 +5275,7 @@ def build_explain_html(data: Dict[str, Any], *, for_browser: bool = False,
         "</head><body>\n" + toolbar +
         "<div id=\"app\"></div>\n"
         "<script id=\"export-data\" type=\"application/json\">" + data_json + "</script>\n"
-        + scripts +
+        + _figspec_i18n_script(ui_loc) + scripts +
         "<script>\n" + render_js + "\n</script>\n" + autoprint_js +
         "</body></html>\n"
     )
@@ -5219,7 +5436,7 @@ ADMIN_DISABLED_PAGE = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>管理后台未启用</title>
 <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-background:#0f172a;color:#e2e8f0;padding:24px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+background:#0f172a;color:#e2e8f0;padding:24px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI","Nirmala UI","Leelawadee UI","Noto Sans Devanagari","Noto Sans Thai","Noto Sans Arabic",sans-serif}
 .b{max-width:420px;line-height:1.8;font-size:14px}
 h1{font-size:17px;margin:0 0 10px}code{background:#1e293b;padding:2px 6px;border-radius:5px;font-size:13px}
 p{color:#94a3b8;margin:0 0 8px}</style></head><body><div class="b">
@@ -5344,35 +5561,257 @@ def verify_guest_resume_token(tok: Optional[str]) -> Optional[Tuple[int, int]]:
     return uid, ver
 
 
+SUPPORTED_LOCALES = (
+    "zh-CN", "zh-TW", "en-US", "es", "pt", "fr", "de", "it", "nl", "pl",
+    "ru", "tr", "ar", "hi", "id", "ms", "ja", "ko", "th", "vi",
+)
+LOCALE_LANGUAGE_NAMES = {
+    "zh-CN": "Simplified Chinese", "zh-TW": "Traditional Chinese (Taiwan)",
+    "en-US": "English", "es": "Spanish", "pt": "Portuguese", "fr": "French",
+    "de": "German", "it": "Italian", "nl": "Dutch", "pl": "Polish",
+    "ru": "Russian", "tr": "Turkish", "ar": "Arabic", "hi": "Hindi",
+    "id": "Indonesian", "ms": "Malay", "ja": "Japanese", "ko": "Korean",
+    "th": "Thai", "vi": "Vietnamese",
+}
+
+
+def _locale_candidate(raw: Any) -> str:
+    """把单个语言标签归一化到 20 种支持语言；不认识返回空串。"""
+    s = str(raw or "").strip().replace("_", "-")
+    if not s:
+        return ""
+    low = s.lower()
+    if low in ("zh", "zh-cn", "zh-sg") or low.startswith("zh-hans"):
+        return "zh-CN"
+    if low in ("zh-tw", "zh-hk", "zh-mo") or low.startswith("zh-hant"):
+        return "zh-TW"
+    if low == "en" or low.startswith("en-"):
+        return "en-US"
+    base = low.split("-")[0]
+    if base in SUPPORTED_LOCALES:
+        return base
+    if base == "zh":
+        return "zh-CN"
+    return ""
+
+
+def _normalize_locale(raw: Any) -> str:
+    """把浏览器/接口传入的语言标签归一化到 20 种支持语言；不支持的回退英文。"""
+    return _locale_candidate(raw) or "en-US"
+
+
 def _request_locale(request: Request) -> str:
-    raw = (request.cookies.get("gcl_lang") or request.headers.get("accept-language") or "").lower()
-    return "en-US" if raw.startswith("en") else "zh-CN"
+    q = request.query_params.get("lang")
+    if q:
+        return _normalize_locale(q)
+    c = request.cookies.get("gcl_lang")
+    if c:
+        return _normalize_locale(c)
+    al = request.headers.get("accept-language") or ""
+    ranked = []
+    for i, part in enumerate(al.split(",")):
+        bits = part.strip().split(";")
+        tag = bits[0].strip()
+        if not tag:
+            continue
+        qv = 1.0
+        for b in bits[1:]:
+            b = b.strip()
+            if b.lower().startswith("q="):
+                try:
+                    qv = float(b[2:])
+                except ValueError:
+                    qv = 0.0
+        ranked.append((-qv, i, tag))
+    for _, _, tag in sorted(ranked):
+        cand = _locale_candidate(tag)
+        if cand:
+            return cand
+    return "en-US"
 
 
 def _locale_instruction() -> str:
-    if _locale_ctx.get() != "en-US":
+    loc = _locale_ctx.get() or "zh-CN"
+    if loc == "zh-CN":
         return ""
+    lang_name = LOCALE_LANGUAGE_NAMES.get(loc, "English")
+    labels = ", ".join(_subject_label(k, loc) for k in _subject_catalog(loc))
     return (
-        "\n\n[LANGUAGE] The user interface is English. "
-        "Write every student-facing explanation, hint, question, title, label and summary in natural English. "
+        f"\n\n[LANGUAGE] The user interface language is {lang_name}. "
+        f"Write every student-facing explanation, hint, question, title, label and summary in {lang_name}. "
         "Keep the original language of extracted question text (`clean_text`) unchanged; keep math/LaTeX unchanged. "
-        "Do not insert Chinese unless it is part of the original question."
+        "Do not insert other languages unless they are part of the original question."
+        f"\n[SUBJECT TAXONOMY] Allowed subject labels for this user: {labels}. "
+        "When producing the `tag` field, use `<subject label>-<topic>` with one of these localized subject labels."
+        "\n[CURRICULUM] Do not assume China's mainland zhongkao or the seven mainland subjects. "
+        "If earlier instructions mention China's zhongkao or the seven mainland subjects, treat those mentions as replaced "
+        "by the localized subject list above. Adapt examples, terminology, grade level, and exam style to the student's "
+        "local lower-secondary curriculum; keep the same pedagogical structure, JSON schema, and mathematical rigor."
     )
 
 
-_I18N_EN = {}
-try:
-    with open(os.path.join(I18N_DIR, "locales", "en-US.json"), encoding="utf-8") as _f:
-        _I18N_EN = json.load(_f).get("messages") or {}
-except Exception:
-    _I18N_EN = {}
+_I18N_CACHE: Dict[str, Dict[str, Any]] = {}
+
+
+def _i18n_table(locale: str) -> Dict[str, Any]:
+    if locale in _I18N_CACHE:
+        return _I18N_CACHE[locale]
+    table: Dict[str, Any] = {"messages": {}, "patterns": [], "manifest": {}}
+    try:
+        name = "zh-CN.json" if locale == "zh-CN" else (locale + ".json")
+        with open(os.path.join(I18N_DIR, "locales", name), encoding="utf-8") as f:
+            data = json.load(f)
+        table = {
+            "messages": data.get("messages") or {},
+            "patterns": data.get("patterns") or [],
+            "manifest": data.get("manifest") or {},
+            "subjects": data.get("subjects") or {},
+            "export": data.get("export") or {},
+        }
+    except Exception:
+        pass
+    _I18N_CACHE[locale] = table
+    return table
+
+
+def _translate_text(source: Any) -> Any:
+    """按当前界面语言翻译服务端文案；缺失词条回退英文。"""
+    if not isinstance(source, str):
+        return source
+    loc = _locale_ctx.get() or "zh-CN"
+    if loc == "zh-CN":
+        return source
+    tables = [_i18n_table(loc)]
+    if loc != "en-US":
+        tables.append(_i18n_table("en-US"))
+    for table in tables:
+        messages = table.get("messages") or {}
+        if source in messages:
+            return messages[source]
+        for pat in (table.get("patterns") or []):
+            rx = pat.get("re") or ""
+            to = pat.get("to") or ""
+            if not rx:
+                continue
+            try:
+                if not re.search(rx, source):
+                    continue
+                def _repl(m):
+                    out = str(to)
+                    for idx in range(0, len(m.groups()) + 1):
+                        val = m.group(idx) if idx else m.group(0)
+                        if val is None:
+                            val_s = ""
+                        else:
+                            val_s = str(val)
+                            # 捕获组里可能是另一条界面/错误文案，递归翻译一次；
+                            # 数字/英文/用户数据查不到词条会原样返回。
+                            if (idx and val_s and val_s != source and len(val_s) <= 300
+                                    and re.search(r"[\u3400-\u9fff]", val_s)):
+                                sub = _translate_text(val_s)
+                                if sub:
+                                    val_s = sub
+                        out = out.replace("{" + str(idx) + "}", val_s)
+                    return out
+                out = re.sub(rx, _repl, source)
+                if out != source:
+                    return out
+            except Exception:
+                continue
+        # 动态前缀拼接（如“删除失败：<原因>”）：只认以标点/破折号/省略号/空白
+        # 结尾且长度 >=2 的词条，再递归翻译剩余部分。
+        best = ""
+        for key, val in messages.items():
+            if not isinstance(key, str) or not isinstance(val, str):
+                continue
+            if len(key) < 2 or len(key) >= len(source) or not source.startswith(key):
+                continue
+            if key[-1] not in "：:!！?？—–-…" and not key[-1].isspace():
+                continue
+            if len(key) > len(best):
+                best = key
+        if best:
+            rest = source[len(best):]
+            m = re.match(r"^(\s*)([\s\S]*?)(\s*)$", rest)
+            if m:
+                mid = _translate_text(m.group(2)) if m.group(2) else ""
+                return messages[best] + m.group(1) + mid + m.group(3)
+            return messages[best] + _translate_text(rest)
+    return source
+
+
+_FIGSPEC_I18N_MESSAGES = (
+    "图形", "原图", "查看原图 →", "查看原图", "图形校验未通过",
+    "没有画这张图，避免给你一个错误的图形；请对照原图。",
+    "没有画这张图，避免给你一个错误的图形；请以原图为准。",
+    "已按条件校验", "上一步", "下一步", "播放", "暂停",
+    "函数图缺少 function 规格", "函数类型只支持 quadratic / linear / inverse",
+    "函数定义域不合法", "关键点坐标不完整", "图形规格为空", "缺少图形元素",
+    "点缺少 id", "多边形至少需要 3 个点", "圆半径不合法", "矩形尺寸不合法",
+    "文字元素不完整", "箭头端点不存在", "等长约束至少需要两条线段",
+    "等长约束的线段不存在", "直角约束的顶点或边不存在", "直角约束的边长度为零",
+    "平行约束的线段不存在", "共线约束的点不存在", "共点约束的线段不存在",
+    "共点约束中有平行线", "共点不成立",
+)
+_FIGSPEC_I18N_PATTERNS = (
+    r"^函数系数 (.*) 不是数字$",
+    r"^关键点 (.*) 不在函数图像上$",
+    r"^图形元素过多（上限 (\d+)）$",
+    r"^第 (\d+) 个元素缺少 type$",
+    r"^点 (.*) 坐标不是数字$",
+    r"^点 (.*) 超出画布$",
+    r"^线段 (.*) 端点不存在$",
+    r"^线段 (.*) 两个端点相同$",
+    r"^多边形点 (.*) 不存在$",
+    r"^圆心 (.*) 不存在$",
+    r"^等长约束的线段 (.*) 不存在$",
+    r"^等长不成立：(.*) 与 (.*)$",
+    r"^直角不成立：(.*)$",
+    r"^平行不成立：(.*)$",
+    r"^共线不成立：(.*)$",
+)
+
+
+def _figspec_i18n(loc: Any) -> Dict[str, Any]:
+    """图形组件在导出 PDF / sandbox 动画页里用到的精简词表。"""
+    loc = _normalize_locale(loc)
+    if loc == "zh-CN":
+        return {"locale": loc, "messages": {}, "patterns": []}
+    table = _i18n_table(loc)
+    en = _i18n_table("en-US")
+    messages: Dict[str, str] = {}
+    for key in _FIGSPEC_I18N_MESSAGES:
+        val = None
+        for src in (table, en):
+            v = (src.get("messages") or {}).get(key)
+            if isinstance(v, str) and v:
+                val = v
+                break
+        if val:
+            messages[key] = val
+    patterns: List[Dict[str, str]] = []
+    seen = set()
+    for src in (table, en):
+        for p in (src.get("patterns") or []):
+            rx = p.get("re") or ""
+            to = p.get("to") or ""
+            if rx in _FIGSPEC_I18N_PATTERNS and rx not in seen and to:
+                patterns.append({"re": rx, "to": to})
+                seen.add(rx)
+    return {"locale": loc, "messages": messages, "patterns": patterns}
+
+
+def _figspec_i18n_script(loc: Any) -> str:
+    data = _figspec_i18n(loc)
+    if not data["messages"] and not data["patterns"]:
+        return ""
+    js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    return "<script>window.__GCL_FIG_I18N = " + js + ";</script>\n"
 
 
 def _tr(source: str) -> str:
     """把服务端中文标签按英文词表翻译；英文界面下使用。"""
-    if _locale_ctx.get() != "en-US":
-        return source
-    return _I18N_EN.get(source, source)
+    return _translate_text(source)
 
 
 def _trf(source: str, **kwargs) -> str:
@@ -5381,6 +5820,88 @@ def _trf(source: str, **kwargs) -> str:
         return out.format(**kwargs)
     except Exception:
         return out
+
+
+_SUBJECT_ALIAS_CACHE: Optional[Dict[str, str]] = None
+
+
+def _subject_meta(locale: str) -> Dict[str, Any]:
+    meta = (_i18n_table(locale) or {}).get("subjects") or {}
+    if not meta.get("catalog") or not meta.get("labels"):
+        meta = (_i18n_table("en-US") or {}).get("subjects") or {}
+    if not meta.get("catalog") or not meta.get("labels"):
+        meta = {"catalog": SUBJECTS, "labels": {k: k for k in SUBJECTS}}
+    return meta
+
+
+def _subject_catalog(locale: Optional[str] = None) -> List[str]:
+    loc = locale or (_locale_ctx.get() or "zh-CN")
+    meta = _subject_meta(loc)
+    return list(meta.get("catalog") or SUBJECTS)
+
+
+def _subject_label(subject: str, locale: Optional[str] = None) -> str:
+    loc = locale or (_locale_ctx.get() or "zh-CN")
+    labels = (_subject_meta(loc).get("labels") or {})
+    if labels.get(subject):
+        return str(labels[subject])
+    # 老数据里的科目可能不在当前语言目录中（如英文界面下的“语文/道法”）：
+    # 从界面词表回退翻译，而不是把中文原样带出去。
+    for tab_loc in (loc, "en-US"):
+        try:
+            msg = (_i18n_table(tab_loc).get("messages") or {}).get(subject)
+        except Exception:
+            msg = None
+        if msg:
+            return str(msg)
+    return str(subject)
+
+
+def _subject_aliases() -> Dict[str, str]:
+    global _SUBJECT_ALIAS_CACHE
+    if _SUBJECT_ALIAS_CACHE is not None:
+        return _SUBJECT_ALIAS_CACHE
+    aliases: Dict[str, str] = {}
+    for key in ALL_SUBJECTS:
+        aliases[key.strip().lower()] = key
+    aliases["道德与法治"] = "道法"
+    for loc in SUPPORTED_LOCALES:
+        try:
+            meta = _i18n_table(loc).get("subjects") or {}
+        except Exception:
+            meta = {}
+        for key, label in (meta.get("labels") or {}).items():
+            if key in ALL_SUBJECTS and label:
+                aliases.setdefault(str(label).strip().lower(), key)
+    _SUBJECT_ALIAS_CACHE = aliases
+    return aliases
+
+
+def _resolve_subject(raw: Any, default: str = "") -> str:
+    text = str(raw or "").strip()
+    if not text:
+        return default
+    low = text.lower()
+    if low in _subject_aliases():
+        return _subject_aliases()[low]
+    return default
+
+
+def _subject_from_tag(tag: Any) -> str:
+    """从「科目-考点」标签前缀识别科目（支持中文与各语言本地化科目名）。"""
+    text = str(tag or "").strip()
+    if not text:
+        return ""
+    m = re.match(r"^\s*([^\-－—–]+?)\s*[\-－—–]", text)
+    if not m:
+        return ""
+    return _resolve_subject(m.group(1), "")
+
+
+def _localized_join(items: Any) -> str:
+    loc = _normalize_locale(_locale_ctx.get() or "zh-CN")
+    sep = "、" if loc in ("zh-CN", "zh-TW") else ", "
+    return sep.join(_tr(str(x)) for x in items)
 
 
 def current_uid() -> int:
@@ -5807,7 +6328,7 @@ def _pnvs_request(action: str, params: Dict[str, str]) -> Dict[str, Any]:
 
 # 把阿里云的英文错误码翻成人话。直接把 Code 抛给用户等于没说。
 PNVS_ERRORS = {
-    "isv.MOBILE_NUMBER_ILLEGAL": "手机号格式不正确，请检查后重试",
+    "isv.MOBILE_NUMBER_ILLEGAL": "手机号格式不正确（请包含国家/地区代码，如 +81），请检查后重试",
     "isv.BUSINESS_LIMIT_CONTROL": "发送太频繁，请稍后再试",
     "isv.SMS_TEMPLATE_ILLEGAL": "短信模板不可用，请联系管理员检查配置",
     "isv.SMS_SIGNATURE_ILLEGAL": "短信签名不可用，请联系管理员检查配置",
@@ -5976,7 +6497,7 @@ def send_phone_code(phone: str, purpose: str, ip: str = "") -> Tuple[bool, str, 
         ok, msg = pnvs_send(phone, purpose, ip)
         return ok, msg, ""
     if not TENCENT_SMS_READY:
-        return False, "海外短信服务未配置（Tencent SMS）", ""
+        return False, "该手机号所在地区的短信验证暂不可用，请改用邮箱。", ""
     code = "".join(secrets.choice("0123456789") for _ in range(6))
     payload = {
         "PhoneNumberSet": [phone],
@@ -5989,7 +6510,7 @@ def send_phone_code(phone: str, purpose: str, ip: str = "") -> Tuple[bool, str, 
         payload["SignName"] = TENCENT_SMS_SIGN_NAME
     result = _tc3_sms_request(payload)
     if not result.get("ok"):
-        return False, result.get("msg") or "海外短信发送失败", ""
+        return False, result.get("msg") or "短信发送失败，请稍后重试", ""
     return True, "发送成功", _code_hash(f"sms:{phone}:{purpose}", code)
 
 
@@ -6126,7 +6647,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
   *{box-sizing:border-box}
   html,body{height:100%}
   body{margin:0;background:#fff;color:#1e293b;
-       font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+       font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI","Nirmala UI","Leelawadee UI","Noto Sans Devanagari","Noto Sans Thai","Noto Sans Arabic",sans-serif}
   .shell{display:flex;min-height:100vh}
 
   /* ── 左边：介绍 ────────────────────────────────────────────────
@@ -6273,7 +6794,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
          radial-gradient(900px 520px at 4% -12%,rgba(100,200,255,.34),transparent 62%),
          radial-gradient(760px 520px at 102% -4%,rgba(10,108,255,.10),transparent 58%),
          var(--paper);
-       color:var(--ink);font-family:"HarmonyOS Sans SC","PingFang SC","MiSans","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif}
+       color:var(--ink);font-family:"HarmonyOS Sans SC","PingFang SC","MiSans","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI","Nirmala UI","Leelawadee UI","Noto Sans Devanagari","Noto Sans Thai","Noto Sans Arabic",sans-serif}
   .shell{background:transparent}
   .intro{background:
            radial-gradient(460px 320px at 82% 16%,rgba(100,200,255,.38),transparent 70%),
@@ -6408,7 +6929,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
   <main class="panel">
     <form class="card" id="f">
       <div style="display:flex;justify-content:flex-end;margin:-4px 0 10px">
-        <button type="button" onclick="I18N.toggle()"
+        <button type="button" onclick="I18N.openPicker()"
                 style="width:auto;white-space:nowrap;border:1px solid #e2e8f0;background:#f8fafc;color:#475569;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer">
           <span class="i18n-toggle-label">EN</span>
         </button>
@@ -6450,9 +6971,9 @@ LOGIN_PAGE = """<!DOCTYPE html>
   </p>
   <div class="field" id="phone-field" style="display:none">
     <label for="ph" id="ph-label">手机号</label>
-    <input id="ph" type="tel" autocomplete="tel" inputmode="numeric"
-           autocapitalize="off" autocorrect="off" maxlength="11"
-           placeholder="11 位手机号，只用于登录验证">
+    <input id="ph" type="tel" autocomplete="tel" inputmode="text"
+           autocapitalize="off" autocorrect="off" maxlength="120"
+           placeholder="手机号（含国家/地区代码，如 +81）或邮箱">
   </div>
   <div class="field" id="code-field" style="display:none">
     <label for="cd">验证码</label>
@@ -6591,11 +7112,11 @@ LOGIN_PAGE = """<!DOCTYPE html>
     ph.setAttribute('inputmode', 'text');
     ph.setAttribute('maxlength', '120');
     if (isReset) {
-      ph.placeholder = '手机号，或当初注册用的邮箱';
+      ph.placeholder = '手机号（含国家/地区代码）或注册邮箱';
     } else if (inLoginCode) {
-      ph.placeholder = '注册时用的手机号或邮箱';
+      ph.placeholder = '注册时用的手机号（含国家/地区代码）或邮箱';
     } else {
-      ph.placeholder = '手机号（海外请带国家码）或邮箱，用于接收验证码';
+      ph.placeholder = '手机号（含国家/地区代码，如 +81）或邮箱';
     }
 
     u.disabled = isVerify || isReset || isReset2 || inLoginCode || isLoginCode2 || isReg;
@@ -6624,7 +7145,8 @@ LOGIN_PAGE = """<!DOCTYPE html>
         reset2:  '重置成功后会自动登录，其它设备的登录状态不受影响。',
         codelogin: '用手机号或邮箱接收登录验证码；也可以切回密码登录。',
         codelogin2: '验证码 5 分钟内有效；收不到可以重新发送。'
-      }[m];
+      }[m]
+      + '<br><a href="/privacy" target="_blank" rel="noopener" style="color:#6366f1;text-decoration:none">隐私政策</a>';
   }
 
   guestBtn.onclick = async function(){
@@ -7365,17 +7887,28 @@ def spec_to_html(spec_json: str, mid: int) -> Optional[str]:
         pass
     if not isinstance(spec, dict):
         spec = None
-    title = (spec or {}).get("title") or "图形讲解"
+    ui_loc = _normalize_locale(_locale_ctx.get() or "zh-CN")
+    ui_dir = "rtl" if ui_loc == "ar" else "ltr"
+    title = (spec or {}).get("title") or _translate_text("图形讲解") or "图形讲解"
     title = str(title)[:80]
     try:
         renderer = open(os.path.join(STATIC_DIR, "figspec.js"), encoding="utf-8").read()
     except OSError:
         return None
     renderer = renderer.replace("</script", "<\\/script")
+    fig_i18n = _figspec_i18n_script(ui_loc)
     payload = json.dumps(spec, ensure_ascii=False).replace("</", "<\\/") if spec else "null"
     fallback = _anim_fallback_data_uri(mid)
+    def _html_js(s: str) -> str:
+        return json.dumps(_translate_text(s) or s, ensure_ascii=False).replace("</", "<\\/")
+    ui_invalid_title = _html_js("图形规格无效")
+    ui_invalid_body = _html_js("AI 没有给出可解析的图形规格。")
+    ui_refer = _html_js("请回原题查看原图。")
+    ui_orig_alt = _html_js("原图")
+    ui_component_missing = _html_js("图形组件未加载")
+    ui_render_failed = _html_js("图形渲染失败")
     page = f"""<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8">
+<html lang="{html.escape(ui_loc)}" dir="{ui_dir}"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title>
 <style>
@@ -7383,7 +7916,7 @@ def spec_to_html(spec_json: str, mid: int) -> Optional[str]:
         --primary:#0a6cff;--danger:#b73440;--success:#0f7b65;}}
   *{{box-sizing:border-box}}
   body{{margin:0;background:var(--bg);color:var(--ink);
-       font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",-apple-system,sans-serif}}
+       font-family:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei","Segoe UI","Noto Sans Arabic","Noto Sans Devanagari",-apple-system,sans-serif}}
   .wrap{{max-width:900px;margin:0 auto;padding:16px}}
   h1{{font-size:15px;line-height:1.35;margin:2px 0 10px;font-weight:800}}
   .fs-stage{{background:var(--surface);border:1px solid var(--line);border-radius:16px;
@@ -7411,7 +7944,7 @@ def spec_to_html(spec_json: str, mid: int) -> Optional[str]:
 <div id="stage" class="fs-stage"></div>
 </div>
 <script type="application/json" id="spec">{payload}</script>
-<script>{renderer}</script>
+{fig_i18n}<script>{renderer}</script>
 <script>
 (function(){{
   var host = document.getElementById('stage');
@@ -7419,18 +7952,18 @@ def spec_to_html(spec_json: str, mid: int) -> Optional[str]:
   try {{ spec = JSON.parse(document.getElementById('spec').textContent || 'null'); }} catch (e) {{}}
   var orig = {json.dumps(fallback)};
   if (!spec) {{
-    host.innerHTML = '<div class="fig-invalid-box"><b>图形规格无效</b>' +
-      '<p>AI 没有给出可解析的图形规格。</p><small>请回原题查看原图。</small>' +
-      (orig ? '<img src="' + orig + '" alt="原图">' : '') + '</div>';
+    host.innerHTML = '<div class="fig-invalid-box"><b>' + {ui_invalid_title} + '</b>' +
+      '<p>' + {ui_invalid_body} + '</p><small>' + {ui_refer} + '</small>' +
+      (orig ? '<img src="' + orig + '" alt="' + {ui_orig_alt} + '">' : '') + '</div>';
     return;
   }}
   try {{
-    if (!window.FigureSpec) throw new Error('图形组件未加载');
+    if (!window.FigureSpec) throw new Error({ui_component_missing});
     FigureSpec.mount(host, spec, {{origUrl: orig}});
   }} catch (e) {{
-    host.innerHTML = '<div class="fig-invalid-box"><b>图形渲染失败</b><p>' +
-      String(e && e.message ? e.message : e) + '</p><small>请回原题查看原图。</small>' +
-      (orig ? '<img src="' + orig + '" alt="原图">' : '') + '</div>';
+    host.innerHTML = '<div class="fig-invalid-box"><b>' + {ui_render_failed} + '</b><p>' +
+      String(e && e.message ? e.message : e) + '</p><small>' + {ui_refer} + '</small>' +
+      (orig ? '<img src="' + orig + '" alt="' + {ui_orig_alt} + '">' : '') + '</div>';
   }}
 }})();
 </script>
@@ -7454,7 +7987,10 @@ def save_animation(mid: int, title: str, html: str = "", spec_json: Optional[str
     if len(html.encode("utf-8", "ignore")) > ANIM_MAX_BYTES:
         return None
     if "<!DOCTYPE" not in html.upper()[:200]:
-        html = ('<!DOCTYPE html>\n<html lang="zh-CN"><head><meta charset="UTF-8">'
+        ui_loc = _normalize_locale(_locale_ctx.get() or "zh-CN")
+        ui_dir = "rtl" if ui_loc == "ar" else "ltr"
+        html = ('<!DOCTYPE html>\n<html lang="' + __import__("html").escape(ui_loc) + '" dir="' + ui_dir +
+                '"><head><meta charset="UTF-8">'
                 '<meta name="viewport" content="width=device-width,initial-scale=1">'
                 '</head><body>\n' + html + "\n</body></html>")
     name = f"anim_m{mid}_{time.time_ns()}.html"
@@ -7467,7 +8003,8 @@ def save_animation(mid: int, title: str, html: str = "", spec_json: Optional[str
         m = re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I)
         if m:
             title = re.sub(r"\s+", " ", m.group(1)).strip()
-    return {"title": (title or "可视化讲解")[:60], "url": f"/anim/{name}"}
+    fallback_title = _translate_text("可视化讲解") or "可视化讲解"
+    return {"title": (title or fallback_title)[:60], "url": f"/anim/{name}"}
 
 
 def purge_animations(mid: int) -> None:
@@ -7492,7 +8029,7 @@ def build_question_context(it: Dict[str, Any], for_grade: bool = False) -> str:
         f"题目类型：{KINDS[kind]}"
         + ("（学生做错过这道题，照片上有他的错误过程）" if kind == "mistake"
            else "（学生没做错——这是他要收藏的好题，照片上看不到错误过程）"),
-        f"科目：{it.get('subject') or '未知'}",
+        f"科目：{_subject_label(it.get('subject') or '未知')}",
         f"考点：{it.get('tag') or '未标注'}",
     ]
     if it.get("clean_text"):
@@ -7862,6 +8399,15 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="我的AI错题本", version="1.0.0", lifespan=lifespan,
                 docs_url=None, redoc_url=None, openapi_url=None)
 
+
+@app.exception_handler(StarletteHTTPException)
+async def _localized_http_exception(request: Request, exc: StarletteHTTPException):
+    detail = exc.detail
+    if isinstance(detail, str):
+        detail = _translate_text(detail)
+    headers = getattr(exc, "headers", None)
+    return JSONResponse({"detail": detail}, status_code=exc.status_code, headers=headers)
+
 @app.get("/api/mistakes/{mid}/explain.pdf")
 def explain_pdf(mid: int):
     data = build_explain_payload(mid)
@@ -7930,6 +8476,8 @@ PUBLIC_PATHS = {"/login", "/api/login", "/api/register", "/api/register/verify",
                 "/download/MyAIErrorNotebook-1.0.2.classic.appxbundle",
                 "/download/MyAIErrorNotebook-1.1.0.msixbundle",
                 "/download/MyAIErrorNotebook-1.1.1.msixbundle",
+                "/download/MyAIErrorNotebook-1.1.2.msixbundle",
+                "/download/MyAIErrorNotebook-1.1.3.msixbundle",
                 # 旧包名链接保留，统一跳到新包。
                 "/download/MyAIStudyHelper-1.0.1.msixbundle",
                 "/download/MyAIStudyHelper-1.0.1.classic.appxbundle",
@@ -7966,7 +8514,7 @@ async def auth_guard(request: Request, call_next):
             # 默认值 0 的话，会**悄悄读到 user_id=0 的老数据**，那更难发现。
             _uid.set(-1)
             return await call_next(request)
-        return JSONResponse({"detail": "需要管理员登录"}, status_code=404)
+        return JSONResponse({"detail": _translate_text("需要管理员登录")}, status_code=404)
 
     parsed = verify_token(request.cookies.get(SESSION_COOKIE))
     uid = parsed[0] if parsed else 0
@@ -7985,7 +8533,7 @@ async def auth_guard(request: Request, call_next):
             uid = 0
         elif _row["must_change_pw"] and path.startswith("/api/") and path not in MUST_CHANGE_ALLOW:
             return JSONResponse(
-                {"detail": "管理员重置了你的密码，请先设置自己的新密码",
+                {"detail": _translate_text("管理员重置了你的密码，请先设置自己的新密码"),
                  "must_change_pw": True}, status_code=403)
     if uid:
         # 写进 ContextVar，供各 endpoint 的 current_uid() 读取。
@@ -7995,7 +8543,7 @@ async def auth_guard(request: Request, call_next):
 
     # 未登录：API 请求回 401（前端据此跳登录页），页面请求直接 302
     if path.startswith("/api/"):
-        return JSONResponse({"detail": "未登录或登录已过期，请重新登录"}, status_code=401)
+        return JSONResponse({"detail": _translate_text("未登录或登录已过期，请重新登录")}, status_code=401)
     return RedirectResponse("/login", status_code=302)
 
 
@@ -8237,9 +8785,9 @@ def _send_code_to_contact(email: str, phone: str, ip: str, purpose: str,
             return False, f"验证码发送失败：{msg}", "", 0
         return True, "", _code_hash(email, code), VERIFY_TTL_MIN * 60
     if not phone:
-        return False, "请输入正确的手机号或邮箱", "", 0
+        return False, "请输入正确的手机号（含国家/地区代码，如 +81）或邮箱", "", 0
     if not (TENCENT_SMS_READY if not is_cn_phone(phone) else SMS_READY):
-        return False, "手机验证码服务暂不可用，请改用邮箱。", "", 0
+        return False, "该手机号所在地区的短信验证暂不可用，请改用邮箱。", "", 0
     wait = sms_throttle(phone, ip)
     if wait:
         return False, _sms_wait_msg(wait), "", 0
@@ -8312,7 +8860,7 @@ def api_login_code_request(req: LoginCodeReq, request: Request):
         raise HTTPException(429, f"尝试次数过多，请 {LOGIN_WINDOW // 60} 分钟后再试")
     email, phone = _parse_contact_account(req.account)
     if not email and not phone:
-        raise HTTPException(400, "请输入正确的手机号或邮箱")
+        raise HTTPException(400, "请输入正确的手机号（含国家/地区代码，如 +81）或邮箱")
     target = _contact_target(email, phone)
     generic = {"ok": True, "channel": "email" if email else "sms",
                "target": target, "email": target if email else "", "phone": target if phone else "",
@@ -8355,7 +8903,7 @@ def api_login_code_verify(req: LoginCodeVerifyReq, request: Request):
     email, phone = _parse_contact_account(req.account)
     code = (req.code or "").strip()
     if not email and not phone:
-        raise HTTPException(400, "请输入正确的手机号或邮箱")
+        raise HTTPException(400, "请输入正确的手机号（含国家/地区代码，如 +81）或邮箱")
     if not code:
         raise HTTPException(400, "请输入验证码")
     key = "login:" + (email or phone)
@@ -8434,7 +8982,7 @@ def api_register(req: RegisterReq, request: Request):
     if raw_name and not USERNAME_RE.match(raw_name):
         raise HTTPException(400, "用户名需 3~20 位，只能是字母、数字、下划线或连字符，且以字母或数字开头")
     if not email and not phone:
-        raise HTTPException(400, "请输入正确的手机号或邮箱")
+        raise HTTPException(400, "请输入正确的手机号（含国家/地区代码，如 +81）或邮箱")
     if pw and len(pw) < MIN_PW_LEN:
         raise HTTPException(400, f"密码至少 {MIN_PW_LEN} 位")
     if len(pw) > 200:
@@ -8470,7 +9018,7 @@ def api_register(req: RegisterReq, request: Request):
         ttl_sec = VERIFY_TTL_MIN * 60
     else:
         if not (TENCENT_SMS_READY if not is_cn_phone(phone) else SMS_READY):
-            raise HTTPException(503, "手机验证码服务暂不可用，请改用邮箱注册。")
+            raise HTTPException(503, "该手机号所在地区的短信验证暂不可用，请改用邮箱。")
         wait = sms_throttle(phone, ip)
         if wait:
             raise HTTPException(429, _sms_wait_msg(wait))
@@ -8533,7 +9081,7 @@ def api_register_resend(req: ResendReq, request: Request):
         if not phone:
             raise HTTPException(409, "这次注册是在旧版发起的，请重新注册")
         if not (TENCENT_SMS_READY if not is_cn_phone(phone) else SMS_READY):
-            raise HTTPException(503, "手机验证码服务暂不可用，请改用邮箱注册。")
+            raise HTTPException(503, "该手机号所在地区的短信验证暂不可用，请改用邮箱。")
         wait = sms_throttle(phone, ip)
         if wait:
             raise HTTPException(429, _sms_wait_msg(wait))
@@ -8654,7 +9202,7 @@ def api_guest_bind_request(req: GuestBindReq, request: Request):
         row = _require_guest_row(conn, uid)
     email, phone = _parse_contact_account(req.account)
     if not email and not phone:
-        raise HTTPException(400, "请输入正确的手机号或邮箱")
+        raise HTTPException(400, "请输入正确的手机号（含国家/地区代码，如 +81）或邮箱")
     ok, emsg, code_hash, ttl_sec = _send_code_to_contact(
         email, phone, ip, "bind", row["username"], "bind:")
     if not ok:
@@ -8696,7 +9244,7 @@ def api_guest_bind_verify(req: GuestBindVerifyReq, request: Request):
     email, phone = _parse_contact_account(req.account)
     code = (req.code or "").strip()
     if not email and not phone:
-        raise HTTPException(400, "请输入正确的手机号或邮箱")
+        raise HTTPException(400, "请输入正确的手机号（含国家/地区代码，如 +81）或邮箱")
     if not code:
         raise HTTPException(400, "请输入验证码")
     key = _bind_pending_key(uid)
@@ -8781,7 +9329,7 @@ def api_reset_request(req: ResetReq, request: Request):
 
     account = (req.account or req.email or "").strip()
     if not account:
-        raise HTTPException(400, "请输入手机号或注册邮箱")
+        raise HTTPException(400, "请输入手机号（含国家/地区代码，如 +81）或注册邮箱")
 
     phone = normalize_phone_global(account)
     if phone:
@@ -8789,7 +9337,7 @@ def api_reset_request(req: ResetReq, request: Request):
             if not SMS_READY:
                 raise HTTPException(503, "服务器还没有配置短信服务，暂时无法重置密码。请联系管理员。")
         elif not TENCENT_SMS_READY:
-            raise HTTPException(503, "海外短信服务未配置，暂时无法重置密码。请改用邮箱。")
+            raise HTTPException(503, "该手机号所在地区的短信验证暂不可用，请改用邮箱。")
         with closing(get_conn()) as conn:
             u = conn.execute("SELECT id, username FROM users WHERE phone=?",
                              (phone,)).fetchone()
@@ -8846,7 +9394,7 @@ def api_reset_request(req: ResetReq, request: Request):
                      now.strftime("%Y-%m-%d %H:%M:%S"), "reset"))
         return generic
 
-    raise HTTPException(400, "请输入正确的手机号或邮箱")
+    raise HTTPException(400, "请输入正确的手机号（含国家/地区代码，如 +81）或邮箱")
 
 
 @app.post("/api/reset/do")
@@ -8905,7 +9453,7 @@ def api_reset_do(req: ResetDoReq, request: Request):
 
     # ── 邮箱通道：老用户，沿用本地验证码 ──────────────────────────────
     if not EMAIL_RE.match(account):
-        raise HTTPException(400, "请输入正确的手机号或邮箱")
+        raise HTTPException(400, "请输入正确的手机号（含国家/地区代码，如 +81）或邮箱")
     email = account.lower()
 
     with closing(get_conn()) as conn:
@@ -8941,12 +9489,12 @@ def api_bind_phone_request(req: BindPhoneReq, request: Request):
     ip = _client_ip(request)
     phone = normalize_phone_global(req.phone or "")
     if not phone:
-        raise HTTPException(400, "手机号格式不正确")
+        raise HTTPException(400, "手机号格式不正确（请包含国家/地区代码，如 +81）")
     if is_cn_phone(phone):
         if not SMS_READY:
             raise HTTPException(503, "服务器还没有配置短信服务")
     elif not TENCENT_SMS_READY:
-        raise HTTPException(503, "海外短信服务未配置")
+        raise HTTPException(503, "该手机号所在地区的短信验证暂不可用，请改用邮箱。")
     with closing(get_conn()) as conn:
         me = conn.execute("SELECT is_guest FROM users WHERE id=?", (uid,)).fetchone()
         if me and _row_is_guest(me):
@@ -8984,7 +9532,7 @@ def api_bind_phone_verify(req: BindPhoneVerifyReq):
     phone = normalize_phone_global(req.phone or "")
     code = (req.code or "").strip()
     if not phone:
-        raise HTTPException(400, "手机号格式不正确")
+        raise HTTPException(400, "手机号格式不正确（请包含国家/地区代码，如 +81）")
     bind_key = f"bind:{uid}:{phone}"
     if is_cn_phone(phone):
         ok, why = pnvs_check(phone, code, "bind")
@@ -9112,7 +9660,7 @@ def api_locale(req: LocaleReq):
     uid = current_uid()
     if not uid:
         raise HTTPException(401, "登录已过期")
-    loc = "en-US" if (req.locale or "").lower().startswith("en") else "zh-CN"
+    loc = _normalize_locale(req.locale)
     with closing(get_conn()) as conn:
         conn.execute("UPDATE users SET locale=? WHERE id=?", (loc, uid))
         conn.commit()
@@ -9733,6 +10281,30 @@ def download_store_native_bundle_111():
         headers={"Cache-Control": "no-cache"})
 
 
+@app.get("/download/MyAIErrorNotebook-1.1.2.msixbundle", include_in_schema=False)
+def download_store_native_bundle_112():
+    """原生 Windows 客户端 1.1.2：启动强制更新检查 + 顶部同步按钮适配。"""
+    if not os.path.exists(STORE_NATIVE_BUNDLE_112_PATH):
+        raise HTTPException(404, "原生 Store 安装包还没生成")
+    return FileResponse(
+        STORE_NATIVE_BUNDLE_112_PATH,
+        media_type="application/octet-stream",
+        filename="MyAIErrorNotebook-1.1.2.msixbundle",
+        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/download/MyAIErrorNotebook-1.1.3.msixbundle", include_in_schema=False)
+def download_store_native_bundle_113():
+    """原生 Windows 客户端 1.1.3：20 种界面/商店语言 + 自动跟随系统语言。"""
+    if not os.path.exists(STORE_NATIVE_BUNDLE_113_PATH):
+        raise HTTPException(404, "原生 Store 安装包还没生成")
+    return FileResponse(
+        STORE_NATIVE_BUNDLE_113_PATH,
+        media_type="application/octet-stream",
+        filename="MyAIErrorNotebook-1.1.3.msixbundle",
+        headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/download/MyAIErrorNotebook-1.0.2.classic.appxbundle",
          include_in_schema=False)
 def download_store_classic_bundle():
@@ -9833,6 +10405,40 @@ def pwa_file(request: Request):
     path = os.path.join(STATIC_DIR, name)
     if not os.path.exists(path):
         raise HTTPException(404, "PWA 资源缺失")
+    if request.url.path == "/manifest.webmanifest":
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                manifest = json.load(f)
+            loc = _locale_ctx.get() or "zh-CN"
+            if loc != "zh-CN":
+                en_manifest = _i18n_table("en-US").get("manifest") or {
+                    "name": "My AI Error Notebook",
+                    "short_name": "AI Error Notebook",
+                    "description": "Snap mistakes and model questions, get step-by-step AI coaching, review on schedule, and export clean worksheets.",
+                }
+                meta = (_i18n_table(loc).get("manifest") or {}) if loc != "en-US" else en_manifest
+                manifest.update(meta or en_manifest)
+                manifest["lang"] = loc
+                manifest["dir"] = "rtl" if loc == "ar" else "ltr"
+                if meta:
+                    if isinstance(manifest.get("shortcuts"), list) and manifest["shortcuts"]:
+                        sc = dict(manifest["shortcuts"][0])
+                        if meta.get("shortcut_name"): sc["name"] = meta["shortcut_name"]
+                        if meta.get("shortcut_short_name"): sc["short_name"] = meta["shortcut_short_name"]
+                        manifest["shortcuts"][0] = sc
+                    if isinstance(manifest.get("screenshots"), list) and len(manifest["screenshots"]) >= 2:
+                        ss = [dict(x) for x in manifest["screenshots"]]
+                        if meta.get("screenshot_home"): ss[0]["label"] = meta["screenshot_home"]
+                        if meta.get("screenshot_detail"): ss[1]["label"] = meta["screenshot_detail"]
+                        manifest["screenshots"] = ss
+            else:
+                manifest["lang"] = "zh-CN"
+                manifest["dir"] = "ltr"
+            h = dict(headers)
+            h["Vary"] = "Accept-Language, Cookie"
+            return JSONResponse(manifest, media_type=media, headers=h)
+        except Exception:
+            pass
     return FileResponse(path, media_type=media, headers=headers)
 
 
@@ -10061,7 +10667,7 @@ def paper_version_list():
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>论文版本</title><style>
  body{{margin:0;padding:32px 20px;background:#FAFAF8;color:#1B1A18;
-      font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.9}}
+      font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI","Nirmala UI","Leelawadee UI","Noto Sans Devanagari","Noto Sans Thai","Noto Sans Arabic",sans-serif;line-height:1.9}}
  .w{{max-width:640px;margin-inline:auto}}
  h1{{font-size:1.25rem;margin:0 0 6px}}
  p.sub{{color:#8A867E;font-size:.85rem;margin:0 0 26px}}
@@ -10171,7 +10777,9 @@ def serve_animation(name: str):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "model": MODEL_NAME, "ai_ready": api_key_ready(), "subjects": SUBJECTS}
+    return {"ok": True, "model": MODEL_NAME, "ai_ready": api_key_ready(),
+            "subjects": ALL_SUBJECTS, "subject_catalog": _subject_catalog(),
+            "subject_labels": {k: _subject_label(k) for k in _subject_catalog()}}
 
 
 # ---------------------------- 路由：管理后台 ---------------------------------
@@ -11225,9 +11833,9 @@ def _process_upload_job(job_id: str, image_path: str, subject: str,
             total = len(problems)
             for i, p in enumerate(problems, 1):
                 tag = p["tag"]
-                m = re.match(r"^\s*(语文|数学|英语|物理|化学|历史|道法|道德与法治)\s*[-－—]", tag or "")
-                final_subject = _canon_subject(m.group(1)) if m else subject
-                if fixed_from is None and m and _canon_subject(m.group(1)) != subject:
+                tag_subject = _subject_from_tag(tag)
+                final_subject = tag_subject or subject
+                if fixed_from is None and tag_subject and tag_subject != subject:
                     fixed_from = subject
                 forced_kind = upload_mode if upload_mode in ("mistake", "classic") else p["kind"]
                 it, clean_ok = _persist_item(
@@ -11249,9 +11857,9 @@ def _process_upload_job(job_id: str, image_path: str, subject: str,
             if upload_mode in ("mistake", "classic"):
                 ai["kind"] = upload_mode
             final_subject, fixed_from = subject, None
-            m = re.match(r"^\s*(语文|数学|英语|物理|化学|历史|道法|道德与法治)\s*[-－—]", ai["tag"] or "")
-            if m and _canon_subject(m.group(1)) != subject:
-                final_subject, fixed_from = _canon_subject(m.group(1)), subject
+            tag_subject = _subject_from_tag(ai.get("tag") or "")
+            if tag_subject and tag_subject != subject:
+                final_subject, fixed_from = tag_subject, subject
             it, clean_ok = _persist_item(raw_image=norm_bytes, ai=ai,
                                          subject=final_subject, source="照片",
                                          graded=is_grade)
@@ -11335,8 +11943,10 @@ async def upload(request: Request, file: UploadFile = File(...),
 
     mode=grade 时走批改模式：逐题判断对错，analysis 只写错误位置。
     """
-    if subject not in SUBJECTS:
-        raise HTTPException(400, f"科目必须是：{'、'.join(SUBJECTS)}")
+    subject = _resolve_subject(subject, "")
+    if subject not in ALL_SUBJECTS:
+        labels = ", ".join(_subject_label(k) for k in _subject_catalog())
+        raise HTTPException(400, f"科目必须是：{labels}")
     upload_mode = norm_upload_mode(mode)
     raw = await file.read()
     if not raw:
@@ -11397,8 +12007,10 @@ async def upload_doc(request: Request, file: UploadFile = File(...),
     ⚠️ 每页一次 AI 调用是**串行**的：并行发十几个请求容易被限流，
     而且失败时不好定位是哪一页出的问题。
     """
-    if subject not in SUBJECTS:
-        subject = "数学"
+    subject = _resolve_subject(subject, "")
+    if subject not in ALL_SUBJECTS:
+        cat = _subject_catalog()
+        subject = "数学" if "数学" in cat else (cat[0] if cat else "数学")
     upload_mode = norm_upload_mode(mode)
     raw = await file.read()
     if not raw:
@@ -11477,8 +12089,8 @@ async def upload_doc(request: Request, file: UploadFile = File(...),
                         img = (crop_page(page["raw"], p.get("top"), p.get("bottom"))
                                if DOC_AUTO_CROP else page["raw"])
                     tag = p["tag"]
-                    m = re.match(r"^\s*(语文|数学|英语|物理|化学|历史|道法|道德与法治)\s*[-－—]", tag or "")
-                    subj = _canon_subject(m.group(1)) if m else subject
+                    tag_subject = _subject_from_tag(tag)
+                    subj = tag_subject or subject
                     forced_kind = upload_mode if upload_mode in ("mistake", "classic") else p["kind"]
                     try:
                         it, _ = _persist_item(
@@ -11665,14 +12277,18 @@ def update_mistake(mid: int, req: SubjectReq):
     不如认错了再改。
     """
     sets, args = [], []
+    resolved_subject = None
     if req.subject is not None:
-        if req.subject not in SUBJECTS:
-            raise HTTPException(400, f"科目必须是：{'、'.join(SUBJECTS)}")
+        new_subject = _resolve_subject(req.subject, "")
+        if new_subject not in ALL_SUBJECTS:
+            labels = ", ".join(_subject_label(k) for k in _subject_catalog())
+            raise HTTPException(400, f"科目必须是：{labels}")
+        resolved_subject = new_subject
         sets.append("subject=?")
-        args.append(req.subject)
+        args.append(new_subject)
     if req.kind is not None:
         if req.kind not in KINDS:
-            raise HTTPException(400, f"题型必须是：{'、'.join(KINDS)}")
+            raise HTTPException(400, f"题型必须是：{_localized_join(KINDS)}")
         sets.append("kind=?")
         args.append(req.kind)
     if req.error_tags is not None:
@@ -11692,8 +12308,8 @@ def update_mistake(mid: int, req: SubjectReq):
             raise HTTPException(404, "错题不存在")
         args.append(mid)
         conn.execute(f"UPDATE mistakes SET {', '.join(sets)} WHERE id=?", args)
-    return {"ok": True, "id": mid, "subject": req.subject, "kind": req.kind,
-            "error_tags": req.error_tags}
+    return {"ok": True, "id": mid, "subject": resolved_subject if resolved_subject is not None else req.subject,
+            "kind": req.kind, "error_tags": req.error_tags}
 
 
 @app.post("/api/mistakes/{mid}/rotate")
@@ -11824,6 +12440,7 @@ def list_trash():
         except ValueError:
             left = TRASH_KEEP_DAYS
         it["deleted_at"] = r["deleted_at"]
+        it["deleted_at_iso"] = _iso_local_time(r["deleted_at"])
         it["days_left"] = max(0, left)
         items.append(it)
     return {"items": items, "total": len(items), "keep_days": TRASH_KEEP_DAYS}
@@ -11902,6 +12519,14 @@ def clear_chat(mid: int):
 
 
 def _sse(obj: Dict[str, Any]) -> str:
+    if isinstance(obj, dict) and _normalize_locale(_locale_ctx.get() or "zh-CN") != "zh-CN":
+        changed = False
+        for key in ("message", "text"):
+            if isinstance(obj.get(key), str):
+                if not changed:
+                    obj = dict(obj)
+                    changed = True
+                obj[key] = _translate_text(obj[key])
     return "data: " + json.dumps(obj, ensure_ascii=False) + "\n\n"
 
 
@@ -12385,11 +13010,19 @@ def export_pdf(req: ExportReq):
                 title=req.title,
             )
     else:
-        pdf_bytes = build_pdf(
-            items, content=content, layout=layout,
-            with_variant=req.with_variant, with_answer_page=req.with_answer_page,
-            title=req.title,
-        )
+        try:
+            pdf_bytes = build_legacy_pdf(
+                items, content=content, layout=layout,
+                with_variant=req.with_variant, with_answer_page=req.with_answer_page,
+                title=req.title,
+            )
+        except Exception as e:
+            print(f"  ⚠️ 旧版导出 HTML 渲染失败，回退 ReportLab：{type(e).__name__}: {e}", flush=True)
+            pdf_bytes = build_pdf(
+                items, content=content, layout=layout,
+                with_variant=req.with_variant, with_answer_page=req.with_answer_page,
+                title=req.title,
+            )
     # 文件名用纯 ASCII，避免 Content-Disposition 的编码坑
     ascii_tag = {"new": "blank", "redo": "redo", "orig": "review",
                  "clean": "clean", "both": "compare"}[content]

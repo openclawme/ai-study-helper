@@ -14,6 +14,72 @@
   var MAX_ELEMENTS = 160;
   var EPS = 1e-9;
 
+  /* 图形组件会出现在普通页面（有 I18N）、导出 PDF、以及 sandbox 动画页
+     （两者没有 I18N，由服务端把精简词表放进 __GCL_FIG_I18N）。 */
+  function lookupTable(tbl, core) {
+    if (!tbl) return null;
+    var msgs = tbl.messages || {};
+    if (Object.prototype.hasOwnProperty.call(msgs, core)) return msgs[core];
+    var pats = tbl.patterns || [];
+    for (var i = 0; i < pats.length; i++) {
+      var p = pats[i];
+      try {
+        var re = new RegExp(p.re);
+        var m = re.exec(core);
+        if (!m) continue;
+        var out = core.replace(re, function () {
+          var args = arguments;
+          return String(p.to).replace(/\{(\d+)\}/g, function (_, n) {
+            var val = args[+n] == null ? '' : String(args[+n]);
+            if (val && val !== core && val.length <= 300 && /[㐀-鿿]/.test(val)) {
+              var sub = translateWith(tbl, val);
+              if (sub) return sub;
+            }
+            return val;
+          });
+        });
+        if (out !== core) return out;
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  function translateWith(tbl, s) {
+    s = String(s == null ? '' : s);
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
+    if (!m) return s;
+    var core = m[2].replace(/\s+/g, ' ').trim();
+    if (!core || !/[㐀-鿿]/.test(core)) return s;
+    var out = lookupTable(tbl, core);
+    return m[1] + (out == null ? core : out) + m[3];
+  }
+
+  function T(s) {
+    s = String(s == null ? '' : s);
+    if (global.I18N && typeof global.I18N.t === 'function') {
+      try {
+        var v = global.I18N.t(s);
+        if (v) return v;
+      } catch (e) {}
+    }
+    if (global.__GCL_FIG_I18N) {
+      try { return translateWith(global.__GCL_FIG_I18N, s); } catch (e) {}
+    }
+    return s;
+  }
+
+  function isZhLocale() {
+    var loc = '';
+    try {
+      loc = (global.I18N && global.I18N.locale) ||
+            (global.__GCL_FIG_I18N && global.__GCL_FIG_I18N.locale) || '';
+      if (!loc && typeof document !== 'undefined') {
+        loc = document.documentElement.getAttribute('lang') || '';
+      }
+    } catch (e) {}
+    return /^zh/i.test(loc);
+  }
+
   function isNum(v) {
     return typeof v === 'number' && isFinite(v);
   }
@@ -472,16 +538,20 @@
 
   function errorHtml(spec, errors, opts, forMount) {
     opts = opts || {};
-    var title = esc((spec && spec.title) || '图形');
-    var msg = errors.slice(0, 4).map(esc).join('；');
+    var zh = isZhLocale();
+    var title = esc((spec && spec.title) || T('图形'));
+    var msg = errors.slice(0, 4).map(function (e) { return esc(T(e)); }).join(zh ? '；' : '; ');
     var orig = opts.origUrl
       ? (forMount
-          ? '<img src="' + esc(opts.origUrl) + '" alt="原图" style="max-width:100%;border-radius:12px;margin-top:10px">'
-          : '<a href="' + esc(opts.origUrl) + '" target="_blank" rel="noopener">查看原图 →</a>')
+          ? '<img src="' + esc(opts.origUrl) + '" alt="' + esc(T('原图')) + '" style="max-width:100%;border-radius:12px;margin-top:10px">'
+          : '<a href="' + esc(opts.origUrl) + '" target="_blank" rel="noopener">' + esc(T('查看原图 →')) + '</a>')
       : '';
+    var advice = orig
+      ? T('没有画这张图，避免给你一个错误的图形；请对照原图。')
+      : T('没有画这张图，避免给你一个错误的图形；请以原图为准。');
     return '<figure class="svg-fig fig-invalid"><div class="fig-invalid-box">' +
-      '<b>图形校验未通过</b><p>' + title + '：' + msg + '</p>' +
-      '<small>没有画这张图，避免给你一个错误的图形；' + (orig ? '请对照原图。' : '请以原图为准。') + '</small>' +
+      '<b>' + esc(T('图形校验未通过')) + '</b><p>' + title + (zh ? '：' : ': ') + msg + '</p>' +
+      '<small>' + esc(advice) + '</small>' +
       (orig ? '<div>' + orig + '</div>' : '') +
       '</div></figure>';
   }
@@ -492,7 +562,7 @@
     if (errors.length) return { html: errorHtml(spec, errors, opts, false), errors: errors, svg: '' };
     var svg = buildSvg(spec);
     var caption = esc(spec.title || '');
-    var badge = '<span class="fig-badge">已按条件校验</span>';
+    var badge = '<span class="fig-badge">' + esc(T('已按条件校验')) + '</span>';
     return {
       html: '<figure class="svg-fig fig-spec">' + svg +
         '<figcaption>' + caption + (caption ? ' ' : '') + badge + '</figcaption></figure>',
@@ -527,11 +597,11 @@
     var wrap = document.createElement('div');
     wrap.className = 'fs-bar';
     var prev = document.createElement('button');
-    prev.type = 'button'; prev.textContent = '上一步';
+    prev.type = 'button'; prev.textContent = T('上一步');
     var next = document.createElement('button');
-    next.type = 'button'; next.textContent = '下一步';
+    next.type = 'button'; next.textContent = T('下一步');
     var play = document.createElement('button');
-    play.type = 'button'; play.textContent = '播放';
+    play.type = 'button'; play.textContent = T('播放');
     var label = document.createElement('div');
     label.className = 'fs-step-label';
     var note = document.createElement('div');
@@ -542,7 +612,7 @@
     if (opts.origUrl) {
       var a = document.createElement('a');
       a.className = 'fs-orig'; a.href = opts.origUrl; a.target = '_blank';
-      a.rel = 'noopener'; a.textContent = '查看原图';
+      a.rel = 'noopener'; a.textContent = T('查看原图');
       host.appendChild(a);
     }
 
@@ -559,14 +629,14 @@
     function stop() {
       if (timer) clearInterval(timer);
       timer = null;
-      play.textContent = '播放';
+      play.textContent = T('播放');
     }
     prev.onclick = function () { stop(); show(idx - 1); };
     next.onclick = function () { stop(); show(idx + 1); };
     play.onclick = function () {
       if (timer) { stop(); return; }
       if (idx >= steps.length - 1) show(0);
-      play.textContent = '暂停';
+      play.textContent = T('暂停');
       timer = setInterval(function () {
         if (idx >= steps.length - 1) { stop(); return; }
         show(idx + 1);
@@ -580,6 +650,7 @@
     validate: validate,
     render: render,
     mount: mount,
-    buildSvg: buildSvg
+    buildSvg: buildSvg,
+    t: T
   };
 })(typeof window !== 'undefined' ? window : globalThis);

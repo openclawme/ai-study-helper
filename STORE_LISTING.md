@@ -1,4 +1,4 @@
-# Microsoft Store Listing · 中英双语
+# Microsoft Store Listing · 20 种语言
 
 > 一个 MSIX 包，中文 / English 两套 listing。应用内语言由右上角 `EN / 中文` 切换。
 > 包内显示名称：中文 **我的AI错题本**（短名 **AI错题本**），English **My AI Error Notebook**（短名 **AI Error Notebook**）。
@@ -122,3 +122,35 @@ English（`en`）：
 
 ⚠️ 上传前在 Partner Center →「管理应用名称」里预留 `我的AI错题本` 和 `My AI Error Notebook`，
 否则上传包会报 display name 未预留。
+
+## 20 种语言的商店文案与截图
+
+自 1.1.3 起，Store listing 按 20 种语言分别维护（`ops/store_listings_20.json`）：
+
+- 标题：`zh-cn` 使用已预留的「我的AI错题本」；其他语言统一使用品牌名 **My AI Error Notebook**（避免未预留的本地化应用名被 Store 拒绝）。
+- 短描述、长描述、7 条功能点、7 个关键词、版本说明、5 张截图说明均为各语言本地化文案。
+- 每种语言 5 张 1366×768 截图，位于 `submission_20261216/localized_1_1_3/screenshots/<store-locale>-0N-*.png`；演示数据也按语言本地化。
+- 隐私政策：中文（`zh-cn` / `zh-tw`）指向 `/privacy`，其余语言指向 `/privacy/en`（法律文本翻译仍需人工/法务审阅）。
+
+| Store locale | 标题 | 简短描述 | 截图文件 |
+|---|---|---|---|
+| `zh-cn` | 我的AI错题本 | 拍照整理错题和经典题，AI 不直接给答案，按天复习，导出空白全新题和原图打印卷。 | `zh-cn-01-home.png` … `zh-cn-05-chat.png` |
+| `zh-tw` | My AI Error Notebook | 拍照整理錯題和經典題，AI 不直接給答案，按天複習，匯出空白全新題和原圖列印卷。 | `zh-tw-01-home.png` … `zh-tw-05-chat.png` |
+| `en-us` | My AI Error Notebook | Snap mistakes and model questions, get step-by-step AI coaching, review on schedule, and export clean A4 worksheets or original photos. | `en-us-01-home.png` … `en-us-05-chat.png` |
+| `es-es` | My AI Error Notebook | Haz fotos de tus errores y preguntas modelo, recibe orientación paso a paso con IA, repasa según un calendario y exporta hojas A4 limpias o las fotos originales. | `es-es-01-home.png` … `es-es-05-chat.png` |
+| `pt-br` | My AI Error Notebook | Fotografe erros e questões modelo, receba orientação passo a passo com IA, revise no ritmo certo e exporte folhas A4 limpas ou as fotos originais. | `pt-br-01-home.png` … `pt-br-05-chat.png` |
+| `fr-fr` | My AI Error Notebook | Photographiez vos erreurs et vos questions modèles, bénéficiez d'un accompagnement IA pas à pas, révisez selon un planning et exportez de propres fiches A4 ou les photos originales. | `fr-fr-01-home.png` … `fr-fr-05-chat.png` |
+| `de-de` | My AI Error Notebook | Fehler und Modellaufgaben fotografieren, Schritt-für-Schritt-KI-Coaching erhalten, planmäßig wiederholen und saubere A4-Arbeitsblätter oder Originalfotos exportieren. | `de-de-01-home.png` … `de-de-05-chat.png` |
+| `it-it` | My AI Error Notebook | Fotografa errori e domande modello, ricevi coaching AI passo passo, ripassa secondo una pianificazione e esporta schede A4 pulite o le foto originali. | `it-it-01-home.png` … `it-it-05-chat.png` |
+| `nl-nl` | My AI Error Notebook | Maak foto's van fouten en voorbeeldvragen, krijg stapsgewijze AI-coaching, herhaal volgens schema en exporteer nette A4-werkbladen of originele foto's. | `nl-nl-01-home.png` … `nl-nl-05-chat.png` |
+| `pl-pl` | My AI Error Notebook | Rób zdjęcia błędów i zadań wzorcowych, otrzymuj krok po kroku wskazówki AI, powtarzaj według harmonogramu i eksportuj czyste arkusze A4 lub oryginalne zdjęcia. | `pl-pl-01-home.png` … `pl-pl-05-chat.png` |
+| `ru-ru` | My AI Error Notebook | Фотографируйте ошибки и образцовые задачи, получайте пошаговые объяснения от AI, повторяйте по расписанию и экспортируйте аккуратные листы A4 или исходные фото. | `ru-ru-01-home.png` … `ru-ru-05-chat.png` |
+| `tr-tr` | My AI Error Notebook | Hataları ve örnek soruları fotoğrafla, adım adım AI rehberliği al, planlı tekrar yap ve temiz A4 çalışma sayfaları ya da orijinal fotoğrafları dışa aktar. | `tr-tr-01-home.png` … `tr-tr-05-chat.png` |
+| `ar-sa` | My AI Error Notebook | التقط صور الأخطاء والأسئلة النموذجية، واحصل على إرشاد ذكي خطوة بخطوة، وراجع وفق جدول زمني، وصدّر أوراق عمل A4 نظيفة أو الصور الأصلية. | `ar-sa-01-home.png` … `ar-sa-05-chat.png` |
+| `hi-in` | My AI Error Notebook | गलतियों और मॉडल प्रश्नों की फ़ोटो लें, चरण-दर-चरण AI मार्गदर्शन पाएँ, समय पर दोहराव करें और साफ़ A4 वर्कशीट या मूल फ़ोटो निर्यात करें। | `hi-in-01-home.png` … `hi-in-05-chat.png` |
+| `id-id` | My AI Error Notebook | Foto kesalahan dan soal model, dapatkan bimbingan AI langkah demi langkah, ulas sesuai jadwal, lalu ekspor lembar kerja A4 rapi atau foto asli. | `id-id-01-home.png` … `id-id-05-chat.png` |
+| `ms-my` | My AI Error Notebook | Ambil gambar kesilapan dan soalan model, dapatkan bimbingan AI langkah demi langkah, ulang kaji mengikut jadual, dan eksport lembaran kerja A4 yang kemas atau foto asal. | `ms-my-01-home.png` … `ms-my-05-chat.png` |
+| `ja-jp` | My AI Error Notebook | 間違いや模範問題を撮影してAIが段階的に指導。予定どおりに復習し、きれいなA4ワークシートや元の写真を書き出せます。 | `ja-jp-01-home.png` … `ja-jp-05-chat.png` |
+| `ko-kr` | My AI Error Notebook | 틀린 문제와 모범 문제를 찍어 올리면 단계별 AI 코칭으로 이해하고, 정해진 일정에 맞춰 복습하며, 깔끔한 A4 학습지나 원본 사진으로 내보낼 수 있습니다. | `ko-kr-01-home.png` … `ko-kr-05-chat.png` |
+| `th-th` | My AI Error Notebook | ถ่ายภาพข้อผิดพลาดและโจทย์ตัวอย่าง รับคำแนะนำจาก AI ทีละขั้น ทบทวนตามกำหนด และส่งออกใบงาน A4 สะอาดหรือภาพต้นฉบับ | `th-th-01-home.png` … `th-th-05-chat.png` |
+| `vi-vn` | My AI Error Notebook | Chụp lỗi sai và câu hỏi mẫu, nhận hướng dẫn AI từng bước, ôn tập đúng lịch và xuất phiếu bài tập A4 sạch hoặc ảnh gốc. | `vi-vn-01-home.png` … `vi-vn-05-chat.png` |

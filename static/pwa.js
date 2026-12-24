@@ -19,6 +19,16 @@
     window.location.reload();
   });
 
+  function tr(s) {
+    try {
+      if (window.I18N && typeof window.I18N.t === 'function') {
+        var v = window.I18N.t(s);
+        if (v) return v;
+      }
+    } catch (e) {}
+    return s;
+  }
+
   function showUpdate(reg) {
     if (document.getElementById('gcl-pwa-update')) return;
 
@@ -36,11 +46,11 @@
 
     const text = document.createElement('span');
     text.style.cssText = 'flex:1 1 180px;min-width:0';
-    text.textContent = '新版本已准备好';
+    text.textContent = tr('新版本已准备好');
 
     const later = document.createElement('button');
     later.type = 'button';
-    later.textContent = '稍后';
+    later.textContent = tr('稍后');
     later.style.cssText = [
       'border:0', 'background:transparent', 'color:#cbd5e1',
       'font:inherit', 'padding:8px 10px', 'cursor:pointer'
@@ -49,7 +59,7 @@
 
     const refresh = document.createElement('button');
     refresh.type = 'button';
-    refresh.textContent = '刷新';
+    refresh.textContent = tr('刷新');
     refresh.style.cssText = [
       'border:0', 'border-radius:9px', 'background:#6366f1', 'color:#fff',
       'font:inherit', 'font-weight:600', 'padding:8px 16px', 'cursor:pointer'

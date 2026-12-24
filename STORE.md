@@ -96,10 +96,25 @@ Windows 包已用上述身份生成：
   - 2026-12-23 已提交 1.1.0 审核：Submission ID `1152921505702813155`，
     `targetPublishMode=Immediate`（审核通过后立刻发布），现已 `Published`。
   - 2026-12-24 已上线网页端「已拥有订阅」识别与权益同步修复；1.1.1 包
-    （主动读取 Store 许可证，已拥有时不再拉起商店收银台）已提交审核：
-    Submission ID `1152921505702817891`，`targetPublishMode=Immediate`，
-    提交成功进入 `PreProcessing`（无阻塞错误），等待审核通过后自动发布；
-    下载：`https://goodgoodstudy.cc/download/MyAIErrorNotebook-1.1.1.msixbundle`。
+    （主动读取 Store 许可证，已拥有时不再拉起商店收银台）已发布：
+    Submission ID `1152921505702817891`。
+  - 2026-12-24 1.1.2 已提交并开启强制更新：
+    Submission ID `1152921505702818490`，`targetPublishMode=Immediate`，
+    `packageDeliveryOptions.isMandatoryUpdate=true`（生效时间 2026-12-24T03:19:21Z），
+    提交成功进入 `PreProcessing`（无阻塞错误）；
+    原生壳启动时通过 `StoreContext.GetAppAndOptionalStorePackageUpdatesAsync()` 检查
+    `StorePackageUpdate.Mandatory`，存在强制更新时必须下载安装完成，否则只能重试或退出。
+    顶部新增手动刷新同步按钮（网页端即时生效）。
+    下载：`https://goodgoodstudy.cc/download/MyAIErrorNotebook-1.1.2.msixbundle`。
+  - 2026-12-24 准备 1.1.3 全球化版本（本地已构建，待部署/提审）：
+    - 原生包 `/home/admin/boardtool/win_native_pkg/out/MyAIErrorNotebook-1.1.3.msixbundle`
+    - 清单与 `resources.pri` 声明 20 种语言；原生壳按 Windows 系统语言自动选择界面；
+      强制更新/启动错误/保存文件/商店错误对话框支持 20 种语言。
+    - Store 提交载荷与上传包：
+      `submission_20261216/localized_1_1_3/payload.json`、
+      `submission_20261216/localized_1_1_3/upload.zip`
+      （20 种语言 listing + 100 张本地化截图 + 1.1.3 包）。
+    - 下载路由：`https://goodgoodstudy.cc/download/MyAIErrorNotebook-1.1.3.msixbundle`。
 
 Partner Center 的 `InAppOfferToken` 必须与代码里的 SKU 一致：
 

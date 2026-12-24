@@ -1,0 +1,2029 @@
+{
+    "messages": {
+        "共": "Jumlah",
+        "道": "soalan",
+        "停止": "Henti",
+        "关闭": "Tutup",
+        "删除": "Padam",
+        "发送": "Hantar",
+        "取消": "Batal",
+        "图片": "Imej",
+        "复制": "Salin",
+        "宽松": "Airy",
+        "恢复": "Pulihkan",
+        "拍照": "Ambil foto",
+        "推荐": "Disyorkan",
+        "无图": "Tiada imej",
+        "清除": "Kosongkan",
+        "紧凑": "Padat",
+        "返回": "Kembali",
+        "退出": "Log keluar",
+        "道题": "soalan",
+        "额度": "Penggunaan",
+        "做对了": "Betul",
+        "回收站": "Tong sampah",
+        "将导出": "Akan dieksport",
+        "我来写": "Saya akan tulis",
+        "手机号": "Nombor telefon",
+        "改密码": "Tukar kata laluan",
+        "无原图": "Tiada imej asal",
+        "知道了": "Faham",
+        "绑手机": "Pautkan telefon",
+        "该复习": "Perlu disemak",
+        "还错着": "Masih salah",
+        "这里是": "Ini ialah ",
+        "选文件": "Pilih fail",
+        "验证码": "Kod pengesahan",
+        "③ 版式": "③ Susun atur",
+        "上传帮助": "Bantuan muat naik",
+        "上传题目": "Muat naik soalan",
+        "举一反三": "Latihan variasi",
+        "修改密码": "Tukar kata laluan",
+        "停止生成": "Henti menjana",
+        "全部题目": "Semua soalan",
+        "加载中…": "Memuatkan…",
+        "动画讲解": "Penjelasan beranimasi",
+        "升级会员": "Naik taraf",
+        "处理中…": "Memproses…",
+        "当前密码": "Kata laluan semasa",
+        "当前账号": "Akaun semasa",
+        "彻底删除": "Padam kekal",
+        "我做对了": "Saya betul",
+        "我做错了": "Saya salah",
+        "最新优先": "Terbaharu dahulu",
+        "最早优先": "Terdahulu dahulu",
+        "注销账号": "Padam akaun",
+        "清空对话": "Kosongkan sembang",
+        "清空选择": "Kosongkan pilihan",
+        "确定修改": "Simpan perubahan",
+        "确认绑定": "Sahkan",
+        "退出登录": "Log keluar",
+        "隐私政策": "Dasar Privasi",
+        "6 位数字": "Kod 6 digit",
+        "今天该复习": "Perlu hari ini",
+        "别先看解析": "Jangan intai penyelesaian",
+        "勾选的题目": "Soalan dipilih",
+        "发送验证码": "Hantar kod",
+        "后端未配置": "Backend belum dikonfigurasi",
+        "完全没思路": "Tiada idea nak mula dari mana",
+        "按科目归组": "Kumpul ikut subjek",
+        "正在看图…": "Melihat imej…",
+        "清空回收站": "Kosongkan tong sampah",
+        "电脑浏览器": "Pelayar desktop",
+        "绑定手机号": "Pautkan nombor telefon",
+        "题目缩略图": "Imej kecil soalan",
+        "AI 未完成": "AI tidak lengkap",
+        "· 每题一页": "· Satu soalan setiap halaman",
+        "① 导出范围": "① Julat eksport",
+        "② 打印什么": "② Apa yang dicetak",
+        "④ 附加内容": "④ Tambahan",
+        "全科自由问答": "Buka S&J · semua subjek",
+        "再滑一次退出": "Leret sekali lagi untuk keluar",
+        "回收站是空的": "Tong sampah kosong",
+        "复制纯净题干": "Salin soalan bersih",
+        "导出 PDF": "Eksport PDF",
+        "导出打印文档": "Eksport dokumen boleh cetak",
+        "打开动画 ↗": "Buka animasi ↗",
+        "收起预览 ▴": "Sembunyikan pratonton ▴",
+        "智慧教育平台": "Platform Pendidikan Pintar",
+        "查看权限设置": "Semak kebenaran",
+        "正在查资料…": "Mencari…",
+        "点错了？撤销": "Salah? Buat asal",
+        "11 位手机号": "Nombor telefon 11 digit",
+        "AI 学习问答": "S&J AI",
+        "B站·讲解": "Bilibili · Penerangan",
+        "⑤ 排序与标题": "⑤ Susun & tajuk",
+        "多题一页，省纸": "Beberapa soalan setiap halaman untuk jimat kertas",
+        "拍照 / 图片": "Foto / imej",
+        "点击任意处关闭": "Klik di mana-mana untuk tutup",
+        "照片 / 图片": "Foto / imej",
+        "AI 解析未生成": "Penerangan AI tidak dijana",
+        "在页面内预览 ▾": "Pratonton dalam halaman ▾",
+        "布局自检（实时）": "Semakan susun atur (langsung)",
+        "我的AI错题本": "Buku Nota Kesilapan AI Saya",
+        "页眉标题（可空）": "Tajuk pengepala (pilihan)",
+        "iPhone 权限": "Kebenaran iPhone",
+        "文档 / 微信文件": "Dokumen / fail WeChat",
+        "正在看：今天该复习": "Melihat: Perlu hari ini",
+        "每题一页，留足空间": "Satu soalan setiap halaman, dengan ruang untuk menjawab",
+        "输入你的用户名确认": "Taip nama pengguna anda untuk mengesahkan",
+        "问小灯学习问题": "Tanya Pelita Kecil soalan pelajaran",
+        "Android 权限": "Kebenaran Android",
+        "按时间（新 → 旧）": "Terbaharu dahulu",
+        "按时间（旧 → 新）": "Terlama dahulu",
+        "AI 识别有误时可以改": "Anda boleh betulkan kesilapan AI",
+        "搜索考点、题干关键词…": "Cari konsep atau teks soalan…",
+        "新密码（至少 6 位）": "Kata laluan baharu (6+ aksara)",
+        "绑定手机号，找回密码用": "Pautkan nombor telefon untuk pemulihan kata laluan",
+        "附上同考点变式题与解析": "Sertakan variasi latihan dan penerangan",
+        "——不挂靠任何一道错题。": " — tidak terikat pada mana-mana soalan.",
+        "相机、相册或文件没反应？": "Kamera, galeri atau fail tidak bertindak balas? ",
+        "今天没有要复习的，休息一下": "Tiada apa perlu hari ini—rehatlah",
+        "取消订阅，否则可能继续扣费。": "Batalkan langganan untuk mengelak caj selanjutnya.",
+        "版本B · 纯净题（考前重做）": "Versi B · Soalan bersih (cuba semula sebelum peperiksaan)",
+        "逐页把整份卷子拆成一道一道的题": "pecahkan setiap halaman kertas kepada soalan individu",
+        "问之前，先说说你试到哪一步了？": "Sebelum bertanya, kongsi di mana anda tersekat.",
+        "卷末附「原图答案页」（做完再对）": "Skema jawapan dengan imej asal di akhir (semak selepas selesai)",
+        "卷末附「答案与解析页」（含解题过程、一题多解，做完再对）": "Halaman jawapan & penyelesaian di akhir (langkah kerja dan pelbagai kaedah; semak selepas selesai)",
+        "—— 看着会做和真会做，是两回事。": "—Nampak mudah dan benar-benar tahu adalah berbeza.",
+        "先在纸上做完这道题，再回来点结果。": "Selesaikan di kertas dahulu, kemudian kembali dan tandakan keputusan.",
+        "（这条没有生成内容，可以再问一次）": "(Tiada kandungan dijana—tanya lagi)",
+        "想讨论某道错题，点左边那道题就行了。": "Untuk membincangkan soalan, pilihnya di sebelah kiri.",
+        "想问哪一步、哪一问，尽量在提问里说清楚": "Nyatakan dengan jelas langkah atau bahagian yang anda tanyakan.",
+        "改完当前登录不会掉，其它设备要重新登录。": "Anda akan kekal log masuk di sini; peranti lain perlu log masuk semula.",
+        "照片 / PDF / Word / 文本": "Foto / PDF / Word / teks",
+        "网上搜来的可能过时或有错，自己判断一下。": "Hasil carian mungkin lapuk atau salah—semak sendiri.",
+        "AI 判错了可以改：这道题是错题还是经典好题": "AI mungkin salah klasifikasi; tukar sama ada ini kesilapan atau soalan model",
+        "免费额度用完后，开通会员继续使用 AI 功能。": "Kuota percuma habis—naik taraf untuk terus guna ciri AI.",
+        "想不通关键一步、或想知道这类题的通法，直接问它": "Tersekat pada langkah penting atau mahu kaedah umum? Tanya terus.",
+        "打开 Microsoft Store 页面 →": "Buka halaman Microsoft Store →",
+        "这道题来自文件，AI 手上只有题干文字，没有原图": "Soalan ini datang daripada fail; AI hanya ada teks, bukan imej asal",
+        "AI 能看到这道题的原图，以及上面「好在哪里」的分析": "AI boleh lihat imej asal dan analisis di atas tentang mengapa ia soalan yang baik",
+        "七科的知识点、解题方法、复习计划、应试技巧都可以问": "Tanya tentang konsep, kaedah, pelan belajar atau tip peperiksaan merentas ketujuh-tujuh subjek.",
+        "不挂靠某道错题——七科知识点、解题方法、复习计划都能问": "Tidak terikat pada satu soalan—tanya tentang konsep, kaedah atau pelan belajar merentas ketujuh-tujuh subjek.",
+        "如果你有 Microsoft Store 订阅，请先在": "Jika anda mempunyai langganan Microsoft Store, mula-mula",
+        "AI 纯净题干未生成（检查 API Key 或重新上传）": "Soalan bersih AI tidak dijana (semak kunci API atau muat naik semula)",
+        "AI 能看到这道题的原图（含你当时的手写和老师的红笔批改）": "AI boleh melihat imej asal, termasuk tulisan tangan anda dan tanda pen merah guru",
+        "：只选文档（PDF / Word / 纯文本）， AI 会": ": dokumen sahaja (PDF / Word / teks); AI akan ",
+        "这会永久删除你的账号、全部错题、照片、对话和动画，无法恢复。": "Ini akan memadam akaun, soalan, foto, sembang dan animasi anda secara kekal. Ia tidak boleh dibatalkan.",
+        "问点什么…（Enter 发送，Shift+Enter 换行）": "Tanya sesuatu… (Enter untuk hantar, Shift+Enter untuk baris baharu)",
+        "：点「拍照 / 图片」，手机上可选「拍照」或「从相册选择」。": ": ketik Foto / imej; di telefon mudah alih anda boleh ambil foto atau pilih daripada galeri.",
+        "拍照上传 · AI 提炼考点 · 去红笔重做 · 变式举一反三": "Muat naik foto · Pengekstrakan konsep AI · Cuba semula bersih · Variasi latihan",
+        "它会先引导你自己想，不直接给答案；实在想不出来再点下面的橙色按钮": "Ia membimbing anda berfikir dahulu dan bukannya memberi jawapan; jika anda tersekat, gunakan butang oren di bawah.",
+        "每 1.2 秒自动重测。请点开一道错题后再看——那才是真实状态。": "Menyemak semula setiap 1.2s. Buka soalan untuk melihat keadaan sebenar.",
+        "绑了手机号，忘记密码时可以直接用短信重置。手机号只用于登录验证，不会公开。": "Tambah nombor telefon untuk menetapkan semula kata laluan melalui SMS. Ia hanya digunakan untuk pengesahan log masuk dan tidak pernah didedahkan kepada umum.",
+        "设置 → 应用 → 微信 / 浏览器 → 权限 → 相机、存储/照片和视频 → 允许。": "Tetapan → Apl → WeChat / pelayar → Kebenaran → Kamera, Storan/Foto dan video → Benarkan.",
+        "哪怕只写一句「我算到配方那步卡住了」也比直接要答案有用 —— AI 会从这里接着往下带。": "Malah “Saya tersekat pada melengkapkan kuasa dua” lebih berguna daripada meminta jawapan—AI akan menyambung dari situ.",
+        "点地址栏左侧的图标 → 网站设置 → 相机 / 文件 → 允许。图片点「图片」，文档点「选文件」。": "Klik ikon di sebelah kiri bar alamat → Tetapan tapak → Kamera / Fail → Benarkan. Gunakan Foto untuk imej dan Pilih fail untuk dokumen.",
+        "老师（管理员）把你的密码重置成了临时密码。请先在这里换成你自己的 —— 换好之前，其它功能都还不能用。": "Guru (pentadbir) telah menetapkan semula kata laluan anda kepada kata laluan sementara. Gantikannya di sini dahulu—ciri lain kekal tidak tersedia sehingga anda berbuat demikian.",
+        "订阅由 Microsoft Store 管理，可随时在 Store 账户里取消；加量包不随会员到期清零。": "Langganan diuruskan oleh Microsoft Store dan boleh dibatalkan dalam akaun Store anda; pek tambahan tidak tamat tempoh bersama langganan.",
+        "： 原图与去红笔图可正常保存，但「考点识别 / 纯净题干 / 变式题 / 解析」不会生成。配置后重启即可。": ": imej asal dan imej bersih masih disimpan, tetapi pengecaman konsep, soalan bersih, variasi dan penjelasan tidak akan dijana. Mulakan semula selepas mengkonfigurasi.",
+        "设置 → 微信 / 浏览器 → 照片、相机、文件 → 允许。若「文件」App 里找不到聊天文件，先在微信里保存到「文件」。": "Tetapan → WeChat / pelayar → Foto, Kamera, Fail → Benarkan. Jika anda tidak dapat mencari fail sembang dalam Fail, simpan dahulu ke Fail daripada WeChat.",
+        "：只选图片；手机上点开可选「拍照」或「从相册」。 一张图里有多道题会自动拆成多条；图片不裁切，整张原图共用。 上传前自动压缩，原图完整保留手写与红笔批改。": ": imej sahaja; di telefon mudah alih pilih Kamera atau Galeri. Beberapa soalan dalam satu imej dipecahkan secara automatik; imej asal tidak dipotong. Imej dimampatkan sebelum dimuat naik, dengan mengekalkan tulisan tangan dan tanda pen merah.",
+        "本图由本机 OpenCV 处理：已抹掉红笔批改、阴影与灰底，保留全部印刷体与图形。 黑笔手写痕迹无法用像素方法安全剥离（会连带削掉印刷体），请看「纯净重排」里的 AI 文字版。": "Imej ini diproses secara setempat dengan OpenCV: tanda pen merah, bayang dan latar belakang kelabu dibuang sambil kandungan cetakan dan rajah dikekalkan. Tulisan tangan hitam tidak boleh dibuang dengan selamat piksel demi piksel (ia juga akan memadam cetakan), jadi lihat versi teks AI dalam Soalan bersih.",
+        "：点「选文件」，只打开文档选择器（PDF / Word / 文本）。如果微信里点「选文件」只出现拍照/相册，可以先把聊天里的文件保存到手机/存储到文件，再回来选；或点微信右上角 ··· → 在浏览器打开。": ": ketik Pilih fail untuk membuka pemilih dokumen (PDF / Word / teks). Jika WeChat hanya menunjukkan kamera/galeri, simpan dahulu fail ke telefon atau Fail anda, atau buka halaman ini dalam pelayar melalui ···.",
+        "密码": "Kata laluan",
+        "注册": "Daftar",
+        "登录": "Log masuk",
+        "进入": "Teruskan",
+        "用户名": "Nama pengguna",
+        "邀请码": "Kod jemputan",
+        "先问后答": "Jawapan berpandu dahulu",
+        "欢迎回来": "Selamat kembali",
+        "忘记密码？": "Lupa kata laluan?",
+        "第 1 条": "Slaid 1",
+        "第 2 条": "Slaid 2",
+        "第 3 条": "Slaid 3",
+        "练到会为止": "Berlatih sehingga faham",
+        "讲到你真懂": "Fahami dengan sebenar",
+        "请输入密码": "Masukkan kata laluan anda",
+        "1 · 拍照": "1 · Ambil gambar",
+        "2 · 听懂": "2 · Fahami",
+        "3 · 练会": "3 · Kuasai",
+        "产品功能介绍": "Ciri produk",
+        "到期自动提醒": "Peringatan ulang kaji automatik",
+        "好题要留住。": "Simpan yang baik.",
+        "拍照就整理好": "Ambil gambar dan susun",
+        "自动拆题整理": "Pecah dan susun automatik",
+        "错题要弄懂，": "Belajar daripada kesilapan,",
+        "只属于你的题库": "Pustaka soalan anda sendiri",
+        "重新发送验证码": "Hantar semula kod",
+        "分步讲解，随时追问": "Penjelasan langkah demi langkah, tanya bila-bila masa",
+        "变式练习，到期复习": "Latih variasi, ulang kaji mengikut jadual",
+        "拍下题目，自动整理": "Ambil gambar soalan, susun automatik",
+        "管理员提供的邀请码": "Kod jemputan daripada pentadbir anda",
+        "开始整理我的错题 →": "Mula menyusun soalan saya →",
+        "拍一张照，题目自动整理": "Ambil sekali, soalan tersusun",
+        "登录 / 注册后开始 →": "Log masuk / daftar untuk mula →",
+        "练到会，而不是存进去就忘": "Berlatih sehingga anda tahu—jangan sekadar simpan",
+        "错题和经典题，都只属于你": "Kesilapan dan soalan contoh—semuanya milik anda",
+        "11 位手机号，只用于登录验证": "Nombor telefon 11 digit, digunakan hanya untuk pengesahan log masuk",
+        "AI 不直接给答案，讲到你真懂": "AI tidak memberi jawapan; ia menerangkan sehingga anda faham",
+        "还没有账号？点上面的「注册」。": "Tiada akaun? Ketik Daftar di atas.",
+        "3~20 位字母、数字、_ 或 -": "3–20 huruf, nombor, _ atau -",
+        "每个账号只看到自己的题目、照片和对话。": "Setiap akaun hanya melihat soalan, foto dan sembangnya sendiri.",
+        "我的AI错题本 · 错题要弄懂，好题要留住": "Buku Nota Kesilapan AI Saya · Belajar daripada kesilapan, simpan yang baik",
+        "错题和经典题放在同一个本子里，每个账号互相看不到。": "Kesilapan dan soalan contoh berada dalam satu pustaka, peribadi untuk setiap akaun.",
+        "不直接甩答案，一步一步拆开讲；哪步没听明白，接着问。": "Tiada jawapan terus: kami pecahkan langkah demi langkah, dan anda boleh terus bertanya tentang mana-mana langkah.",
+        "一次可选多张，自动擦掉笔迹和阴影；错题、经典题都能录。": "Muat naik beberapa sekali gus; tanda tulisan tangan dan bayang dibersihkan secara automatik. Kesilapan dan soalan contoh kedua-duanya berfungsi.",
+        "一步一步拆开讲，卡在哪就问哪；还能生成动画演示和同类变式题。": "Penjelasan langkah demi langkah; tanya di mana anda tersekat. Anda juga boleh menjana animasi dan variasi latihan.",
+        "多张一起传；自动拆题、去红笔、保留原图。错题和经典题都能收。": "Muat naik beberapa; pecah automatik, buang tanda merah, kekalkan imej asal. Kesilapan dan soalan contoh kedua-duanya disokong.",
+        "一键生成同类变式题；到期的题会进「今天该复习」，不会存进去就沉底。": "Jana variasi latihan dengan satu ketikan; soalan yang tiba tempohnya masuk ke Ulang kaji Hari Ini dan bukannya terkubur.",
+        "按 1/3/7/16/35 天安排复习；一键导出 A4 重做卷，纸上再走一遍。": "Ulang kaji berjadual pada 1/3/7/16/35 hari; eksport lembaran kerja cuba semula A4 dan kerjakannya di atas kertas.",
+        "拍一张照就行：做错的题，AI 一步一步讲到你懂，再出同类变式题练到会；遇到值得反复琢磨的经典题，也收进同一个本子。": "Cukup ambil foto: AI menerangkan kesilapan langkah demi langkah sehingga anda faham, kemudian memberi variasi latihan sehingga anda benar-benar menguasainya. Soalan model yang patut diulang akan disimpan dalam pustaka yang sama.",
+        "发送中…": "Menghantar…",
+        "手机号 / 邮箱": "Telefon / e-mel",
+        "手机号，或当初注册用的邮箱": "Nombor telefon atau e-mel yang anda gunakan semasa mendaftar",
+        "验证码已发到你的手机": "Kod dihantar ke telefon anda",
+        "输入手机号或注册邮箱，我们把验证码发过去": "Masukkan nombor telefon atau e-mel pendaftaran anda dan kami akan menghantar kod",
+        "输入收到的验证码，设置新密码": "Masukkan kod dan tetapkan kata laluan baharu",
+        "服务器还没有配置短信服务，暂时无法注册。<br>已有账号仍可登录；老用户仍可用邮箱找回密码。": "Perkhidmatan SMS belum dikonfigurasi, jadi pendaftaran tidak tersedia buat sementara waktu.<br>Akaun sedia ada masih boleh log masuk; pengguna kembali masih boleh memulihkan kata laluan melalui e-mel.",
+        "用户名注册后不能改。<br>密码至少 6 位；手机号只用于登录验证。": "Nama pengguna tidak boleh diubah selepas mendaftar.<br>Gunakan sekurang-kurangnya 6 aksara; nombor telefon hanya digunakan untuk pengesahan log masuk.",
+        "收不到？看看手机短信，或点下面的按钮重新发送。": "Tidak menerimanya? Semak mesej anda, atau ketik Hantar semula di bawah.",
+        "这个手机号/邮箱有没有注册过，我们都会给出同样的提示。": "Demi privasi, kami memaparkan respons yang sama sama ada telefon/e-mel didaftarkan atau tidak.",
+        "重置成功后会自动登录，其它设备的登录状态不受影响。": "Selepas menetapkan semula, anda akan log masuk di sini; peranti lain kekal log masuk.",
+        "账号已注销，数据已删除": "Akaun dipadam. Data anda telah dibuang.",
+        "感谢使用。想重新开始，点上面的「注册」创建新账号。<br>": "Terima kasih kerana menggunakan aplikasi ini. Untuk bermula semula, ketik Daftar di atas.<br>",
+        "验证码已发送到 ": "Kod dihantar ke ",
+        "新验证码已发送到 ": "Kod baharu dihantar ke ",
+        "如果这个账号注册过，验证码已经发出去了": "Jika akaun ini wujud, kod telah dihantar",
+        "收起 ▲": "Sembunyikan ▲",
+        "展开 ▼": "Tunjukkan ▼",
+        "收起解析": "Sembunyikan penyelesaian",
+        "展开解题解析": "Tunjukkan penyelesaian",
+        "再画一个": "Lukis yang lain",
+        "生成动画讲解": "Jana animasi",
+        "生成变式题": "Jana variasi latihan",
+        "生成中…（约 20~40 秒）": "Menjana… (kira-kira 20–40s)",
+        "正在删除…": "Memadam…",
+        "永久删除": "Padam secara kekal",
+        "显示全部": "Tunjukkan semua",
+        "开始 →": "Mula →",
+        "生成中…": "Menjana…",
+        "生成并下载": "Jana & muat turun",
+        "做错了": "Salah",
+        "全部科目": "Semua subjek",
+        "这里还没有题目": "Belum ada soalan di sini",
+        "换个题型看看，或上传一道": "Cuba jenis lain, atau muat naik soalan",
+        "点上面的「拍照 / 从相册选择」开始吧": "Mula dengan Foto / Pilih daripada galeri di atas",
+        "这里还没有错题": "Belum ada kesilapan di sini",
+        "这里还没有经典题": "Belum ada soalan model di sini",
+        "和 AI 讨论这道题": "Bincangkan soalan ini dengan AI",
+        "AI 正在思考…": "AI sedang berfikir…",
+        "间隔会拉长，不用天天看它了。": "Selang akan menjadi lebih panjang—anda tidak perlu menyemaknya setiap hari.",
+        "明天它会回到「今天该复习」里，隔一天再做一遍。": "Ia akan kembali ke Semakan Hari Ini esok; cuba lagi sehari kemudian.",
+        "正在画…（通常 1~3 分钟，最多 10 分钟）": "Melukis… (biasanya 1–3 minit, sehingga 10)",
+        "还想换个角度看？可以再让 AI 画一个 —— 比如换个解法、或者把某一步拆得更细。": "Mahukan sudut lain? Minta AI melukis yang lain—cuba kaedah berbeza atau pecahkan satu langkah dengan lebih terperinci.",
+        "让 AI 把这道题的解法画成「会动的图」：关键步骤一步步演示，能点「上一步 / 下一步」慢慢看，结论直接标在画面上。函数图像、几何动点、电路、受力分析、光路、化学实验装置这类题尤其好用。": "Minta AI menukar penyelesaian menjadi rajah bergerak: langkah utama dimainkan satu demi satu, dengan kawalan Sebelumnya/Seterusnya dan kesimpulan ditandakan pada imej. Bagus untuk graf, titik geometri bergerak, litar, daya, optik dan radas kimia.",
+        "购买加量包": "Beli pek tambahan",
+        "开通 ": "Aktifkan ",
+        "重新发送（": "Hantar semula (",
+        "已选 ": "Dipilih ",
+        "语文": "Cina",
+        "数学": "Matematik",
+        "英语": "Bahasa Inggeris",
+        "物理": "Fizik",
+        "化学": "Kimia",
+        "历史": "Sejarah",
+        "道德与法治": "Etika & Undang-undang",
+        "道法": "Etika & Undang-undang",
+        "中考": "Peperiksaan Masuk Sekolah Menengah",
+        "七科的知识点、解题方法、复习计划、应试技巧都可以问。": "Tanya tentang konsep, kaedah, pelan pembelajaran atau tip peperiksaan merentas ketujuh-tujuh subjek.",
+        "全部": "Semua",
+        "全部题型": "Semua jenis",
+        "错题": "Kesilapan",
+        "经典题": "Klasik",
+        "怎么安排每天的复习时间？": "Bagaimana saya patut merancang masa semakan harian?",
+        "考试总粗心丢分怎么办？": "Bagaimana saya boleh berhenti kehilangan markah kerana kesilapan cuai?",
+        "帮我梳理一下这周该补什么": "Bantu saya merancang apa yang perlu dikejar minggu ini",
+        "别直接说答案，引导我想": "Jangan beri saya jawapan—bimbing saya",
+        "AI 能把这道题的解法画成「会动的图」": "AI boleh menukar penyelesaian ini menjadi rajah bergerak",
+        "登录 · 我的AI错题本": "Log masuk · Buku Nota Kesilapan AI Saya",
+        "首页": "Utama",
+        "—Not tied to any one question.": " — tidak terikat pada mana-mana soalan.",
+        "用户名或密码不正确": "Nama pengguna atau kata laluan salah",
+        "失败次数过多，请 10 分钟后再试": "Terlalu banyak percubaan. Cuba lagi dalam 10 minit.",
+        "验证码不正确或已过期": "Kod salah atau telah tamat tempoh",
+        "该用户名已被注册": "Nama pengguna itu sudah digunakan",
+        "邀请码不正确": "Kod jemputan salah",
+        "密码至少 6 位": "Kata laluan mesti sekurang-kurangnya 6 aksara",
+        "手机号格式不正确": "Nombor telefon tidak sah",
+        "发送过于频繁，请稍后再试": "Terlalu banyak permintaan. Cuba lagi sebentar.",
+        "服务器还没有配置短信服务": "Perkhidmatan SMS tidak dikonfigurasikan",
+        "网络连接中断了。检查一下手机的网络，稍后会自动恢复": "Sambungan rangkaian terputus. Semak sambungan anda; ia akan pulih secara automatik.",
+        "注册需要手机验证，验证通过才算建成": "Pendaftaran memerlukan pengesahan telefon. Akaun anda dicipta selepas kod disahkan.",
+        "注册需要手机验证, 验证通过才算建成": "Pendaftaran memerlukan pengesahan telefon. Akaun anda dicipta selepas kod disahkan.",
+        "用户名注册后不能改。": "Nama pengguna tidak boleh ditukar selepas pendaftaran.",
+        "用户名注册后不能改.": "Nama pengguna tidak boleh ditukar selepas pendaftaran.",
+        "密码至少 6 位；手机号只用于登录验证。": "Gunakan sekurang-kurangnya 6 aksara; nombor telefon hanya digunakan untuk pengesahan log masuk.",
+        "密码至少 6 位; 手机号只用于登录验证.": "Gunakan sekurang-kurangnya 6 aksara; nombor telefon hanya digunakan untuk pengesahan log masuk.",
+        "服务器还没有配置短信服务，暂时无法注册。": "Perkhidmatan SMS tidak dikonfigurasikan, jadi pendaftaran tidak tersedia buat sementara waktu.",
+        "已有账号仍可登录；老用户仍可用邮箱找回密码。": "Akaun sedia ada masih boleh log masuk; pengguna kembali boleh menetapkan semula kata laluan melalui e-mel.",
+        "感谢使用。想重新开始，点上面的「注册」创建新账号。": "Terima kasih kerana menggunakan aplikasi ini. Untuk bermula semula, ketik Daftar di atas untuk mencipta akaun baharu.",
+        "验证码已发送到": "Kod dihantar ke",
+        "新验证码已发送到": "Kod baharu dihantar ke",
+        "重发失败": "Penghantaran semula gagal",
+        "失败": "Permintaan gagal",
+        "网络错误：": "Ralat rangkaian:",
+        "用户名、密码或手机号不正确": "Nama pengguna, kata laluan atau nombor telefon salah",
+        "AI 讲解额度已用完，请升级 Pro / Pro Max 或购买加量包": "Kuota penjelasan AI anda telah habis. Naik taraf ke Pro / Pro Max atau beli pek tambahan.",
+        "PWA 资源缺失": "Sumber PWA tiada.",
+        "Store 上传包还没生成": "Pakej muat naik kedai belum sedia.",
+        "Word 版还没生成，先在服务器上跑一次 存档.sh": "Versi Word belum dijana.",
+        "i18n.js 缺失": "i18n.js tiada.",
+        "index.html 缺失，请确认与 main.py 在同一目录": "index.html tiada; pastikan ia berada di sebelah main.py.",
+        "result 只能是 right / wrong / skip": "Keputusan mesti betul, salah atau langkau.",
+        "上传的文件为空": "Fail yang dimuat naik kosong.",
+        "不存在": "Tidak ditemui.",
+        "任务不存在": "Tugasan tidak ditemui.",
+        "出血版展板还没生成": "Papan sedia cetak belum dijana.",
+        "动画不存在": "Animasi tidak ditemui.",
+        "原口令不正确": "Kata laluan semasa salah.",
+        "原密码不正确": "Kata laluan semasa salah.",
+        "口令不正确": "Kata laluan salah.",
+        "后端未配置 DEEPSEEK_API_KEY，AI 答疑不可用": "DEEPSEEK_API_KEY tidak dikonfigurasikan; bimbingan AI tidak tersedia.",
+        "后端未配置 DEEPSEEK_API_KEY，无法生成变式题": "DEEPSEEK_API_KEY tidak dikonfigurasikan; variasi latihan tidak tersedia.",
+        "后端未配置 DEEPSEEK_API_KEY，无法识别题目": "DEEPSEEK_API_KEY tidak dikonfigurasikan; pengecaman soalan tidak tersedia.",
+        "图标缺失": "Ikon tiada.",
+        "图片文件缺失": "Fail imej tiada.",
+        "图片过大（>40MB），请用手机默认相机压缩后再传": "Imej melebihi 40 MB. Mampatkannya dengan kamera telefon dan cuba lagi.",
+        "安装包还没生成": "Pakej belum sedia.",
+        "密码不正确": "Kata laluan salah.",
+        "密码太长了": "Kata laluan terlalu panjang.",
+        "展板还没生成": "Poster belum dijana.",
+        "手机号格式不正确，请填 11 位中国大陆手机号": "Masukkan nombor telefon tanah besar China yang sah dengan 11 digit.",
+        "新口令和原口令一样，等于没改": "Kata laluan baharu mesti berbeza daripada kata laluan semasa.",
+        "新密码太长了": "Kata laluan baharu terlalu panjang.",
+        "服务器还没有配置短信服务，暂时无法注册。请联系管理员。": "Perkhidmatan SMS tidak dikonfigurasikan, jadi pendaftaran tidak tersedia buat sementara waktu. Hubungi pentadbir.",
+        "服务器还没有配置短信服务，暂时无法重置密码。请联系管理员。": "Perkhidmatan SMS tidak dikonfigurasikan, jadi penetapan semula kata laluan tidak tersedia buat sementara waktu. Hubungi pentadbir.",
+        "服务器还没有配置邮件服务，暂时无法重置密码。请联系管理员。": "Perkhidmatan e-mel tidak dikonfigurasikan, jadi penetapan semula kata laluan tidak tersedia buat sementara waktu. Hubungi pentadbir.",
+        "未知商品": "Produk tidak diketahui.",
+        "没有待验证的注册，请重新填写注册信息": "Tiada pendaftaran tertunda ditemui. Sila isi borang pendaftaran semula.",
+        "没有符合条件的错题（请检查导出范围，或先勾选几道）": "Tiada soalan sepadan dengan julat eksport. Semak julat atau pilih beberapa soalan.",
+        "没有要修改的字段": "Tiada medan untuk dikemas kini.",
+        "海报还没生成": "Poster belum dijana.",
+        "演讲稿还没生成，先在 ~/paper 里跑一次 mkdocx_speech.py": "Draf ucapan belum dijana.",
+        "版本号只能是数字": "Versi mesti berupa nombor.",
+        "用户不存在": "Pengguna tidak ditemui.",
+        "用户名需 3~20 位，只能是字母、数字、下划线或连字符，且以字母或数字开头": "Nama pengguna mesti 3–20 aksara: huruf, nombor, garis bawah atau sempang, bermula dengan huruf atau nombor.",
+        "答辩 PPT 还没生成，先在 ~/paper 里跑一次 mkppt.py": "Slaid pertahanan belum dijana.",
+        "缺少 Store 购买凭证": "Bukti pembelian Microsoft Store tiada.",
+        "缺少 X-Admin 头": "Pengepala X-Admin tiada.",
+        "语言包不存在": "Pek bahasa tidak ditemui.",
+        "请先输入你的问题": "Masukkan soalan anda dahulu.",
+        "请输入手机号或注册邮箱": "Masukkan nombor telefon atau e-mel pendaftaran anda.",
+        "请输入正确的手机号或邮箱": "Masukkan nombor telefon atau e-mel yang sah.",
+        "账号不存在": "Akaun tidak ditemui.",
+        "输入的用户名不匹配": "Nama pengguna tidak sepadan.",
+        "输入的用户名不匹配，已中止": "Nama pengguna tidak sepadan; dibatalkan.",
+        "这个手机号已经注册过了": "Nombor telefon ini sudah didaftarkan.",
+        "这个手机号已经被其他账号绑定了": "Nombor telefon ini sudah dipautkan ke akaun lain.",
+        "这个用户名已经被注册了": "Nama pengguna ini sudah digunakan.",
+        "这个验证码试错太多次了，请重新获取": "Terlalu banyak percubaan kod yang salah. Minta kod baharu.",
+        "这是最后一个账号，删掉之后没人能登录，已拒绝": "Ini akaun terakhir; memadamnya akan menyebabkan tiada sesiapa dapat log masuk. Permintaan ditolak.",
+        "这次注册是在旧版发起的，请重新注册": "Pendaftaran ini dimulakan oleh versi lama. Sila daftar semula.",
+        "这道题没有图": "Soalan ini tiada imej.",
+        "这道题没有这张图": "Imej ini tidak tersedia untuk soalan ini.",
+        "错题不存在": "Soalan tidak ditemui.",
+        "问答准备还没生成，先在 ~/paper 里生成 答辩问答.docx": "Dokumen Q&A belum dijana.",
+        "问题太长了，请精简到 2000 字以内": "Soalan terlalu panjang; pastikan di bawah 2,000 aksara.",
+        "隐私政策页面缺失": "Halaman dasar privasi tiada.",
+        "额度功能未启用": "Kuota tidak diaktifkan.",
+        "额度已用完，请升级 Pro / Pro Max 或购买加量包": "Kuota telah habis. Naik taraf ke Pro / Pro Max atau beli pek tambahan.",
+        "验证码不正确或已过期，请重新获取": "Kod salah atau tamat tempoh. Minta kod baharu.",
+        "第 {n} 页": "Halaman {n}",
+        "错题专练": "Latihan kesilapan",
+        "【同考点变式练习】": "[Varian latihan]",
+        "【变式题解析】": "[Penyelesaian varian]",
+        "作答区（请独立重做，不看原答案）": "Ruang jawapan (buat semula secara bebas; jangan lihat jawapan)",
+        "作答区": "Ruang jawapan",
+        "版本A · 原图（看错因）": "Versi A · Asal (kenal pasti kesilapan)",
+        "版本B · 重做题": "Versi B · Cuba semula",
+        "（本题缺少可用内容，请在网页端检查）": "(Tiada kandungan yang boleh digunakan; semak aplikasi)",
+        "（本题无原图）": "(Tiada imej asal)",
+        "（本题无去红笔图）": "(Tiada imej yang dibersihkan)",
+        "答案与错因 · 【{subject}】{tag}": "Jawapan & analisis kesilapan · [{subject}] {tag}",
+        "原图（含当时的手写过程与老师红笔批改）": "Asal (dengan tulisan tangan anda dan tanda pen merah guru)",
+        "+100 条 AI 讲解": "+100 penerangan AI",
+        "+100 道题": "+100 soalan",
+        "+5 个动画": "+5 animasi",
+        "10 个动画 / 月": "10 animasi / bulan",
+        "200 条 AI 讲解 / 月": "200 penerangan AI / bulan",
+        "200 道题 / 月": "200 soalan / bulan",
+        "25 个动画 / 月": "25 animasi / bulan",
+        "500 条 AI 讲解 / 月": "500 penerangan AI / bulan",
+        "500 道题 / 月": "500 soalan / bulan",
+        "<h2>⚠️ 无法加载 Vue 3（CDN 不可达）</h2>": "<h2>⚠️ Vue 3 tidak dapat dimuatkan (CDN tidak dapat dicapai)</h2>",
+        "<p style=\"color:#64748b\">请检查本机网络，或把 CDN 换成本地文件后刷新。</p></div>": "<p style=\"color:#64748b\">Semak rangkaian anda, atau tukar CDN kepada fail tempatan dan muat semula.</p></div>",
+        "AI 没能从这张照片上看出具体错因（可能是只拍了题干、没有手写或批改痕迹）。": "AI tidak dapat mengenal pasti kesilapan khusus daripada foto ini (mungkin hanya menunjukkan soalan, tanpa tulisan tangan atau tanda guru).",
+        "AI 没能提炼出这道题的妙处。": "AI tidak dapat mengenal pasti apa yang menjadikan ini soalan yang bagus.",
+        "AI 这次只讲了思路、没画成动画。再点一次，或把要求说得更具体": "AI hanya menerangkan idea kali ini dan tidak menghasilkan animasi. Cuba lagi, atau berikan butiran yang lebih khusus.",
+        "AI错题本": "Buku Nota Kesilapan AI",
+        "AI错题本 build:": "Binaan Buku Nota Kesilapan AI:",
+        "current ? '关闭，回到 AI 自由问答' : ''": "current ? 'Tutup dan kembali ke Q&A terbuka' : ''",
+        "startAttempt('完全没思路，从零开始')": "startAttempt('Tiada idea dari mana untuk bermula')",
+        "¥29.9/月": "¥29.9/bulan",
+        "¥59.9/月": "¥59.9/bulan",
+        "》拆出": "》 dipecahkan kepada",
+        "一次最多 20 个文件，这次只处理前 20 个": "Sehingga 20 fail pada satu masa; hanya 20 pertama akan diproses.",
+        "上半页原图、下半页重做题": "Asal di atas, cuba semula di bawah",
+        "不随会员到期清零": "Tidak tamat tempoh bersama keahlian",
+        "个文件没删掉": "fail tidak dapat dipadam",
+        "中考 压轴 技巧": "Peperiksaan Masuk Sekolah Menengah · tip cabaran",
+        "中考经典题": "Soalan peperiksaan model",
+        "中考错题": "Kesilapan peperiksaan",
+        "举个例子": "Beri saya contoh",
+        "会员已开通": "Keahlian diaktifkan",
+        "修改失败：": "Perubahan gagal: ",
+        "入账失败 HTTP": "Penyegerakan pembelian gagal (HTTP ",
+        "再提示我一点": "Beri saya petunjuk lain",
+        "再讲细一点": "Terangkan dengan lebih terperinci",
+        "出两道题考考我": "Beri saya dua soalan untuk dicuba",
+        "出错了：": "Sesuatu tidak kena: ",
+        "分屏对比": "Pisah",
+        "列表加载失败：": "Tidak dapat memuatkan senarai: ",
+        "删除失败：": "Gagal memadam: ",
+        "加量包": "Pek tambahan",
+        "加量包已到账": "Pek tambahan ditambah",
+        "原图复习卷": "Lembaran semakan asal",
+        "原始照片，含当时手写与红笔批改，看错因": "Foto asal dengan tulisan tangan dan tanda guru—gunakan untuk mengenal pasti kesilapan",
+        "去掉红笔批改的题面": "Soalan dengan tanda pen merah dibuang",
+        "去红笔卷": "Lembaran soalan yang dibersihkan",
+        "发送失败：": "Gagal menghantar: ",
+        "后台任务丢了，请重新上传": "Tugas latar belakang telah hilang. Sila muat naik semula.",
+        "后台任务创建失败": "Tidak dapat mencipta tugas latar belakang.",
+        "后台处理失败": "Pemprosesan latar belakang gagal.",
+        "后台处理完成，但没有新增题目": "Pemprosesan selesai, tetapi tiada soalan baharu ditambah.",
+        "商店商品还没配置好，请稍后再试。": "Produk kedai belum dikonfigurasikan. Cuba lagi kemudian.",
+        "回收站加载失败：": "Tidak dapat memuatkan tong sampah: ",
+        "图片压缩失败": "Pemampatan imej gagal.",
+        "复制失败，请长按图片或手动选择文字": "Salinan gagal. Tekan lama imej atau pilih teks secara manual.",
+        "天内可以恢复。": "hari untuk memulihkannya.",
+        "字": "aksara",
+        "它这里没讲清楚：": "Ia tidak menjelaskan ini dengan jelas: ",
+        "密码已修改": "Kata laluan ditukar",
+        "密码已改成你自己的了，现在都能用了": "Kata laluan anda kini milik anda sendiri dan semua ciri tersedia.",
+        "对照卷": "Lembaran perbandingan",
+        "已从《": "Daripada “",
+        "已入库": "Disimpan",
+        "已删除，但有": "Dipadam, tetapi ",
+        "已复制纯净题干": "Soalan bersih disalin",
+        "已归档 1 道题": "1 soalan disimpan",
+        "已彻底删除": "Dipadam secara kekal",
+        "已恢复": "Dipulihkan",
+        "已提交，后台处理中…": "Dihantar; diproses di latar belakang…",
+        "已清空（": "Dikosongkan (",
+        "已移进回收站": "Dipindahkan ke tong sampah",
+        "开通": "Aktifkan",
+        "当前不是 Microsoft Store 安装版。请安装 Store 版，用同一账号登录后购买，网页端会自动同步。": "Anda tidak menggunakan versi Microsoft Store. Pasang aplikasi Store, log masuk dengan akaun yang sama, dan pembelian akan disegerakkan ke aplikasi web.",
+        "当前在页面内预览哪个动画的 url": "URL animasi yang sedang dipratonton",
+        "彻底删除这道题？照片、动画和它的答疑记录会一起删掉，不可恢复。": "Padam soalan ini secara kekal? Foto, animasi dan sejarah sembangnya juga akan dipadam. Ini tidak boleh dibatalkan.",
+        "思考过程 ·": "Penaakulan · ",
+        "恢复失败：": "Pemulihan gagal: ",
+        "我卡在这一步了": "Saya tersekat pada langkah ini",
+        "我实在想不出来": "Saya betul-betul tidak dapat menyelesaikannya",
+        "我怀疑它这一步跳了：": "Saya rasa ia melangkau satu langkah: ",
+        "我的思路对吗？": "Adakah pendekatan saya betul?",
+        "手机号已绑定": "Nombor telefon dipautkan",
+        "把这道题移进回收站？": "Pindahkan soalan ini ke tong sampah?",
+        "把选中的": "Pindahkan yang dipilih ",
+        "文档处理失败：": "Pemprosesan dokumen gagal: ",
+        "最后 320 个字符": "320 aksara terakhir",
+        "有": "mempunyai ",
+        "正在上传": "Memuat naik",
+        "正在分析第": "Menganalisis halaman ",
+        "正在压缩并提交…": "Memampatkan dan menghantar…",
+        "没有可复制的纯净题干": "Tiada soalan bersih untuk disalin",
+        "没有拿到商店购买凭证": "Tidak dapat mendapatkan bukti pembelian Store.",
+        "没有符合条件的错题": "Tiada soalan sepadan.",
+        "注销失败，请稍后再试": "Pemadaman akaun gagal. Cuba lagi kemudian.",
+        "清空": "Kosongkan",
+        "清空回收站？里面的题会连同照片、动画和答疑记录一起彻底删除，不可恢复。": "Kosongkan tong sampah? Semua soalan, foto, animasi dan sejarah sembang akan dipadam secara kekal. Ini tidak boleh dibatalkan.",
+        "清空失败：": "Pengosongan gagal: ",
+        "版本A·原图": "Asal",
+        "版本B·去红笔": "Dibersihkan",
+        "版本B·纯净重排": "Teks",
+        "现在在想什么": "Apa yang anda fikirkan sekarang?",
+        "生成一道同考点、同难度的新题 —— 保留这道题最妙的那个设计，数值情境全部换新。": "Cipta soalan baharu tentang konsep dan kesukaran yang sama—kekalkan reka bentuk pintar tetapi tukar semua nombor dan konteks.",
+        "生成一道同考点、同难度的新题，重点针对你这次的错因 —— 换个情境再练一遍。": "Cipta soalan baharu tentang konsep dan kesukaran yang sama, menyasarkan kesilapan anda—latih dalam konteks baharu.",
+        "登录已过期": "Sesi anda telah tamat tempoh.",
+        "的对话记录？": "sejarah sembang?",
+        "确定退出登录吗？下次需要重新输入口令。": "Log keluar? Anda perlu memasukkan kata laluan anda sekali lagi.",
+        "第": "Tidak. ",
+        "纯净题 + 作答区，给孩子重新做": "Kawasan soalan + jawapan yang bersih untuk cubaan baharu",
+        "绑定成功：": "Dipautkan: ",
+        "给我一点提示": "Beri saya petunjuk",
+        "网络错误，请确认手机与电脑在同一 WiFi": "Ralat rangkaian. Pastikan telefon dan komputer anda berada pada Wi-Fi yang sama.",
+        "网页版不能直接购买。请从 Microsoft Store 安装版用同一账号登录后购买，买完网页端会自动同步。": "Pembelian hanya tersedia dalam versi Microsoft Store. Pasang dan log masuk dengan akaun yang sama; pembelian akan disegerakkan di sini.",
+        "自由问答": "Buka S&J",
+        "请先勾选要导出的错题": "Pilih soalan untuk dieksport dahulu.",
+        "请填 11 位手机号": "Masukkan nombor telefon 11 digit.",
+        "请填写用户名和密码": "Masukkan nama pengguna dan kata laluan anda.",
+        "请求超时（提交较慢，可稍后在列表中查看）": "Permintaan tamat masa (mungkin selesai kemudian; semak senarai).",
+        "请输入 6 位验证码": "Masukkan kod 6 digit",
+        "购买未完成：": "Pembelian tidak selesai: ",
+        "这些没传上去 ——": "Ini tidak dapat dimuat naik — ",
+        "这份文件里没有识别到题目": "Tiada soalan ditemui dalam fail ini.",
+        "这张图读不出来，可能不是图片，或格式不支持（试试 JPG/PNG）": "Imej ini tidak dapat dibaca. Ia mungkin bukan imej atau formatnya tidak disokong (cuba JPG/PNG).",
+        "这道题": "Soalan ini",
+        "这道题好在哪里": "Mengapa ini soalan yang bagus?",
+        "这道题该从哪下手？": "Dari mana saya patut mula untuk soalan ini?",
+        "这道题错在哪": "Di mana saya tersilap?",
+        "这里还没有": "Belum ada apa-apa di sini: ",
+        "这题考哪个知识点？": "Konsep apa yang diuji oleh soalan ini?",
+        "道题移进回收站？\\n": "soalan ke tong sampah?\\n",
+        "道）": ")",
+        "重做卷": "Helaian cuba semula",
+        "页…": "…",
+        "页…已入库": "… disimpan",
+        "页没处理成功：": "halaman gagal: ",
+        "页没有题目，跳过": "halaman tiada soalan; dilangkau",
+        "页，开始逐页拆题…": "halaman; memisahkannya satu per satu…",
+        "页：": "halaman: ",
+        "（已停止生成）": "(Penjanaan dihentikan)",
+        "（暂无摘要）": "(Belum ada ringkasan)",
+        "（比如「用动画演示抛物线怎么画出来」）": "(contohnya, “tunjukkan cara melukis parabola dengan animasi”)",
+        "（看错因、查卡点）": "(kesan ralat)",
+        "（题目原貌）": "(seperti yang ditunjukkan asalnya)",
+        "注册验证": "pengesahan pendaftaran",
+        "重置密码": "tetapan semula kata laluan",
+        "【我的AI错题本】{what}验证码：{code}": "[My AI Error Notebook] kod {what}: {code}",
+        "你的{what}验证码是：\n\n    {code}\n\n{minutes} 分钟内有效，只能使用一次。\n如果不是你本人操作，忽略这封邮件即可，你的账号不会有任何变化。\n\n—— 我的AI错题本": "Kod {what} anda ialah:\n\n    {code}\n\nIa sah selama {minutes} minit dan boleh digunakan sekali sahaja.\nJika anda tidak memintanya, anda boleh abaikan e-mel ini; tiada apa-apa akan berubah pada akaun anda.\n\n— My AI Error Notebook",
+        "手机号或邮箱，用于接收验证码": "Nombor telefon atau e-mel untuk pengesahan",
+        "注册需要手机或邮箱验证，验证通过才算建成": "Pendaftaran memerlukan pengesahan telefon atau e-mel. Akaun anda dicipta selepas pengesahan.",
+        "验证码已发送，请查收": "Kod pengesahan dihantar—sila semak mesej anda.",
+        "密码至少 6 位；手机号或邮箱只用于登录验证。": "Gunakan sekurang-kurangnya 6 aksara; nombor telefon atau e-mel hanya digunakan untuk pengesahan log masuk.",
+        "收不到？看看手机短信或邮箱，或点下面的按钮重新发送。": "Tidak menerimanya? Semak mesej atau e-mel anda, atau ketik Hantar semula di bawah.",
+        "服务器还没有配置短信或邮件服务，暂时无法注册。": "Perkhidmatan SMS dan e-mel tidak dikonfigurasikan, jadi pendaftaran tidak tersedia buat sementara waktu.",
+        "已有账号仍可登录。": "Akaun sedia ada masih boleh log masuk.",
+        "这个邮箱已经注册过了": "E-mel ini sudah didaftarkan.",
+        "这个邮箱已经注册过了。": "E-mel ini sudah didaftarkan.",
+        "手机验证码服务暂不可用，请改用邮箱注册。": "Pengesahan telefon tidak tersedia buat sementara waktu. Sila daftar dengan e-mel sebaliknya.",
+        "服务器还没有配置邮件服务，暂时无法用邮箱注册。请联系管理员。": "Perkhidmatan e-mel tidak dikonfigurasikan, jadi pendaftaran e-mel tidak tersedia buat sementara waktu. Hubungi pentadbir.",
+        "海外短信服务未配置，暂时无法重置密码。请改用邮箱。": "SMS luar negara tidak dikonfigurasikan; tetapkan semula kata laluan anda melalui e-mel sebaliknya.",
+        "海外短信服务未配置": "SMS luar negara tidak dikonfigurasikan.",
+        "注册需要手机或邮箱验证": "Pendaftaran memerlukan pengesahan telefon atau e-mel",
+        "手机号（海外请带国家码）或邮箱，用于接收验证码": "Telefon (sertakan kod negara di luar tanah besar China) atau e-mel untuk pengesahan",
+        "批改": "Gred",
+        "退出批改": "Keluar dari penilaian",
+        "批改模式": "Mod penilaian",
+        "批改模式：把你这次的答案或步骤发给我。": "Mod penilaian: hantar jawapan atau langkah yang anda tulis kali ini.",
+        "我只指出错在哪，不解释原因，也不给正确答案。": "Saya hanya akan tandakan di mana ia salah—tiada sebab dan tiada jawapan betul.",
+        "只标出错的位置，不解释原因、不给正确答案。把这次写的答案或步骤发给我。": "Hanya lokasi kesilapan—tiada sebab dan tiada jawapan betul. Hantar jawapan atau langkah yang anda tulis kali ini.",
+        "没有选中题目时，请把题目和你的答案一起发来。": "Jika tiada soalan dipilih, sertakan kedua-dua soalan dan jawapan anda.",
+        "粘贴你的答案或步骤…（只指出错在哪，不解释原因）": "Tampal jawapan atau langkah anda… (hanya di mana ia salah)",
+        "我的答案：": "Jawapan saya: ",
+        "第(1)问我写的是：": "Untuk bahagian (1), saya tulis: ",
+        "题目：": "Soalan: ",
+        "录入题目": "Tambah soalan",
+        "批改作业": "Nilai kerja",
+        "批改模式：逐题判断对错，只标出错的位置，不分析原因、不给正确答案；做对的题会显示「全对」。": "Mod penilaian: tandakan setiap jawapan betul atau salah, tunjukkan hanya di mana ia salah—tiada sebab dan tiada jawapan betul. Jawapan betul menunjukkan “Semua betul.”",
+        "批改结果": "Dinilai",
+        "没有批改结果。": "Tiada keputusan penilaian.",
+        "按这道题的批改结果，再练一道同考点、同难度的新题。": "Latih satu soalan lagi pada tahap dan topik yang sama, berdasarkan keputusan gred ini.",
+        "已批改 1 道题": "1 soalan digred",
+        "按经典题分析：写这道题好在哪里、关键一步、这一类题的通法，不写错因。": "Analisis soalan klasik: apa yang menjadikannya soalan yang baik, langkah penting, dan kaedah umum—tiada punca kesilapan.",
+        "按错题分析：写错在哪一步、为什么错，不写完整解答；看不出错因会如实说明。": "Analisis kesilapan: langkah mana yang salah dan mengapa—tiada penyelesaian penuh. Jika kesilapan tidak kelihatan, ia akan menyatakannya.",
+        "检查答案": "Semak jawapan",
+        "退出检查": "Keluar semakan",
+        "检查答案：把你这次的答案或步骤发给我。": "Semak jawapan: hantar jawapan atau langkah yang anda tulis.",
+        "已批改": "Digred",
+        "管理": "Urus",
+        "完成": "Selesai",
+        "全选": "Pilih semua",
+        "取消全选": "Nyahpilih semua",
+        "更多": "Lagi",
+        "收起": "Kurang",
+        "今天想先做什么？": "Apa yang anda mahu lakukan dahulu?",
+        "上传一道题，或者直接从下面开始复习。": "Muat naik soalan, atau mula menyemak di bawah.",
+        "今日复习": "Perlu hari ini",
+        "题库": "Pustaka",
+        "本周提问": "Ditanya minggu ini",
+        "这次上传，想让 AI 怎么分析？": "Bagaimana AI harus menganalisis muat naik ini?",
+        "三选一；上传后也能在列表里筛选。": "Pilih satu — anda boleh menapis mengikutnya kemudian.",
+        "经典题：写这道题好在哪里、关键一步、这一类题的通法，不写错因。": "Klasik: apa yang menjadikannya soalan yang baik, langkah penting, dan kaedah umum — tiada punca kesilapan.",
+        "错题：写错在哪一步、为什么错，不写完整解答；看不出错因会如实说明。": "Kesilapan: langkah mana yang salah dan mengapa — tiada penyelesaian penuh; jika kesilapan tidak kelihatan, ia akan menyatakannya.",
+        "批改作业：逐题判断对错，只标出错的位置；不分析原因、不给正确答案。": "Gred kerja: tandakan setiap jawapan betul atau salah dan tunjukkan hanya di mana ia salah — tiada sebab, tiada jawapan betul.",
+        "当前：": "Semasa: ",
+        "拍照 / PDF / Word / 文本": "Foto / PDF / Word / teks",
+        "文档": "Dokumen",
+        "点上面的「上传题目」开始吧": "Ketik “Muat naik soalan” di atas untuk bermula.",
+        "这里还没有批改结果": "Tiada keputusan gred di sini lagi",
+        "刚刚": "Baru sahaja",
+        "昨天": "Semalam",
+        "道 · 今日复习": "soalan · perlu hari ini",
+        "切换语言": "Tukar bahasa",
+        "账号菜单": "Menu akaun",
+        "显示密码": "Tunjukkan kata laluan",
+        "隐藏密码": "Sembunyikan kata laluan",
+        "显示": "Tunjuk",
+        "隐藏": "Sembunyi",
+        "选中即生效": "Berkuat kuasa serta-merta",
+        "：一张图多道题会自动拆开，原图完整保留手写和红笔批改。": ": beberapa soalan dalam satu imej dipecahkan secara automatik; tulisan tangan dan tanda pen merah dikekalkan.",
+        "：PDF / Word / 纯文本，逐页拆成一道一道的题。": ": PDF / Word / teks biasa, dipecahkan kepada soalan halaman demi halaman.",
+        "先说说卡在哪一步？": "Pertama, di mana anda tersekat?",
+        "AI 会从这里接着带。": "AI akan menyambung dari situ.",
+        "没思路": "Tiada idea",
+        "对照": "Bandingkan",
+        "原图": "Asal",
+        "去红笔": "Dibersihkan",
+        "纯净题": "Teks bersih",
+        "把不会的，变成会的": "Ubah apa yang anda tidak tahu menjadi apa yang anda tahu",
+        "今天有": "Hari ini",
+        "道要复习": "soalan untuk disemak",
+        "错题本": "Buku nota kesilapan",
+        "今天，先弄懂一道题。": "Mari kita fahami satu soalan dahulu.",
+        "把卷子放在桌上，小灯会帮你拆题、找错因、陪你把它弄懂。": "Letakkan kertas di atas meja. Little Lamp akan memecahkannya, mencari kesilapan, dan membantu anda memahaminya.",
+        "放一道题": "Tambah soalan",
+        "问小灯": "Tanya Little Lamp",
+        "弄懂一道题，比刷十道题更接近“会”。": "Memahami satu soalan membawa anda lebih dekat kepada “Saya boleh” daripada tergesa-gesa melalui sepuluh.",
+        "书桌还空着": "Meja anda masih kosong",
+        "今天已经清空啦": "Semua jelas untuk hari ini",
+        "给自己倒杯水，明天再来看看。": "Minum air dan kembali esok.",
+        "换个题型看看，或者放一道新题进来。": "Cuba jenis lain, atau tambah soalan baharu.",
+        "把卷子放在桌上，小灯会帮你拆成一道一道的题。": "Letakkan kertas di atas meja; Little Lamp akan memecahkannya kepada soalan.",
+        "放第一道题": "Tambah soalan pertama anda",
+        "小灯正在翻你的本子…": "Little Lamp sedang membuka buku nota anda…",
+        "小灯要怎么帮你？": "Bagaimana Little Lamp harus membantu?",
+        "和小灯讨论这道题": "Bincangkan soalan ini dengan Little Lamp",
+        "小灯正在想…": "Little Lamp sedang berfikir…",
+        "小灯正在看图…": "Little Lamp sedang melihat imej…",
+        "今天": "Hari ini",
+        "我的": "Saya",
+        "回到今天": "Kembali ke hari ini",
+        "我的账号": "Akaun saya",
+        "中午好": "Selamat tengah hari",
+        "早上好": "Selamat pagi",
+        "下午好": "Selamat tengah hari",
+        "晚上好": "Selamat petang",
+        "夜深了": "Sudah lewat",
+        "小灯正在整理": "Lampu Kecil sedang menyusun",
+        "清空今日复习": "Kosongkan ulang kaji hari ini",
+        "问小灯一个为什么": "Tanya Lampu Kecil satu “kenapa”",
+        "整理一道题": "Susun satu soalan",
+        "主题": "Tema",
+        "切换主题": "Tukar tema",
+        "换一张今天的桌面": "Pilih meja hari ini",
+        "文字、卡片、图标和纸张会一起切换；选一个让你想坐下来的颜色。": "Teks, kad, ikon dan kertas bertukar bersama. Pilih warna yang membuatkan anda ingin duduk.",
+        "切换到": "Tukar ke ",
+        "雾蓝": "Biru kabus",
+        "月白": "Putih bulan",
+        "松石": "Jed",
+        "樱雾": "Kabus sakura",
+        "暮山": "Bukit senja",
+        "冰川": "Glasier",
+        "熔金": "Emas lebur",
+        "星夜": "Malam berbintang",
+        "紫霭": "Kabus ungu",
+        "晨光": "Cahaya pagi",
+        "冷静专注": "Fokus tenang",
+        "干净克制": "Kemasan bersih",
+        "安静生长": "Pertumbuhan tenang",
+        "温柔一点": "Sedikit lebih lembut",
+        "沉静专注": "Fokus tenang",
+        "清透清醒": "Fikiran jernih",
+        "夜里的灯": "Lampu dalam malam",
+        "深空专注": "Fokus angkasa lepas",
+        "灵感流动": "Idea mengalir",
+        "暖纸书桌": "Meja kertas hangat",
+        "雾白": "Putih kabus",
+        "宣纸": "Kertas Xuan",
+        "青瓷": "Seladon",
+        "暖阳": "Matahari hangat",
+        "水墨": "Basuhan dakwat",
+        "紫棠": "Bunga ungu",
+        "暖砂": "Pasir hangat",
+        "黛蓝": "Malam indigo",
+        "绛夜": "Malam merah tua",
+        "墨夜": "Malam dakwat",
+        "夜陶": "Tembikar malam",
+        "曜石": "Obsidian",
+        "冷白电蓝 · 默认": "Putih sejuk · biru elektrik · lalai",
+        "暖纸墨青": "Kertas hangat · hijau dakwat",
+        "天青竹绿 · 清冷": "Seladon langit · hijau buluh · sejuk",
+        "茶金赭石 · 温厚": "Emas teh · oker · hangat",
+        "月光银蓝 · 清冽": "Perak bulan · biru · tajam",
+        "素纸单墨 · 极简": "Kertas kosong · satu dakwat · minimum",
+        "香雪紫影 · 柔润": "Ungu salji wangi · lembut",
+        "陶土暖白 · 克制的橙": "Terakota · putih hangat · oren terkawal",
+        "夜航深墨 · 护眼": "Pelayaran malam · dakwat pekat · selesa mata",
+        "暗绛暖夜 · 醇厚": "Merah tua gelap · malam hangat · lembut",
+        "暖黑夜墨 · 朱砂": "Hitam hangat · dakwat · sinabar",
+        "暖黑陶土 · 低光橙": "Hitam hangat · tembikar · oren rendah",
+        "深空青蓝 · 冷冽": "Angkasa lepas · biru sian · sejuk",
+        "AI错题本 · 拍题整理": "Buku Nota Ralat AI",
+        "道待复习": "soalan untuk diulang kaji",
+        "天": "hari",
+        "接着上次，再弄懂一点。": "Sambung dari tempat anda berhenti.",
+        "书桌已经铺好，小灯记得你上次停在哪。": "Meja anda sudah sedia—Lampu Kecil ingat tempat anda berhenti.",
+        "复习进度": "Kemajuan ulang kaji",
+        "继续这道题": "Teruskan soalan ini",
+        "第一道题": "Soalan pertama",
+        "拍一张卷子，让小灯帮你拆开。": "Ambil foto kertas kerja dan biar Lampu Kecil memisahkannya.",
+        "放一道题进来": "Tambah soalan",
+        "连续学习": "Rentetan belajar",
+        "本周整理": "Ditambah minggu ini",
+        "已经弄懂": "Faham",
+        "导出 A4": "Eksport A4",
+        "本周节奏": "Rentak mingguan",
+        "满格，保持住": "Markah penuh—teruskan",
+        "每天来一次就很好": "Sekali sehari sudah cukup",
+        "连续 3 天": "Rentetan 3 hari",
+        "弄懂 10 道": "Faham 10",
+        "本周 5 天": "5 hari minggu ini",
+        "桌面装饰": "Hiasan meja",
+        "顶栏的纸鹤与光斑": "Kren dan cahaya di pengepala",
+        "轻触反馈": "Maklum balas haptik",
+        "点按时的轻微震动（支持的手机）": "Getaran ringan (pada telefon yang menyokong)",
+        "提示音": "Bunyi",
+        "完成时一声很轻的“叮”": "Bunyi “ding” lembut apabila sesuatu selesai",
+        "跟随晨昏": "Ikut cahaya siang",
+        "白天雾白，夜里自动换到墨夜": "Putih kabus pada siang, Malam dakwat selepas gelap",
+        "界面偏好": "Keutamaan antara muka",
+        "动效 / 声音": "Gerakan / bunyi",
+        "动效和声音都可以关掉，不会影响学习和数据。": "Anda boleh mematikan gerakan dan bunyi; data belajar anda tidak terjejas.",
+        "让桌面更像你的": "Jadikan meja milik anda",
+        "滑块对比": "Bandingkan peluncur",
+        "并排看": "Bersebelahan",
+        "版本A · 原图": "Versi A · Asal",
+        "把图片 / PDF 拖到这里，或按 Ctrl + V 粘贴截图": "Lepaskan imej / PDF di sini, atau tekan Ctrl + V untuk tampal tangkapan skrin",
+        "已取消这次上传": "Muat naik dibatalkan",
+        "已提交": "Dihantar",
+        "小灯：": "Pelita Kecil: ",
+        "第一次来？先放一道题，小灯在这儿等你。": "Kali pertama di sini? Tambah soalan—Pelita Kecil sedang menunggu.",
+        "今天该复习的清空了，去玩一会儿吧。": "Anda telah menyelesaikan ulang kaji hari ini—pergi berehat.",
+        "连续好几天了，小灯有点佩服你。": "Beberapa hari berturut-turut—Pelita Kecil kagum.",
+        "这周问得有点多，先自己试一步，再问小灯。": "Anda telah banyak bertanya minggu ini. Cuba satu langkah sendiri sebelum bertanya kepada Pelita Kecil.",
+        "不用一次做完，先挑一道最想弄懂的。": "Tidak perlu siapkan semuanya. Mulakan dengan yang paling anda ingin fahami.",
+        "今天清空啦": "Semua selesai hari ini",
+        "改分类": "Edit tag",
+        "向左旋转 90°": "Putar kiri 90°",
+        "向右旋转 90°": "Putar kanan 90°",
+        "向左旋转图片": "Putar imej ke kiri",
+        "向右旋转图片": "Putar imej ke kanan",
+        "图片已转正": "Imej diluruskan",
+        "已旋转，但有": "Diputar, tetapi beberapa imej tidak dapat diproses",
+        "待复习": "Untuk diulang kaji",
+        "旋转图片": "Putar imej",
+        "旋转图片 90°": "Putar imej 90°",
+        "护眼绿": "Hijau penjagaan mata",
+        "豆沙绿 · 低刺激": "Hijau sage · silau rendah",
+        "暖灰": "Kelabu hangat",
+        "暖灰纸 · 柔和": "Kertas kelabu hangat · lembut",
+        "深林": "Hutan dalam",
+        "深绿夜 · 护眼": "Malam hijau dalam · mesra mata",
+        "额度已用完，仍可继续使用；建议充值": "Kuota habis. Anda boleh terus menggunakannya; pertimbangkan untuk menambah nilai.",
+        "部分额度已用完，仍可继续使用；建议充值": "Sebahagian kuota telah digunakan. Anda boleh terus menggunakannya; pertimbangkan untuk menambah nilai.",
+        "导出讲解": "Eksport pelajaran",
+        "把当前题目和讲解过程导出为文件，或直接打印": "Eksport soalan dan pelajaran semasa sebagai fail, atau cetak terus",
+        "导出当前题目与讲解": "Eksport soalan & pelajaran semasa",
+        "导出内容：当前题目（纯净题干 + 插图）、错因/好题点评、已生成的答案解析，以及「和小灯讨论这道题」的全部对话记录。": "Termasuk: soalan semasa (teks bersih + rajah), analisis kesilapan / pengajaran utama, sebarang penjelasan jawapan yang dijana, dan keseluruhan sembang dengan Pelita Kecil tentang soalan ini.",
+        "导出 PDF 文件": "Muat turun PDF",
+        "直接打印": "Cetak sekarang",
+        "直接打印会打开打印预览，可选择打印机或“另存为 PDF”。": "Cetak sekarang membuka pratonton cetakan, di mana anda boleh memilih pencetak atau “Simpan sebagai PDF”.",
+        "浏览器拦截了新窗口，请允许弹出窗口后重试": "Pelayar menyekat tetingkap baharu. Sila benarkan pop-up dan cuba lagi.",
+        "已导出讲解 PDF：": "PDF pelajaran dieksport: ",
+        "手机扫码使用": "Imbas untuk guna di telefon",
+        "手机浏览器登录同一账号": "Log masuk dengan akaun yang sama dalam pelayar mudah alih",
+        "手机扫码或手机浏览器登录同一账号，在手机端继续操作": "Imbas dengan telefon anda atau buka dalam pelayar mudah alih dan log masuk dengan akaun yang sama",
+        "手机扫码或手机浏览器登录": "QR telefon / log masuk pelayar mudah alih",
+        "手机扫码 / 手机浏览器登录": "QR telefon / log masuk pelayar mudah alih",
+        "用手机相机或微信扫一扫，在手机浏览器打开；": "Imbas dengan kamera telefon atau WeChat untuk membuka dalam pelayar mudah alih anda;",
+        "登录同一账号，手机和电脑的题库自动同步。": "log masuk dengan akaun yang sama dan pustaka anda disegerakkan antara telefon dan komputer.",
+        "复制链接": "Salin pautan",
+        "手机端已适配：拍照 / 上传题目、AI 答疑、导出讲解和打印都可以用。": "Mesra mudah alih: ambil foto / muat naik soalan, berbual dengan AI, eksport penjelasan dan cetak.",
+        "已复制手机访问链接": "Pautan akses mudah alih disalin",
+        "复制失败，请手动复制链接": "Gagal menyalin. Sila salin pautan secara manual.",
+        "当前 Store 版没有拿到 Microsoft Store 支付接口": "Versi Store ini tidak dapat mengakses API pembayaran Microsoft Store",
+        "。请把 Microsoft Edge 更新到 134 或更高版本，然后完全退出并重新打开本应用再试。": ". Sila kemas kini Microsoft Edge kepada versi 134 atau lebih baharu, kemudian tutup sepenuhnya dan buka semula aplikasi ini.",
+        "没有查到已上架的商店商品：请确认 Microsoft Store 内购商品已发布，且当前账号地区可用。": "Tiada produk Store yang diterbitkan ditemui: sila pastikan produk dalam aplikasi telah diterbitkan dan tersedia di wilayah akaun anda.",
+        "当前 Store 版无法连接 Microsoft Store 支付服务": "Versi Store ini tidak dapat menyambung ke perkhidmatan pembayaran Microsoft Store",
+        "：请确认 Edge 已更新到 134+，并从 Microsoft Store 重新打开本应用。": ": sila pastikan Edge dikemas kini kepada 134+ dan buka semula aplikasi ini daripada Microsoft Store.",
+        "首次生成缺少的答案解析会调用 AI，可能需要几十秒到几分钟；完成后会缓存，下次导出更快。": "Kali pertama, AI mungkin memerlukan puluhan saat hingga beberapa minit untuk menjana penjelasan jawapan yang tiada. Ia akan disimpan dalam cache selepas itu, jadi eksport seterusnya lebih pantas.",
+        "卷末附原图答案页（含当时手写与红笔批改）": "Lampirkan halaman jawapan asal di bahagian akhir (dengan kerja tulisan tangan dan tanda merah anda)",
+        "原图 / 去红笔 / 对照卷不含答案与解析页；需要答案与解析页请选择「全新题」。": "Foto asal / tanda merah dibuang / helaian perbandingan tidak termasuk halaman jawapan & penyelesaian. Pilih “Soalan baharu” untuk menyertakannya.",
+        "AI 正在生成答案解析，请保持页面打开…": "AI sedang menjana penjelasan jawapan. Sila kekalkan halaman ini terbuka…",
+        "正在生成，请保持页面打开…": "Menjana. Sila kekalkan halaman ini terbuka…",
+        "正在生成 PDF，请保持页面打开…": "Menjana PDF. Sila kekalkan halaman ini terbuka…",
+        "按 / 聚焦搜索": "Tekan / untuk fokus carian",
+        "首次生成缺少的答案解析会调用 AI 并独立复核，可能需要几十秒到几分钟；未通过复核的答案不会展示，通过后会缓存。": "Kali pertama, AI menjana dan mengesahkan secara bebas penjelasan jawapan yang tiada, yang mungkin mengambil masa puluhan saat hingga beberapa minit. Jawapan yang belum disahkan tidak pernah dipaparkan; yang telah disahkan disimpan dalam cache untuk eksport lebih pantas.",
+        "AI 正在生成并复核答案解析，请保持页面打开…": "AI sedang menjana dan mengesahkan secara bebas penjelasan jawapan. Sila kekalkan halaman ini terbuka…",
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；未通过复核的答案不会展示，通过后会缓存。": "Kali pertama, AI menjana dan mengesahkan secara bebas penjelasan jawapan dan rajah yang tiada, yang mungkin mengambil masa puluhan saat hingga beberapa minit. Jawapan yang belum disahkan tidak pernah dipaparkan; yang telah disahkan disimpan dalam cache untuk eksport lebih pantas.",
+        "知识点掌握度": "Penguasaan konsep",
+        "最该补": "Fokus seterusnya",
+        "导出我的数据": "Eksport data saya",
+        "正在打包我的数据，请稍候…": "Membungkus data anda, sila tunggu…",
+        "我这次错因（可多选，用于薄弱点分析）": "Punca kesilapan saya (pilih berbilang untuk analisis kelemahan)",
+        "做这道题时：": "Semasa menyelesaikan:",
+        "有把握": "Yakin",
+        "不确定 / 猜的": "Tidak pasti / meneka",
+        "概念不清": "Konsep tidak jelas",
+        "方法不当": "Kaedah salah",
+        "审题不清": "Salah baca soalan",
+        "计算失误": "Kesilapan pengiraan",
+        "步骤跳跃": "Langkah dilangkau",
+        "粗心": "Cuai",
+        "公式遗忘": "Lupa formula",
+        "离线待上传": "Luar talian menunggu:",
+        "网络已恢复": "Kembali dalam talian",
+        "离线照片": "Foto luar talian",
+        "保存错因失败：": "Gagal menyimpan punca kesilapan: ",
+        "先体验，不用注册": "Cuba sekarang — tanpa pendaftaran",
+        "直接拍照使用；绑定手机号/邮箱后永久保存并同步 →": "Mula gunakan serta-merta; ikat telefon/e-mel kemudian untuk simpan kekal dan segerak →",
+        "或使用账号": "Atau guna akaun",
+        "用手机号 / 邮箱验证码登录": "Log masuk dengan kod telefon / e-mel",
+        "用用户名和密码登录": "Log masuk dengan nama pengguna & kata laluan",
+        "输入手机号或邮箱，验证后自动创建账号，无需填写用户名和密码": "Masukkan telefon atau e-mel anda, sahkan kod, dan akaun anda dicipta secara automatik — tiada nama pengguna atau kata laluan diperlukan",
+        "输入注册时用的手机号或邮箱，我们会发登录验证码": "Masukkan telefon atau e-mel yang anda daftarkan; kami akan menghantar kod log masuk",
+        "输入收到的验证码，直接登录": "Masukkan kod untuk log masuk",
+        "发送登录验证码": "Hantar kod log masuk",
+        "验证并登录": "Sahkan & log masuk",
+        "正在进入体验…": "Memulakan percubaan…",
+        "进入失败，请稍后再试": "Tidak dapat memulakan percubaan. Sila cuba lagi.",
+        "如果这个账号已注册，验证码已经发出去了": "Jika akaun ini wujud, kod telah dihantar",
+        "服务器还没有配置短信或邮件服务，暂时无法注册。<br>已有账号仍可登录，也可以先点「先体验」。": "SMS/e-mel belum dikonfigurasi, jadi pendaftaran tidak tersedia.<br>Akaun sedia ada masih boleh log masuk, atau anda boleh cuba sekarang.",
+        "每个账号只看到自己的题目、照片和对话。<br>还没有账号？点上面的「注册」，或先点「先体验」。": "Setiap akaun hanya melihat soalan, foto dan sembangnya sendiri.<br>Belum ada akaun? Ketik “Daftar” di atas, atau cuba tanpa mendaftar.",
+        "验证通过后会自动生成用户名并登录；也可以稍后在账号菜单里设置密码。<br>已有账号请直接登录。": "Selepas pengesahan, nama pengguna dijana dan anda log masuk. Anda boleh tetapkan kata laluan kemudian dalam menu akaun.<br>Sudah ada akaun? Log masuk sebaliknya.",
+        "用手机号或邮箱接收登录验证码；也可以切回密码登录。": "Dapatkan kod log masuk melalui telefon atau e-mel, atau tukar kembali ke log masuk kata laluan.",
+        "验证码 5 分钟内有效；收不到可以重新发送。": "Kod sah selama 5 minit; hantar semula jika anda tidak menerimanya.",
+        "手机号（海外请带国家码）或邮箱": "Telefon (sertakan kod negara di luar tanah besar China) atau e-mel",
+        "手机号或邮箱": "Telefon atau e-mel",
+        "注册时用的手机号或邮箱": "Telefon atau e-mel yang digunakan semasa pendaftaran",
+        "体验账号": "Akaun percubaan",
+        "当前是体验账号（题目/讲解额度有限）；绑定手机号/邮箱后永久保存并支持多端同步，已有题目和对话都会保留。": "Anda menggunakan akaun percubaan dengan kuota soalan/AI terhad. Ikat telefon atau e-mel untuk simpan kekal dan segerak merentas peranti; soalan dan sembang anda akan disimpan.",
+        "绑定 / 保存": "Ikat / Simpan",
+        "体验": "Percubaan",
+        "绑定手机号 / 邮箱": "Ikat telefon / e-mel",
+        "设置密码": "Tetapkan kata laluan",
+        "体验额度": "Kuota percubaan",
+        "体验额度已用完，绑定手机号/邮箱后继续使用": "Kuota percubaan telah habis. Ikat telefon atau e-mel untuk meneruskan.",
+        "这个账号是通过手机号/邮箱验证码创建的，还没有密码。设置后可以用用户名 + 密码登录；用户名在账号菜单顶部可以看到。": "Akaun ini dicipta melalui kod telefon/e-mel dan belum mempunyai kata laluan. Tetapkan satu untuk log masuk dengan nama pengguna + kata laluan; nama pengguna anda dipaparkan di bahagian atas menu akaun.",
+        "设置后可以使用用户名 + 密码登录，也可以继续用验证码登录。": "Selepas menetapkannya, anda boleh log masuk dengan nama pengguna + kata laluan atau terus menggunakan kod pengesahan.",
+        "密码已设置": "Kata laluan ditetapkan",
+        "请输入手机号或邮箱": "Masukkan nombor telefon atau e-mel anda",
+        "绑定账号，永久保存": "Ikat akaun untuk simpan secara kekal",
+        "当前是体验账号。绑定手机号或邮箱后，题目、对话、复习记录都会保留，并可跨设备登录继续使用。": "Anda menggunakan akaun percubaan. Ikat nombor telefon atau e-mel dan soalan, perbualan serta sejarah ulang kaji anda akan disimpan, tersedia merentas peranti.",
+        "确认绑定并保存": "Ikat & simpan",
+        "绑定中…": "Mengikat…",
+        "如果这个手机号/邮箱已经有正式账号，验证后会把体验数据合并到原账号并登录原账号。": "Jika nombor telefon/e-mel ini sudah mempunyai akaun penuh, data percubaan anda akan digabungkan ke dalamnya dan anda akan log masuk ke sana.",
+        "如果该手机号/邮箱尚未注册，会直接升级当前体验账号，所有题目和对话都保留。": "Jika ia belum didaftarkan, akaun percubaan ini dinaik taraf di tempatnya dan semua soalan serta perbualan dikekalkan.",
+        "先继续体验": "Cuba dahulu",
+        "已合并到原账号，正在重新进入…": "Digabungkan ke akaun sedia ada anda. Sedang log masuk…",
+        "绑定成功，正在保存…": "Berjaya diikat. Menyimpan…",
+        "体验数据已合并到原账号": "Data percubaan digabungkan ke akaun sedia ada anda",
+        "绑定成功，数据已永久保存": "Diikat. Data anda kini disimpan secara kekal",
+        "如果这个手机号/邮箱已经有正式账号": "Jika nombor telefon/e-mel ini sudah mempunyai akaun",
+        "手机号/邮箱": "Telefon/e-mel",
+        "这个手机号/邮箱已有账号时，验证后会把体验数据合并到原账号并登录原账号。": "Jika nombor telefon/e-mel ini sudah dimiliki oleh akaun, data percubaan anda akan digabungkan ke dalamnya selepas pengesahan.",
+        "先体验中；绑定手机号/邮箱后永久保存并同步，题目和对话都会保留。": "Anda dalam mod percubaan. Ikat nombor telefon/e-mel untuk simpan secara kekal dan segerak; soalan dan perbualan dikekalkan.",
+        "绑定手机号/邮箱后可永久保存并继续使用。": "Ikat nombor telefon atau e-mel untuk simpan secara kekal dan terus menggunakan.",
+        "重试同步": "Cuba segerak semula",
+        "重新检查": "Semak semula",
+        "正在恢复…": "Memulihkan…",
+        "恢复购买": "Pulihkan pembelian",
+        "由 Microsoft Store 安全支付，支持随时取消订阅": "Pembayaran selamat oleh Microsoft Store; batalkan langganan anda bila-bila masa",
+        "已同步之前未到账的购买，权益已生效": "Pembelian terdahulu disegerakkan; manfaat anda kini aktif.",
+        "当前环境不支持恢复购买，请在 Microsoft Store 安装版中操作": "Pemulihan pembelian tidak disokong di sini. Sila gunakan versi Microsoft Store.",
+        "购买记录已同步，会员权益已生效": "Pembelian dipulihkan; manfaat keahlian aktif.",
+        "已同步购买记录": "Rekod pembelian disegerakkan.",
+        "没有找到可恢复的订阅": "Tiada langganan yang boleh dipulihkan ditemui.",
+        "恢复购买失败：": "Pemulihan gagal: ",
+        "没有查到已上架的商店商品：请确认已登录 Microsoft Store，且商品在当前地区可用。": "Tiada produk Store tersedia ditemui. Pastikan anda log masuk ke Microsoft Store dan produk tersedia di rantau anda.",
+        "已取消购买": "Pembelian dibatalkan.",
+        "该订阅已在当前 Microsoft 账户中拥有，正在同步权益…": "Langganan ini sudah dimiliki oleh akaun Microsoft anda; menyegerakkan manfaat…",
+        "Microsoft Store 未完成购买": "Microsoft Store tidak menyelesaikan pembelian.",
+        "付款已完成，但网络异常导致权益暂未到账；凭证已保存，恢复网络后会自动重试同步": "Pembayaran selesai, tetapi isu rangkaian melambatkan pengaktifan. Bukti anda disimpan dan akan dicuba semula secara automatik apabila dalam talian.",
+        "当前环境不支持原生支付，请重新打开 Microsoft Store 安装版": "Pembayaran asli tidak tersedia di sini. Sila buka semula versi Microsoft Store.",
+        "（商店确认稍有延迟，不影响使用）": " (Pengesahan Store mungkin sedikit lewat; ini tidak menjejaskan penggunaan)",
+        "无法连接 Microsoft Store 原生支付：": "Tidak dapat menyambung ke pembayaran asli Microsoft Store: ",
+        "。请确认已登录 Microsoft Store 后重新检查。": ". Pastikan anda log masuk ke Microsoft Store, kemudian semak semula.",
+        "无法打开 Microsoft Store 支付窗口：": "Tidak dapat membuka tetingkap pembayaran Microsoft Store: ",
+        "同步未完成：": "Penyegerakan tidak selesai: ",
+        "同步失败：": "Penyegerakan gagal: ",
+        "体验记录已升级或不存在，请直接登录或重新开始": "Rekod percubaan telah dinaik taraf atau tidak wujud. Sila log masuk atau mulakan percubaan baharu.",
+        "体验记录已失效，可以重新开始体验": "Rekod percubaan telah tamat tempoh. Anda boleh mulakan percubaan baharu.",
+        "体验记录已失效，请重新开始体验": "Rekod percubaan telah tamat tempoh. Sila mulakan percubaan baharu.",
+        "体验账号已过期，请重新开始体验": "Akaun percubaan telah tamat tempoh. Sila mulakan percubaan baharu.",
+        "体验账号已升级或不存在，请直接登录或重新开始": "Akaun percubaan telah dinaik taraf atau tidak wujud. Sila log masuk atau mulakan percubaan baharu.",
+        "Microsoft Store 不可用": "Microsoft Store tidak tersedia.",
+        "已拥有 · 同步权益": "Dimiliki · Segerakkan manfaat",
+        "您已拥有该会员，权益已生效": "Anda sudah memiliki keahlian ini; manfaat anda aktif.",
+        "您已拥有 Pro Max，权益已生效": "Anda sudah memiliki Pro Max; manfaat anda aktif.",
+        "当前 Microsoft 账户已拥有 Pro 订阅；如需升级 Pro Max，请先在 Microsoft Store 管理订阅": "Akaun Microsoft ini sudah memiliki langganan Pro. Untuk menaik taraf ke Pro Max, sila urus langganan anda di Microsoft Store dahulu.",
+        "商店显示该订阅已拥有，但权益同步未完成；请确认使用同一 Microsoft 账号并点「恢复购买」": "Microsoft Store menunjukkan langganan ini sudah dimiliki, tetapi manfaat belum dapat disegerakkan. Pastikan anda menggunakan akaun Microsoft yang sama dan klik \"Pulihkan pembelian\".",
+        "商店显示该订阅已拥有；同步权益失败，请点「恢复购买」重试": "Microsoft Store menunjukkan langganan ini sudah dimiliki, tetapi penyegerakan gagal. Klik \"Pulihkan pembelian\" untuk mencuba semula.",
+        "商店显示该加量包已拥有；如未到账请点「恢复购买」或联系客服": "Microsoft Store menunjukkan pek tambahan ini sudah dimiliki. Jika ia belum diterima, klik \"Pulihkan pembelian\" atau hubungi sokongan.",
+        "排序方式": "Susunan",
+        "题型": "Jenis soalan",
+        "科目": "Subjek",
+        "导出顺序": "Susunan eksport",
+        "刷新同步数据": "Muat semula daripada pelayan",
+        "正在从服务器同步…": "Menyegerak daripada pelayan…",
+        "从服务器刷新最新数据": "Muat semula data terkini daripada pelayan",
+        "已从服务器同步最新数据": "Data terkini daripada pelayan disegerakkan",
+        "同步失败，请检查网络后重试": "Penyegerakan gagal. Semak sambungan anda dan cuba lagi.",
+        "手机号（含国家/地区代码，如 +81）或邮箱": "Nombor telefon (dengan kod negara, cth. +81) atau e-mel",
+        "手机号（含国家/地区代码）或注册邮箱": "Nombor telefon (dengan kod negara) atau e-mel pendaftaran",
+        "注册时用的手机号（含国家/地区代码）或邮箱": "Nombor telefon (dengan kod negara) atau e-mel yang anda gunakan semasa mendaftar",
+        "手机号（含国家/地区代码，如 +81）或注册邮箱": "Nombor telefon (dengan kod negara, cth. +81) atau e-mel pendaftaran",
+        "手机号（含国家/地区代码，如 +81）": "Nombor telefon (dengan kod negara, cth. +81)",
+        "请输入正确的手机号（含国家/地区代码，如 +81）或邮箱": "Masukkan nombor telefon yang sah (dengan kod negara, cth. +81) atau alamat e-mel.",
+        "请输入手机号（含国家/地区代码，如 +81）或注册邮箱": "Masukkan nombor telefon anda (dengan kod negara, cth. +81) atau e-mel pendaftaran.",
+        "手机号格式不正确（请包含国家/地区代码，如 +81）": "Nombor telefon tidak sah. Sertakan kod negara, cth. +81.",
+        "请输入含国家/地区代码的正确手机号，例如 +81 90 1234 5678": "Masukkan nombor telefon yang sah dengan kod negara, cth. +81 90 1234 5678.",
+        "该手机号所在地区的短信验证暂不可用，请改用邮箱。": "Pengesahan SMS tidak tersedia buat masa ini untuk wilayah nombor telefon ini. Sila gunakan e-mel sebagai gantinya.",
+        "短信发送失败，请稍后重试": "Gagal menghantar SMS. Sila cuba lagi kemudian.",
+        "文档文件": "Fail dokumen",
+        "：点「文件」，只打开文档选择器（PDF / Word / 文本）。如果只出现拍照/相册，可以先把文件保存到手机或「文件」App，再回来选择；或在浏览器菜单里选择「在浏览器中打开」。": ": ketik Fail untuk membuka pemilih dokumen (PDF / Word / teks). Jika hanya kamera/foto yang muncul, simpan fail ke telefon atau aplikasi Fail dahulu, kemudian kembali dan pilihnya, atau gunakan menu pelayar untuk membuka halaman ini dalam pelayar.",
+        "设置 → 浏览器 → 照片、相机、文件 → 允许。若「文件」App 里找不到文件，请先把文件保存到「文件」App 再回来选择。": "Tetapan → Pelayar → Foto, Kamera, Fail → Benarkan. Jika anda tidak menemui fail dalam aplikasi Fail, simpan ke Fail dahulu, kemudian kembali dan pilihnya.",
+        "设置 → 应用 → 浏览器 → 权限 → 相机、存储/照片和视频 → 允许。": "Tetapan → Aplikasi → Pelayar → Kebenaran → Kamera, Storan/Foto dan video → Benarkan.",
+        "用手机相机或系统扫码功能扫描，在手机浏览器打开；": "Imbas dengan kamera telefon atau pengimbas QR untuk membuka dalam pelayar mudah alih anda;",
+        "以商店为准": "Lihat Store untuk harga",
+        "先体验一下 →": "Cuba sekarang →",
+        "没有账号？点「先体验」直接开始，或点上面的「注册」。": "Tiada akaun? Ketik “Cuba sekarang” untuk mula, atau ketik “Daftar” di atas.",
+        "还没有账号？点上面的「注册」，或先点「先体验」。": "Belum ada akaun? Ketik “Daftar” di atas, atau cuba tanpa mendaftar.",
+        "搜索题目": "Cari soalan",
+        "查看今天该复习的题": "Lihat soalan yang perlu disemak hari ini",
+        "主导航": "Navigasi utama",
+        "体验账号创建过于频繁，请稍后再试，或直接注册账号": "Akaun percubaan sedang dicipta terlalu cepat. Sila cuba lagi kemudian atau cipta akaun.",
+        "请输入验证码": "Masukkan kod pengesahan.",
+        "服务器还没有配置邮件服务": "Perkhidmatan e-mel belum dikonfigurasikan pada pelayan.",
+        "用户名、邮箱或手机号已经被注册": "Nama pengguna, e-mel atau nombor telefon ini sudah didaftarkan.",
+        "当前账号不是体验账号，不需要再绑定": "Ini bukan akaun percubaan; tiada pengikatan diperlukan.",
+        "体验账号请使用「绑定手机号/邮箱」升级账号": "Untuk akaun percubaan, gunakan “Ikat telefon / e-mel” untuk menaik taraf akaun.",
+        "体验账号请先绑定手机号或邮箱，再设置密码": "Ikat nombor telefon atau e-mel pada akaun percubaan anda sebelum menetapkan kata laluan.",
+        "体验账号请先绑定手机号或邮箱后再购买": "Ikat nombor telefon atau e-mel pada akaun percubaan anda sebelum membeli.",
+        "购买凭证未通过服务端验证": "Bukti pembelian gagal disahkan oleh pelayan.",
+        "购买到账过于频繁，请稍后再试": "Terlalu banyak pengaktifan pembelian. Sila cuba lagi kemudian.",
+        "体验账号请先绑定手机号或邮箱后再同步购买记录": "Ikat nombor telefon atau e-mel pada akaun percubaan anda sebelum menyegerakkan pembelian.",
+        "资源不存在": "Sumber tidak ditemui.",
+        "原生 Store 安装包还没生成": "Pakej Store asli belum dijana.",
+        "经典版 Store 上传包还没生成": "Pakej muat naik Store klasik belum dijana.",
+        "答辩下载链接未配置": "Pautan muat turun pertahanan tidak dikonfigurasikan.",
+        "文件还没生成": "Fail belum dijana.",
+        "这道题还没有提取插图": "Belum ada rajah diekstrak untuk soalan ini.",
+        "插图不存在": "Rajah tidak ditemui.",
+        "没有可用的插图裁剪": "Tiada potongan rajah tersedia.",
+        "这道题没有原图，无法提取插图": "Soalan ini tiada imej asal, jadi rajah tidak boleh diekstrak.",
+        "后端未配置 DEEPSEEK_API_KEY，无法提取插图": "DEEPSEEK_API_KEY tidak dikonfigurasikan; pengekstrakan rajah tidak tersedia.",
+        "AI 额度已用完，请升级 Pro / Pro Max 或购买加量包": "Kuota AI anda telah habis. Naik taraf ke Pro / Pro Max atau beli pek tambahan.",
+        "mode 只能是 redraw / crop": "mod mesti redraw atau crop.",
+        "文件为空": "Fail kosong.",
+        "擦除后的图片太大了": "Imej yang dipadam terlalu besar.",
+        "图片格式无法识别": "Format imej tidak dikenali.",
+        "一次最多勾选 200 道导出，请分批操作": "Anda boleh mengeksport paling banyak 200 soalan terpilih pada satu masa. Sila lakukan secara berkelompok.",
+        "这道题没有可旋转的图片": "Soalan ini tiada imej untuk diputar.",
+        "degrees 只能是 90 / -90 / 180": "darjah mesti 90, -90 atau 180.",
+        "confidence 只能是 high / medium / low": "keyakinan mesti tinggi, sederhana atau rendah.",
+        "图片过大（>40MB），请用默认相机压缩后再传": "Imej terlalu besar (>40 MB). Sila mampatkannya sebelum memuat naik.",
+        "模型没有返回正文": "Model tidak mengembalikan kandungan.",
+        "验证通过后会自动生成用户名并登录；也可以稍后在账号菜单里设置密码。": "Selepas pengesahan, nama pengguna dijana secara automatik dan anda log masuk; anda boleh menetapkan kata laluan kemudian dalam menu akaun.",
+        "已有账号请直接登录。": "Sudah ada akaun? Log masuk di atas.",
+        "把图片 / PDF 拖到这里，或按": "Seret imej / PDF ke sini, atau tekan",
+        "粘贴截图": "untuk menampal tangkapan skrin",
+        "相册多选": "Pustaka foto",
+        "文件": "Fail",
+        "相册可一次选多张；拍照每拍一张会自动加入预览。再点「相册多选」或「拍照」会继续追加，不会顶掉前面的。": "Pilih beberapa foto daripada pustaka anda; setiap rakaman kamera ditambah ke pratonton. Mengetik Pustaka foto atau Kamera sekali lagi menambah lebih banyak tanpa membuang item sebelumnya.",
+        "：可先裁剪只保留这道题；一张图多道题会自动拆开，原图完整保留手写和红笔批改。": ": anda boleh memotong untuk menyimpan hanya soalan ini; beberapa soalan dalam satu imej dipecahkan secara automatik, manakala imej asal mengekalkan tulisan tangan dan tanda pen merah.",
+        "全新题": "Lembaran kerja bersih",
+        "纯文本+图，空白无手写，公式按原样排版，适合打印重做": "Teks + rajah bersih, kosong tanpa tulisan tangan, formula disusun huruf — sesuai untuk mencetak dan membuat semula.",
+        "原始照片": "Foto asal",
+        "直接导出原始照片，含当时手写与红笔批改": "Eksport foto asal terus, termasuk tulisan tangan dan tanda pen merah.",
+        "上半页原图、下半页重做文字": "Imej asal di bahagian atas, teks bersih untuk dibuat semula di bahagian bawah.",
+        "重做卷（旧文字版）": "Lembaran buat semula (teks lama)",
+        "旧版纯文字排版，复杂数学符号可能走样": "Susun atur teks sahaja lama; simbol matematik kompleks mungkin dipaparkan dengan tidak sempurna.",
+        "收藏主题": "Tema kegemaran",
+        "取消收藏": "Buang kegemaran",
+        "切换到雾白": "Tukar ke Putih kabus",
+        "切换到宣纸": "Tukar ke Kertas Xuan",
+        "切换到青瓷": "Tukar ke Seladon",
+        "切换到暖阳": "Tukar ke Matahari hangat",
+        "切换到月白": "Tukar ke Putih bulan",
+        "切换到水墨": "Tukar ke Basuhan dakwat",
+        "切换到紫棠": "Tukar kepada Bunga violet",
+        "切换到暖砂": "Tukar kepada Pasir hangat",
+        "切换到护眼绿": "Tukar kepada Hijau penjagaan mata",
+        "切换到暖灰": "Tukar kepada Kelabu hangat",
+        "切换到黛蓝": "Tukar kepada Malam indigo",
+        "切换到绛夜": "Tukar kepada Malam merah tua",
+        "切换到墨夜": "Tukar kepada Malam dakwat",
+        "切换到夜陶": "Tukar kepada Tembikar malam",
+        "切换到曜石": "Tukar kepada Obsidian",
+        "切换到深林": "Tukar kepada Hutan dalam",
+        "：点「相册多选」一次选多张；点「拍照」一次拍一张。已选的图片不会被顶掉，再点按钮会继续追加。": ": ketik Pustaka foto untuk memilih beberapa foto, atau Kamera untuk mengambil satu demi satu. Imej yang dipilih kekal dalam pratonton; mengetik butang sekali lagi akan menambah lebih banyak.",
+        "点地址栏左侧的图标 → 网站设置 → 相机 / 文件 → 允许。图片点「相册多选」，文档点「文件」。": "Klik ikon di sebelah kiri bar alamat → Tetapan tapak → Kamera / Fail → Benarkan. Gunakan Pustaka foto untuk imej dan Fail untuk dokumen.",
+        "手机访问二维码": "Kod QR untuk akses mudah alih",
+        "当前剩余：": "Baki: ",
+        "当前筛选：": "Penapis: ",
+        "录入时间": "Ditambah",
+        "· 编号 #": "· ID #",
+        "裁剪这道题": "Potong soalan ini",
+        "关闭裁剪": "Tutup potongan",
+        "待裁剪图片": "Imej untuk dipotong",
+        "裁剪只改变上传的图片，不会动服务器上的原题；裁完可以继续调整。": "Memotong hanya mengubah imej yang akan dimuat naik dan membiarkan soalan asal di pelayan tidak berubah; anda boleh melaraskannya semula selepas memotong.",
+        "完成裁剪": "Selesaikan potongan",
+        "保存": "Simpan",
+        "保存中…": "Menyimpan…",
+        "再裁一次": "Potong semula",
+        "裁剪这张图": "Potong imej ini",
+        "已裁剪": "Dipangkas",
+        "选择这张图用于合并": "Pilih imej ini untuk digabungkan",
+        "正在合并…": "Menggabungkan…",
+        "双指缩放 · 双击放大 · 拖拽移动": "Cubit untuk zum · Ketik dua kali untuk besarkan · Seret untuk gerakkan",
+        "放大": "Zum masuk",
+        "已取消": "Dibatalkan",
+        "网络错误，请检查网络连接": "Ralat rangkaian. Semak sambungan anda.",
+        "服务器暂时没有响应": "Pelayan tidak memberi respons sekarang.",
+        "记下了。明天它会回到「今天该复习」里": "Disimpan. Ia akan kembali ke ulang kaji Hari Ini esok.",
+        "已撤销": "Dibatalkan.",
+        "变式题已生成": "Varian latihan dijana.",
+        "这道题已经生成过了": "Varian telah pun dijana untuk soalan ini.",
+        "已改用原图裁剪": "Ditukar kepada potongan imej asal.",
+        "已改回 AI 重画": "Ditukar kembali kepada lukisan semula AI.",
+        "插图加载失败": "Gagal memuatkan rajah.",
+        "导出图片失败": "Gagal mengeksport imej.",
+        "已裁剪，点「上传」提交": "Dipangkas. Ketik Muat naik untuk hantar.",
+        "提取中…": "Mengekstrak…",
+        "重新提取/重画": "Ekstrak / lukis semula lagi",
+        "提取/重画插图": "Ekstrak / lukis semula rajah",
+        "原图裁剪": "Potongan asal",
+        "AI 重画": "Lukisan semula AI",
+        "用原图裁剪": "Gunakan potongan asal",
+        "查看原图裁剪 ↗": "Lihat potongan asal ↗",
+        "已开启跟随晨昏：白天雾白，夜里墨夜": "Ikut cahaya siang diaktifkan: Putih kabus pada siang, Malam dakwat pada malam.",
+        "已关闭跟随晨昏": "Ikut cahaya siang dinyahaktifkan.",
+        "已补传 ": "Dimuat naik ",
+        "正在解析文件…": "Membaca fail…",
+        "这个文件里没有可识别的页面": "Tiada halaman yang boleh dikenali ditemui dalam fail ini.",
+        "把解法演示出来": "Tunjukkan cara menyelesaikannya",
+        "这轮是生成动画": "Menjana animasi",
+        "小灯正在画动画…": "Little Lamp sedang melukis animasi…",
+        "思考过程 · 进行中": "Penaakulan · sedang berjalan",
+        "第一题": "Soalan pertama",
+        "新版本已准备好": "Versi baharu sudah sedia",
+        "稍后": "Kemudian",
+        "刷新": "Muat semula",
+        "选择界面语言": "Pilih bahasa antara muka",
+        "今日书桌": "Meja Hari Ini",
+        "表盘 · 桌面主题": "MUKA JAM · TEMA MEJA",
+        "触感与反馈": "RASA & MAKLUM BALAS",
+        "未登录或登录已过期，请重新登录": "Belum log masuk atau log masuk telah tamat tempoh. Sila log masuk semula.",
+        "题目额度已用完，请升级 Pro / Pro Max 或购买加量包": "Kuota soalan telah habis. Sila naik taraf ke Pro / Pro Max atau beli pek tambahan.",
+        "这张图里没有识别到题目，换一张或确认照片拍全、拍清楚": "Tiada soalan dikesan dalam imej ini. Cuba imej lain atau pastikan keseluruhan halaman kelihatan dan jelas.",
+        "已收到，后台处理中；好了会自动出现在列表": "Diterima. Sedang diproses di latar belakang; ia akan muncul secara automatik dalam senarai apabila siap.",
+        "已收到，排队处理中…": "Diterima. Sedang menunggu dalam baris gilir…",
+        "需要管理员登录": "Log masuk pentadbir diperlukan.",
+        "清空这道题的对话记录？": "Kosongkan sejarah perbualan untuk soalan ini?",
+        "清空自由问答的对话记录？": "Kosongkan sejarah perbualan soal jawab bebas?",
+        "请用可交互的动画把这道题的解法演示出来：关键步骤一步步画，能点「上一步 / 下一步」慢慢看，最后把关键结论直接标在画面上。": "Gunakan animasi interaktif untuk menunjukkan penyelesaian soalan ini: lukis langkah penting satu demi satu, benarkan saya menekan Sebelumnya / Seterusnya untuk melihat dengan perlahan, dan tandakan kesimpulan utama terus pada rajah.",
+        "完全没思路，从零开始": "Saya langsung tiada idea untuk bermula.",
+        "我试到哪了：": "Inilah yang telah saya cuba: ",
+        "一次最多合并 4 张，请少选几张": "Anda boleh menggabungkan maksimum 4 imej sekali gus. Sila pilih lebih sedikit.",
+        "已保存，导出时会使用擦除后的插图": "Disimpan. Rajah yang telah dipadam akan digunakan semasa eksport.",
+        "没有识别到插图（如果是纯文字题就正常）": "Tiada rajah dikesan (ini normal untuk soalan teks sahaja).",
+        "这里只能添加图片；文档请重新选择": "Hanya imej boleh ditambah di sini; sila pilih dokumen semula.",
+        "当前浏览器不支持离线队列": "Pelayar ini tidak menyokong baris gilir luar talian.",
+        "离线队列写入失败": "Gagal menyimpan ke baris gilir luar talian.",
+        "离线队列已中止": "Operasi baris gilir luar talian telah dibatalkan.",
+        "离线队列打开失败": "Gagal membuka baris gilir luar talian.",
+        "浏览器无法生成合并图": "Pelayar tidak dapat menghasilkan imej gabungan.",
+        "浏览器无法生成裁剪图": "Pelayar tidak dapat menghasilkan imej yang dipotong.",
+        "动画额度已用完，请升级 Pro / Pro Max 或购买加量包": "Kuota animasi telah habis. Sila naik taraf ke Pro / Pro Max atau beli pek tambahan.",
+        "讲解额度已用完，请升级 Pro / Pro Max 或购买加量包": "Kuota penerangan AI telah habis. Sila naik taraf ke Pro / Pro Max atau beli pek tambahan.",
+        "入库失败：": "Gagal menyimpan: ",
+        "文件解析失败：": "Gagal menghuraikan fail: ",
+        "离线保存失败：": "Gagal menyimpan di luar talian: ",
+        "离线补传：": "Muat naik luar talian: ",
+        "图形渲染失败": "Gagal memaparkan rajah",
+        "图形规格解析失败": "Gagal menghuraikan spesifikasi rajah",
+        "AI 返回的 figure-spec 不是合法 JSON。": "figure-spec yang dikembalikan oleh AI bukan JSON yang sah.",
+        "没有画图，请以原图为准。": "Tiada rajah dilukis; sila rujuk imej asal.",
+        "这张图暂时无法预览": "Imej ini tidak dapat dipratonton buat masa ini.",
+        "可视化动画": "Animasi interaktif",
+        "批改…": "Menyemak…",
+        "拆题…": "Memecahkan soalan…",
+        "网络异常": "Ralat rangkaian",
+        "永久保存": "Disimpan secara kekal",
+        "插图（全新题导出用）": "Rajah (untuk eksport lembaran bersih)",
+        "未识别到插图": "Tiada rajah dikesan",
+        "用回 AI 重画": "Guna lukisan semula AI",
+        "擦除辅助线…": "Padam garisan bantuan…",
+        "AI 只画印刷体，学生手写的辅助线/答案不会画进去。重画不像时，可以切到「原图裁剪」， 再用「擦除辅助线」把黑笔/铅笔线涂掉。": "AI hanya melukis rajah bercetak; garisan bantuan dan jawapan tulisan tangan pelajar tidak disertakan. Jika lukisan semula tidak kelihatan betul, tukar ke “Potongan asal” dan gunakan “Padam garisan bantuan” untuk menutup tanda pen/pensel.",
+        "对照原图：": "Bandingkan dengan asal:",
+        "还没有提取插图。点上面按钮，AI 会按原图重画这道题的插图并去掉手写/辅助线； 导出「全新题」时就会带上这张图。": "Belum ada rajah diekstrak. Tekan butang di atas dan AI akan melukis semula rajah soalan ini daripada imej asal, membuang tulisan tangan dan garisan bantuan. Rajah akan disertakan semasa mengeksport lembaran bersih.",
+        "额度用完后仍可继续使用；开通会员可获得更多额度。": "Anda masih boleh terus menggunakan aplikasi selepas kuota habis; naik taraf ke keahlian untuk mendapatkan lebih banyak kuota.",
+        "输入关键词，下面的题库会实时过滤。": "Masukkan kata kunci untuk menapis pustaka anda secara masa nyata.",
+        "一道题": "Satu soalan",
+        "长题或跨页：勾选多张 → 「合并为一道题」，再按一道题识别；单张也可以直接裁。": "Untuk soalan panjang atau merentas halaman: pilih beberapa imej → “Gabungkan menjadi satu soalan” dan kenal pasti sebagai satu soalan; imej tunggal juga boleh dipotong terus.",
+        "立即上传": "Muat naik sekarang",
+        "拖四角调整范围，只留下要拍的题。": "Seret empat penjuru untuk melaraskan potongan dan simpan hanya soalan yang hendak diambil.",
+        "重置": "Set semula",
+        "用原图": "Guna imej asal",
+        "擦除辅助线": "Padam garisan bantuan",
+        "用鼠标或手指涂掉学生画的辅助线/铅笔线，涂过的地方会变白。": "Gunakan tetikus atau jari untuk menutup garisan bantuan dan tanda pensel tulisan tangan; kawasan yang dicat akan menjadi putih.",
+        "笔刷大小": "Saiz berus",
+        "还原": "Pulihkan",
+        "正在加载题目": "Memuatkan soalan",
+        "修改题型或科目": "Ubah jenis atau subjek",
+        "完成修改": "Selesai",
+        "对比滑块": "Peluncur perbandingan",
+        "左上角": "Kiri atas",
+        "右上角": "Kanan atas",
+        "左下角": "Kiri bawah",
+        "右下角": "Kanan bawah",
+        "题目图片": "Imej soalan",
+        "缩小": "Zum keluar",
+        "插图": "Rajah",
+        "图形": "Grafik",
+        "查看原图 →": "Lihat imej asal →",
+        "查看原图": "Lihat imej asal",
+        "图形校验未通过": "Pengesahan grafik gagal",
+        "没有画这张图，避免给你一个错误的图形；请对照原图。": "Grafik ini tidak dilukis untuk mengelakkan anda daripada mendapat grafik yang salah; sila bandingkan dengan imej asal.",
+        "没有画这张图，避免给你一个错误的图形；请以原图为准。": "Grafik ini tidak dilukis untuk mengelakkan anda daripada mendapat grafik yang salah; sila rujuk imej asal.",
+        "已按条件校验": "Disahkan mengikut syarat yang diberikan",
+        "上一步": "Sebelumnya",
+        "下一步": "Seterusnya",
+        "播放": "Main",
+        "暂停": "Jeda",
+        "图形讲解": "Penerangan grafik",
+        "图形规格无效": "Spesifikasi grafik tidak sah",
+        "AI 没有给出可解析的图形规格。": "AI tidak memberikan spesifikasi grafik yang boleh dihuraikan.",
+        "请回原题查看原图。": "Sila kembali ke soalan asal untuk melihat imej asal.",
+        "图形组件未加载": "Komponen grafik tidak dimuatkan",
+        "函数图缺少 function 规格": "Graf fungsi tiada spesifikasi function",
+        "函数类型只支持 quadratic / linear / inverse": "Jenis fungsi hanya menyokong quadratic / linear / inverse",
+        "函数定义域不合法": "Domain fungsi tidak sah",
+        "关键点坐标不完整": "Koordinat titik penting tidak lengkap",
+        "图形规格为空": "Spesifikasi grafik kosong",
+        "缺少图形元素": "Tiada elemen grafik diberikan",
+        "点缺少 id": "Titik tiada id",
+        "多边形至少需要 3 个点": "Poligon memerlukan sekurang-kurangnya 3 titik",
+        "圆半径不合法": "Jejari bulatan tidak sah",
+        "矩形尺寸不合法": "Dimensi segi empat tepat tidak sah",
+        "文字元素不完整": "Elemen teks tidak lengkap",
+        "箭头端点不存在": "Titik hujung anak panah tidak wujud",
+        "等长约束至少需要两条线段": "Kekangan sama panjang memerlukan sekurang-kurangnya dua segmen garis",
+        "等长约束的线段不存在": "Segmen garis dalam kekangan sama panjang tidak wujud",
+        "直角约束的顶点或边不存在": "Bucu atau sisi dalam kekangan sudut tegak tidak wujud",
+        "直角约束的边长度为零": "Panjang sisi dalam kekangan sudut tegak ialah sifar",
+        "平行约束的线段不存在": "Segmen garis dalam kekangan selari tidak wujud",
+        "共线约束的点不存在": "Titik dalam kekangan segaris tidak wujud",
+        "共点约束的线段不存在": "Segmen garis dalam kekangan sepusat tidak wujud",
+        "共点约束中有平行线": "Kekangan sepusat mengandungi garis selari",
+        "共点不成立": "Syarat sepusat tidak dipenuhi",
+        "请以原图为准。": "Sila gunakan imej asal sebagai rujukan.",
+        "关闭，回到 AI 自由问答": "Tutup dan kembali ke soal jawab bebas AI",
+        "来自": "Daripada",
+        "照片": "Foto"
+    },
+    "patterns": [
+        {
+            "re": "^Total 1 questions$",
+            "to": "Jumlah 1 soalan"
+        },
+        {
+            "re": "^1 questions$",
+            "to": "1 soalan"
+        },
+        {
+            "re": "^1 due for review today$",
+            "to": "1 perlu disemak hari ini"
+        },
+        {
+            "re": "^共 (\\d+) 道$",
+            "to": "Jumlah {1} soalan"
+        },
+        {
+            "re": "^(\\d+) 道$",
+            "to": "{1} soalan"
+        },
+        {
+            "re": "^(\\d+) 道题$",
+            "to": "{1} soalan"
+        },
+        {
+            "re": "^今天该复习 (\\d+) 道$",
+            "to": "{1} perlu disemak hari ini"
+        },
+        {
+            "re": "^本周问小灯 (\\d+) 次$",
+            "to": "{1} soalan ke Little Lamp minggu ini"
+        },
+        {
+            "re": "^全选本页（(\\d+)）$",
+            "to": "Pilih semua di halaman ini ({1})"
+        },
+        {
+            "re": "^已选 (\\d+) 道$",
+            "to": "{1} dipilih"
+        },
+        {
+            "re": "^· 已选 (\\d+)$",
+            "to": "· {1} dipilih"
+        },
+        {
+            "re": "^(\\d+) 条$",
+            "to": "{1} mesej"
+        },
+        {
+            "re": "^(\\d+) 个$",
+            "to": "{1} animasi"
+        },
+        {
+            "re": "^(\\d+) 张$",
+            "to": "{1} item"
+        },
+        {
+            "re": "^当前剩余：(.*)$",
+            "to": "Baki: {1}"
+        },
+        {
+            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Dihantar ke {1}; sah selama {2} minit."
+        },
+        {
+            "re": "^联网查了 (\\d+) 次$",
+            "to": "Carian dalam talian {1} kali"
+        },
+        {
+            "re": "^后台处理中 (\\d+) 张，处理完会自动出现在列表…$",
+            "to": "Memproses {1} di latar belakang; ia akan muncul secara automatik…"
+        },
+        {
+            "re": "^录入时间 (.*) · 编号 #(\\d+)$",
+            "to": "Ditambah {1} · No. #{2}"
+        },
+        {
+            "re": "^搜索词：(.*)$",
+            "to": "Carian: {1}"
+        },
+        {
+            "re": "^当前筛选： (.*)$",
+            "to": "Penapis: {1}"
+        },
+        {
+            "re": "^版本A · 原图（题目原貌）$",
+            "to": "Versi A · Asal (seperti dihantar)"
+        },
+        {
+            "re": "^版本A · 原图（看错因、查卡点）$",
+            "to": "Versi A · Asal (kesan kesilapan)"
+        },
+        {
+            "re": "^（第 (\\d+) 级）$",
+            "to": "(Tahap {1})"
+        },
+        {
+            "re": "^（AI 未完成：(.*)）$",
+            "to": "(AI tidak lengkap: {1})"
+        },
+        {
+            "re": "^思考过程 · (\\d+) 字$",
+            "to": "Penaakulan · {1} aksara"
+        },
+        {
+            "re": "^重新发送（(\\d+)s）$",
+            "to": "Hantar semula ({1}s)"
+        },
+        {
+            "re": "^开通 (.*)$",
+            "to": "Aktifkan {1}"
+        },
+        {
+            "re": "^购买加量包$",
+            "to": "Beli pek tambahan"
+        },
+        {
+            "re": "^失败（HTTP (\\d+)）$",
+            "to": "Permintaan gagal (HTTP {1})"
+        },
+        {
+            "re": "^重发失败（HTTP (\\d+)）$",
+            "to": "Penghantaran semula gagal (HTTP {1})"
+        },
+        {
+            "re": "^网络错误：(.*)$",
+            "to": "Ralat rangkaian: {1}"
+        },
+        {
+            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Dihantar ke {1}; sah selama {2} minit."
+        },
+        {
+            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Kod baharu dihantar ke {1}; sah selama {2} minit."
+        },
+        {
+            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Kod dihantar ke {1}; sah selama {2} minit."
+        },
+        {
+            "re": "^(\\d+) 道$",
+            "to": "{1} soalan"
+        },
+        {
+            "re": "^全部 (\\d+)$",
+            "to": "Semua {1}"
+        },
+        {
+            "re": "^错题 (\\d+)$",
+            "to": "Kesilapan {1}"
+        },
+        {
+            "re": "^经典题 (\\d+)$",
+            "to": "Soalan model {1}"
+        },
+        {
+            "re": "^(.+) (\\d+)$",
+            "to": "{1} {2}"
+        },
+        {
+            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Kod dihantar ke {1}; sah selama {2} minit."
+        },
+        {
+            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Kod baharu dihantar ke {1}; sah selama {2} minit."
+        },
+        {
+            "re": "^重发失败（HTTP (\\d+)）$",
+            "to": "Penghantaran semula gagal (HTTP {1})"
+        },
+        {
+            "re": "^失败（HTTP (\\d+)）$",
+            "to": "Permintaan gagal (HTTP {1})"
+        },
+        {
+            "re": "^网络错误：(.*)$",
+            "to": "Ralat rangkaian: {1}"
+        },
+        {
+            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Dihantar ke {1}; sah selama {2} minit."
+        },
+        {
+            "re": "^已删除，但有 (\\d+) 个文件没删掉$",
+            "to": "Dipadam, tetapi {1} fail tidak dapat dibuang"
+        },
+        {
+            "re": "^已清空（(\\d+) 道）$",
+            "to": "Dikosongkan ({1} soalan)"
+        },
+        {
+            "re": "^已恢复 (\\d+) 道$",
+            "to": "{1} soalan dipulihkan"
+        },
+        {
+            "re": "^已归档 (\\d+) 道题$",
+            "to": "{1} soalan disimpan"
+        },
+        {
+            "re": "^把选中的 (\\d+) 道题移进回收站？$",
+            "to": "Pindahkan {1} soalan yang dipilih ke tong sampah?"
+        },
+        {
+            "re": "^把选中的 (\\d+) 道题移进回收站？\\\\n.*$",
+            "to": "Pindahkan {1} soalan yang dipilih ke tong sampah?"
+        },
+        {
+            "re": "^正在分析第 (\\d+) / (\\d+) 页…$",
+            "to": "Menganalisis halaman {1} daripada {2}…"
+        },
+        {
+            "re": "^第 (\\d+) 页…已入库$",
+            "to": "Halaman {1} disimpan"
+        },
+        {
+            "re": "^第 (\\d+) 页没有题目，跳过$",
+            "to": "Halaman {1} tiada soalan; dilangkau"
+        },
+        {
+            "re": "^第 (\\d+) 页没处理成功：(.*)$",
+            "to": "Halaman {1} gagal: {2}"
+        },
+        {
+            "re": "^已从《(.*)》拆出 (\\d+) 道$",
+            "to": "Pisahkan {2} soalan daripada “{1}”"
+        },
+        {
+            "re": "^已入库 (\\d+) 道$",
+            "to": "{1} soalan disimpan"
+        },
+        {
+            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Kod dihantar ke {1}; sah selama {2} minit."
+        },
+        {
+            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Kod baharu dihantar ke {1}; sah selama {2} minit."
+        },
+        {
+            "re": "^共 (\\d+) 道 · 今日复习 (\\d+) 道$",
+            "to": "Jumlah {1} soalan · {2} perlu hari ini"
+        },
+        {
+            "re": "^题目 (\\d+) · 讲解 (\\d+) · 动画 (\\d+)$",
+            "to": "Soalan {1} · Sembang {2} · Animasi {3}"
+        },
+        {
+            "re": "^(\\d+) 分钟前$",
+            "to": "{1} min lalu"
+        },
+        {
+            "re": "^(\\d+) 小时前$",
+            "to": "{1} jam lalu"
+        },
+        {
+            "re": "^(\\d+) 天前$",
+            "to": "{1} hari lalu"
+        },
+        {
+            "re": "^已旋转，但有 (\\d+) 张图没能处理$",
+            "to": "Diputar, tetapi {1} imej tidak dapat diproses"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张，正在自动补传…$",
+            "to": "{1} foto luar talian menunggu, memuat naik secara automatik…"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张，联网后自动上传$",
+            "to": "{1} foto luar talian menunggu; ia akan dimuat naik apabila dalam talian"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张$",
+            "to": "{1} foto luar talian menunggu"
+        },
+        {
+            "re": "^已离线保存 (\\d+) 张，恢复网络后会自动上传$",
+            "to": "{1} foto disimpan luar talian; ia akan dimuat naik secara automatik apabila dalam talian"
+        },
+        {
+            "re": "^已补传 (\\d+) 张离线照片，后台处理中$",
+            "to": "{1} foto luar talian dimuat naik; diproses di latar belakang"
+        },
+        {
+            "re": "^当前体验额度剩余：题目 (\\d+) · 讲解 (\\d+) · 动画 (\\d+)。绑定手机号/邮箱后永久保存并支持多端同步。$",
+            "to": "Baki kuota percubaan: soalan {1} · penjelasan {2} · animasi {3}. Ikat nombor telefon/emel untuk simpan kekal dan segerak merentas peranti."
+        },
+        {
+            "re": "^有 (\\d+) 笔购买等待同步到账号（已保存凭证，不会丢失）。$",
+            "to": "{1} pembelian menunggu untuk disegerakkan ke akaun anda (bukti disimpan; tiada apa akan hilang)."
+        },
+        {
+            "re": "^已同步 (\\d+) 笔待入账购买$",
+            "to": "{1} pembelian tertunda telah disegerakkan."
+        },
+        {
+            "re": "^付款已完成，但权益入账失败：(.*)。凭证已保存，请点「重试同步」或联系客服$",
+            "to": "Pembayaran selesai, tetapi pengaktifan gagal: {1}. Bukti anda disimpan; klik \"Cuba segerak semula\" atau hubungi sokongan."
+        },
+        {
+            "re": "^付款已完成，权益同步暂时失败（(.*)），凭证已保存并会自动重试$",
+            "to": "Pembayaran selesai, tetapi penyegerakan gagal sementara ({1}). Bukti anda disimpan dan akan dicuba semula secara automatik."
+        },
+        {
+            "re": "^该订阅已在当前 Microsoft 账户中拥有，正在同步权益…$",
+            "to": "Langganan ini sudah dimiliki oleh akaun Microsoft anda; menyegerakkan manfaat…"
+        },
+        {
+            "re": "^无法连接 Microsoft Store 原生支付：(.*)。请确认已登录 Microsoft Store 后重新检查。$",
+            "to": "Tidak dapat menyambung ke pembayaran Microsoft Store asli: {1}. Pastikan anda log masuk ke Microsoft Store, kemudian semak semula."
+        },
+        {
+            "re": "^无法打开 Microsoft Store 支付窗口：(.*)$",
+            "to": "Tidak dapat membuka tetingkap pembayaran Microsoft Store: {1}"
+        },
+        {
+            "re": "^恢复购买失败：(.*)$",
+            "to": "Pemulihan gagal: {1}"
+        },
+        {
+            "re": "^同步未完成：(.*)$",
+            "to": "Penyegerakan tidak selesai: {1}"
+        },
+        {
+            "re": "^同步失败：(.*)$",
+            "to": "Penyegerakan gagal: {1}"
+        },
+        {
+            "re": "^购买未完成：(.*)$",
+            "to": "Pembelian tidak selesai: {1}"
+        },
+        {
+            "re": "^生成讲解 PDF 失败：(.*)$",
+            "to": "Gagal menjana PDF penjelasan: {1}"
+        },
+        {
+            "re": "^生成讲解页面失败：(.*)$",
+            "to": "Gagal menjana halaman penjelasan: {1}"
+        },
+        {
+            "re": "^失败次数过多，请 (\\d+) 分钟后再试$",
+            "to": "Terlalu banyak cubaan. Cuba lagi dalam {1} minit."
+        },
+        {
+            "re": "^尝试次数过多，请 (\\d+) 分钟后再试$",
+            "to": "Terlalu banyak cubaan. Cuba lagi dalam {1} minit."
+        },
+        {
+            "re": "^密码至少 (\\d+) 位$",
+            "to": "Kata laluan mesti sekurang-kurangnya {1} aksara"
+        },
+        {
+            "re": "^新密码至少 (\\d+) 位$",
+            "to": "Kata laluan baharu mesti sekurang-kurangnya {1} aksara"
+        },
+        {
+            "re": "^新口令至少 (\\d+) 位$",
+            "to": "Kata laluan baharu mesti sekurang-kurangnya {1} aksara"
+        },
+        {
+            "re": "^口令至少 (\\d+) 位$",
+            "to": "Kata laluan mesti sekurang-kurangnya {1} aksara"
+        },
+        {
+            "re": "^验证码刚发过，请 (\\d+) 秒后再试$",
+            "to": "Kod baru sahaja dihantar. Sila tunggu {1} saat dan cuba lagi."
+        },
+        {
+            "re": "^验证码发送失败：(.*)$",
+            "to": "Gagal menghantar kod pengesahan: {1}"
+        },
+        {
+            "re": "^短信发送失败：(.*)$",
+            "to": "Gagal menghantar SMS: {1}"
+        },
+        {
+            "re": "^后台页面不在服务器上：(.*)$",
+            "to": "Halaman admin tiada pada pelayan: {1}"
+        },
+        {
+            "re": "^论文文件不在服务器上：(.*)$",
+            "to": "Fail kertas tiada pada pelayan: {1}"
+        },
+        {
+            "re": "^没有 v(.*) 这个版本，去 /paper/versions 看有哪些$",
+            "to": "Versi v{1} tidak ditemui. Lihat /paper/versions untuk versi yang tersedia."
+        },
+        {
+            "re": "^保存失败，口令未改动：(.*)$",
+            "to": "Simpan gagal; kata laluan tidak diubah: {1}"
+        },
+        {
+            "re": "^插图提取失败：(.*)$",
+            "to": "Pengekstrakan rajah gagal: {1}"
+        },
+        {
+            "re": "^科目必须是：(.*)$",
+            "to": "Subjek mesti salah satu daripada: {1}"
+        },
+        {
+            "re": "^题型必须是：(.*)$",
+            "to": "Jenis soalan mesti salah satu daripada: {1}"
+        },
+        {
+            "re": "^图片解析失败，请换一张 JPG/PNG 图片重试（(.*)）$",
+            "to": "Tidak dapat membaca imej. Sila cuba imej JPG/PNG lain. ({1})"
+        },
+        {
+            "re": "^文件过大（>(\\d+)MB）$",
+            "to": "Fail terlalu besar (>{1} MB)."
+        },
+        {
+            "re": "^生成变式题失败：(.*)$",
+            "to": "Gagal menjana variasi latihan: {1}"
+        },
+        {
+            "re": "^未知的错因标签：(.*)$",
+            "to": "Tag ralat tidak diketahui: {1}"
+        },
+        {
+            "re": "^AI 答疑失败：(.*)$",
+            "to": "Tuisyen AI gagal: {1}"
+        },
+        {
+            "re": "^一次最多导出 200 道（当前 (\\d+) 道），请缩小范围或分批$",
+            "to": "Anda boleh mengeksport paling banyak 200 soalan pada satu masa (kini {1}). Kecilkan julat atau eksport secara berkelompok."
+        },
+        {
+            "re": "^这次有 (\\d+) 道题需要生成答案解析，一次最多 (\\d+) 道；请先分批导出，或稍后再试（已生成的会缓存）。$",
+            "to": "{1} soalan memerlukan penjelasan jawapan kali ini; paling banyak {2} boleh dijana serentak. Eksport secara berkelompok atau cuba lagi kemudian (penjelasan yang dijana disimpan dalam cache)."
+        },
+        {
+            "re": "^删除的题在这里保留 (\\d+) 天，到期自动彻底删除。恢复后照片和答疑都还在。$",
+            "to": "Soalan yang dipadam disimpan di sini selama {1} hari, kemudian dipadam secara kekal. Foto dan sembang dipulihkan bersamanya."
+        },
+        {
+            "re": "^还剩 (\\d+) 天$",
+            "to": "{1} hari lagi"
+        },
+        {
+            "re": "^还剩 1 天$",
+            "to": "1 hari lagi"
+        },
+        {
+            "re": "^合并选中的 (\\d+) 张为一道题$",
+            "to": "Gabungkan {1} imej terpilih menjadi satu soalan"
+        },
+        {
+            "re": "^已添加 (\\d+) 张，继续裁剪或上传$",
+            "to": "{1} imej ditambah; teruskan memotong atau muat naik sekarang."
+        },
+        {
+            "re": "^已合并 (\\d+) 张为一道题$",
+            "to": "{1} imej digabungkan menjadi satu soalan."
+        },
+        {
+            "re": "^一张图拆成了 (\\d+) 道题$",
+            "to": "Pisahkan satu imej menjadi {1} soalan"
+        },
+        {
+            "re": "^一张图批改了 (\\d+) 道题$",
+            "to": "{1} soalan digred daripada satu imej"
+        },
+        {
+            "re": "^记下了。下次复习 (.*)（(\\d+) 天后）$",
+            "to": "Disimpan. Semakan seterusnya {1} (dalam {2} hari)."
+        },
+        {
+            "re": "^生成失败：(.*)$",
+            "to": "Penjanaan gagal: {1}"
+        },
+        {
+            "re": "^切换失败：(.*)$",
+            "to": "Pertukaran gagal: {1}"
+        },
+        {
+            "re": "^保存失败：(.*)$",
+            "to": "Simpan gagal: {1}"
+        },
+        {
+            "re": "^旋转失败：(.*)$",
+            "to": "Putaran gagal: {1}"
+        },
+        {
+            "re": "^裁剪失败：(.*)$",
+            "to": "Potongan gagal: {1}"
+        },
+        {
+            "re": "^合并失败：(.*)$",
+            "to": "Gabungan gagal: {1}"
+        },
+        {
+            "re": "^导出失败：(.*)$",
+            "to": "Eksport gagal: {1}"
+        },
+        {
+            "re": "^已提取 (\\d+) 张插图，可对照原图看看像不像$",
+            "to": "{1} rajah diekstrak; bandingkan dengan imej asal."
+        },
+        {
+            "re": "^文件解析失败：(.*)$",
+            "to": "Penghuraian fail gagal: {1}"
+        },
+        {
+            "re": "^共 (\\d+) 页，开始逐页拆题…$",
+            "to": "{1} halaman kesemuanya; memisahkan soalan halaman demi halaman…"
+        },
+        {
+            "re": "^正在分析第 (\\d+)/(\\d+) 页…$",
+            "to": "Menganalisis halaman {1}/{2}…"
+        },
+        {
+            "re": "^正在上传 (\\d+) 张.*$",
+            "to": "Memuat naik {1} imej…"
+        },
+        {
+            "re": "^发送失败：(.*)$",
+            "to": "Gagal menghantar: {1}"
+        },
+        {
+            "re": "^拆出 (\\d+) 道，已保存 (\\d+)/(\\d+)$",
+            "to": "Pisahkan {1} soalan, disimpan {2}/{3}"
+        },
+        {
+            "re": "^error:图片预处理失败 (.*)$",
+            "to": "ralat: prapemprosesan imej gagal: {1}"
+        },
+        {
+            "re": "^记录失败：(.*)$",
+            "to": "Gagal menyimpan: {1}"
+        },
+        {
+            "re": "^已提交 (\\d+) 张，后台处理中；你可以继续用，好了会自动出现$",
+            "to": "{1} imej dihantar. Sedang diproses di latar belakang; anda boleh terus menggunakan aplikasi dan ia akan muncul secara automatik."
+        },
+        {
+            "re": "^一次最多 20 个文件，这次只添加前 (\\d+) 张$",
+            "to": "Anda boleh menambah maksimum 20 fail sekali gus; hanya {1} pertama ditambah kali ini."
+        },
+        {
+            "re": "^把这道题移进回收站？(\\d+) 天内可以恢复。$",
+            "to": "Pindahkan soalan ini ke tong sampah? Anda boleh memulihkannya dalam tempoh {1} hari."
+        },
+        {
+            "re": "^把选中的 (\\d+) 道题移进回收站？[\\s\\S]*$",
+            "to": "Pindahkan {1} soalan yang dipilih ke tong sampah? Anda boleh memulihkannya daripada tong sampah kemudian."
+        },
+        {
+            "re": "^AI 这次只讲了思路、没画成动画。再点一次，或把要求说得更具体（比如「用动画演示抛物线怎么画出来」）$",
+            "to": "AI hanya menerangkan idea kali ini dan tidak menghasilkan animasi. Cuba lagi, atau nyatakan permintaan anda dengan lebih khusus (contohnya, “animasikan cara parabola dilukis”)."
+        },
+        {
+            "re": "^第 (\\d+)/(\\d+) 张：(.*)$",
+            "to": "Imej {1} daripada {2}: {3}"
+        },
+        {
+            "re": "^第 (\\d+) 张：(.*)$",
+            "to": "Imej {1}: {2}"
+        },
+        {
+            "re": "^第 (\\d+) 张$",
+            "to": "Imej {1}"
+        },
+        {
+            "re": "^第 (\\d+)/(\\d+) 张$",
+            "to": "Imej {1} daripada {2}"
+        },
+        {
+            "re": "^已经跑了 (.*)，超过上限，已中断$",
+            "to": "Berjalan selama {1} — melebihi had dan telah dihentikan."
+        },
+        {
+            "re": "^连续 (\\d+) 秒没有响应，已中断$",
+            "to": "Tiada respons selama {1} saat — dihentikan."
+        },
+        {
+            "re": "^（思考时间较长，正在改用快速模式重新回答…）$",
+            "to": "(Pemikiran mengambil masa; mencuba semula dalam mod pantas…)"
+        },
+        {
+            "re": "^(.*)。换个更具体的问法会快很多，比如只问某一步、某一问。$",
+            "to": "{1} Cuba soalan yang lebih khusus, seperti bertanya tentang satu langkah atau satu subsoalan sahaja."
+        },
+        {
+            "re": "^（(.*)，还没来得及写出内容。换个更具体的问法会快很多，比如只问某一步、某一问。）$",
+            "to": "({1} — tiada jawapan dihasilkan dalam masa yang ditetapkan. Cuba soalan yang lebih khusus, seperti bertanya tentang satu langkah atau satu subsoalan sahaja.)"
+        },
+        {
+            "re": "^（(.*)。上面是已经生成的部分，可以先看看；想继续就把问题问得更具体一点，比如只问某一步。）$",
+            "to": "({1}. Bahagian yang dijana ditunjukkan di atas; untuk meneruskan, tanya soalan yang lebih khusus, seperti tentang satu langkah.)"
+        },
+        {
+            "re": "^（生成失败：(.*)）$",
+            "to": "(Penjanaan gagal: {1})"
+        },
+        {
+            "re": "^(\\d+) 分钟$",
+            "to": "{1} minit"
+        },
+        {
+            "re": "^(\\d+) 秒$",
+            "to": "{1} saat"
+        },
+        {
+            "re": "^已生成 (\\d+) 道题的 PDF（(.*?) MB）：(.*)$",
+            "to": "Menjana PDF untuk {1} soalan ({2} MB): {3}"
+        },
+        {
+            "re": "^选择 (.*)$",
+            "to": "Pilih {1}"
+        },
+        {
+            "re": "^裁剪 (.*)$",
+            "to": "Potong {1}"
+        },
+        {
+            "re": "^函数系数 (.*) 不是数字$",
+            "to": "Pekali {1} bukan nombor"
+        },
+        {
+            "re": "^关键点 (.*) 不在函数图像上$",
+            "to": "Titik penting {1} tidak berada pada graf fungsi"
+        },
+        {
+            "re": "^图形元素过多（上限 (\\d+)）$",
+            "to": "Terlalu banyak elemen grafik (had {1})"
+        },
+        {
+            "re": "^第 (\\d+) 个元素缺少 type$",
+            "to": "Elemen {1} tiada jenis"
+        },
+        {
+            "re": "^点 (.*) 坐标不是数字$",
+            "to": "Koordinat titik {1} bukan nombor"
+        },
+        {
+            "re": "^点 (.*) 超出画布$",
+            "to": "Titik {1} berada di luar kanvas"
+        },
+        {
+            "re": "^线段 (.*) 端点不存在$",
+            "to": "Segmen garis {1} tiada titik hujung"
+        },
+        {
+            "re": "^线段 (.*) 两个端点相同$",
+            "to": "Segmen garis {1} mempunyai titik hujung yang sama"
+        },
+        {
+            "re": "^多边形点 (.*) 不存在$",
+            "to": "Titik poligon {1} tidak wujud"
+        },
+        {
+            "re": "^圆心 (.*) 不存在$",
+            "to": "Pusat bulatan {1} tidak wujud"
+        },
+        {
+            "re": "^等长约束的线段 (.*) 不存在$",
+            "to": "Segmen garis {1} dalam kekangan sama panjang tidak wujud"
+        },
+        {
+            "re": "^等长不成立：(.*) 与 (.*)$",
+            "to": "Syarat sama panjang tidak dipenuhi: {1} dan {2}"
+        },
+        {
+            "re": "^直角不成立：(.*)$",
+            "to": "Syarat sudut tegak tidak dipenuhi: {1}"
+        },
+        {
+            "re": "^平行不成立：(.*)$",
+            "to": "Syarat selari tidak dipenuhi: {1}"
+        },
+        {
+            "re": "^共线不成立：(.*)$",
+            "to": "Syarat segaris tidak dipenuhi: {1}"
+        },
+        {
+            "re": "^（当前 Edge (.*?)）$",
+            "to": "(Tepi Semasa {1})"
+        },
+        {
+            "re": "^（第 (\\d+)/(\\d+) 份）$",
+            "to": "(Fail {1} daripada {2})"
+        },
+        {
+            "re": "^（第 (\\d+)/(\\d+) 份）(.*)$",
+            "to": "(Fail {1} daripada {2}) {3}"
+        },
+        {
+            "re": "^已从「(.*)」改到「(.*)」$",
+            "to": "Ditukar daripada “{1}” kepada “{2}”"
+        },
+        {
+            "re": "^已从《(.*)》拆出 (\\d+) 道题$",
+            "to": "{2} soalan dipecahkan daripada “{1}”"
+        },
+        {
+            "re": "^已从《(.*)》批改 (\\d+) 道题$",
+            "to": "{2} soalan digred daripada “{1}”"
+        },
+        {
+            "re": "^上传 (\\d+) 张图片$",
+            "to": "Muat naik {1} imej"
+        },
+        {
+            "re": "^还没有(错题|经典题|批改)$",
+            "to": "Belum ada {1}"
+        },
+        {
+            "re": "^切换到(.*)$",
+            "to": "Tukar kepada {1}"
+        },
+        {
+            "re": "^共 (\\d+) 页，开始逐页批改…$",
+            "to": "Jumlah {1} halaman; menggred halaman demi halaman…"
+        },
+        {
+            "re": "^正在上传 (.*)…$",
+            "to": "Memuat naik {1}…"
+        },
+        {
+            "re": "^正在分析第 (\\d+) 页…已入库 (\\d+) 道$",
+            "to": "Menganalisis halaman {1}… {2} soalan disimpan"
+        },
+        {
+            "re": "^第 (\\d+) 页：(.*)$",
+            "to": "Halaman {1}: {2}"
+        },
+        {
+            "re": "^有 (\\d+) 页没处理成功：(.*)$",
+            "to": "{1} halaman tidak dapat diproses: {2}"
+        },
+        {
+            "re": "^这份文件里没有识别到题目（(.*)）$",
+            "to": "Tiada soalan ditemui dalam fail ini ({1})."
+        },
+        {
+            "re": "^小灯正在整理 (\\d+) 张…$",
+            "to": "Little Lamp sedang menyusun {1} imej…"
+        },
+        {
+            "re": "^后台处理中 (\\d+) 张…$",
+            "to": "Memproses {1} imej…"
+        },
+        {
+            "re": "^当前 Store 版没有拿到 Microsoft Store 支付接口（当前 Edge (.*?)）。请把 Microsoft Edge 更新到 (\\d+) 或更高版本，然后完全退出并重新打开本应用再试。$",
+            "to": "Versi Store ini tidak dapat mengakses API pembayaran Microsoft Store (Edge semasa {1}). Sila kemas kini Microsoft Edge kepada versi {2} atau lebih baharu, kemudian tutup sepenuhnya dan buka semula aplikasi ini."
+        },
+        {
+            "re": "^当前 Store 版没有拿到 Microsoft Store 支付接口。请把 Microsoft Edge 更新到 (\\d+) 或更高版本，然后完全退出并重新打开本应用再试。$",
+            "to": "Versi Store ini tidak dapat mengakses API pembayaran Microsoft Store. Sila kemas kini Microsoft Edge kepada versi {1} atau lebih baharu, kemudian tutup sepenuhnya dan buka semula aplikasi ini."
+        },
+        {
+            "re": "^当前 Store 版无法连接 Microsoft Store 支付服务（当前 Edge (.*?)）：请确认 Edge 已更新到 (\\d+)\\+，并从 Microsoft Store 重新打开本应用。$",
+            "to": "Versi Store ini tidak dapat menyambung ke perkhidmatan pembayaran Microsoft Store (Edge semasa {1}): sila pastikan Edge dikemas kini kepada {2}+ dan buka semula aplikasi ini daripada Microsoft Store."
+        },
+        {
+            "re": "^当前 Store 版无法连接 Microsoft Store 支付服务：请确认 Edge 已更新到 (\\d+)\\+，并从 Microsoft Store 重新打开本应用。$",
+            "to": "Versi Store ini tidak dapat menyambung ke perkhidmatan pembayaran Microsoft Store: sila pastikan Edge dikemas kini kepada {1}+ dan buka semula aplikasi ini daripada Microsoft Store."
+        },
+        {
+            "re": "^当前讲解：(\\d+) 条对话$",
+            "to": "Panduan semasa: {1} mesej"
+        },
+        {
+            "re": "^· 编号 #(\\d+)$",
+            "to": "· ID #{1}"
+        },
+        {
+            "re": "^《(.*)》第 (\\d+) 页$",
+            "to": "“{1}”, halaman {2}"
+        },
+        {
+            "re": "^《(.*)》$",
+            "to": "“{1}”"
+        },
+        {
+            "re": "^error:模型返回内容为空或不是合法 json（官方已知偶发问题）$",
+            "to": "error: model mengembalikan kandungan kosong atau JSON tidak sah (isu sekali-sekala yang diketahui)"
+        },
+        {
+            "re": "^error:推理占满 token 预算被截断（finish_reason=length，reasoning_tokens=(.*)，上限 (\\d+)）$",
+            "to": "error: penaakulan telah menghabiskan bajet token dan dipotong (finish_reason=length, reasoning_tokens={1}, had {2})"
+        }
+    ],
+    "manifest": {
+        "name": "My AI Error Notebook",
+        "short_name": "AI Error Notebook",
+        "description": "Tangkap kesilapan dan soalan model, dapatkan bimbingan AI langkah demi langkah, ulang kaji mengikut jadual, dan eksport lembaran kerja yang kemas.",
+        "shortcut_name": "Buka buku nota",
+        "shortcut_short_name": "Buku nota",
+        "screenshot_home": "Pustaka soalan dan soal jawab AI",
+        "screenshot_detail": "Soalan asal vs. bersih dan penjelasan AI"
+    },
+    "offline": {
+        "title": "Anda di luar talian",
+        "desc": "Sambung semula dan muat semula untuk meneruskan. Soalan, foto dan sembang anda disimpan dengan selamat di pelayan.",
+        "retry": "Sambung semula",
+        "home": "Kembali ke halaman utama",
+        "doc_title": "Luar talian · My AI Error Notebook"
+    },
+    "subjects": {
+        "catalog": [
+            "数学",
+            "英语",
+            "物理",
+            "化学",
+            "生物",
+            "历史",
+            "地理",
+            "信息技术"
+        ],
+        "labels": {
+            "数学": "Matematik",
+            "英语": "Bahasa Inggeris",
+            "物理": "Fizik",
+            "化学": "Kimia",
+            "生物": "Biologi",
+            "历史": "Sejarah",
+            "地理": "Geografi",
+            "信息技术": "Sains Komputer"
+        }
+    },
+    "export": {
+        "subject_practice": "Latihan",
+        "answer_area": "Ruang jawapan (buat semula secara bebas tanpa melihat jawapan)",
+        "variant_practice": "[Varian latihan]",
+        "variant_analysis": "[Penjelasan varian]",
+        "answer_head": "Jawapan & penjelasan",
+        "ref_answer": "[Jawapan rujukan]",
+        "multiple_methods": "[Pelbagai kaedah]",
+        "solution_steps": "[Langkah penyelesaian]",
+        "key_points": "[Perkara penting / Kesilapan lazim]",
+        "error_analysis": "[Analisis kesilapan]",
+        "classic_analysis": "[Mengapa soalan ini bernilai]",
+        "graded_result": "[Keputusan pemarkahan]",
+        "method_prefix": "Kaedah",
+        "original_photo": "Foto asal",
+        "original_photo_alt": "Foto asal (dengan tulisan tangan dan pemarkahan pen merah)",
+        "original_photo_caption": "Foto asal (dengan tulisan tangan dan pemarkahan, untuk perbandingan)",
+        "no_solution_note": "(Tiada penjelasan jawapan yang disahkan tersedia; memaparkan foto asal)",
+        "ai_disclaimer": "Penjelasan ini dijana oleh AI dan disemak secara bebas untuk rujukan sahaja. Jika ia berbeza daripada guru anda atau jawapan rasmi, percayai guru dan soalan asal.",
+        "explain_title": "Penerangan soalan",
+        "explain_question": "Soalan",
+        "explain_no_text": "(Tiada teks soalan)",
+        "explain_process": "Penerangan (berbual dengan Little Lamp)",
+        "explain_no_chat": "(Belum ada perbualan dengan Little Lamp)",
+        "explain_no_solution": "(Belum ada penjelasan jawapan yang disahkan)",
+        "explain_me": "Saya",
+        "explain_ai": "Little Lamp",
+        "explain_online_refs": "Rujukan web:",
+        "explain_animation": "Animasi interaktif: ",
+        "explain_exported_at": "Dieksport pada ",
+        "solution_section": "Jawapan rujukan & penjelasan",
+        "solution_fig_invalid": "(Rajah penyelesaian gagal pengesahan geometri dan telah diabaikan; bergantung pada langkah penyelesaian dan soalan asal.)",
+        "online_refs": "Rujukan web:",
+        "print_toolbar_hint": "Soalan semasa & penerangan · pilih pencetak atau “Simpan sebagai PDF” dalam dialog cetak",
+        "print_btn": "Cetak / Simpan sebagai PDF",
+        "export_default_title": "Eksport buku catatan kesilapan",
+        "explain_export_default": "Penerangan soalan",
+        "no_content": "(Tiada kandungan dijana)",
+        "figure_parse_error_title": "Tidak dapat menghuraikan spesifikasi rajah",
+        "figure_parse_error_body": "figure-spec yang dikembalikan oleh AI bukan JSON yang sah; tiada rajah dilukis.",
+        "figure_verify_failed_title": "Pengesahan rajah gagal",
+        "figure_verify_failed_body": "Pengesahan rajah gagal",
+        "figure_render_error_title": "Pemaparan rajah gagal",
+        "please_refer_original": "sila rujuk imej asal",
+        "figure_alt": "Rajah"
+    }
+}

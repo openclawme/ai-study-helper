@@ -34,10 +34,10 @@ async function openPage(browser, cookie, width, height, lang) {
   p.on('console', m => {
     if (m.type() === 'error' && !/favicon/.test(m.text())) errors.push('console: ' + m.text());
   });
-  await p.goto(BASE + '/', { waitUntil: 'networkidle2' });
+  await p.goto(BASE + '/?lang=' + encodeURIComponent(lang || 'zh-CN'), { waitUntil: 'networkidle2' });
   await p.evaluate(() => { try { localStorage.clear(); } catch (_) {} });
   await p.setCookie({ name: 'gcl_lang', value: lang || 'zh-CN', domain: '127.0.0.1', path: '/' });
-  await p.reload({ waitUntil: 'networkidle2' });
+  await p.goto(BASE + '/?lang=' + encodeURIComponent(lang || 'zh-CN'), { waitUntil: 'networkidle2' });
   await p.waitForSelector('header h1', { timeout: 10000 });
   await sleep(650);
   return { p, errors };
@@ -56,7 +56,7 @@ async function clickText(p, sel, text) {
   const cookie = await loginCookie();
   const browser = await puppeteer.launch({
     executablePath: CHROME,
-    args: ['--no-sandbox', '--disable-dev-shm-usage'],
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--accept-lang=zh-CN'],
     protocolTimeout: 60000
   });
 

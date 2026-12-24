@@ -896,7 +896,265 @@
         "排序方式": "Sort order",
         "题型": "Question type",
         "科目": "Subject",
-        "导出顺序": "Export order"
+        "导出顺序": "Export order",
+        "刷新同步数据": "Refresh from server",
+        "正在从服务器同步…": "Syncing from server…",
+        "从服务器刷新最新数据": "Refresh latest data from server",
+        "已从服务器同步最新数据": "Synced latest data from server",
+        "同步失败，请检查网络后重试": "Sync failed. Check your connection and try again.",
+        "手机号（含国家/地区代码，如 +81）或邮箱": "Phone number (with country code, e.g. +81) or email",
+        "手机号（含国家/地区代码）或注册邮箱": "Phone number (with country code) or sign-up email",
+        "注册时用的手机号（含国家/地区代码）或邮箱": "The phone number (with country code) or email you signed up with",
+        "手机号（含国家/地区代码，如 +81）或注册邮箱": "Phone number (with country code, e.g. +81) or sign-up email",
+        "手机号（含国家/地区代码，如 +81）": "Phone number (with country code, e.g. +81)",
+        "请输入正确的手机号（含国家/地区代码，如 +81）或邮箱": "Enter a valid phone number (with country code, e.g. +81) or email address.",
+        "请输入手机号（含国家/地区代码，如 +81）或注册邮箱": "Enter your phone number (with country code, e.g. +81) or sign-up email.",
+        "手机号格式不正确（请包含国家/地区代码，如 +81）": "Invalid phone number. Include the country code, e.g. +81.",
+        "请输入含国家/地区代码的正确手机号，例如 +81 90 1234 5678": "Enter a valid phone number with country code, e.g. +81 90 1234 5678.",
+        "该手机号所在地区的短信验证暂不可用，请改用邮箱。": "SMS verification is currently unavailable for this phone number's region. Please use email instead.",
+        "短信发送失败，请稍后重试": "Failed to send SMS. Please try again later.",
+        "文档文件": "Document file",
+        "：点「文件」，只打开文档选择器（PDF / Word / 文本）。如果只出现拍照/相册，可以先把文件保存到手机或「文件」App，再回来选择；或在浏览器菜单里选择「在浏览器中打开」。": ": tap Files to open the document picker (PDF / Word / text). If only camera/photos appear, save the file to your phone or Files app first, then come back and select it, or use your browser menu to open this page in the browser.",
+        "设置 → 浏览器 → 照片、相机、文件 → 允许。若「文件」App 里找不到文件，请先把文件保存到「文件」App 再回来选择。": "Settings → Browser → Photos, Camera, Files → Allow. If you can't find the file in the Files app, save it to Files first, then come back and select it.",
+        "设置 → 应用 → 浏览器 → 权限 → 相机、存储/照片和视频 → 允许。": "Settings → Apps → Browser → Permissions → Camera, Storage/Photos and videos → Allow.",
+        "用手机相机或系统扫码功能扫描，在手机浏览器打开；": "Scan with your phone camera or QR scanner to open in your mobile browser;",
+        "以商店为准": "See Store for pricing",
+        "先体验一下 →": "Try it now →",
+        "没有账号？点「先体验」直接开始，或点上面的「注册」。": "No account? Tap “Try it now” to start, or tap “Sign up” above.",
+        "还没有账号？点上面的「注册」，或先点「先体验」。": "No account yet? Tap “Sign up” above, or try it without signing up.",
+        "搜索题目": "Search questions",
+        "查看今天该复习的题": "View questions due for review today",
+        "主导航": "Main navigation",
+        "体验账号创建过于频繁，请稍后再试，或直接注册账号": "Trial accounts are being created too quickly. Please try again later or create an account.",
+        "请输入验证码": "Enter the verification code.",
+        "服务器还没有配置邮件服务": "Email service is not configured on the server yet.",
+        "用户名、邮箱或手机号已经被注册": "This username, email or phone number is already registered.",
+        "当前账号不是体验账号，不需要再绑定": "This is not a trial account; no binding is needed.",
+        "体验账号请使用「绑定手机号/邮箱」升级账号": "For trial accounts, use “Bind phone / email” to upgrade the account.",
+        "体验账号请先绑定手机号或邮箱，再设置密码": "Bind a phone number or email to your trial account before setting a password.",
+        "体验账号请先绑定手机号或邮箱后再购买": "Bind a phone number or email to your trial account before purchasing.",
+        "购买凭证未通过服务端验证": "Purchase proof failed server verification.",
+        "购买到账过于频繁，请稍后再试": "Too many purchase activations. Please try again later.",
+        "体验账号请先绑定手机号或邮箱后再同步购买记录": "Bind a phone number or email to your trial account before syncing purchases.",
+        "资源不存在": "Resource not found.",
+        "原生 Store 安装包还没生成": "Native Store package has not been generated yet.",
+        "经典版 Store 上传包还没生成": "Classic Store upload package has not been generated yet.",
+        "答辩下载链接未配置": "Defense download link is not configured.",
+        "文件还没生成": "File has not been generated yet.",
+        "这道题还没有提取插图": "No figure has been extracted for this question yet.",
+        "插图不存在": "Figure not found.",
+        "没有可用的插图裁剪": "No figure crop is available.",
+        "这道题没有原图，无法提取插图": "This question has no original image, so a figure cannot be extracted.",
+        "后端未配置 DEEPSEEK_API_KEY，无法提取插图": "DEEPSEEK_API_KEY is not configured; figure extraction is unavailable.",
+        "AI 额度已用完，请升级 Pro / Pro Max 或购买加量包": "Your AI quota is used up. Upgrade to Pro / Pro Max or buy an add-on pack.",
+        "mode 只能是 redraw / crop": "mode must be redraw or crop.",
+        "文件为空": "File is empty.",
+        "擦除后的图片太大了": "The erased image is too large.",
+        "图片格式无法识别": "Image format not recognized.",
+        "一次最多勾选 200 道导出，请分批操作": "You can export at most 200 selected questions at a time. Please do it in batches.",
+        "这道题没有可旋转的图片": "This question has no image to rotate.",
+        "degrees 只能是 90 / -90 / 180": "degrees must be 90, -90 or 180.",
+        "confidence 只能是 high / medium / low": "confidence must be high, medium or low.",
+        "图片过大（>40MB），请用默认相机压缩后再传": "Image is too large (>40 MB). Please compress it before uploading.",
+        "模型没有返回正文": "The model returned no content.",
+        "验证通过后会自动生成用户名并登录；也可以稍后在账号菜单里设置密码。": "After verification, a username is generated automatically and you are signed in; you can set a password later in the account menu.",
+        "已有账号请直接登录。": "Already have an account? Sign in above.",
+        "把图片 / PDF 拖到这里，或按": "Drag images / PDF here, or press",
+        "粘贴截图": "to paste a screenshot",
+        "相册多选": "Photo library",
+        "文件": "Files",
+        "相册可一次选多张；拍照每拍一张会自动加入预览。再点「相册多选」或「拍照」会继续追加，不会顶掉前面的。": "Pick multiple photos from your library; each camera shot is added to the preview. Tapping Photo library or Camera again appends more without removing previous items.",
+        "：可先裁剪只保留这道题；一张图多道题会自动拆开，原图完整保留手写和红笔批改。": ": you can crop to keep just this question; multiple questions in one image are split automatically, while the original image keeps handwriting and red-pen marks.",
+        "全新题": "Clean worksheet",
+        "纯文本+图，空白无手写，公式按原样排版，适合打印重做": "Clean text + figures, blank with no handwriting, typeset formulas — ideal for printing and redoing.",
+        "原始照片": "Original photos",
+        "直接导出原始照片，含当时手写与红笔批改": "Export the original photos directly, including handwriting and red-pen marks.",
+        "上半页原图、下半页重做文字": "Original image on the top half, clean text to redo on the bottom half.",
+        "重做卷（旧文字版）": "Redo sheet (legacy text)",
+        "旧版纯文字排版，复杂数学符号可能走样": "Legacy text-only layout; complex math symbols may render imperfectly.",
+        "收藏主题": "Favorite theme",
+        "取消收藏": "Remove favorite",
+        "切换到雾白": "Switch to Fog white",
+        "切换到宣纸": "Switch to Xuan paper",
+        "切换到青瓷": "Switch to Celadon",
+        "切换到暖阳": "Switch to Warm sun",
+        "切换到月白": "Switch to Moon white",
+        "切换到水墨": "Switch to Ink wash",
+        "切换到紫棠": "Switch to Violet blossom",
+        "切换到暖砂": "Switch to Warm sand",
+        "切换到护眼绿": "Switch to Eye-care green",
+        "切换到暖灰": "Switch to Warm gray",
+        "切换到黛蓝": "Switch to Indigo night",
+        "切换到绛夜": "Switch to Crimson night",
+        "切换到墨夜": "Switch to Ink night",
+        "切换到夜陶": "Switch to Night pottery",
+        "切换到曜石": "Switch to Obsidian",
+        "切换到深林": "Switch to Deep forest",
+        "：点「相册多选」一次选多张；点「拍照」一次拍一张。已选的图片不会被顶掉，再点按钮会继续追加。": ": tap Photo library to pick multiple photos, or Camera to take one at a time. Selected images stay in the preview; tapping the buttons again appends more.",
+        "点地址栏左侧的图标 → 网站设置 → 相机 / 文件 → 允许。图片点「相册多选」，文档点「文件」。": "Click the icon on the left of the address bar → Site settings → Camera / Files → Allow. Use Photo library for images and Files for documents.",
+        "手机访问二维码": "QR code for mobile access",
+        "当前剩余：": "Remaining: ",
+        "当前筛选：": "Filter: ",
+        "录入时间": "Added",
+        "· 编号 #": "· ID #",
+        "裁剪这道题": "Crop this question",
+        "关闭裁剪": "Close crop",
+        "待裁剪图片": "Image to crop",
+        "裁剪只改变上传的图片，不会动服务器上的原题；裁完可以继续调整。": "Cropping only changes the image to upload and leaves the original question on the server untouched; you can adjust it again after cropping.",
+        "完成裁剪": "Finish crop",
+        "保存": "Save",
+        "保存中…": "Saving…",
+        "再裁一次": "Crop again",
+        "裁剪这张图": "Crop this image",
+        "已裁剪": "Cropped",
+        "选择这张图用于合并": "Select this image to merge",
+        "正在合并…": "Merging…",
+        "双指缩放 · 双击放大 · 拖拽移动": "Pinch to zoom · Double-tap to enlarge · Drag to move",
+        "放大": "Zoom in",
+        "已取消": "Cancelled",
+        "网络错误，请检查网络连接": "Network error. Check your connection.",
+        "服务器暂时没有响应": "The server is not responding right now.",
+        "记下了。明天它会回到「今天该复习」里": "Saved. It will return to Today's review tomorrow.",
+        "已撤销": "Undone.",
+        "变式题已生成": "Practice variant generated.",
+        "这道题已经生成过了": "A variant has already been generated for this question.",
+        "已改用原图裁剪": "Switched to original-image crop.",
+        "已改回 AI 重画": "Switched back to AI redraw.",
+        "插图加载失败": "Failed to load the figure.",
+        "导出图片失败": "Failed to export the image.",
+        "已裁剪，点「上传」提交": "Cropped. Tap Upload to submit.",
+        "提取中…": "Extracting…",
+        "重新提取/重画": "Extract / redraw again",
+        "提取/重画插图": "Extract / redraw figure",
+        "原图裁剪": "Original crop",
+        "AI 重画": "AI redraw",
+        "用原图裁剪": "Use original crop",
+        "查看原图裁剪 ↗": "View original crop ↗",
+        "已开启跟随晨昏：白天雾白，夜里墨夜": "Follow daylight enabled: Fog white by day, Ink night at night.",
+        "已关闭跟随晨昏": "Follow daylight disabled.",
+        "已补传 ": "Uploaded ",
+        "正在解析文件…": "Reading file…",
+        "这个文件里没有可识别的页面": "No recognizable pages were found in this file.",
+        "把解法演示出来": "Show how to solve it",
+        "这轮是生成动画": "Generating animation",
+        "小灯正在画动画…": "Little Lamp is drawing the animation…",
+        "思考过程 · 进行中": "Reasoning · in progress",
+        "第一题": "First question",
+        "新版本已准备好": "A new version is ready",
+        "稍后": "Later",
+        "刷新": "Refresh",
+        "选择界面语言": "Choose interface language",
+        "今日书桌": "Today's Desk",
+        "表盘 · 桌面主题": "WATCH FACE · DESK THEME",
+        "触感与反馈": "FEEL & FEEDBACK",
+        "未登录或登录已过期，请重新登录": "Not signed in or your session has expired. Please sign in again.",
+        "题目额度已用完，请升级 Pro / Pro Max 或购买加量包": "Your question quota is used up. Upgrade to Pro / Pro Max or buy an add-on pack.",
+        "这张图里没有识别到题目，换一张或确认照片拍全、拍清楚": "No question was detected in this image. Try another photo, and make sure the whole page is visible and in focus.",
+        "已收到，后台处理中；好了会自动出现在列表": "Received. Processing in the background; it will appear in your library automatically when ready.",
+        "已收到，排队处理中…": "Received. Waiting in the queue…",
+        "需要管理员登录": "Administrator sign-in required.",
+        "清空这道题的对话记录？": "Clear the chat history for this question?",
+        "清空自由问答的对话记录？": "Clear the open Q&A chat history?",
+        "请用可交互的动画把这道题的解法演示出来：关键步骤一步步画，能点「上一步 / 下一步」慢慢看，最后把关键结论直接标在画面上。": "Use an interactive animation to demonstrate the solution to this question: show the key steps one by one, let me move through them with Previous / Next, and mark the key conclusion directly on the diagram.",
+        "完全没思路，从零开始": "I have no idea where to start.",
+        "我试到哪了：": "Here is what I tried: ",
+        "一次最多合并 4 张，请少选几张": "You can merge at most 4 images at once. Please select fewer.",
+        "已保存，导出时会使用擦除后的插图": "Saved. The erased figure will be used when exporting.",
+        "没有识别到插图（如果是纯文字题就正常）": "No figure was detected (this is normal for text-only questions).",
+        "这里只能添加图片；文档请重新选择": "Only images can be added here; please choose documents again.",
+        "当前浏览器不支持离线队列": "This browser does not support the offline queue.",
+        "离线队列写入失败": "Failed to save to the offline queue.",
+        "离线队列已中止": "The offline queue operation was aborted.",
+        "离线队列打开失败": "Failed to open the offline queue.",
+        "浏览器无法生成合并图": "The browser could not create the merged image.",
+        "浏览器无法生成裁剪图": "The browser could not create the cropped image.",
+        "动画额度已用完，请升级 Pro / Pro Max 或购买加量包": "Your animation quota is used up. Upgrade to Pro / Pro Max or buy an add-on pack.",
+        "讲解额度已用完，请升级 Pro / Pro Max 或购买加量包": "Your AI explanation quota is used up. Upgrade to Pro / Pro Max or buy an add-on pack.",
+        "入库失败：": "Failed to save: ",
+        "文件解析失败：": "Could not parse the file: ",
+        "离线保存失败：": "Could not save offline: ",
+        "离线补传：": "Offline upload: ",
+        "图形渲染失败": "Figure rendering failed",
+        "图形规格解析失败": "Could not parse the figure specification",
+        "AI 返回的 figure-spec 不是合法 JSON。": "The figure-spec returned by AI is not valid JSON.",
+        "没有画图，请以原图为准。": "No figure was drawn; please refer to the original image.",
+        "这张图暂时无法预览": "This image cannot be previewed right now.",
+        "可视化动画": "Interactive animation",
+        "批改…": "Grading…",
+        "拆题…": "Splitting questions…",
+        "网络异常": "Network error",
+        "永久保存": "Saved permanently",
+        "插图（全新题导出用）": "Figures (for clean worksheet export)",
+        "未识别到插图": "No figures detected",
+        "用回 AI 重画": "Use AI redraw",
+        "擦除辅助线…": "Erase helper lines…",
+        "AI 只画印刷体，学生手写的辅助线/答案不会画进去。重画不像时，可以切到「原图裁剪」， 再用「擦除辅助线」把黑笔/铅笔线涂掉。": "AI only draws printed figures; handwritten helper lines and answers are not included. If the redraw does not look right, switch to “Original crop” and use “Erase helper lines” to paint over pen/pencil marks.",
+        "对照原图：": "Compare with original:",
+        "还没有提取插图。点上面按钮，AI 会按原图重画这道题的插图并去掉手写/辅助线； 导出「全新题」时就会带上这张图。": "No figures have been extracted yet. Click the button above and AI will redraw this question's figures from the original image, removing handwriting and helper lines. The figure will be included when exporting a clean worksheet.",
+        "额度用完后仍可继续使用；开通会员可获得更多额度。": "You can keep using the app after your quota runs out; upgrade to a membership for more quota.",
+        "输入关键词，下面的题库会实时过滤。": "Enter keywords to filter your library in real time.",
+        "一道题": "One question",
+        "长题或跨页：勾选多张 → 「合并为一道题」，再按一道题识别；单张也可以直接裁。": "For long questions or questions spanning pages: select multiple images → “Merge into one question” and identify them as one question; a single image can also be cropped directly.",
+        "立即上传": "Upload now",
+        "拖四角调整范围，只留下要拍的题。": "Drag the four corners to adjust the crop and keep only the question you want.",
+        "重置": "Reset",
+        "用原图": "Use original",
+        "擦除辅助线": "Erase helper lines",
+        "用鼠标或手指涂掉学生画的辅助线/铅笔线，涂过的地方会变白。": "Use your mouse or finger to paint over handwritten helper lines and pencil marks; painted areas turn white.",
+        "笔刷大小": "Brush size",
+        "还原": "Reset",
+        "正在加载题目": "Loading questions",
+        "修改题型或科目": "Change type or subject",
+        "完成修改": "Done",
+        "对比滑块": "Comparison slider",
+        "左上角": "Top left",
+        "右上角": "Top right",
+        "左下角": "Bottom left",
+        "右下角": "Bottom right",
+        "题目图片": "Question image",
+        "缩小": "Zoom out",
+        "插图": "Figure",
+        "图形": "Diagram",
+        "查看原图 →": "View original image →",
+        "查看原图": "View original image",
+        "图形校验未通过": "Figure validation failed",
+        "没有画这张图，避免给你一个错误的图形；请对照原图。": "No figure was drawn to avoid showing you an incorrect diagram; please compare with the original image.",
+        "没有画这张图，避免给你一个错误的图形；请以原图为准。": "No figure was drawn to avoid showing you an incorrect diagram; please use the original image as the reference.",
+        "已按条件校验": "Validated against given conditions",
+        "上一步": "Previous",
+        "下一步": "Next",
+        "播放": "Play",
+        "暂停": "Pause",
+        "图形讲解": "Diagram walkthrough",
+        "图形规格无效": "Invalid figure specification",
+        "AI 没有给出可解析的图形规格。": "AI did not provide a figure specification that could be parsed.",
+        "请回原题查看原图。": "Go back to the original question to view the original image.",
+        "图形组件未加载": "Figure component not loaded",
+        "函数图缺少 function 规格": "Function graph is missing the function specification",
+        "函数类型只支持 quadratic / linear / inverse": "Function type only supports quadratic / linear / inverse",
+        "函数定义域不合法": "Invalid function domain",
+        "关键点坐标不完整": "Incomplete key point coordinates",
+        "图形规格为空": "Figure specification is empty",
+        "缺少图形元素": "No figure elements provided",
+        "点缺少 id": "Point is missing an id",
+        "多边形至少需要 3 个点": "A polygon needs at least 3 points",
+        "圆半径不合法": "Invalid circle radius",
+        "矩形尺寸不合法": "Invalid rectangle dimensions",
+        "文字元素不完整": "Incomplete text element",
+        "箭头端点不存在": "Arrow endpoint does not exist",
+        "等长约束至少需要两条线段": "An equal-length constraint needs at least two segments",
+        "等长约束的线段不存在": "Segment in equal-length constraint does not exist",
+        "直角约束的顶点或边不存在": "Vertex or arm in right-angle constraint does not exist",
+        "直角约束的边长度为零": "Arm length in right-angle constraint is zero",
+        "平行约束的线段不存在": "Segment in parallel constraint does not exist",
+        "共线约束的点不存在": "Point in collinear constraint does not exist",
+        "共点约束的线段不存在": "Segment in concurrent constraint does not exist",
+        "共点约束中有平行线": "Concurrent constraint contains parallel lines",
+        "共点不成立": "Concurrency condition does not hold",
+        "请以原图为准。": "Please use the original image as the reference.",
+        "关闭，回到 AI 自由问答": "Close and return to the open Q&A chat",
+        "来自": "From",
+        "照片": "Photo"
     },
     "patterns": [
         {
@@ -1230,6 +1488,542 @@
         {
             "re": "^购买未完成：(.*)$",
             "to": "Purchase not completed: {1}"
+        },
+        {
+            "re": "^生成讲解 PDF 失败：(.*)$",
+            "to": "Failed to generate explanation PDF: {1}"
+        },
+        {
+            "re": "^生成讲解页面失败：(.*)$",
+            "to": "Failed to generate explanation page: {1}"
+        },
+        {
+            "re": "^失败次数过多，请 (\\d+) 分钟后再试$",
+            "to": "Too many attempts. Try again in {1} minutes."
+        },
+        {
+            "re": "^尝试次数过多，请 (\\d+) 分钟后再试$",
+            "to": "Too many attempts. Try again in {1} minutes."
+        },
+        {
+            "re": "^密码至少 (\\d+) 位$",
+            "to": "Password must be at least {1} characters"
+        },
+        {
+            "re": "^新密码至少 (\\d+) 位$",
+            "to": "New password must be at least {1} characters"
+        },
+        {
+            "re": "^新口令至少 (\\d+) 位$",
+            "to": "New password must be at least {1} characters"
+        },
+        {
+            "re": "^口令至少 (\\d+) 位$",
+            "to": "Password must be at least {1} characters"
+        },
+        {
+            "re": "^验证码刚发过，请 (\\d+) 秒后再试$",
+            "to": "A code was just sent. Please wait {1} seconds and try again."
+        },
+        {
+            "re": "^验证码发送失败：(.*)$",
+            "to": "Failed to send verification code: {1}"
+        },
+        {
+            "re": "^短信发送失败：(.*)$",
+            "to": "Failed to send SMS: {1}"
+        },
+        {
+            "re": "^后台页面不在服务器上：(.*)$",
+            "to": "Admin page is missing on the server: {1}"
+        },
+        {
+            "re": "^论文文件不在服务器上：(.*)$",
+            "to": "Paper file is missing on the server: {1}"
+        },
+        {
+            "re": "^没有 v(.*) 这个版本，去 /paper/versions 看有哪些$",
+            "to": "Version v{1} not found. See /paper/versions for available versions."
+        },
+        {
+            "re": "^保存失败，口令未改动：(.*)$",
+            "to": "Save failed; password was not changed: {1}"
+        },
+        {
+            "re": "^插图提取失败：(.*)$",
+            "to": "Figure extraction failed: {1}"
+        },
+        {
+            "re": "^科目必须是：(.*)$",
+            "to": "Subject must be one of: {1}"
+        },
+        {
+            "re": "^题型必须是：(.*)$",
+            "to": "Question type must be one of: {1}"
+        },
+        {
+            "re": "^图片解析失败，请换一张 JPG/PNG 图片重试（(.*)）$",
+            "to": "Could not read the image. Please try another JPG/PNG image. ({1})"
+        },
+        {
+            "re": "^文件过大（>(\\d+)MB）$",
+            "to": "File is too large (>{1} MB)."
+        },
+        {
+            "re": "^生成变式题失败：(.*)$",
+            "to": "Failed to generate practice variant: {1}"
+        },
+        {
+            "re": "^未知的错因标签：(.*)$",
+            "to": "Unknown error tag: {1}"
+        },
+        {
+            "re": "^AI 答疑失败：(.*)$",
+            "to": "AI tutoring failed: {1}"
+        },
+        {
+            "re": "^一次最多导出 200 道（当前 (\\d+) 道），请缩小范围或分批$",
+            "to": "You can export at most 200 questions at a time (currently {1}). Narrow the range or export in batches."
+        },
+        {
+            "re": "^这次有 (\\d+) 道题需要生成答案解析，一次最多 (\\d+) 道；请先分批导出，或稍后再试（已生成的会缓存）。$",
+            "to": "{1} questions need answer explanations this time; at most {2} can be generated at once. Export in batches or try again later (generated explanations are cached)."
+        },
+        {
+            "re": "^删除的题在这里保留 (\\d+) 天，到期自动彻底删除。恢复后照片和答疑都还在。$",
+            "to": "Deleted questions are kept here for {1} days, then permanently deleted. Photos and chats are restored with them."
+        },
+        {
+            "re": "^还剩 (\\d+) 天$",
+            "to": "{1} days left"
+        },
+        {
+            "re": "^还剩 1 天$",
+            "to": "1 day left"
+        },
+        {
+            "re": "^合并选中的 (\\d+) 张为一道题$",
+            "to": "Merge {1} selected images into one question"
+        },
+        {
+            "re": "^已添加 (\\d+) 张，继续裁剪或上传$",
+            "to": "Added {1} images; keep cropping or upload now."
+        },
+        {
+            "re": "^已合并 (\\d+) 张为一道题$",
+            "to": "Merged {1} images into one question."
+        },
+        {
+            "re": "^一张图拆成了 (\\d+) 道题$",
+            "to": "Split one image into {1} questions"
+        },
+        {
+            "re": "^一张图批改了 (\\d+) 道题$",
+            "to": "Graded {1} questions from one image"
+        },
+        {
+            "re": "^记下了。下次复习 (.*)（(\\d+) 天后）$",
+            "to": "Saved. Next review {1} (in {2} days)."
+        },
+        {
+            "re": "^生成失败：(.*)$",
+            "to": "Generation failed: {1}"
+        },
+        {
+            "re": "^切换失败：(.*)$",
+            "to": "Switch failed: {1}"
+        },
+        {
+            "re": "^保存失败：(.*)$",
+            "to": "Save failed: {1}"
+        },
+        {
+            "re": "^旋转失败：(.*)$",
+            "to": "Rotation failed: {1}"
+        },
+        {
+            "re": "^裁剪失败：(.*)$",
+            "to": "Crop failed: {1}"
+        },
+        {
+            "re": "^合并失败：(.*)$",
+            "to": "Merge failed: {1}"
+        },
+        {
+            "re": "^导出失败：(.*)$",
+            "to": "Export failed: {1}"
+        },
+        {
+            "re": "^已提取 (\\d+) 张插图，可对照原图看看像不像$",
+            "to": "Extracted {1} figures; compare them with the original image."
+        },
+        {
+            "re": "^文件解析失败：(.*)$",
+            "to": "File parsing failed: {1}"
+        },
+        {
+            "re": "^共 (\\d+) 页，开始逐页拆题…$",
+            "to": "{1} pages total; splitting questions page by page…"
+        },
+        {
+            "re": "^正在分析第 (\\d+)/(\\d+) 页…$",
+            "to": "Analyzing page {1}/{2}…"
+        },
+        {
+            "re": "^正在上传 (\\d+) 张.*$",
+            "to": "Uploading {1} images…"
+        },
+        {
+            "re": "^发送失败：(.*)$",
+            "to": "Failed to send: {1}"
+        },
+        {
+            "re": "^拆出 (\\d+) 道，已保存 (\\d+)/(\\d+)$",
+            "to": "Split {1} questions, saved {2}/{3}"
+        },
+        {
+            "re": "^error:图片预处理失败 (.*)$",
+            "to": "error: image preprocessing failed: {1}"
+        },
+        {
+            "re": "^记录失败：(.*)$",
+            "to": "Failed to save: {1}"
+        },
+        {
+            "re": "^已提交 (\\d+) 张，后台处理中；你可以继续用，好了会自动出现$",
+            "to": "Submitted {1} image(s). Processing in the background; you can keep using the app and they will appear automatically."
+        },
+        {
+            "re": "^一次最多 20 个文件，这次只添加前 (\\d+) 张$",
+            "to": "You can add at most 20 files at a time; only the first {1} were added this time."
+        },
+        {
+            "re": "^把这道题移进回收站？(\\d+) 天内可以恢复。$",
+            "to": "Move this question to the trash? You can restore it within {1} days."
+        },
+        {
+            "re": "^把选中的 (\\d+) 道题移进回收站？[\\s\\S]*$",
+            "to": "Move the selected {1} questions to the trash? You can restore them from the trash later."
+        },
+        {
+            "re": "^AI 这次只讲了思路、没画成动画。再点一次，或把要求说得更具体（比如「用动画演示抛物线怎么画出来」）$",
+            "to": "AI only explained the idea this time and did not produce an animation. Try again, or make your request more specific (for example, “animate how the parabola is drawn”)."
+        },
+        {
+            "re": "^第 (\\d+)/(\\d+) 张：(.*)$",
+            "to": "Image {1} of {2}: {3}"
+        },
+        {
+            "re": "^第 (\\d+) 张：(.*)$",
+            "to": "Image {1}: {2}"
+        },
+        {
+            "re": "^第 (\\d+) 张$",
+            "to": "Image {1}"
+        },
+        {
+            "re": "^第 (\\d+)/(\\d+) 张$",
+            "to": "Image {1} of {2}"
+        },
+        {
+            "re": "^已经跑了 (.*)，超过上限，已中断$",
+            "to": "Ran for {1} — exceeded the limit and was stopped."
+        },
+        {
+            "re": "^连续 (\\d+) 秒没有响应，已中断$",
+            "to": "No response for {1} seconds — stopped."
+        },
+        {
+            "re": "^（思考时间较长，正在改用快速模式重新回答…）$",
+            "to": "(Thinking is taking a while; retrying in fast mode…)"
+        },
+        {
+            "re": "^(.*)。换个更具体的问法会快很多，比如只问某一步、某一问。$",
+            "to": "{1} Try a more specific question, such as asking about just one step or one sub-question."
+        },
+        {
+            "re": "^（(.*)，还没来得及写出内容。换个更具体的问法会快很多，比如只问某一步、某一问。）$",
+            "to": "({1} — no answer was produced in time. Try a more specific question, such as asking about just one step or one sub-question.)"
+        },
+        {
+            "re": "^（(.*)。上面是已经生成的部分，可以先看看；想继续就把问题问得更具体一点，比如只问某一步。）$",
+            "to": "({1}. The generated part is shown above; to continue, ask a more specific question, such as about one step.)"
+        },
+        {
+            "re": "^（生成失败：(.*)）$",
+            "to": "(Generation failed: {1})"
+        },
+        {
+            "re": "^(\\d+) 分钟$",
+            "to": "{1} minutes"
+        },
+        {
+            "re": "^(\\d+) 秒$",
+            "to": "{1} seconds"
+        },
+        {
+            "re": "^已生成 (\\d+) 道题的 PDF（(.*?) MB）：(.*)$",
+            "to": "Generated a PDF for {1} question(s) ({2} MB): {3}"
+        },
+        {
+            "re": "^选择 (.*)$",
+            "to": "Select {1}"
+        },
+        {
+            "re": "^裁剪 (.*)$",
+            "to": "Crop {1}"
+        },
+        {
+            "re": "^函数系数 (.*) 不是数字$",
+            "to": "Coefficient {1} is not a number"
+        },
+        {
+            "re": "^关键点 (.*) 不在函数图像上$",
+            "to": "Key point {1} is not on the function graph"
+        },
+        {
+            "re": "^图形元素过多（上限 (\\d+)）$",
+            "to": "Too many figure elements (limit {1})"
+        },
+        {
+            "re": "^第 (\\d+) 个元素缺少 type$",
+            "to": "Element {1} is missing a type"
+        },
+        {
+            "re": "^点 (.*) 坐标不是数字$",
+            "to": "Point {1} coordinates are not numbers"
+        },
+        {
+            "re": "^点 (.*) 超出画布$",
+            "to": "Point {1} is outside the canvas"
+        },
+        {
+            "re": "^线段 (.*) 端点不存在$",
+            "to": "Segment {1} has a missing endpoint"
+        },
+        {
+            "re": "^线段 (.*) 两个端点相同$",
+            "to": "Segment {1} has identical endpoints"
+        },
+        {
+            "re": "^多边形点 (.*) 不存在$",
+            "to": "Polygon point {1} does not exist"
+        },
+        {
+            "re": "^圆心 (.*) 不存在$",
+            "to": "Circle center {1} does not exist"
+        },
+        {
+            "re": "^等长约束的线段 (.*) 不存在$",
+            "to": "Segment {1} in equal-length constraint does not exist"
+        },
+        {
+            "re": "^等长不成立：(.*) 与 (.*)$",
+            "to": "Equal-length condition does not hold: {1} and {2}"
+        },
+        {
+            "re": "^直角不成立：(.*)$",
+            "to": "Right-angle condition does not hold: {1}"
+        },
+        {
+            "re": "^平行不成立：(.*)$",
+            "to": "Parallel condition does not hold: {1}"
+        },
+        {
+            "re": "^共线不成立：(.*)$",
+            "to": "Collinear condition does not hold: {1}"
+        },
+        {
+            "re": "^（当前 Edge (.*?)）$",
+            "to": "(Current Edge {1})"
+        },
+        {
+            "re": "^（第 (\\d+)/(\\d+) 份）$",
+            "to": "(File {1} of {2})"
+        },
+        {
+            "re": "^（第 (\\d+)/(\\d+) 份）(.*)$",
+            "to": "(File {1} of {2}) {3}"
+        },
+        {
+            "re": "^已从「(.*)」改到「(.*)」$",
+            "to": "Changed from “{1}” to “{2}”"
+        },
+        {
+            "re": "^已从《(.*)》拆出 (\\d+) 道题$",
+            "to": "Split {2} questions from “{1}”"
+        },
+        {
+            "re": "^已从《(.*)》批改 (\\d+) 道题$",
+            "to": "Graded {2} questions from “{1}”"
+        },
+        {
+            "re": "^上传 (\\d+) 张图片$",
+            "to": "Upload {1} images"
+        },
+        {
+            "re": "^还没有(错题|经典题|批改)$",
+            "to": "No {1} yet"
+        },
+        {
+            "re": "^切换到(.*)$",
+            "to": "Switch to {1}"
+        },
+        {
+            "re": "^共 (\\d+) 页，开始逐页批改…$",
+            "to": "{1} pages total; grading page by page…"
+        },
+        {
+            "re": "^正在上传 (.*)…$",
+            "to": "Uploading {1}…"
+        },
+        {
+            "re": "^正在分析第 (\\d+) 页…已入库 (\\d+) 道$",
+            "to": "Analyzing page {1}… {2} questions saved"
+        },
+        {
+            "re": "^第 (\\d+) 页：(.*)$",
+            "to": "Page {1}: {2}"
+        },
+        {
+            "re": "^有 (\\d+) 页没处理成功：(.*)$",
+            "to": "{1} page(s) could not be processed: {2}"
+        },
+        {
+            "re": "^这份文件里没有识别到题目（(.*)）$",
+            "to": "No questions were found in this file ({1})."
+        },
+        {
+            "re": "^小灯正在整理 (\\d+) 张…$",
+            "to": "Little Lamp is organizing {1} image(s)…"
+        },
+        {
+            "re": "^后台处理中 (\\d+) 张…$",
+            "to": "Processing {1} image(s)…"
+        },
+        {
+            "re": "^当前 Store 版没有拿到 Microsoft Store 支付接口（当前 Edge (.*?)）。请把 Microsoft Edge 更新到 (\\d+) 或更高版本，然后完全退出并重新打开本应用再试。$",
+            "to": "This Store version could not access the Microsoft Store payment API (Current Edge {1}). Please update Microsoft Edge to version {2} or newer, then fully quit and reopen this app."
+        },
+        {
+            "re": "^当前 Store 版没有拿到 Microsoft Store 支付接口。请把 Microsoft Edge 更新到 (\\d+) 或更高版本，然后完全退出并重新打开本应用再试。$",
+            "to": "This Store version could not access the Microsoft Store payment API. Please update Microsoft Edge to version {1} or newer, then fully quit and reopen this app."
+        },
+        {
+            "re": "^当前 Store 版无法连接 Microsoft Store 支付服务（当前 Edge (.*?)）：请确认 Edge 已更新到 (\\d+)\\+，并从 Microsoft Store 重新打开本应用。$",
+            "to": "This Store version could not connect to the Microsoft Store payment service (Current Edge {1}): please make sure Edge is updated to {2}+ and reopen this app from Microsoft Store."
+        },
+        {
+            "re": "^当前 Store 版无法连接 Microsoft Store 支付服务：请确认 Edge 已更新到 (\\d+)\\+，并从 Microsoft Store 重新打开本应用。$",
+            "to": "This Store version could not connect to the Microsoft Store payment service: please make sure Edge is updated to {1}+ and reopen this app from Microsoft Store."
+        },
+        {
+            "re": "^当前讲解：(\\d+) 条对话$",
+            "to": "Current walkthrough: {1} message(s)"
+        },
+        {
+            "re": "^· 编号 #(\\d+)$",
+            "to": "· ID #{1}"
+        },
+        {
+            "re": "^《(.*)》第 (\\d+) 页$",
+            "to": "“{1}”, page {2}"
+        },
+        {
+            "re": "^《(.*)》$",
+            "to": "“{1}”"
+        },
+        {
+            "re": "^error:模型返回内容为空或不是合法 json（官方已知偶发问题）$",
+            "to": "error: the model returned empty content or invalid JSON (a known occasional issue)"
+        },
+        {
+            "re": "^error:推理占满 token 预算被截断（finish_reason=length，reasoning_tokens=(.*)，上限 (\\d+)）$",
+            "to": "error: reasoning used up the token budget and was truncated (finish_reason=length, reasoning_tokens={1}, limit {2})"
         }
-    ]
+    ],
+    "manifest": {
+        "name": "My AI Error Notebook",
+        "short_name": "AI Error Notebook",
+        "description": "Snap mistakes and model questions, get step-by-step AI coaching, review on schedule, and export clean worksheets.",
+        "shortcut_name": "Open notebook",
+        "shortcut_short_name": "Notebook",
+        "screenshot_home": "Question library and AI Q&A",
+        "screenshot_detail": "Original vs. clean question and AI explanation"
+    },
+    "offline": {
+        "title": "You are offline",
+        "desc": "Reconnect and refresh to continue. Your questions, photos and chats are safely stored on the server.",
+        "retry": "Reconnect",
+        "home": "Back to home",
+        "doc_title": "Offline · My AI Error Notebook"
+    },
+    "subjects": {
+        "catalog": [
+            "数学",
+            "英语",
+            "物理",
+            "化学",
+            "生物",
+            "历史",
+            "地理",
+            "信息技术"
+        ],
+        "labels": {
+            "数学": "Mathematics",
+            "英语": "English",
+            "物理": "Physics",
+            "化学": "Chemistry",
+            "生物": "Biology",
+            "历史": "History",
+            "地理": "Geography",
+            "信息技术": "Computer Science"
+        }
+    },
+    "export": {
+        "subject_practice": "Practice",
+        "answer_area": "Answer area (redo independently without looking at the answer)",
+        "variant_practice": "[Practice variant]",
+        "variant_analysis": "[Variant explanation]",
+        "answer_head": "Answer & explanation",
+        "ref_answer": "[Reference answer]",
+        "multiple_methods": "[Multiple methods]",
+        "solution_steps": "[Solution steps]",
+        "key_points": "[Key points / Common mistakes]",
+        "error_analysis": "[Error analysis]",
+        "classic_analysis": "[Why this question is valuable]",
+        "graded_result": "[Grading result]",
+        "method_prefix": "Method",
+        "original_photo": "Original photo",
+        "original_photo_alt": "Original photo (with handwriting and red-pen grading)",
+        "original_photo_caption": "Original photo (with handwriting and grading, for comparison)",
+        "no_solution_note": "(No verified answer explanation is available; showing the original photo)",
+        "ai_disclaimer": "This explanation is AI-generated and independently reviewed for reference only. If it differs from your teacher or the official answer, trust the teacher and the original question.",
+        "explain_title": "Question walkthrough",
+        "explain_question": "Question",
+        "explain_no_text": "(No question text)",
+        "explain_process": "Walkthrough (chat with Little Lamp)",
+        "explain_no_chat": "(No chat with Little Lamp yet)",
+        "explain_no_solution": "(No verified answer explanation yet)",
+        "explain_me": "Me",
+        "explain_ai": "Little Lamp",
+        "explain_online_refs": "Web references:",
+        "explain_animation": "Interactive animation: ",
+        "explain_exported_at": "Exported at ",
+        "solution_section": "Reference answer & explanation",
+        "solution_fig_invalid": "(The solution diagram failed geometry validation and was omitted; rely on the worked steps and original question.)",
+        "online_refs": "Web references:",
+        "print_toolbar_hint": "Current question & walkthrough · choose a printer or “Save as PDF” in the print dialog",
+        "print_btn": "Print / Save as PDF",
+        "export_default_title": "Error notebook export",
+        "explain_export_default": "Question walkthrough",
+        "no_content": "(No content was generated)",
+        "figure_parse_error_title": "Could not parse the figure specification",
+        "figure_parse_error_body": "The figure-spec returned by AI is not valid JSON; no figure was drawn.",
+        "figure_verify_failed_title": "Figure validation failed",
+        "figure_verify_failed_body": "Figure validation failed",
+        "figure_render_error_title": "Figure rendering failed",
+        "please_refer_original": "please refer to the original image",
+        "figure_alt": "Figure"
+    }
 }

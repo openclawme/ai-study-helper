@@ -28,7 +28,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   const [name, value] = cookie.split('=');
   const browser = await puppeteer.launch({
-    executablePath: CHROME, args: ['--no-sandbox', '--disable-dev-shm-usage']
+    executablePath: CHROME, args: ['--no-sandbox', '--disable-dev-shm-usage', '--accept-lang=zh-CN']
   });
   const p = await browser.newPage();
   await p.setViewport({ width: 1366, height: 850 });

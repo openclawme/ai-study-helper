@@ -1,0 +1,862 @@
+{
+  "zh-CN": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "数学-二次函数",
+        "title": "已知抛物线 y=x²-2x-3，求顶点坐标与对称轴。",
+        "clean_text": "已知抛物线 $y=x^2-2x-3$，求顶点坐标与对称轴。",
+        "analysis": "配方时把 $-3$ 直接并进了完全平方。应先配成 $y=(x-1)^2-4$，再读顶点 $(1,-4)$ 与对称轴 $x=1$。"
+      },
+      {
+        "subject": "物理",
+        "tag": "物理-串联电路",
+        "title": "两个电阻串联接在 6V 电源上，求电流。",
+        "clean_text": "两个阻值分别为 $2\\Omega$ 和 $4\\Omega$ 的电阻串联接在 $6\\text{V}$ 电源上，求电路中的电流。",
+        "analysis": "学生把电阻相加后却只除以了一个电阻。总电阻 $R=2+4=6\\Omega$，所以 $I=U/R=1\\text{A}$。"
+      },
+      {
+        "subject": "英语",
+        "tag": "英语-完形填空",
+        "title": "The teacher asked us to ___ the text aloud.",
+        "clean_text": "The teacher asked us to ___ the text aloud.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "ask somebody to do something 后接动词原形，所以选 A. read。"
+      },
+      {
+        "subject": "历史",
+        "tag": "历史-工业革命",
+        "title": "说明工业革命发生的主要原因（两点）。",
+        "clean_text": "说明英国工业革命发生的主要原因（两点）。",
+        "analysis": "应联系煤铁资源丰富、海外贸易积累资本、农业生产力提高与制度稳定等因素；学生只罗列发明，没有分析原因。"
+      },
+      {
+        "subject": "道法",
+        "tag": "道法-公民权利与义务",
+        "title": "公民的权利与义务有什么关系？",
+        "clean_text": "结合实例说明公民的权利与义务之间的关系。",
+        "analysis": "学生只写了权利，没有说明权利义务相统一。应从两者相互依存、相互促进的角度作答，并举一个具体例子。"
+      }
+    ],
+    "chat": {
+      "user": "我不知道从哪里开始。",
+      "assistant": "没关系，我们先走一小步。看 $y=x^2-2x-3$，如果把它配方写成 $(x-1)^2-4$，这个形式能直接看出哪个点的坐标？说说你发现了什么，我再带你走下一步。"
+    }
+  },
+  "en-US": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "Mathematics – Quadratic functions",
+        "title": "Find the vertex and axis of symmetry of y = x² − 2x − 3.",
+        "clean_text": "Find the vertex and the axis of symmetry of the quadratic function $y=x^2-2x-3$.",
+        "analysis": "The student completed the square incorrectly by absorbing $-3$ into the square. Start from $y=(x-1)^2-4$ and read the vertex directly."
+      },
+      {
+        "subject": "物理",
+        "tag": "Physics – Series circuits",
+        "title": "Two resistors in series across a 6 V supply — find the current.",
+        "clean_text": "Two resistors of $2\\Omega$ and $4\\Omega$ are connected in series across a $6\\text{V}$ supply. Find the current in the circuit.",
+        "analysis": "The student added the resistances but divided the voltage by only one resistor. Total resistance is $R_1+R_2=6\\Omega$, so $I=U/R=1\\text{A}$."
+      },
+      {
+        "subject": "英语",
+        "tag": "English – Cloze test",
+        "title": "The teacher asked us to ___ the text aloud.",
+        "clean_text": "The teacher asked us to ___ the text aloud.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "After 'ask somebody to do something' the bare infinitive is required, so the correct choice is A. read."
+      },
+      {
+        "subject": "历史",
+        "tag": "History – Industrial Revolution",
+        "title": "Explain two main causes of the Industrial Revolution.",
+        "clean_text": "Explain two main causes of the Industrial Revolution in Britain.",
+        "analysis": "A strong answer connects abundant coal and iron, capital from trade, agricultural productivity, and stable institutions. The student listed only inventions without explaining causes."
+      },
+      {
+        "subject": "生物",
+        "tag": "Biology – Photosynthesis and respiration",
+        "title": "How are photosynthesis and cellular respiration connected?",
+        "clean_text": "Explain how photosynthesis and cellular respiration are connected in an ecosystem.",
+        "analysis": "The student described both processes separately but missed that the products of one are the reactants of the other. Link oxygen, carbon dioxide, and glucose explicitly."
+      }
+    ],
+    "chat": {
+      "user": "I don't know where to start.",
+      "assistant": "No problem — let's take one small step. Look at $y=x^2-2x-3$. What do you get if you complete the square as $(x-1)^2-4$? Which point does that form reveal? Tell me what you notice and I'll guide you to the next step."
+    }
+  },
+  "pt": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "Matemática – Funções quadráticas",
+        "title": "Encontre o vértice e o eixo de simetria de y = x² − 2x − 3.",
+        "clean_text": "Encontre o vértice e o eixo de simetria da função quadrática $y=x^2-2x-3$.",
+        "analysis": "O aluno completou o quadrado de forma incorreta, incorporando $-3$ ao quadrado. Comece por $y=(x-1)^2-4$ e leia o vértice diretamente."
+      },
+      {
+        "subject": "物理",
+        "tag": "Física – Circuitos em série",
+        "title": "Dois resistores em série ligados a uma fonte de 6 V — encontre a corrente.",
+        "clean_text": "Dois resistores de $2\\Omega$ e $4\\Omega$ estão conectados em série a uma fonte de $6\\text{V}$. Encontre a corrente no circuito.",
+        "analysis": "O aluno somou as resistências, mas dividiu a tensão por apenas um resistor. A resistência total é $R_1+R_2=6\\Omega$, então $I=U/R=1\\text{A}$."
+      },
+      {
+        "subject": "英语",
+        "tag": "Inglês – Teste cloze",
+        "title": "A professora pediu que nós ___ o texto em voz alta.",
+        "clean_text": "A professora pediu que nós ___ o texto em voz alta.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "Depois de 'ask somebody to do something', é necessário o infinitivo sem 'to', então a opção correta é A. read."
+      },
+      {
+        "subject": "历史",
+        "tag": "História – Revolução Industrial",
+        "title": "Explique duas causas principais da Revolução Industrial.",
+        "clean_text": "Explique duas causas principais da Revolução Industrial na Grã-Bretanha.",
+        "analysis": "Uma boa resposta relaciona a abundância de carvão e ferro, o capital proveniente do comércio, a produtividade agrícola e instituições estáveis. O aluno listou apenas invenções sem explicar as causas."
+      },
+      {
+        "subject": "生物",
+        "tag": "Biologia – Fotossíntese e respiração",
+        "title": "Como a fotossíntese e a respiração celular estão conectadas?",
+        "clean_text": "Explique como a fotossíntese e a respiração celular estão conectadas em um ecossistema.",
+        "analysis": "O aluno descreveu os dois processos separadamente, mas não percebeu que os produtos de um são os reagentes do outro. Relacione explicitamente oxigênio, dióxido de carbono e glicose."
+      }
+    ],
+    "chat": {
+      "user": "Não sei por onde começar.",
+      "assistant": "Sem problema — vamos dar um pequeno passo. Olhe para $y=x^2-2x-3$. O que você obtém se completar o quadrado como $(x-1)^2-4$? Que ponto essa forma revela? Diga o que você percebe e eu te guio para o próximo passo."
+    }
+  },
+  "es": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "Matemáticas – Funciones cuadráticas",
+        "title": "Encuentra el vértice y el eje de simetría de y = x² − 2x − 3.",
+        "clean_text": "Encuentra el vértice y el eje de simetría de la función cuadrática $y=x^2-2x-3$.",
+        "analysis": "El estudiante completó el cuadrado de forma incorrecta al absorber $-3$ dentro del cuadrado. Parte de $y=(x-1)^2-4$ y lee el vértice directamente."
+      },
+      {
+        "subject": "物理",
+        "tag": "Física – Circuitos en serie",
+        "title": "Dos resistencias en serie conectadas a una fuente de 6 V: calcula la corriente.",
+        "clean_text": "Dos resistencias de $2\\Omega$ y $4\\Omega$ están conectadas en serie a una fuente de $6\\text{V}$. Calcula la corriente en el circuito.",
+        "analysis": "El estudiante sumó las resistencias, pero dividió el voltaje entre una sola resistencia. La resistencia total es $R_1+R_2=6\\Omega$, por lo que $I=U/R=1\\text{A}$."
+      },
+      {
+        "subject": "英语",
+        "tag": "Inglés – Prueba cloze",
+        "title": "The teacher asked us to ___ the text aloud.",
+        "clean_text": "The teacher asked us to ___ the text aloud.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "Después de 'ask somebody to do something' se requiere el infinitivo sin 'to', por lo que la opción correcta es A. read."
+      },
+      {
+        "subject": "历史",
+        "tag": "Historia – Revolución Industrial",
+        "title": "Explica dos causas principales de la Revolución Industrial.",
+        "clean_text": "Explica dos causas principales de la Revolución Industrial en Gran Bretaña.",
+        "analysis": "Una buena respuesta relaciona la abundancia de carbón y hierro, el capital procedente del comercio, la productividad agrícola y unas instituciones estables. El estudiante solo enumeró inventos sin explicar las causas."
+      },
+      {
+        "subject": "生物",
+        "tag": "Biología – Fotosíntesis y respiración",
+        "title": "¿Cómo se relacionan la fotosíntesis y la respiración celular?",
+        "clean_text": "Explica cómo se relacionan la fotosíntesis y la respiración celular en un ecosistema.",
+        "analysis": "El estudiante describió ambos procesos por separado, pero no mencionó que los productos de uno son los reactivos del otro. Relaciona explícitamente el oxígeno, el dióxido de carbono y la glucosa."
+      }
+    ],
+    "chat": {
+      "user": "No sé por dónde empezar.",
+      "assistant": "No hay problema: vamos paso a paso. Mira $y=x^2-2x-3$. ¿Qué obtienes si completas el cuadrado como $(x-1)^2-4$? ¿Qué punto revela esa forma? Cuéntame qué observas y te guiaré hacia el siguiente paso."
+    }
+  },
+  "zh-TW": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "數學 – 二次函數",
+        "title": "求 y = x² − 2x − 3 的頂點與對稱軸。",
+        "clean_text": "求二次函數 $y=x^2-2x-3$ 的頂點與對稱軸。",
+        "analysis": "學生在配方時錯誤地把 $-3$ 併入平方項中。應從 $y=(x-1)^2-4$ 出發，直接讀出頂點。"
+      },
+      {
+        "subject": "物理",
+        "tag": "物理 – 串聯電路",
+        "title": "兩個電阻串聯接在 6 V 電源上——求電流。",
+        "clean_text": "兩個電阻 $2\\Omega$ 和 $4\\Omega$ 串聯接在 $6\\text{V}$ 的電源上。求電路中的電流。",
+        "analysis": "學生把電阻相加了，但卻只除以其中一個電阻。總電阻為 $R_1+R_2=6\\Omega$，所以 $I=U/R=1\\text{A}$。"
+      },
+      {
+        "subject": "英语",
+        "tag": "英文 – 克漏字測驗",
+        "title": "老師要我們大聲 ___ 課文。",
+        "clean_text": "The teacher asked us to ___ the text aloud.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "在「ask somebody to do something」的句型中，to 後面要接原形動詞，因此正確選項是 A. read。"
+      },
+      {
+        "subject": "历史",
+        "tag": "歷史 – 工業革命",
+        "title": "說明工業革命的兩個主要原因。",
+        "clean_text": "說明英國工業革命的兩個主要原因。",
+        "analysis": "好的答案會連結豐富的煤與鐵、貿易累積的資本、農業生產力的提升以及穩定的制度。學生只列出了發明，卻沒有說明原因。"
+      },
+      {
+        "subject": "生物",
+        "tag": "生物 – 光合作用與呼吸作用",
+        "title": "光合作用與細胞呼吸如何相互關聯？",
+        "clean_text": "說明生態系中光合作用與細胞呼吸如何相互關聯。",
+        "analysis": "學生分別描述了這兩個過程，但忽略了其中一個的產物正是另一個的反應物。應明確連結氧氣、二氧化碳與葡萄糖。"
+      }
+    ],
+    "chat": {
+      "user": "我不知道該從哪裡開始。",
+      "assistant": "沒問題——我們先踏出一小步。看看 $y=x^2-2x-3$。如果你把它配方成 $(x-1)^2-4$，會得到什麼？這個形式能看出哪一個點？告訴我你注意到什麼，我會引導你進行下一步。"
+    }
+  },
+  "fr": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "Mathématiques – Fonctions quadratiques",
+        "title": "Trouvez le sommet et l’axe de symétrie de y = x² − 2x − 3.",
+        "clean_text": "Trouvez le sommet et l’axe de symétrie de la fonction quadratique $y=x^2-2x-3$.",
+        "analysis": "L’élève a mal complété le carré en intégrant $-3$ dans le carré. Partez de $y=(x-1)^2-4$ et lisez directement les coordonnées du sommet."
+      },
+      {
+        "subject": "物理",
+        "tag": "Physique – Circuits en série",
+        "title": "Deux résistances en série sur une alimentation de 6 V — trouvez le courant.",
+        "clean_text": "Deux résistances de $2\\Omega$ et $4\\Omega$ sont branchées en série sur une alimentation de $6\\text{V}$. Trouvez le courant dans le circuit.",
+        "analysis": "L’élève a additionné les résistances mais a divisé la tension par une seule résistance. La résistance totale est $R_1+R_2=6\\Omega$, donc $I=U/R=1\\text{A}$."
+      },
+      {
+        "subject": "英语",
+        "tag": "Anglais – Texte à trous",
+        "title": "Le professeur nous a demandé de ___ le texte à voix haute.",
+        "clean_text": "Le professeur nous a demandé de ___ le texte à voix haute.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "Après « ask somebody to do something », il faut l’infinitif sans « to », donc la bonne réponse est A. read."
+      },
+      {
+        "subject": "历史",
+        "tag": "Histoire – Révolution industrielle",
+        "title": "Expliquez deux causes principales de la Révolution industrielle.",
+        "clean_text": "Expliquez deux causes principales de la Révolution industrielle en Grande-Bretagne.",
+        "analysis": "Une bonne réponse relie l’abondance du charbon et du fer, les capitaux issus du commerce, la productivité agricole et la stabilité des institutions. L’élève n’a cité que des inventions sans expliquer les causes."
+      },
+      {
+        "subject": "生物",
+        "tag": "Biologie – Photosynthèse et respiration",
+        "title": "Quels liens existent entre la photosynthèse et la respiration cellulaire ?",
+        "clean_text": "Expliquez comment la photosynthèse et la respiration cellulaire sont liées dans un écosystème.",
+        "analysis": "L’élève a décrit les deux processus séparément mais n’a pas vu que les produits de l’un sont les réactifs de l’autre. Faites explicitement le lien entre l’oxygène, le dioxyde de carbone et le glucose."
+      }
+    ],
+    "chat": {
+      "user": "Je ne sais pas par où commencer.",
+      "assistant": "Pas de souci — avançons par une petite étape. Regarde $y=x^2-2x-3$. Qu’obtiens-tu si tu complètes le carré sous la forme $(x-1)^2-4$ ? Quel point cette forme permet-elle de repérer ? Dis-moi ce que tu remarques et je te guiderai vers l’étape suivante."
+    }
+  },
+  "it": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "Matematica – Funzioni quadratiche",
+        "title": "Trova il vertice e l'asse di simmetria di y = x² − 2x − 3.",
+        "clean_text": "Trova il vertice e l'asse di simmetria della funzione quadratica $y=x^2-2x-3$.",
+        "analysis": "Lo studente ha completato il quadrato in modo errato, includendo $-3$ nel quadrato. Parti da $y=(x-1)^2-4$ e leggi direttamente il vertice."
+      },
+      {
+        "subject": "物理",
+        "tag": "Fisica – Circuiti in serie",
+        "title": "Due resistori in serie collegati a una sorgente da 6 V: trova la corrente.",
+        "clean_text": "Due resistori da $2\\Omega$ e $4\\Omega$ sono collegati in serie a una sorgente da $6\\text{V}$. Trova la corrente nel circuito.",
+        "analysis": "Lo studente ha sommato le resistenze ma ha diviso la tensione per un solo resistore. La resistenza totale è $R_1+R_2=6\\Omega$, quindi $I=U/R=1\\text{A}$."
+      },
+      {
+        "subject": "英语",
+        "tag": "Inglese – Test cloze",
+        "title": "L'insegnante ci ha chiesto di ___ il testo ad alta voce.",
+        "clean_text": "L'insegnante ci ha chiesto di ___ il testo ad alta voce.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "Dopo 'ask somebody to do something' serve l'infinito senza 'to', quindi la scelta corretta è A. read."
+      },
+      {
+        "subject": "历史",
+        "tag": "Storia – Rivoluzione industriale",
+        "title": "Spiega due cause principali della Rivoluzione industriale.",
+        "clean_text": "Spiega due cause principali della Rivoluzione industriale in Gran Bretagna.",
+        "analysis": "Una buona risposta collega l'abbondanza di carbone e ferro, i capitali provenienti dal commercio, la produttività agricola e istituzioni stabili. Lo studente ha elencato solo invenzioni senza spiegare le cause."
+      },
+      {
+        "subject": "生物",
+        "tag": "Biologia – Fotosintesi e respirazione",
+        "title": "Come sono collegate la fotosintesi e la respirazione cellulare?",
+        "clean_text": "Spiega come sono collegate la fotosintesi e la respirazione cellulare in un ecosistema.",
+        "analysis": "Lo studente ha descritto i due processi separatamente ma non ha colto che i prodotti di uno sono i reagenti dell'altro. Collega esplicitamente ossigeno, anidride carbonica e glucosio."
+      }
+    ],
+    "chat": {
+      "user": "Non so da dove iniziare.",
+      "assistant": "Nessun problema: facciamo un piccolo passo alla volta. Guarda $y=x^2-2x-3$. Cosa ottieni se completi il quadrato come $(x-1)^2-4$? Quale punto rivela questa forma? Dimmi cosa noti e ti guiderò al passo successivo."
+    }
+  },
+  "de": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "Mathematik – Quadratische Funktionen",
+        "title": "Bestimme den Scheitelpunkt und die Symmetrieachse von y = x² − 2x − 3.",
+        "clean_text": "Bestimme den Scheitelpunkt und die Symmetrieachse der quadratischen Funktion $y=x^2-2x-3$.",
+        "analysis": "Die Schülerin bzw. der Schüler hat die quadratische Ergänzung falsch durchgeführt, indem $-3$ in das Quadrat einbezogen wurde. Beginne bei $y=(x-1)^2-4$ und lies den Scheitelpunkt direkt ab."
+      },
+      {
+        "subject": "物理",
+        "tag": "Physik – Reihenschaltungen",
+        "title": "Zwei Widerstände in Reihe an einer 6-V-Quelle – bestimme die Stromstärke.",
+        "clean_text": "Zwei Widerstände von $2\\Omega$ und $4\\Omega$ sind in Reihe an eine $6\\text{V}$-Quelle angeschlossen. Bestimme die Stromstärke im Stromkreis.",
+        "analysis": "Die Schülerin bzw. der Schüler hat die Widerstände addiert, aber die Spannung nur durch einen Widerstand geteilt. Der Gesamtwiderstand beträgt $R_1+R_2=6\\Omega$, also $I=U/R=1\\text{A}$."
+      },
+      {
+        "subject": "英语",
+        "tag": "Englisch – Lückentext",
+        "title": "Die Lehrerin bat uns, den Text laut ___ .",
+        "clean_text": "Die Lehrerin bat uns, den Text laut ___ .\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "Nach „ask somebody to do something“ ist der Infinitiv ohne to erforderlich, daher ist A. read die richtige Wahl."
+      },
+      {
+        "subject": "历史",
+        "tag": "Geschichte – Industrielle Revolution",
+        "title": "Erkläre zwei Hauptursachen der Industriellen Revolution.",
+        "clean_text": "Erkläre zwei Hauptursachen der Industriellen Revolution in Großbritannien.",
+        "analysis": "Eine starke Antwort verbindet reichlich Kohle und Eisen, Kapital aus dem Handel, landwirtschaftliche Produktivität und stabile Institutionen. Die Schülerin bzw. der Schüler hat nur Erfindungen aufgezählt, ohne Ursachen zu erklären."
+      },
+      {
+        "subject": "生物",
+        "tag": "Biologie – Photosynthese und Atmung",
+        "title": "Wie hängen Fotosynthese und Zellatmung zusammen?",
+        "clean_text": "Erkläre, wie Fotosynthese und Zellatmung in einem Ökosystem miteinander verbunden sind.",
+        "analysis": "Die Schülerin bzw. der Schüler hat beide Prozesse getrennt beschrieben, aber nicht erkannt, dass die Produkte des einen die Ausgangsstoffe des anderen sind. Stelle die Verbindung über Sauerstoff, Kohlenstoffdioxid und Glucose ausdrücklich her."
+      }
+    ],
+    "chat": {
+      "user": "Ich weiß nicht, wo ich anfangen soll.",
+      "assistant": "Kein Problem – machen wir einen kleinen Schritt. Schau dir $y=x^2-2x-3$ an. Was erhältst du, wenn du die quadratische Ergänzung als $(x-1)^2-4$ schreibst? Welchen Punkt zeigt diese Form? Sag mir, was dir auffällt, und ich führe dich zum nächsten Schritt."
+    }
+  },
+  "nl": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "Wiskunde – Kwadratische functies",
+        "title": "Bepaal de top en de symmetrieas van y = x² − 2x − 3.",
+        "clean_text": "Bepaal de top en de symmetrieas van de kwadratische functie $y=x^2-2x-3$.",
+        "analysis": "De leerling heeft het kwadraat verkeerd afgerond door $-3$ in het kwadraat op te nemen. Begin bij $y=(x-1)^2-4$ en lees de top direct af."
+      },
+      {
+        "subject": "物理",
+        "tag": "Natuurkunde – Serieschakelingen",
+        "title": "Twee weerstanden in serie op een voeding van 6 V — bereken de stroom.",
+        "clean_text": "Twee weerstanden van $2\\Omega$ en $4\\Omega$ zijn in serie aangesloten op een voeding van $6\\text{V}$. Bereken de stroom in de schakeling.",
+        "analysis": "De leerling heeft de weerstanden opgeteld, maar de spanning gedeeld door slechts één weerstand. De totale weerstand is $R_1+R_2=6\\Omega$, dus $I=U/R=1\\text{A}$."
+      },
+      {
+        "subject": "英语",
+        "tag": "Engels – Gatentekst",
+        "title": "De leraar vroeg ons de tekst hardop te ___.",
+        "clean_text": "De leraar vroeg ons de tekst hardop te ___.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "Na 'ask somebody to do something' is de kale infinitief vereist, dus de juiste keuze is A. read."
+      },
+      {
+        "subject": "历史",
+        "tag": "Geschiedenis – Industriële Revolutie",
+        "title": "Leg twee belangrijke oorzaken van de Industriële revolutie uit.",
+        "clean_text": "Leg twee belangrijke oorzaken van de Industriële revolutie in Groot-Brittannië uit.",
+        "analysis": "Een sterk antwoord legt verbanden tussen overvloedige steenkool en ijzer, kapitaal uit de handel, landbouwproductiviteit en stabiele instellingen. De leerling noemde alleen uitvindingen zonder oorzaken uit te leggen."
+      },
+      {
+        "subject": "生物",
+        "tag": "Biologie – Fotosynthese en verbranding",
+        "title": "Hoe zijn fotosynthese en cellulaire ademhaling met elkaar verbonden?",
+        "clean_text": "Leg uit hoe fotosynthese en cellulaire ademhaling in een ecosysteem met elkaar verbonden zijn.",
+        "analysis": "De leerling beschreef beide processen afzonderlijk, maar miste dat de producten van het ene proces de reactanten van het andere zijn. Leg het verband tussen zuurstof, koolstofdioxide en glucose expliciet uit."
+      }
+    ],
+    "chat": {
+      "user": "Ik weet niet waar ik moet beginnen.",
+      "assistant": "Geen probleem — laten we één kleine stap zetten. Kijk naar $y=x^2-2x-3$. Wat krijg je als je het kwadraat afrondt als $(x-1)^2-4$? Welk punt laat die vorm zien? Vertel me wat je opvalt en ik help je naar de volgende stap."
+    }
+  },
+  "pl": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "Matematyka – Funkcje kwadratowe",
+        "title": "Wyznacz wierzchołek i oś symetrii funkcji y = x² − 2x − 3.",
+        "clean_text": "Wyznacz wierzchołek i oś symetrii funkcji kwadratowej $y=x^2-2x-3$.",
+        "analysis": "Uczeń niepoprawnie uzupełnił kwadrat, włączając $-3$ do kwadratu. Zacznij od $y=(x-1)^2-4$ i odczytaj wierzchołek bezpośrednio."
+      },
+      {
+        "subject": "物理",
+        "tag": "Fizyka – Obwody szeregowe",
+        "title": "Dwa rezystory połączone szeregowo przy napięciu 6 V — oblicz natężenie prądu.",
+        "clean_text": "Dwa rezystory o oporach $2\\Omega$ i $4\\Omega$ są połączone szeregowo i podłączone do źródła napięcia $6\\text{V}$. Oblicz natężenie prądu w obwodzie.",
+        "analysis": "Uczeń dodał opory, ale podzielił napięcie tylko przez jeden rezystor. Całkowity opór wynosi $R_1+R_2=6\\Omega$, więc $I=U/R=1\\text{A}$."
+      },
+      {
+        "subject": "英语",
+        "tag": "Język angielski – Test luk",
+        "title": "Nauczyciel poprosił nas, aby ___ tekst na głos.",
+        "clean_text": "Nauczyciel poprosił nas, aby ___ tekst na głos.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "Po konstrukcji „ask somebody to do something” wymagany jest bezokolicznik bez „to”, więc poprawna odpowiedź to A. read."
+      },
+      {
+        "subject": "历史",
+        "tag": "Historia – Rewolucja przemysłowa",
+        "title": "Wyjaśnij dwie główne przyczyny rewolucji przemysłowej.",
+        "clean_text": "Wyjaśnij dwie główne przyczyny rewolucji przemysłowej w Wielkiej Brytanii.",
+        "analysis": "Dobra odpowiedź łączy obfite zasoby węgla i żelaza, kapitał z handlu, wydajność rolnictwa i stabilne instytucje. Uczeń wymienił tylko wynalazki, nie wyjaśniając przyczyn."
+      },
+      {
+        "subject": "生物",
+        "tag": "Biologia – Fotosynteza i oddychanie",
+        "title": "Jak są powiązane fotosynteza i oddychanie komórkowe?",
+        "clean_text": "Wyjaśnij, jak fotosynteza i oddychanie komórkowe są powiązane w ekosystemie.",
+        "analysis": "Uczeń opisał oba procesy osobno, ale pominął fakt, że produkty jednego są substratami drugiego. Wyraźnie powiąż tlen, dwutlenek węgla i glukozę."
+      }
+    ],
+    "chat": {
+      "user": "Nie wiem, od czego zacząć.",
+      "assistant": "Żaden problem — zróbmy jeden mały krok. Spójrz na $y=x^2-2x-3$. Co otrzymasz, jeśli uzupełnisz kwadrat do postaci $(x-1)^2-4$? Jaki punkt ujawnia ta postać? Powiedz mi, co zauważasz, a poprowadzę cię do następnego kroku."
+    }
+  },
+  "ru": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "Математика – Квадратичные функции",
+        "title": "Найдите вершину и ось симметрии функции y = x² − 2x − 3.",
+        "clean_text": "Найдите вершину и ось симметрии квадратичной функции $y=x^2-2x-3$.",
+        "analysis": "Ученик неправильно выделил полный квадрат, включив $-3$ в квадрат. Начните с $y=(x-1)^2-4$ и сразу определите вершину."
+      },
+      {
+        "subject": "物理",
+        "tag": "Физика – Последовательные цепи",
+        "title": "Два резистора последовательно подключены к источнику 6 В — найдите силу тока.",
+        "clean_text": "Два резистора сопротивлением $2\\Omega$ и $4\\Omega$ соединены последовательно и подключены к источнику напряжением $6\\text{V}$. Найдите силу тока в цепи.",
+        "analysis": "Ученик сложил сопротивления, но разделил напряжение только на одно сопротивление. Общее сопротивление равно $R_1+R_2=6\\Omega$, поэтому $I=U/R=1\\text{A}$."
+      },
+      {
+        "subject": "英语",
+        "tag": "Английский язык – Тест с пропусками",
+        "title": "Учитель попросил нас ___ текст вслух.",
+        "clean_text": "The teacher asked us to ___ the text aloud.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "После конструкции 'ask somebody to do something' требуется инфинитив без частицы to, поэтому правильный вариант — A. read."
+      },
+      {
+        "subject": "历史",
+        "tag": "История – Промышленная революция",
+        "title": "Объясните две основные причины промышленной революции.",
+        "clean_text": "Объясните две основные причины промышленной революции в Великобритании.",
+        "analysis": "Хороший ответ связывает обилие угля и железа, капитал от торговли, рост продуктивности сельского хозяйства и стабильные институты. Ученик перечислил только изобретения, не объяснив причины."
+      },
+      {
+        "subject": "生物",
+        "tag": "Биология – Фотосинтез и дыхание",
+        "title": "Как связаны фотосинтез и клеточное дыхание?",
+        "clean_text": "Объясните, как фотосинтез и клеточное дыхание связаны в экосистеме.",
+        "analysis": "Ученик описал оба процесса по отдельности, но упустил, что продукты одного являются реагентами другого. Явно свяжите кислород, углекислый газ и глюкозу."
+      }
+    ],
+    "chat": {
+      "user": "Я не знаю, с чего начать.",
+      "assistant": "Ничего страшного — давайте сделаем один небольшой шаг. Посмотрите на $y=x^2-2x-3$. Что получится, если выделить полный квадрат в виде $(x-1)^2-4$? Какую точку позволяет увидеть такая форма? Расскажите, что заметили, и я подскажу следующий шаг."
+    }
+  },
+  "tr": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "Matematik – İkinci derece fonksiyonlar",
+        "title": "y = x² − 2x − 3 fonksiyonunun tepe noktasını ve simetri eksenini bulun.",
+        "clean_text": "İkinci dereceden $y=x^2-2x-3$ fonksiyonunun tepe noktasını ve simetri eksenini bulun.",
+        "analysis": "Öğrenci, $-3$ terimini kareye dahil ederek kareyi tamamlama işlemini yanlış yapmış. $y=(x-1)^2-4$ biçiminden başlayıp tepe noktasını doğrudan okuyun."
+      },
+      {
+        "subject": "物理",
+        "tag": "Fizik – Seri devreler",
+        "title": "6 V'luk kaynağa seri bağlı iki direnç — akımı bulun.",
+        "clean_text": "$2\\Omega$ ve $4\\Omega$ değerindeki iki direnç, $6\\text{V}$'luk bir kaynağa seri bağlanmıştır. Devredeki akımı bulun.",
+        "analysis": "Öğrenci dirençleri toplamış ancak gerilimi yalnızca bir dirence bölmüş. Toplam direnç $R_1+R_2=6\\Omega$ olduğundan $I=U/R=1\\text{A}$ olur."
+      },
+      {
+        "subject": "英语",
+        "tag": "İngilizce – Boşluk doldurma testi",
+        "title": "Öğretmen bizden metni yüksek sesle ___ istedi.",
+        "clean_text": "The teacher asked us to ___ the text aloud.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "'ask somebody to do something' yapısından sonra yalın mastar gelir; bu nedenle doğru seçenek A. read'dir."
+      },
+      {
+        "subject": "历史",
+        "tag": "Tarih – Sanayi Devrimi",
+        "title": "Sanayi Devrimi'nin iki temel nedenini açıklayın.",
+        "clean_text": "Britanya'daki Sanayi Devrimi'nin iki temel nedenini açıklayın.",
+        "analysis": "Güçlü bir yanıt; bol kömür ve demir, ticaretten gelen sermaye, tarımsal verimlilik ve istikrarlı kurumlar arasında bağlantı kurar. Öğrenci yalnızca icatları sıralamış, nedenleri açıklamamış."
+      },
+      {
+        "subject": "生物",
+        "tag": "Biyoloji – Fotosentez ve solunum",
+        "title": "Fotosentez ile hücresel solunum nasıl bağlantılıdır?",
+        "clean_text": "Bir ekosistemde fotosentez ile hücresel solunumun nasıl bağlantılı olduğunu açıklayın.",
+        "analysis": "Öğrenci iki süreci ayrı ayrı anlatmış ancak birinin ürünlerinin diğerinin tepkenleri olduğunu kaçırmış. Oksijen, karbondioksit ve glikoz arasındaki bağlantıyı açıkça kurun."
+      }
+    ],
+    "chat": {
+      "user": "Nereden başlayacağımı bilmiyorum.",
+      "assistant": "Sorun değil — küçük bir adımla başlayalım. $y=x^2-2x-3$ ifadesine bak. Kareyi $(x-1)^2-4$ biçiminde tamamlarsan ne elde edersin? Bu biçim hangi noktayı gösteriyor? Ne fark ettiğini söyle, seni bir sonraki adıma yönlendireyim."
+    }
+  },
+  "ar": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "الرياضيات – الدوال التربيعية",
+        "title": "أوجد رأس القطع المكافئ ومحور التماثل للدالة y = x² − 2x − 3.",
+        "clean_text": "أوجد رأس ومحور التماثل للدالة التربيعية $y=x^2-2x-3$.",
+        "analysis": "أكمل الطالب المربع بشكل خاطئ بدمج $-3$ داخل المربع. ابدأ من $y=(x-1)^2-4$ واقرأ إحداثيات الرأس مباشرة."
+      },
+      {
+        "subject": "物理",
+        "tag": "الفيزياء – الدوائر على التوالي",
+        "title": "مقاومتان على التوالي عبر مصدر جهد 6 فولت — أوجد التيار.",
+        "clean_text": "مقاومتان قيمتهما $2\\Omega$ و$4\\Omega$ موصلتان على التوالي عبر مصدر جهد $6\\text{V}$. أوجد التيار في الدائرة.",
+        "analysis": "جمع الطالب المقاومتين لكنه قسم الجهد على مقاومة واحدة فقط. المقاومة الكلية هي $R_1+R_2=6\\Omega$، إذن $I=U/R=1\\text{A}$."
+      },
+      {
+        "subject": "英语",
+        "tag": "اللغة الإنجليزية – اختبار ملء الفراغات",
+        "title": "طلب منا المعلم أن ___ النص بصوت عالٍ.",
+        "clean_text": "طلب منا المعلم أن ___ النص بصوت عالٍ.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "بعد التركيب 'ask somebody to do something' يجب استخدام المصدر المجرد، لذا الخيار الصحيح هو A. read."
+      },
+      {
+        "subject": "历史",
+        "tag": "التاريخ – الثورة الصناعية",
+        "title": "اشرح سببين رئيسيين للثورة الصناعية.",
+        "clean_text": "اشرح سببين رئيسيين للثورة الصناعية في بريطانيا.",
+        "analysis": "الإجابة القوية تربط بين وفرة الفحم والحديد، ورأس المال من التجارة، والإنتاجية الزراعية، والمؤسسات المستقرة. اكتفى الطالب بسرد الاختراعات دون شرح الأسباب."
+      },
+      {
+        "subject": "生物",
+        "tag": "الأحياء – البناء الضوئي والتنفس",
+        "title": "كيف يرتبط البناء الضوئي بالتنفس الخلوي؟",
+        "clean_text": "اشرح كيف يرتبط البناء الضوئي بالتنفس الخلوي في النظام البيئي.",
+        "analysis": "وصف الطالب العمليتين بشكل منفصل لكنه فاته أن نواتج إحداهما هي متفاعلات الأخرى. اربط بين الأكسجين وثاني أكسيد الكربون والجلوكوز بشكل صريح."
+      }
+    ],
+    "chat": {
+      "user": "لا أعرف من أين أبدأ.",
+      "assistant": "لا مشكلة — لنأخذ خطوة صغيرة. انظر إلى $y=x^2-2x-3$. ماذا تحصل إذا أكملت المربع على الصورة $(x-1)^2-4$؟ أي نقطة تكشفها لك هذه الصورة؟ أخبرني بما تلاحظه وسأرشدك إلى الخطوة التالية."
+    }
+  },
+  "hi": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "गणित – द्विघात फलन",
+        "title": "y = x² − 2x − 3 का शीर्ष और सममिति अक्ष ज्ञात कीजिए।",
+        "clean_text": "द्विघात फलन $y=x^2-2x-3$ का शीर्ष और सममिति अक्ष ज्ञात कीजिए।",
+        "analysis": "छात्र ने $-3$ को वर्ग में समाहित करके पूर्ण वर्ग गलत तरीके से किया। $y=(x-1)^2-4$ से शुरू करें और शीर्ष को सीधे पढ़ें।"
+      },
+      {
+        "subject": "物理",
+        "tag": "भौतिक विज्ञान – श्रेणी परिपथ",
+        "title": "6 V स्रोत से जुड़े श्रेणीक्रम में दो प्रतिरोधक — धारा ज्ञात कीजिए।",
+        "clean_text": "$2\\Omega$ और $4\\Omega$ के दो प्रतिरोधक $6\\text{V}$ स्रोत के साथ श्रेणीक्रम में जुड़े हैं। परिपथ में धारा ज्ञात कीजिए।",
+        "analysis": "छात्र ने प्रतिरोधों को जोड़ा, लेकिन वोल्टेज को केवल एक प्रतिरोधक से भाग दिया। कुल प्रतिरोध $R_1+R_2=6\\Omega$ है, इसलिए $I=U/R=1\\text{A}$।"
+      },
+      {
+        "subject": "英语",
+        "tag": "अंग्रेज़ी – रिक्त स्थान परीक्षण",
+        "title": "शिक्षक ने हमसे पाठ को ज़ोर से ___ के लिए कहा।",
+        "clean_text": "The teacher asked us to ___ the text aloud.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "'ask somebody to do something' के बाद बेयर इन्फिनिटिव आता है, इसलिए सही विकल्प A. read है।"
+      },
+      {
+        "subject": "历史",
+        "tag": "इतिहास – औद्योगिक क्रांति",
+        "title": "औद्योगिक क्रांति के दो मुख्य कारण समझाइए।",
+        "clean_text": "ब्रिटेन में औद्योगिक क्रांति के दो मुख्य कारण समझाइए।",
+        "analysis": "एक अच्छा उत्तर प्रचुर कोयला और लोहा, व्यापार से पूंजी, कृषि उत्पादकता और स्थिर संस्थाओं को जोड़ता है। छात्र ने केवल आविष्कारों की सूची दी, कारण नहीं समझाए।"
+      },
+      {
+        "subject": "生物",
+        "tag": "जीव विज्ञान – प्रकाश संश्लेषण व श्वसन",
+        "title": "प्रकाश संश्लेषण और कोशिकीय श्वसन कैसे जुड़े हैं?",
+        "clean_text": "समझाइए कि किसी पारिस्थितिकी तंत्र में प्रकाश संश्लेषण और कोशिकीय श्वसन कैसे जुड़े हैं।",
+        "analysis": "छात्र ने दोनों प्रक्रियाओं का अलग-अलग वर्णन किया, लेकिन यह चूक गया कि एक के उत्पाद दूसरे के अभिकारक हैं। ऑक्सीजन, कार्बन डाइऑक्साइड और ग्लूकोज़ को स्पष्ट रूप से जोड़ें।"
+      }
+    ],
+    "chat": {
+      "user": "मुझे समझ नहीं आ रहा कि शुरुआत कहाँ से करूँ।",
+      "assistant": "कोई बात नहीं — चलिए एक छोटा कदम उठाते हैं। $y=x^2-2x-3$ को देखिए। यदि आप इसे $(x-1)^2-4$ के रूप में पूर्ण वर्ग बनाएँ, तो आपको क्या मिलता है? यह रूप किस बिंदु को दर्शाता है? आप जो देखते हैं वह बताइए, मैं अगले कदम तक मार्गदर्शन करूँगा।"
+    }
+  },
+  "id": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "Matematika – Fungsi kuadrat",
+        "title": "Tentukan titik puncak dan sumbu simetri dari y = x² − 2x − 3.",
+        "clean_text": "Tentukan titik puncak dan sumbu simetri dari fungsi kuadrat $y=x^2-2x-3$.",
+        "analysis": "Siswa melakukan penyelesaian kuadrat dengan keliru karena memasukkan $-3$ ke dalam bentuk kuadrat. Mulailah dari $y=(x-1)^2-4$ dan baca titik puncaknya secara langsung."
+      },
+      {
+        "subject": "物理",
+        "tag": "Fisika – Rangkaian seri",
+        "title": "Dua resistor dirangkai seri pada sumber 6 V — tentukan arusnya.",
+        "clean_text": "Dua resistor $2\\Omega$ dan $4\\Omega$ dirangkai seri pada sumber $6\\text{V}$. Tentukan arus dalam rangkaian tersebut.",
+        "analysis": "Siswa sudah menjumlahkan hambatan, tetapi membagi tegangan hanya dengan salah satu resistor. Hambatan totalnya adalah $R_1+R_2=6\\Omega$, sehingga $I=U/R=1\\text{A}$."
+      },
+      {
+        "subject": "英语",
+        "tag": "Bahasa Inggris – Tes cloze",
+        "title": "Guru meminta kami untuk ___ teks itu dengan lantang.",
+        "clean_text": "Guru meminta kami untuk ___ teks itu dengan lantang.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "Setelah 'ask somebody to do something' diperlukan bentuk infinitif tanpa 'to', jadi pilihan yang benar adalah A. read."
+      },
+      {
+        "subject": "历史",
+        "tag": "Sejarah – Revolusi Industri",
+        "title": "Jelaskan dua penyebab utama Revolusi Industri.",
+        "clean_text": "Jelaskan dua penyebab utama Revolusi Industri di Inggris.",
+        "analysis": "Jawaban yang kuat menghubungkan melimpahnya batu bara dan besi, modal dari perdagangan, produktivitas pertanian, serta lembaga yang stabil. Siswa hanya menyebutkan penemuan tanpa menjelaskan penyebabnya."
+      },
+      {
+        "subject": "生物",
+        "tag": "Biologi – Fotosintesis dan respirasi",
+        "title": "Bagaimana fotosintesis dan respirasi seluler saling berhubungan?",
+        "clean_text": "Jelaskan bagaimana fotosintesis dan respirasi seluler saling berhubungan dalam suatu ekosistem.",
+        "analysis": "Siswa menjelaskan kedua proses secara terpisah, tetapi melewatkan bahwa hasil dari satu proses merupakan bahan reaksi bagi proses lainnya. Hubungkan oksigen, karbon dioksida, dan glukosa secara eksplisit."
+      }
+    ],
+    "chat": {
+      "user": "Aku tidak tahu harus mulai dari mana.",
+      "assistant": "Tidak masalah — mari kita ambil satu langkah kecil. Lihat $y=x^2-2x-3$. Apa yang kamu dapatkan jika kamu melengkapkan kuadrat menjadi $(x-1)^2-4$? Titik apa yang terlihat dari bentuk itu? Ceritakan apa yang kamu perhatikan, dan aku akan membimbingmu ke langkah berikutnya."
+    }
+  },
+  "ms": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "Matematik – Fungsi kuadratik",
+        "title": "Cari bucu dan paksi simetri bagi y = x² − 2x − 3.",
+        "clean_text": "Cari bucu dan paksi simetri bagi fungsi kuadratik $y=x^2-2x-3$.",
+        "analysis": "Pelajar telah melengkapkan kuasa dua dengan salah kerana memasukkan $-3$ ke dalam kuasa dua. Mulakan dengan $y=(x-1)^2-4$ dan baca bucu secara langsung."
+      },
+      {
+        "subject": "物理",
+        "tag": "Fizik – Litar siri",
+        "title": "Dua perintang dalam litar bersiri pada bekalan 6 V — cari arus.",
+        "clean_text": "Dua perintang $2\\Omega$ dan $4\\Omega$ disambung secara bersiri pada bekalan $6\\text{V}$. Cari arus dalam litar itu.",
+        "analysis": "Pelajar telah menambah rintangan tetapi membahagikan voltan dengan hanya satu perintang. Jumlah rintangan ialah $R_1+R_2=6\\Omega$, jadi $I=U/R=1\\text{A}$."
+      },
+      {
+        "subject": "英语",
+        "tag": "Bahasa Inggeris – Ujian cloze",
+        "title": "Guru meminta kami ___ teks itu dengan kuat.",
+        "clean_text": "Guru meminta kami ___ teks itu dengan kuat.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "Selepas 'ask somebody to do something', infinitif tanpa 'to' diperlukan, jadi pilihan yang betul ialah A. read."
+      },
+      {
+        "subject": "历史",
+        "tag": "Sejarah – Revolusi Perindustrian",
+        "title": "Terangkan dua punca utama Revolusi Industri.",
+        "clean_text": "Terangkan dua punca utama Revolusi Industri di Britain.",
+        "analysis": "Jawapan yang kukuh menghubungkan arang batu dan besi yang banyak, modal daripada perdagangan, produktiviti pertanian, dan institusi yang stabil. Pelajar hanya menyenaraikan ciptaan tanpa menerangkan puncanya."
+      },
+      {
+        "subject": "生物",
+        "tag": "Biologi – Fotosintesis dan respirasi",
+        "title": "Bagaimanakah fotosintesis dan respirasi sel berkait?",
+        "clean_text": "Terangkan bagaimana fotosintesis dan respirasi sel berkait dalam ekosistem.",
+        "analysis": "Pelajar menerangkan kedua-dua proses secara berasingan tetapi terlepas bahawa hasil satu proses ialah bahan tindak balas proses yang lain. Hubungkan oksigen, karbon dioksida, dan glukosa secara jelas."
+      }
+    ],
+    "chat": {
+      "user": "Saya tidak tahu hendak bermula dari mana.",
+      "assistant": "Tiada masalah — mari kita ambil satu langkah kecil. Lihat $y=x^2-2x-3$. Apakah yang anda dapat jika anda melengkapkan kuasa dua sebagai $(x-1)^2-4$? Apakah titik yang didedahkan oleh bentuk itu? Beritahu saya apa yang anda perhatikan dan saya akan membimbing anda ke langkah seterusnya."
+    }
+  },
+  "ja": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "数学 – 二次関数",
+        "title": "y = x² − 2x − 3 の頂点と対称軸を求めなさい。",
+        "clean_text": "二次関数 $y=x^2-2x-3$ の頂点と対称軸を求めなさい。",
+        "analysis": "生徒は $-3$ を平方完成の中に誤って取り込んでしまいました。$y=(x-1)^2-4$ から出発し、頂点を直接読み取りましょう。"
+      },
+      {
+        "subject": "物理",
+        "tag": "物理 – 直列回路",
+        "title": "6 V の電源に直列接続された2つの抵抗 — 電流を求めなさい。",
+        "clean_text": "$2\\Omega$ と $4\\Omega$ の抵抗を直列に接続し、$6\\text{V}$ の電源につないだ。回路に流れる電流を求めなさい。",
+        "analysis": "生徒は抵抗を足しましたが、電圧を片方の抵抗だけで割ってしまいました。合成抵抗は $R_1+R_2=6\\Omega$ なので、$I=U/R=1\\text{A}$ です。"
+      },
+      {
+        "subject": "英语",
+        "tag": "英語 – 穴埋め問題",
+        "title": "先生は私たちに本文を声に出して ___ ように言った。",
+        "clean_text": "先生は私たちに本文を声に出して ___ ように言った。\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "「ask somebody to do something」の後には原形不定詞が必要なので、正解は A. read です。"
+      },
+      {
+        "subject": "历史",
+        "tag": "歴史 – 産業革命",
+        "title": "産業革命の主な原因を2つ説明しなさい。",
+        "clean_text": "イギリスにおける産業革命の主な原因を2つ説明しなさい。",
+        "analysis": "良い解答では、豊富な石炭と鉄、貿易による資本、農業生産性の向上、安定した制度などを関連づけます。生徒は発明品を挙げただけで、原因を説明していませんでした。"
+      },
+      {
+        "subject": "生物",
+        "tag": "生物 – 光合成と呼吸",
+        "title": "光合成と細胞呼吸はどのように結びついているか。",
+        "clean_text": "生態系において、光合成と細胞呼吸がどのように結びついているか説明しなさい。",
+        "analysis": "生徒は2つの過程を別々に説明しましたが、一方の生成物がもう一方の反応物になることを見落としていました。酸素、二酸化炭素、グルコースを明確に関連づけましょう。"
+      }
+    ],
+    "chat": {
+      "user": "どこから始めればいいかわかりません。",
+      "assistant": "大丈夫です。小さく一歩ずつ進めましょう。$y=x^2-2x-3$ を見てください。$(x-1)^2-4$ と平方完成すると、どんな式になりますか？その形からどの点がわかりますか？気づいたことを教えてください。次のステップへ案内します。"
+    }
+  },
+  "ko": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "수학 – 이차함수",
+        "title": "$y = x² − 2x − 3$의 꼭짓점과 대칭축을 구하시오.",
+        "clean_text": "이차함수 $y=x^2-2x-3$의 꼭짓점과 대칭축을 구하시오.",
+        "analysis": "학생은 $-3$을 제곱식 안에 잘못 흡수하여 완전제곱식을 틀리게 만들었습니다. $y=(x-1)^2-4$에서 시작해 꼭짓점을 바로 읽어야 합니다."
+      },
+      {
+        "subject": "物理",
+        "tag": "물리 – 직렬 회로",
+        "title": "6 V 전원에 직렬로 연결된 두 저항 — 전류를 구하시오.",
+        "clean_text": "$2\\Omega$과 $4\\Omega$인 두 저항이 $6\\text{V}$ 전원에 직렬로 연결되어 있습니다. 회로에 흐르는 전류를 구하시오.",
+        "analysis": "학생은 저항을 더했지만 전압을 저항 하나로만 나누었습니다. 전체 저항은 $R_1+R_2=6\\Omega$이므로 $I=U/R=1\\text{A}$입니다."
+      },
+      {
+        "subject": "英语",
+        "tag": "영어 – 빈칸 추론",
+        "title": "선생님께서 우리에게 본문을 소리 내어 ___라고 하셨다.",
+        "clean_text": "선생님께서 우리에게 본문을 소리 내어 ___라고 하셨다.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "'ask somebody to do something' 뒤에는 원형부정사가 와야 하므로 정답은 A. read입니다."
+      },
+      {
+        "subject": "历史",
+        "tag": "역사 – 산업 혁명",
+        "title": "산업혁명의 주요 원인 두 가지를 설명하시오.",
+        "clean_text": "영국에서 산업혁명이 일어난 주요 원인 두 가지를 설명하시오.",
+        "analysis": "좋은 답안은 풍부한 석탄과 철, 무역으로 축적된 자본, 농업 생산성 향상, 안정적인 제도를 연결합니다. 학생은 원인을 설명하지 않고 발명품만 나열했습니다."
+      },
+      {
+        "subject": "生物",
+        "tag": "생물 – 광합성과 호흡",
+        "title": "광합성과 세포 호흡은 어떻게 연결되어 있는가?",
+        "clean_text": "생태계에서 광합성과 세포 호흡이 어떻게 연결되어 있는지 설명하시오.",
+        "analysis": "학생은 두 과정을 따로 설명했지만 한 과정의 생성물이 다른 과정의 반응물이라는 점을 놓쳤습니다. 산소, 이산화탄소, 포도당을 명확히 연결해야 합니다."
+      }
+    ],
+    "chat": {
+      "user": "어디서부터 시작해야 할지 모르겠어요.",
+      "assistant": "괜찮아요 — 작은 한 걸음부터 시작해 봅시다. $y=x^2-2x-3$을 보세요. 완전제곱식으로 $(x-1)^2-4$라고 정리하면 무엇을 얻나요? 이 형태에서 어떤 점을 알 수 있을까요? 무엇을 발견했는지 말해 주면 다음 단계로 안내해 줄게요."
+    }
+  },
+  "th": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "คณิตศาสตร์ – ฟังก์ชันกำลังสอง",
+        "title": "หาจุดยอดและแกนสมมาตรของ y = x² − 2x − 3",
+        "clean_text": "หาจุดยอดและแกนสมมาตรของฟังก์ชันกำลังสอง $y=x^2-2x-3$",
+        "analysis": "นักเรียนทำการจัดรูปกำลังสองสมบูรณ์ผิดโดยนำ $-3$ ไปรวมไว้ในวงเล็บกำลังสอง ควรเริ่มจาก $y=(x-1)^2-4$ แล้วอ่านจุดยอดได้โดยตรง"
+      },
+      {
+        "subject": "物理",
+        "tag": "ฟิสิกส์ – วงจรอนุกรม",
+        "title": "ตัวต้านทานสองตัวต่ออนุกรมกับแหล่งจ่าย 6 V — หากระแสไฟฟ้า",
+        "clean_text": "ตัวต้านทาน $2\\Omega$ และ $4\\Omega$ ต่อกันแบบอนุกรมกับแหล่งจ่าย $6\\text{V}$ จงหากระแสไฟฟ้าในวงจร",
+        "analysis": "นักเรียนนำความต้านทานมาบวกกันแต่หารแรงดันด้วยตัวต้านทานเพียงตัวเดียว ความต้านทานรวมคือ $R_1+R_2=6\\Omega$ ดังนั้น $I=U/R=1\\text{A}$"
+      },
+      {
+        "subject": "英语",
+        "tag": "ภาษาอังกฤษ – แบบทดสอบโคลซ",
+        "title": "ครูขอให้เรา ___ ข้อความออกเสียงดัง ๆ",
+        "clean_text": "The teacher asked us to ___ the text aloud.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "หลังโครงสร้าง 'ask somebody to do something' ต้องใช้รูป infinitive ไม่มี to ดังนั้นคำตอบที่ถูกต้องคือ A. read"
+      },
+      {
+        "subject": "历史",
+        "tag": "ประวัติศาสตร์ – การปฏิวัติอุตสาหกรรม",
+        "title": "อธิบายสาเหตุหลักสองประการของการปฏิวัติอุตสาหกรรม",
+        "clean_text": "อธิบายสาเหตุหลักสองประการของการปฏิวัติอุตสาหกรรมในอังกฤษ",
+        "analysis": "คำตอบที่ดีควรเชื่อมโยงถ่านหินและเหล็กที่มีอยู่มาก ทุนจากการค้า ผลผลิตทางการเกษตร และสถาบันที่มั่นคง นักเรียนเพียงแต่ระบุสิ่งประดิษฐ์โดยไม่อธิบายสาเหตุ"
+      },
+      {
+        "subject": "生物",
+        "tag": "ชีววิทยา – สังเคราะห์แสงและการหายใจ",
+        "title": "การสังเคราะห์ด้วยแสงและการหายใจระดับเซลล์เชื่อมโยงกันอย่างไร",
+        "clean_text": "อธิบายว่าการสังเคราะห์ด้วยแสงและการหายใจระดับเซลล์เชื่อมโยงกันอย่างไรในระบบนิเวศ",
+        "analysis": "นักเรียนอธิบายทั้งสองกระบวนการแยกจากกันแต่ไม่ได้กล่าวถึงว่าผลิตภัณฑ์ของกระบวนการหนึ่งเป็นสารตั้งต้นของอีกกระบวนการหนึ่ง ควรเชื่อมโยงออกซิเจน คาร์บอนไดออกไซด์ และกลูโคสอย่างชัดเจน"
+      }
+    ],
+    "chat": {
+      "user": "ฉันไม่รู้จะเริ่มจากตรงไหน",
+      "assistant": "ไม่เป็นไรนะ — เรามาเริ่มทีละก้าวเล็ก ๆ กันก่อน ดูที่ $y=x^2-2x-3$ สิ ถ้าจัดรูปเป็น $(x-1)^2-4$ จะได้อะไร และรูปนี้บอกจุดอะไรได้บ้าง ลองบอกสิ่งที่สังเกตเห็น แล้วฉันจะพาไปขั้นต่อไป"
+    }
+  },
+  "vi": {
+    "questions": [
+      {
+        "subject": "数学",
+        "tag": "Toán – Hàm số bậc hai",
+        "title": "Tìm đỉnh và trục đối xứng của y = x² − 2x − 3.",
+        "clean_text": "Tìm đỉnh và trục đối xứng của hàm số bậc hai $y=x^2-2x-3$.",
+        "analysis": "Học sinh đã hoàn thành bình phương sai khi đưa $-3$ vào trong bình phương. Hãy bắt đầu từ $y=(x-1)^2-4$ và đọc trực tiếp tọa độ đỉnh."
+      },
+      {
+        "subject": "物理",
+        "tag": "Vật lý – Mạch nối tiếp",
+        "title": "Hai điện trở mắc nối tiếp với nguồn 6 V — tìm cường độ dòng điện.",
+        "clean_text": "Hai điện trở $2\\Omega$ và $4\\Omega$ được mắc nối tiếp với nguồn $6\\text{V}$. Tìm cường độ dòng điện trong mạch.",
+        "analysis": "Học sinh đã cộng các điện trở nhưng lại chia hiệu điện thế cho chỉ một điện trở. Tổng điện trở là $R_1+R_2=6\\Omega$, nên $I=U/R=1\\text{A}$."
+      },
+      {
+        "subject": "英语",
+        "tag": "Tiếng Anh – Bài tập điền khuyết",
+        "title": "Giáo viên yêu cầu chúng tôi ___ đoạn văn thành tiếng.",
+        "clean_text": "Giáo viên yêu cầu chúng tôi ___ đoạn văn thành tiếng.\nA. read  B. reading  C. reads  D. to read",
+        "analysis": "Sau cấu trúc 'ask somebody to do something' cần dùng động từ nguyên mẫu không có 'to', vì vậy đáp án đúng là A. read."
+      },
+      {
+        "subject": "历史",
+        "tag": "Lịch sử – Cách mạng công nghiệp",
+        "title": "Nêu hai nguyên nhân chính của Cách mạng Công nghiệp.",
+        "clean_text": "Hãy giải thích hai nguyên nhân chính của Cách mạng Công nghiệp ở Anh.",
+        "analysis": "Một câu trả lời tốt cần liên hệ nguồn than và sắt dồi dào, vốn từ thương mại, năng suất nông nghiệp và thể chế ổn định. Học sinh chỉ liệt kê các phát minh mà không giải thích nguyên nhân."
+      },
+      {
+        "subject": "生物",
+        "tag": "Sinh học – Quang hợp và hô hấp",
+        "title": "Quang hợp và hô hấp tế bào liên hệ với nhau như thế nào?",
+        "clean_text": "Hãy giải thích mối liên hệ giữa quang hợp và hô hấp tế bào trong một hệ sinh thái.",
+        "analysis": "Học sinh đã mô tả riêng từng quá trình nhưng bỏ qua việc sản phẩm của quá trình này là chất tham gia của quá trình kia. Cần liên hệ rõ ràng oxy, carbon dioxide và glucose."
+      }
+    ],
+    "chat": {
+      "user": "Tôi không biết nên bắt đầu từ đâu.",
+      "assistant": "Không sao — chúng ta hãy đi từng bước nhỏ nhé. Hãy nhìn vào $y=x^2-2x-3$. Nếu hoàn thành bình phương thành $(x-1)^2-4$, em nhận được gì? Dạng đó cho thấy điểm nào? Hãy nói cho tôi biết em nhận ra điều gì và tôi sẽ hướng dẫn em bước tiếp theo."
+    }
+  }
+}

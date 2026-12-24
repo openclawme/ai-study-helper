@@ -1,0 +1,2029 @@
+{
+    "messages": {
+        "共": "Toplam",
+        "道": "soru",
+        "停止": "Durdur",
+        "关闭": "Kapat",
+        "删除": "Sil",
+        "发送": "Gönder",
+        "取消": "İptal",
+        "图片": "Görsel",
+        "复制": "Kopyala",
+        "宽松": "Ferah",
+        "恢复": "Geri yükle",
+        "拍照": "Fotoğraf çek",
+        "推荐": "Önerilen",
+        "无图": "Görsel yok",
+        "清除": "Temizle",
+        "紧凑": "Kompakt",
+        "返回": "Geri",
+        "退出": "Çıkış yap",
+        "道题": "soru",
+        "额度": "Kullanım",
+        "做对了": "Doğru",
+        "回收站": "Çöp kutusu",
+        "将导出": "Dışa aktarılacak",
+        "我来写": "Ben yazacağım",
+        "手机号": "Telefon numarası",
+        "改密码": "Şifreyi değiştir",
+        "无原图": "Orijinal görsel yok",
+        "知道了": "Anladım",
+        "绑手机": "Telefonu bağla",
+        "该复习": "Tekrar için zamanı geldi",
+        "还错着": "Hâlâ yanlış",
+        "这里是": "Bu ",
+        "选文件": "Dosya seç",
+        "验证码": "Doğrulama kodu",
+        "③ 版式": "③ Düzen",
+        "上传帮助": "Yükleme yardımı",
+        "上传题目": "Soru yükle",
+        "举一反三": "Varyasyonları çalış",
+        "修改密码": "Şifreyi değiştir",
+        "停止生成": "Oluşturmayı durdur",
+        "全部题目": "Tüm sorular",
+        "加载中…": "Yükleniyor…",
+        "动画讲解": "Animasyonlu açıklama",
+        "升级会员": "Yükselt",
+        "处理中…": "İşleniyor…",
+        "当前密码": "Mevcut şifre",
+        "当前账号": "Mevcut hesap",
+        "彻底删除": "Kalıcı olarak sil",
+        "我做对了": "Doğru yaptım",
+        "我做错了": "Yanlış yaptım",
+        "最新优先": "En yeni önce",
+        "最早优先": "En eski önce",
+        "注销账号": "Hesabı sil",
+        "清空对话": "Sohbeti temizle",
+        "清空选择": "Seçimi temizle",
+        "确定修改": "Değişiklikleri kaydet",
+        "确认绑定": "Onayla",
+        "退出登录": "Çıkış yap",
+        "隐私政策": "Gizlilik Politikası",
+        "6 位数字": "6 haneli kod",
+        "今天该复习": "Bugün yapılacak",
+        "别先看解析": "Çözüme bakma",
+        "勾选的题目": "Seçilen sorular",
+        "发送验证码": "Kod gönder",
+        "后端未配置": "Arka uç yapılandırılmadı",
+        "完全没思路": "Nereden başlayacağımı bilmiyorum",
+        "按科目归组": "Derse göre grupla",
+        "正在看图…": "Görsele bakılıyor…",
+        "清空回收站": "Çöp kutusunu boşalt",
+        "电脑浏览器": "Masaüstü tarayıcı",
+        "绑定手机号": "Telefon numarasını bağla",
+        "题目缩略图": "Soru küçük resmi",
+        "AI 未完成": "AI tamamlanmadı",
+        "· 每题一页": "· Sayfa başına bir soru",
+        "① 导出范围": "① Dışa aktarma aralığı",
+        "② 打印什么": "② Neyin yazdırılacağı",
+        "④ 附加内容": "④ Ekstralar",
+        "全科自由问答": "Soru-Cevap aç · tüm dersler",
+        "再滑一次退出": "Çıkmak için tekrar kaydırın",
+        "回收站是空的": "Çöp kutusu boş",
+        "复制纯净题干": "Temiz soruyu kopyala",
+        "导出 PDF": "PDF olarak dışa aktar",
+        "导出打印文档": "Yazdırılabilir belge olarak dışa aktar",
+        "打开动画 ↗": "Animasyonu aç ↗",
+        "收起预览 ▴": "Önizlemeyi gizle ▴",
+        "智慧教育平台": "Akıllı Eğitim Platformu",
+        "查看权限设置": "İzinleri kontrol et",
+        "正在查资料…": "Aranıyor…",
+        "点错了？撤销": "Yanlış olan mı? Geri al",
+        "11 位手机号": "11 haneli telefon numarası",
+        "AI 学习问答": "AI Soru-Cevap",
+        "B站·讲解": "Bilibili · Açıklamalar",
+        "⑤ 排序与标题": "⑤ Sırala ve başlık",
+        "多题一页，省纸": "Kağıttan tasarruf etmek için sayfa başına birden fazla soru",
+        "拍照 / 图片": "Fotoğraf / görsel",
+        "点击任意处关闭": "Kapatmak için herhangi bir yere dokunun",
+        "照片 / 图片": "Fotoğraf / görsel",
+        "AI 解析未生成": "AI açıklaması oluşturulmadı",
+        "在页面内预览 ▾": "Sayfada önizle ▾",
+        "布局自检（实时）": "Düzen kontrolü (canlı)",
+        "我的AI错题本": "My AI Error Notebook",
+        "页眉标题（可空）": "Üst bilgi başlığı (isteğe bağlı)",
+        "iPhone 权限": "iPhone izinleri",
+        "文档 / 微信文件": "Belge / WeChat dosyası",
+        "正在看：今天该复习": "Görüntüleniyor: Bugün teslim",
+        "每题一页，留足空间": "Sayfa başına bir soru, çalışmak için yer var",
+        "输入你的用户名确认": "Onaylamak için kullanıcı adınızı yazın",
+        "问小灯学习问题": "Little Lamp'a bir çalışma sorusu sor",
+        "Android 权限": "Android izinleri",
+        "按时间（新 → 旧）": "En yeni önce",
+        "按时间（旧 → 新）": "En eski önce",
+        "AI 识别有误时可以改": "AI hatalarını düzeltebilirsiniz",
+        "搜索考点、题干关键词…": "Kavram veya soru metni ara…",
+        "新密码（至少 6 位）": "Yeni şifre (6+ karakter)",
+        "绑定手机号，找回密码用": "Şifre kurtarma için telefon numarası bağla",
+        "附上同考点变式题与解析": "Bir alıştırma varyantı ve açıklama ekle",
+        "——不挂靠任何一道错题。": " — tek bir soruya bağlı değil.",
+        "相机、相册或文件没反应？": "Kamera, galeri veya dosyalar yanıt vermiyor mu? ",
+        "今天没有要复习的，休息一下": "Bugün teslim edilecek bir şey yok—mola ver",
+        "取消订阅，否则可能继续扣费。": "Daha fazla ücret alınmasını önlemek için aboneliği iptal edin.",
+        "版本B · 纯净题（考前重做）": "Sürüm B · Temiz soru (sınavdan önce tekrar dene)",
+        "逐页把整份卷子拆成一道一道的题": "kağıdın her sayfasını tek tek sorulara ayır",
+        "问之前，先说说你试到哪一步了？": "Sormadan önce nerede takıldığını paylaş.",
+        "卷末附「原图答案页」（做完再对）": "Sonunda orijinal görselle cevap anahtarı (bitirdikten sonra kontrol et)",
+        "卷末附「答案与解析页」（含解题过程、一题多解，做完再对）": "Sonunda cevap ve çözüm sayfaları (adım adım çözümler ve birden fazla yöntem; bitirdikten sonra kontrol et)",
+        "—— 看着会做和真会做，是两回事。": "—Kolay görünmesi ve gerçekten bilmek farklı şeylerdir.",
+        "先在纸上做完这道题，再回来点结果。": "Önce kağıt üzerinde bitir, sonra geri dön ve sonucu işaretle.",
+        "（这条没有生成内容，可以再问一次）": "(İçerik oluşturulmadı—tekrar sor)",
+        "想讨论某道错题，点左边那道题就行了。": "Bir soruyu tartışmak için soldan seçin.",
+        "想问哪一步、哪一问，尽量在提问里说清楚": "Sorduğunuz adım veya bölüm hakkında net olun.",
+        "改完当前登录不会掉，其它设备要重新登录。": "Burada oturumunuz açık kalacak; diğer cihazların yeniden giriş yapması gerekecek.",
+        "照片 / PDF / Word / 文本": "Fotoğraf / PDF / Word / metin",
+        "网上搜来的可能过时或有错，自己判断一下。": "Arama sonuçları güncel olmayabilir veya yanlış olabilir—kendiniz kontrol edin.",
+        "AI 判错了可以改：这道题是错题还是经典好题": "AI yanlış sınıflandırabilir; bunun bir hata mı yoksa model sorusu mu olduğunu değiştirin",
+        "免费额度用完后，开通会员继续使用 AI 功能。": "Ücretsiz kota doldu—AI özelliklerini kullanmaya devam etmek için yükseltin.",
+        "想不通关键一步、或想知道这类题的通法，直接问它": "Kritik bir adımda mı takıldınız yoksa genel yöntemi mi istiyorsunuz? Doğrudan sorun.",
+        "打开 Microsoft Store 页面 →": "Microsoft Store sayfasını aç →",
+        "这道题来自文件，AI 手上只有题干文字，没有原图": "Bu soru bir dosyadan geldi; AI yalnızca metne sahip, orijinal görsele değil",
+        "AI 能看到这道题的原图，以及上面「好在哪里」的分析": "AI orijinal görseli ve yukarıdaki bunun neden iyi bir soru olduğuna dair analizi görebilir",
+        "七科的知识点、解题方法、复习计划、应试技巧都可以问": "Yedi dersin tamamında kavramlar, yöntemler, çalışma planları veya sınav ipuçları hakkında sorun.",
+        "不挂靠某道错题——七科知识点、解题方法、复习计划都能问": "Tek bir soruya bağlı değil—yedi dersin tamamında kavramlar, yöntemler veya çalışma planları hakkında sor.",
+        "如果你有 Microsoft Store 订阅，请先在": "Microsoft Store aboneliğin varsa, önce",
+        "AI 纯净题干未生成（检查 API Key 或重新上传）": "AI temiz soru oluşturulmadı (API anahtarını kontrol et veya yeniden yükle)",
+        "AI 能看到这道题的原图（含你当时的手写和老师的红笔批改）": "AI orijinal görüntüyü görebilir; el yazın ve öğretmenin kırmızı kalem işaretleri dahil",
+        "：只选文档（PDF / Word / 纯文本）， AI 会": ": yalnızca belgeler (PDF / Word / metin); AI ",
+        "这会永久删除你的账号、全部错题、照片、对话和动画，无法恢复。": "Bu işlem hesabını, sorularını, fotoğraflarını, sohbetlerini ve animasyonlarını kalıcı olarak siler. Geri alınamaz.",
+        "问点什么…（Enter 发送，Shift+Enter 换行）": "Bir şey sor… (Göndermek için Enter, yeni satır için Shift+Enter)",
+        "：点「拍照 / 图片」，手机上可选「拍照」或「从相册选择」。": ": Fotoğraf / görüntü'ye dokun; mobilde fotoğraf çekebilir veya galerinden seçebilirsin.",
+        "拍照上传 · AI 提炼考点 · 去红笔重做 · 变式举一反三": "Fotoğraf yükleme · AI kavram çıkarımı · temiz yeniden deneme · alıştırma varyantları",
+        "它会先引导你自己想，不直接给答案；实在想不出来再点下面的橙色按钮": "Cevabı vermek yerine önce düşünmene rehberlik eder; takılırsan aşağıdaki turuncu düğmeyi kullan.",
+        "每 1.2 秒自动重测。请点开一道错题后再看——那才是真实状态。": "Her 1,2 sn'de bir yeniden kontrol eder. Gerçek durumu görmek için bir soru aç.",
+        "绑了手机号，忘记密码时可以直接用短信重置。手机号只用于登录验证，不会公开。": "Şifreni SMS ile sıfırlamak için bir telefon numarası ekle. Yalnızca giriş doğrulaması için kullanılır ve asla herkese açık olmaz.",
+        "设置 → 应用 → 微信 / 浏览器 → 权限 → 相机、存储/照片和视频 → 允许。": "Ayarlar → Uygulamalar → WeChat / tarayıcı → İzinler → Kamera, Depolama/Fotoğraflar ve videolar → İzin ver.",
+        "哪怕只写一句「我算到配方那步卡住了」也比直接要答案有用 —— AI 会从这里接着往下带。": "“Kareyi tamamlarken takıldım” demek bile cevabı istemekten daha faydalıdır—AI oradan devam eder.",
+        "点地址栏左侧的图标 → 网站设置 → 相机 / 文件 → 允许。图片点「图片」，文档点「选文件」。": "Adres çubuğunun solundaki simgeye tıkla → Site ayarları → Kamera / Dosyalar → İzin ver. Görüntüler için Fotoğraf, belgeler için Dosya seç kullan.",
+        "老师（管理员）把你的密码重置成了临时密码。请先在这里换成你自己的 —— 换好之前，其它功能都还不能用。": "Bir öğretmen (yönetici) şifreni geçici bir şifreyle sıfırladı. Önce burada değiştir—bunu yapana kadar diğer özellikler kullanılamaz.",
+        "订阅由 Microsoft Store 管理，可随时在 Store 账户里取消；加量包不随会员到期清零。": "Abonelikler Microsoft Store tarafından yönetilir ve Store hesabından iptal edilebilir; ek paketler abonelikle birlikte sona ermez.",
+        "： 原图与去红笔图可正常保存，但「考点识别 / 纯净题干 / 变式题 / 解析」不会生成。配置后重启即可。": ": orijinal ve temizlenmiş görüntüler yine kaydedilir, ancak kavram tanıma, temiz soru, varyantlar ve açıklamalar oluşturulmaz. Yapılandırdıktan sonra yeniden başlat.",
+        "设置 → 微信 / 浏览器 → 照片、相机、文件 → 允许。若「文件」App 里找不到聊天文件，先在微信里保存到「文件」。": "Ayarlar → WeChat / tarayıcı → Fotoğraflar, Kamera, Dosyalar → İzin ver. Sohbet dosyasını Dosyalar'da bulamıyorsan önce WeChat'ten Dosyalar'a kaydet.",
+        "：只选图片；手机上点开可选「拍照」或「从相册」。 一张图里有多道题会自动拆成多条；图片不裁切，整张原图共用。 上传前自动压缩，原图完整保留手写与红笔批改。": ": yalnızca görüntüler; mobilde Kamera veya Galeri'yi seç. Tek görüntüdeki birden fazla soru otomatik olarak ayrılır; orijinal kırpılmaz. Görüntüler yüklenmeden önce sıkıştırılır; el yazısı ve kırmızı kalem işaretleri korunur.",
+        "本图由本机 OpenCV 处理：已抹掉红笔批改、阴影与灰底，保留全部印刷体与图形。 黑笔手写痕迹无法用像素方法安全剥离（会连带削掉印刷体），请看「纯净重排」里的 AI 文字版。": "Bu görüntü OpenCV ile yerel olarak işlendi: basılı içerik ve şemalar korunurken kırmızı kalem işaretleri, gölgeler ve gri arka plan kaldırıldı. Siyah el yazısı piksel piksel güvenle kaldırılamaz (baskıyı da siler), bu yüzden Temiz soru'daki AI metin sürümüne bak.",
+        "：点「选文件」，只打开文档选择器（PDF / Word / 文本）。如果微信里点「选文件」只出现拍照/相册，可以先把聊天里的文件保存到手机/存储到文件，再回来选；或点微信右上角 ··· → 在浏览器打开。": ": belge seçiciyi açmak için Dosya seç'e dokun (PDF / Word / metin). WeChat yalnızca kamera/galeri gösteriyorsa önce dosyayı telefonuna veya Dosyalar'a kaydet ya da bu sayfayı ··· ile tarayıcında aç.",
+        "密码": "Şifre",
+        "注册": "Kaydol",
+        "登录": "Giriş yap",
+        "进入": "Devam et",
+        "用户名": "Kullanıcı adı",
+        "邀请码": "Davet kodu",
+        "先问后答": "Önce yönlendirmeli cevaplar",
+        "欢迎回来": "Tekrar hoş geldin",
+        "忘记密码？": "Şifreni mi unuttun?",
+        "第 1 条": "Slayt 1",
+        "第 2 条": "Slayt 2",
+        "第 3 条": "Slayt 3",
+        "练到会为止": "Kafana yatana kadar pratik yap",
+        "讲到你真懂": "Gerçekten anla",
+        "请输入密码": "Şifreni gir",
+        "1 · 拍照": "1 · Çek",
+        "2 · 听懂": "2 · Anla",
+        "3 · 练会": "3 · Ustalaş",
+        "产品功能介绍": "Ürün özellikleri",
+        "到期自动提醒": "Otomatik tekrar hatırlatmaları",
+        "好题要留住。": "İyi olanları sakla.",
+        "拍照就整理好": "Çek ve düzenle",
+        "自动拆题整理": "Otomatik ayır ve düzenle",
+        "错题要弄懂，": "Hatalardan öğren,",
+        "只属于你的题库": "Kendi soru kütüphanen",
+        "重新发送验证码": "Kodu yeniden gönder",
+        "分步讲解，随时追问": "Adım adım açıklamalar, istediğin zaman sor",
+        "变式练习，到期复习": "Varyantlarla pratik yap, zamanında tekrar et",
+        "拍下题目，自动整理": "Bir soru çek, otomatik düzenle",
+        "管理员提供的邀请码": "Yöneticinden davet kodu",
+        "开始整理我的错题 →": "Sorularımı düzenlemeye başla →",
+        "拍一张照，题目自动整理": "Bir kez çek, sorular düzenlensin",
+        "登录 / 注册后开始 →": "Başlamak için giriş yap / kaydol →",
+        "练到会，而不是存进去就忘": "Bilene kadar pratik yap—sadece dosyalayıp bırakma",
+        "错题和经典题，都只属于你": "Hatalar ve örnek sorular—hepsi senin",
+        "11 位手机号，只用于登录验证": "11 haneli telefon numarası, yalnızca giriş doğrulaması için kullanılır",
+        "AI 不直接给答案，讲到你真懂": "AI cevap vermez; anlayana kadar açıklar",
+        "还没有账号？点上面的「注册」。": "Hesabın yok mu? Yukarıdaki Kaydol'a dokun.",
+        "3~20 位字母、数字、_ 或 -": "3–20 harf, rakam, _ veya -",
+        "每个账号只看到自己的题目、照片和对话。": "Her hesap yalnızca kendi sorularını, fotoğraflarını ve sohbetlerini görür.",
+        "我的AI错题本 · 错题要弄懂，好题要留住": "My AI Error Notebook · Hatalardan öğren, iyi olanları sakla",
+        "错题和经典题放在同一个本子里，每个账号互相看不到。": "Hatalar ve örnek sorular tek kütüphanede, her hesaba özel.",
+        "不直接甩答案，一步一步拆开讲；哪步没听明白，接着问。": "Cevap yığını yok: adım adım parçalara ayırırız ve herhangi bir adım hakkında sormaya devam edebilirsin.",
+        "一次可选多张，自动擦掉笔迹和阴影；错题、经典题都能录。": "Birden fazla yükle; el yazısı işaretleri ve gölgeler otomatik temizlenir. Hatalar ve örnek soruların ikisi de çalışır.",
+        "一步一步拆开讲，卡在哪就问哪；还能生成动画演示和同类变式题。": "Adım adım açıklamalar; takıldığın yerde sor. Animasyonlar ve alıştırma varyantları da oluşturabilirsin.",
+        "多张一起传；自动拆题、去红笔、保留原图。错题和经典题都能收。": "Birden fazla yükle; otomatik ayır, kırmızı işaretleri kaldır, orijinalleri koru. Hatalar ve örnek soruların ikisi de desteklenir.",
+        "一键生成同类变式题；到期的题会进「今天该复习」，不会存进去就沉底。": "Tek dokunuşla alıştırma varyantları oluştur; zamanı gelen sorular gömülmek yerine Bugünün tekrarına taşınır.",
+        "按 1/3/7/16/35 天安排复习；一键导出 A4 重做卷，纸上再走一遍。": "1/3/7/16/35 günlerinde planlı tekrarlar; A4 yeniden çözme çalışma sayfası dışa aktar ve kâğıt üzerinde çöz.",
+        "拍一张照就行：做错的题，AI 一步一步讲到你懂，再出同类变式题练到会；遇到值得反复琢磨的经典题，也收进同一个本子。": "Sadece bir fotoğraf çek: AI hataları adım adım açıklar, sen anlayana kadar, sonra kavrayana kadar alıştırma varyantları verir. Tekrar gözden geçirmeye değer model sorular aynı kütüphaneye gider.",
+        "发送中…": "Gönderiliyor…",
+        "手机号 / 邮箱": "Telefon / e-posta",
+        "手机号，或当初注册用的邮箱": "Telefon numarası veya kayıt olduğunuz e-posta",
+        "验证码已发到你的手机": "Telefonunuza gönderilen kod",
+        "输入手机号或注册邮箱，我们把验证码发过去": "Telefon numaranızı veya kayıt e-postanızı girin, size bir kod gönderelim",
+        "输入收到的验证码，设置新密码": "Kodu girin ve yeni bir şifre belirleyin",
+        "服务器还没有配置短信服务，暂时无法注册。<br>已有账号仍可登录；老用户仍可用邮箱找回密码。": "SMS hizmeti yapılandırılmadığı için kayıt geçici olarak kullanılamıyor.<br>Mevcut hesaplar yine de giriş yapabilir; geri dönen kullanıcılar şifrelerini e-posta ile kurtarabilir.",
+        "用户名注册后不能改。<br>密码至少 6 位；手机号只用于登录验证。": "Kullanıcı adları kayıttan sonra değiştirilemez.<br>En az 6 karakter kullanın; telefon numarası yalnızca giriş doğrulaması için kullanılır.",
+        "收不到？看看手机短信，或点下面的按钮重新发送。": "Alamadınız mı? Mesajlarınızı kontrol edin veya aşağıdaki Yeniden Gönder'e dokunun.",
+        "这个手机号/邮箱有没有注册过，我们都会给出同样的提示。": "Gizlilik için telefon/e-posta kayıtlı olsun ya da olmasın aynı yanıtı gösteriyoruz.",
+        "重置成功后会自动登录，其它设备的登录状态不受影响。": "Sıfırladıktan sonra burada oturum açmış olacaksınız; diğer cihazlarda oturum açık kalır.",
+        "账号已注销，数据已删除": "Hesap silindi. Verileriniz kaldırıldı.",
+        "感谢使用。想重新开始，点上面的「注册」创建新账号。<br>": "Uygulamayı kullandığınız için teşekkürler. Yeniden başlamak için yukarıdaki Kayıt Ol'a dokunun.<br>",
+        "验证码已发送到 ": "Kod gönderildi: ",
+        "新验证码已发送到 ": "Yeni kod gönderildi: ",
+        "如果这个账号注册过，验证码已经发出去了": "Bu hesap varsa bir kod gönderildi",
+        "收起 ▲": "Gizle ▲",
+        "展开 ▼": "Göster ▼",
+        "收起解析": "Çözümü gizle",
+        "展开解题解析": "Çözümü göster",
+        "再画一个": "Başka bir tane çiz",
+        "生成动画讲解": "Animasyon oluştur",
+        "生成变式题": "Alıştırma varyantı oluştur",
+        "生成中…（约 20~40 秒）": "Oluşturuluyor… (yaklaşık 20–40 sn)",
+        "正在删除…": "Siliniyor…",
+        "永久删除": "Kalıcı olarak sil",
+        "显示全部": "Tümünü göster",
+        "开始 →": "Başla →",
+        "生成中…": "Oluşturuluyor…",
+        "生成并下载": "Oluştur ve indir",
+        "做错了": "Yanlış",
+        "全部科目": "Tüm dersler",
+        "这里还没有题目": "Burada henüz soru yok",
+        "换个题型看看，或上传一道": "Başka bir tür deneyin veya bir soru yükleyin",
+        "点上面的「拍照 / 从相册选择」开始吧": "Yukarıdan Fotoğraf / Galeriden Seç ile başlayın",
+        "这里还没有错题": "Burada henüz hata yok",
+        "这里还没有经典题": "Burada henüz model soru yok",
+        "和 AI 讨论这道题": "Bu soruyu AI ile tartış",
+        "AI 正在思考…": "AI düşünüyor…",
+        "间隔会拉长，不用天天看它了。": "Aralıklar uzayacak—her gün tekrar etmeniz gerekmeyecek.",
+        "明天它会回到「今天该复习」里，隔一天再做一遍。": "Yarın Bugünün tekrarına dönecek; bir gün sonra tekrar deneyin.",
+        "正在画…（通常 1~3 分钟，最多 10 分钟）": "Çiziliyor… (genellikle 1–3 dakika, en fazla 10)",
+        "还想换个角度看？可以再让 AI 画一个 —— 比如换个解法、或者把某一步拆得更细。": "Başka bir açı ister misiniz? AI'dan başka bir tane çizmesini isteyin—farklı bir yöntem deneyin veya bir adımı daha ayrıntılı açın.",
+        "让 AI 把这道题的解法画成「会动的图」：关键步骤一步步演示，能点「上一步 / 下一步」慢慢看，结论直接标在画面上。函数图像、几何动点、电路、受力分析、光路、化学实验装置这类题尤其好用。": "AI'dan çözümü hareketli bir şemaya dönüştürmesini isteyin: temel adımlar tek tek oynatılır, Önceki/Sonraki kontrolleri ve sonuçlar görselde işaretlenir. Grafikler, hareketli geometri noktaları, devreler, kuvvetler, optik ve kimya düzenekleri için harika.",
+        "购买加量包": "Ek paket satın al",
+        "开通 ": "Etkinleştir ",
+        "重新发送（": "Yeniden gönder (",
+        "已选 ": "Seçildi ",
+        "语文": "Çince",
+        "数学": "Matematik",
+        "英语": "İngilizce",
+        "物理": "Fizik",
+        "化学": "Kimya",
+        "历史": "Tarih",
+        "道德与法治": "Ahlak ve Hukuk",
+        "道法": "Ahlak ve Hukuk",
+        "中考": "Lise Giriş Sınavı",
+        "七科的知识点、解题方法、复习计划、应试技巧都可以问。": "Yedi dersin tamamında kavramlar, yöntemler, çalışma planları veya sınav ipuçları hakkında sorun.",
+        "全部": "Tümü",
+        "全部题型": "Tüm türler",
+        "错题": "Hatalar",
+        "经典题": "Klasik",
+        "怎么安排每天的复习时间？": "Günlük tekrar süremi nasıl planlamalıyım?",
+        "考试总粗心丢分怎么办？": "Dikkatsiz hatalardan puan kaybetmeyi nasıl durdurabilirim?",
+        "帮我梳理一下这周该补什么": "Bu hafta neleri yetiştireceğimi planlamama yardım et",
+        "别直接说答案，引导我想": "Bana cevabı verme—beni yönlendir",
+        "AI 能把这道题的解法画成「会动的图」": "AI bu çözümü hareketli bir şemaya dönüştürebilir",
+        "登录 · 我的AI错题本": "Giriş yap · My AI Error Notebook",
+        "首页": "Ana Sayfa",
+        "—Not tied to any one question.": " — tek bir soruya bağlı değil.",
+        "用户名或密码不正确": "Kullanıcı adı veya şifre yanlış",
+        "失败次数过多，请 10 分钟后再试": "Çok fazla deneme. 10 dakika sonra tekrar deneyin.",
+        "验证码不正确或已过期": "Kod yanlış veya süresi dolmuş",
+        "该用户名已被注册": "Bu kullanıcı adı zaten alınmış",
+        "邀请码不正确": "Davet kodu yanlış",
+        "密码至少 6 位": "Şifre en az 6 karakter olmalıdır",
+        "手机号格式不正确": "Geçersiz telefon numarası",
+        "发送过于频繁，请稍后再试": "Çok fazla istek. Kısa süre sonra tekrar deneyin.",
+        "服务器还没有配置短信服务": "SMS hizmeti yapılandırılmamış",
+        "网络连接中断了。检查一下手机的网络，稍后会自动恢复": "Ağ bağlantısı kesildi. Bağlantınızı kontrol edin; otomatik olarak yeniden bağlanacaktır.",
+        "注册需要手机验证，验证通过才算建成": "Kayıt için telefon doğrulaması gerekir. Hesabınız kod doğrulandıktan sonra oluşturulur.",
+        "注册需要手机验证, 验证通过才算建成": "Kayıt için telefon doğrulaması gerekir. Hesabınız kod doğrulandıktan sonra oluşturulur.",
+        "用户名注册后不能改。": "Kullanıcı adları kayıttan sonra değiştirilemez.",
+        "用户名注册后不能改.": "Kullanıcı adları kayıttan sonra değiştirilemez.",
+        "密码至少 6 位；手机号只用于登录验证。": "En az 6 karakter kullanın; telefon numarası yalnızca giriş doğrulaması için kullanılır.",
+        "密码至少 6 位; 手机号只用于登录验证.": "En az 6 karakter kullanın; telefon numarası yalnızca giriş doğrulaması için kullanılır.",
+        "服务器还没有配置短信服务，暂时无法注册。": "SMS hizmeti yapılandırılmadığı için kayıt geçici olarak kullanılamıyor.",
+        "已有账号仍可登录；老用户仍可用邮箱找回密码。": "Mevcut hesaplar yine de giriş yapabilir; geri dönen kullanıcılar şifrelerini e-posta ile sıfırlayabilir.",
+        "感谢使用。想重新开始，点上面的「注册」创建新账号。": "Uygulamayı kullandığınız için teşekkürler. Yeniden başlamak için yeni bir hesap oluşturmak üzere yukarıdaki Kayıt Ol'a dokunun.",
+        "验证码已发送到": "Kod gönderildi:",
+        "新验证码已发送到": "Yeni kod gönderildi:",
+        "重发失败": "Yeniden gönderilemedi",
+        "失败": "İstek başarısız",
+        "网络错误：": "Ağ hatası:",
+        "用户名、密码或手机号不正确": "Kullanıcı adı, şifre veya telefon numarası yanlış",
+        "AI 讲解额度已用完，请升级 Pro / Pro Max 或购买加量包": "AI açıklama kotanız doldu. Pro / Pro Max'e yükseltin veya ek paket satın alın.",
+        "PWA 资源缺失": "PWA kaynağı eksik.",
+        "Store 上传包还没生成": "Mağaza yükleme paketi hazır değil.",
+        "Word 版还没生成，先在服务器上跑一次 存档.sh": "Word sürümü henüz oluşturulmadı.",
+        "i18n.js 缺失": "i18n.js eksik.",
+        "index.html 缺失，请确认与 main.py 在同一目录": "index.html eksik; main.py ile aynı klasörde olduğundan emin olun.",
+        "result 只能是 right / wrong / skip": "Sonuç doğru, yanlış veya atla olmalıdır.",
+        "上传的文件为空": "Yüklenen dosya boş.",
+        "不存在": "Bulunamadı.",
+        "任务不存在": "Görev bulunamadı.",
+        "出血版展板还没生成": "Yazdırmaya hazır pano henüz oluşturulmadı.",
+        "动画不存在": "Animasyon bulunamadı.",
+        "原口令不正确": "Mevcut şifre yanlış.",
+        "原密码不正确": "Mevcut şifre yanlış.",
+        "口令不正确": "Şifre yanlış.",
+        "后端未配置 DEEPSEEK_API_KEY，AI 答疑不可用": "DEEPSEEK_API_KEY yapılandırılmamış; AI öğretmenliği kullanılamıyor.",
+        "后端未配置 DEEPSEEK_API_KEY，无法生成变式题": "DEEPSEEK_API_KEY yapılandırılmamış; alıştırma varyantları kullanılamıyor.",
+        "后端未配置 DEEPSEEK_API_KEY，无法识别题目": "DEEPSEEK_API_KEY yapılandırılmamış; soru tanıma kullanılamıyor.",
+        "图标缺失": "Simge eksik.",
+        "图片文件缺失": "Görsel dosyası eksik.",
+        "图片过大（>40MB），请用手机默认相机压缩后再传": "Görsel 40 MB'tan büyük. Telefon kameranızla sıkıştırıp tekrar deneyin.",
+        "安装包还没生成": "Paket hazır değil.",
+        "密码不正确": "Şifre yanlış.",
+        "密码太长了": "Şifre çok uzun.",
+        "展板还没生成": "Poster henüz oluşturulmadı.",
+        "手机号格式不正确，请填 11 位中国大陆手机号": "Geçerli bir 11 haneli Çin anakara telefon numarası girin.",
+        "新口令和原口令一样，等于没改": "Yeni şifre mevcut şifreden farklı olmalıdır.",
+        "新密码太长了": "Yeni şifre çok uzun.",
+        "服务器还没有配置短信服务，暂时无法注册。请联系管理员。": "SMS hizmeti yapılandırılmadığı için kayıt geçici olarak kullanılamıyor. Yöneticiyle iletişime geçin.",
+        "服务器还没有配置短信服务，暂时无法重置密码。请联系管理员。": "SMS hizmeti yapılandırılmadığı için şifre sıfırlama geçici olarak kullanılamıyor. Yöneticiyle iletişime geçin.",
+        "服务器还没有配置邮件服务，暂时无法重置密码。请联系管理员。": "E-posta hizmeti yapılandırılmadığı için şifre sıfırlama geçici olarak kullanılamıyor. Yöneticiyle iletişime geçin.",
+        "未知商品": "Bilinmeyen ürün.",
+        "没有待验证的注册，请重新填写注册信息": "Bekleyen kayıt bulunamadı. Lütfen kayıt formunu yeniden doldurun.",
+        "没有符合条件的错题（请检查导出范围，或先勾选几道）": "Dışa aktarma aralığıyla eşleşen soru yok. Aralığı kontrol edin veya birkaç soru seçin.",
+        "没有要修改的字段": "Güncellenecek alan yok.",
+        "海报还没生成": "Poster henüz oluşturulmadı.",
+        "演讲稿还没生成，先在 ~/paper 里跑一次 mkdocx_speech.py": "Konuşma taslağı henüz oluşturulmadı.",
+        "版本号只能是数字": "Sürüm sayısal olmalıdır.",
+        "用户不存在": "Kullanıcı bulunamadı.",
+        "用户名需 3~20 位，只能是字母、数字、下划线或连字符，且以字母或数字开头": "Kullanıcı adı 3–20 karakter olmalıdır: harf, sayı, alt çizgi veya tire; harf ya da sayıyla başlamalıdır.",
+        "答辩 PPT 还没生成，先在 ~/paper 里跑一次 mkppt.py": "Savunma slaytları henüz oluşturulmadı.",
+        "缺少 Store 购买凭证": "Microsoft Store satın alma kanıtı eksik.",
+        "缺少 X-Admin 头": "X-Admin başlığı eksik.",
+        "语言包不存在": "Dil paketi bulunamadı.",
+        "请先输入你的问题": "Önce sorunuzu girin.",
+        "请输入手机号或注册邮箱": "Telefon numaranızı veya kayıt e-postanızı girin.",
+        "请输入正确的手机号或邮箱": "Geçerli bir telefon numarası veya e-posta girin.",
+        "账号不存在": "Hesap bulunamadı.",
+        "输入的用户名不匹配": "Kullanıcı adı eşleşmiyor.",
+        "输入的用户名不匹配，已中止": "Kullanıcı adı eşleşmiyor; iptal edildi.",
+        "这个手机号已经注册过了": "Bu telefon numarası zaten kayıtlı.",
+        "这个手机号已经被其他账号绑定了": "Bu telefon numarası zaten başka bir hesapla ilişkilendirilmiş.",
+        "这个用户名已经被注册了": "Bu kullanıcı adı zaten alınmış.",
+        "这个验证码试错太多次了，请重新获取": "Çok fazla hatalı kod denemesi. Yeni bir kod isteyin.",
+        "这是最后一个账号，删掉之后没人能登录，已拒绝": "Bu son hesap; silinirse kimse oturum açamaz. İstek reddedildi.",
+        "这次注册是在旧版发起的，请重新注册": "Bu kayıt eski bir sürümle başlatıldı. Lütfen tekrar kayıt olun.",
+        "这道题没有图": "Bu sorunun görseli yok.",
+        "这道题没有这张图": "Bu görsel bu soru için kullanılamıyor.",
+        "错题不存在": "Soru bulunamadı.",
+        "问答准备还没生成，先在 ~/paper 里生成 答辩问答.docx": "Soru-cevap belgesi henüz oluşturulmadı.",
+        "问题太长了，请精简到 2000 字以内": "Soru çok uzun; 2.000 karakterin altında tutun.",
+        "隐私政策页面缺失": "Gizlilik politikası sayfası eksik.",
+        "额度功能未启用": "Kota etkin değil.",
+        "额度已用完，请升级 Pro / Pro Max 或购买加量包": "Kota doldu. Pro / Pro Max'e yükseltin veya ek paket satın alın.",
+        "验证码不正确或已过期，请重新获取": "Kod hatalı veya süresi dolmuş. Yeni bir kod isteyin.",
+        "第 {n} 页": "Sayfa {n}",
+        "错题专练": "Hata pratiği",
+        "【同考点变式练习】": "[Pratik varyantı]",
+        "【变式题解析】": "[Varyant çözümü]",
+        "作答区（请独立重做，不看原答案）": "Cevap alanı (bağımsız olarak yeniden çözün; cevaba bakmayın)",
+        "作答区": "Cevap alanı",
+        "版本A · 原图（看错因）": "Sürüm A · Orijinal (hatayı bulun)",
+        "版本B · 重做题": "Sürüm B · Tekrar dene",
+        "（本题缺少可用内容，请在网页端检查）": "(Kullanılabilir içerik yok; uygulamayı kontrol edin)",
+        "（本题无原图）": "(Orijinal görsel yok)",
+        "（本题无去红笔图）": "(Temizlenmiş görsel yok)",
+        "答案与错因 · 【{subject}】{tag}": "Cevap ve hata analizi · [{subject}] {tag}",
+        "原图（含当时的手写过程与老师红笔批改）": "Orijinal (el yazınız ve öğretmenin kırmızı kalem işaretleriyle)",
+        "+100 条 AI 讲解": "+100 AI açıklaması",
+        "+100 道题": "+100 soru",
+        "+5 个动画": "+5 animasyon",
+        "10 个动画 / 月": "Ayda 10 animasyon",
+        "200 条 AI 讲解 / 月": "Ayda 200 AI açıklaması",
+        "200 道题 / 月": "Ayda 200 soru",
+        "25 个动画 / 月": "Ayda 25 animasyon",
+        "500 条 AI 讲解 / 月": "Ayda 500 AI açıklaması",
+        "500 道题 / 月": "Ayda 500 soru",
+        "<h2>⚠️ 无法加载 Vue 3（CDN 不可达）</h2>": "<h2>⚠️ Vue 3 yüklenemedi (CDN'e ulaşılamıyor)</h2>",
+        "<p style=\"color:#64748b\">请检查本机网络，或把 CDN 换成本地文件后刷新。</p></div>": "<p style=\"color:#64748b\">Ağınızı kontrol edin veya CDN'i yerel bir dosyaya çevirip yenileyin.</p></div>",
+        "AI 没能从这张照片上看出具体错因（可能是只拍了题干、没有手写或批改痕迹）。": "AI bu fotoğraftan belirli bir hata tespit edemedi (fotoğrafta yalnızca soru olabilir, el yazısı veya öğretmen işareti yok).",
+        "AI 没能提炼出这道题的妙处。": "AI bunun neden iyi bir soru olduğunu tespit edemedi.",
+        "AI 这次只讲了思路、没画成动画。再点一次，或把要求说得更具体": "AI bu sefer yalnızca fikri açıkladı ve animasyon oluşturmadı. Tekrar deneyin veya daha belirgin olun.",
+        "AI错题本": "AI Hata Defteri",
+        "AI错题本 build:": "AI Hata Defteri sürümü:",
+        "current ? '关闭，回到 AI 自由问答' : ''": "current ? 'Kapat ve açık Soru-Cevap'a dön' : ''",
+        "startAttempt('完全没思路，从零开始')": "startAttempt('Nereden başlayacağımı bilmiyorum')",
+        "¥29.9/月": "¥29,9/ay",
+        "¥59.9/月": "¥59,9/ay",
+        "》拆出": "》 şuna bölün:",
+        "一次最多 20 个文件，这次只处理前 20 个": "Tek seferde en fazla 20 dosya; yalnızca ilk 20'si işlenecek.",
+        "上半页原图、下半页重做题": "Orijinal üstte, tekrar deneme altta",
+        "不随会员到期清零": "Üyelikle birlikte sona ermez",
+        "个文件没删掉": "dosya silinemedi",
+        "中考 压轴 技巧": "Lise Giriş Sınavı · zorluk ipuçları",
+        "中考经典题": "Örnek sınav sorusu",
+        "中考错题": "Sınav hatası",
+        "举个例子": "Bana bir örnek ver",
+        "会员已开通": "Üyelik etkinleştirildi",
+        "修改失败：": "Değişiklik başarısız: ",
+        "入账失败 HTTP": "Satın alma senkronizasyonu başarısız (HTTP ",
+        "再提示我一点": "Bana başka bir ipucu ver",
+        "再讲细一点": "Bunu daha ayrıntılı açıkla",
+        "出两道题考考我": "Denemem için bana iki soru ver",
+        "出错了：": "Bir şeyler ters gitti: ",
+        "分屏对比": "Böl",
+        "列表加载失败：": "Liste yüklenemedi: ",
+        "删除失败：": "Silme başarısız: ",
+        "加量包": "Ek paket",
+        "加量包已到账": "Ek paket eklendi",
+        "原图复习卷": "Orijinal inceleme sayfası",
+        "原始照片，含当时手写与红笔批改，看错因": "El yazısı ve öğretmen işaretleri olan orijinal fotoğraf—hatayı bulmak için kullanın",
+        "去掉红笔批改的题面": "Kırmızı kalem işaretleri kaldırılmış soru",
+        "去红笔卷": "Temizlenmiş soru sayfası",
+        "发送失败：": "Gönderim başarısız: ",
+        "后台任务丢了，请重新上传": "Arka plan görevi kayboldu. Lütfen tekrar yükleyin.",
+        "后台任务创建失败": "Arka plan görevi oluşturulamadı.",
+        "后台处理失败": "Arka plan işleme başarısız.",
+        "后台处理完成，但没有新增题目": "İşleme tamamlandı, ancak yeni soru eklenmedi.",
+        "商店商品还没配置好，请稍后再试。": "Mağaza ürünleri henüz yapılandırılmadı. Daha sonra tekrar deneyin.",
+        "回收站加载失败：": "Çöp kutusu yüklenemedi: ",
+        "图片压缩失败": "Görsel sıkıştırma başarısız.",
+        "复制失败，请长按图片或手动选择文字": "Kopyalama başarısız. Görsele uzun basın veya metni elle seçin.",
+        "天内可以恢复。": "gün içinde geri yükleyin.",
+        "字": "karakter",
+        "它这里没讲清楚：": "Bunu net bir şekilde açıklamadı: ",
+        "密码已修改": "Şifre değiştirildi",
+        "密码已改成你自己的了，现在都能用了": "Şifreniz artık size ait ve tüm özellikler kullanılabilir.",
+        "对照卷": "Karşılaştırma sayfası",
+        "已从《": "“",
+        "已入库": "Kaydedildi",
+        "已删除，但有": "Silindi, ancak ",
+        "已复制纯净题干": "Temiz soru kopyalandı",
+        "已归档 1 道题": "1 soru kaydedildi",
+        "已彻底删除": "Kalıcı olarak silindi",
+        "已恢复": "Geri yüklendi",
+        "已提交，后台处理中…": "Gönderildi; arka planda işleniyor…",
+        "已清空（": "Boşaltıldı (",
+        "已移进回收站": "Çöp kutusuna taşındı",
+        "开通": "Etkinleştir",
+        "当前不是 Microsoft Store 安装版。请安装 Store 版，用同一账号登录后购买，网页端会自动同步。": "Microsoft Store sürümünü kullanmıyorsunuz. Store uygulamasını yükleyin, aynı hesapla oturum açın; satın alımlar web uygulamasına senkronize edilir.",
+        "当前在页面内预览哪个动画的 url": "Şu anda önizlenen animasyonun URL'si",
+        "彻底删除这道题？照片、动画和它的答疑记录会一起删掉，不可恢复。": "Bu soru kalıcı olarak silinsin mi? Fotoğrafları, animasyonları ve sohbet geçmişi de silinecek. Bu işlem geri alınamaz.",
+        "思考过程 ·": "Akıl yürütme · ",
+        "恢复失败：": "Geri yükleme başarısız: ",
+        "我卡在这一步了": "Bu adımda takıldım",
+        "我实在想不出来": "Gerçekten çözemiyorum",
+        "我怀疑它这一步跳了：": "Sanırım bir adım atlandı: ",
+        "我的思路对吗？": "Yaklaşımım doğru mu?",
+        "手机号已绑定": "Telefon numarası bağlandı",
+        "把这道题移进回收站？": "Bu soru çöp kutusuna taşınsın mı?",
+        "把选中的": "Seçilenleri taşı ",
+        "文档处理失败：": "Belge işleme başarısız: ",
+        "最后 320 个字符": "Son 320 karakter",
+        "有": "var ",
+        "正在上传": "Yükleniyor",
+        "正在分析第": "Sayfa analiz ediliyor ",
+        "正在压缩并提交…": "Sıkıştırılıyor ve gönderiliyor…",
+        "没有可复制的纯净题干": "Kopyalanacak temiz soru yok",
+        "没有拿到商店购买凭证": "Store satın alma kanıtı alınamadı.",
+        "没有符合条件的错题": "Eşleşen soru yok.",
+        "注销失败，请稍后再试": "Hesap silme başarısız. Daha sonra tekrar deneyin.",
+        "清空": "Temizle",
+        "清空回收站？里面的题会连同照片、动画和答疑记录一起彻底删除，不可恢复。": "Çöp kutusu boşaltılsın mı? Tüm sorular, fotoğraflar, animasyonlar ve sohbet geçmişi kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+        "清空失败：": "Temizleme başarısız: ",
+        "版本A·原图": "Orijinal",
+        "版本B·去红笔": "Temizlenmiş",
+        "版本B·纯净重排": "Metin",
+        "现在在想什么": "Şimdi ne düşünüyorsun?",
+        "生成一道同考点、同难度的新题 —— 保留这道题最妙的那个设计，数值情境全部换新。": "Aynı kavram ve zorlukta yeni bir soru oluştur—akıllı tasarımı koru ama tüm sayıları ve bağlamı değiştir.",
+        "生成一道同考点、同难度的新题，重点针对你这次的错因 —— 换个情境再练一遍。": "Aynı kavram ve zorlukta, hatanı hedefleyen yeni bir soru oluştur—yeni bir bağlamda pratik yap.",
+        "登录已过期": "Oturumunuzun süresi doldu.",
+        "的对话记录？": "sohbet geçmişi?",
+        "确定退出登录吗？下次需要重新输入口令。": "Çıkış yapılsın mı? Şifrenizi tekrar girmeniz gerekecek.",
+        "第": "Hayır. ",
+        "纯净题 + 作答区，给孩子重新做": "Yeni bir deneme için soru + cevap alanını temizle",
+        "绑定成功：": "Bağlantılı: ",
+        "给我一点提示": "Bana bir ipucu ver",
+        "网络错误，请确认手机与电脑在同一 WiFi": "Ağ hatası. Telefonunuzun ve bilgisayarınızın aynı Wi-Fi ağında olduğundan emin olun.",
+        "网页版不能直接购买。请从 Microsoft Store 安装版用同一账号登录后购买，买完网页端会自动同步。": "Satın almalar yalnızca Microsoft Store sürümünde kullanılabilir. Yükleyin ve aynı hesapla oturum açın; satın almalar buraya senkronize edilir.",
+        "自由问答": "Soru-Cevap'ı aç",
+        "请先勾选要导出的错题": "Önce dışa aktarılacak soruları seçin.",
+        "请填 11 位手机号": "11 haneli bir telefon numarası girin.",
+        "请填写用户名和密码": "Kullanıcı adınızı ve şifrenizi girin.",
+        "请求超时（提交较慢，可稍后在列表中查看）": "İstek zaman aşımına uğradı (daha sonra tamamlanabilir; listeyi kontrol edin).",
+        "请输入 6 位验证码": "6 haneli kodu girin",
+        "购买未完成：": "Satın alma tamamlanmadı: ",
+        "这些没传上去 ——": "Bunlar yüklenemedi — ",
+        "这份文件里没有识别到题目": "Bu dosyada soru bulunamadı.",
+        "这张图读不出来，可能不是图片，或格式不支持（试试 JPG/PNG）": "Bu görsel okunamadı. Görsel olmayabilir veya format desteklenmiyor (JPG/PNG deneyin).",
+        "这道题": "Bu soru",
+        "这道题好在哪里": "Bu neden iyi bir soru?",
+        "这道题该从哪下手？": "Bu soruya nereden başlamalıyım?",
+        "这道题错在哪": "Nerede hata yaptım?",
+        "这里还没有": "Burada henüz bir şey yok: ",
+        "这题考哪个知识点？": "Bu hangi kavramı test ediyor?",
+        "道题移进回收站？\\n": "soru çöp kutusuna taşınsın mı?\\n",
+        "道）": ")",
+        "重做卷": "Yeniden deneme sayfası",
+        "页…": "…",
+        "页…已入库": "… kaydedildi",
+        "页没处理成功：": "sayfa başarısız: ",
+        "页没有题目，跳过": "sayfada soru yoktu; atlandı",
+        "页，开始逐页拆题…": "sayfa; tek tek bölünüyor…",
+        "页：": "sayfa: ",
+        "（已停止生成）": "(Oluşturma durduruldu)",
+        "（暂无摘要）": "(Henüz özet yok)",
+        "（比如「用动画演示抛物线怎么画出来」）": "(örneğin, “bir parabolün nasıl çizileceğini animasyonla göster”)",
+        "（看错因、查卡点）": "(hatayı bul)",
+        "（题目原貌）": "(başlangıçta gösterildiği gibi)",
+        "注册验证": "kayıt doğrulaması",
+        "重置密码": "şifre sıfırlama",
+        "【我的AI错题本】{what}验证码：{code}": "[My AI Error Notebook] {what} kodu: {code}",
+        "你的{what}验证码是：\n\n    {code}\n\n{minutes} 分钟内有效，只能使用一次。\n如果不是你本人操作，忽略这封邮件即可，你的账号不会有任何变化。\n\n—— 我的AI错题本": "{what} kodunuz:\n\n    {code}\n\n{minutes} dakika geçerlidir ve bir kez kullanılabilir.\nBunu siz istemediyseniz bu e-postayı yok sayabilirsiniz; hesabınızda hiçbir şey değişmez.\n\n— My AI Error Notebook",
+        "手机号或邮箱，用于接收验证码": "Doğrulama için telefon numarası veya e-posta",
+        "注册需要手机或邮箱验证，验证通过才算建成": "Kayıt için telefon veya e-posta doğrulaması gerekir. Hesabınız doğrulamadan sonra oluşturulur.",
+        "验证码已发送，请查收": "Doğrulama kodu gönderildi—lütfen mesajlarınızı kontrol edin.",
+        "密码至少 6 位；手机号或邮箱只用于登录验证。": "En az 6 karakter kullanın; telefon numarası veya e-posta yalnızca oturum açma doğrulaması için kullanılır.",
+        "收不到？看看手机短信或邮箱，或点下面的按钮重新发送。": "Alamadınız mı? Mesajlarınızı veya e-postanızı kontrol edin ya da aşağıdaki Yeniden Gönder'e dokunun.",
+        "服务器还没有配置短信或邮件服务，暂时无法注册。": "SMS ve e-posta hizmetleri yapılandırılmadığından kayıt geçici olarak kullanılamıyor.",
+        "已有账号仍可登录。": "Mevcut hesaplar yine de oturum açabilir.",
+        "这个邮箱已经注册过了": "Bu e-posta zaten kayıtlı.",
+        "这个邮箱已经注册过了。": "Bu e-posta zaten kayıtlı.",
+        "手机验证码服务暂不可用，请改用邮箱注册。": "Telefon doğrulaması geçici olarak kullanılamıyor. Lütfen bunun yerine e-posta ile kaydolun.",
+        "服务器还没有配置邮件服务，暂时无法用邮箱注册。请联系管理员。": "E-posta hizmeti yapılandırılmadığından e-posta ile kayıt geçici olarak kullanılamıyor. Yöneticiyle iletişime geçin.",
+        "海外短信服务未配置，暂时无法重置密码。请改用邮箱。": "Yurt dışı SMS yapılandırılmadı; bunun yerine şifrenizi e-posta ile sıfırlayın.",
+        "海外短信服务未配置": "Yurt dışı SMS yapılandırılmadı.",
+        "注册需要手机或邮箱验证": "Kayıt için telefon veya e-posta doğrulaması gerekir",
+        "手机号（海外请带国家码）或邮箱，用于接收验证码": "Doğrulama için telefon (Çin anakarası dışında ülke koduyla) veya e-posta",
+        "批改": "Notlandır",
+        "退出批改": "Notlandırmadan çık",
+        "批改模式": "Notlandırma modu",
+        "批改模式：把你这次的答案或步骤发给我。": "Notlandırma modu: bu sefer yazdığınız cevabı veya adımları gönderin.",
+        "我只指出错在哪，不解释原因，也不给正确答案。": "Yalnızca nerede yanlış olduğunu işaretleyeceğim—neden yok, doğru cevap yok.",
+        "只标出错的位置，不解释原因、不给正确答案。把这次写的答案或步骤发给我。": "Yalnızca hataların yeri—neden yok, doğru cevap yok. Bu sefer yazdığınız cevabı veya adımları gönderin.",
+        "没有选中题目时，请把题目和你的答案一起发来。": "Soru seçilmediğinde hem soruyu hem de cevabınızı ekleyin.",
+        "粘贴你的答案或步骤…（只指出错在哪，不解释原因）": "Cevabınızı veya adımlarınızı yapıştırın… (yalnızca nerede yanlış olduğu)",
+        "我的答案：": "Cevabım: ",
+        "第(1)问我写的是：": "(1) bölümü için şunu yazdım: ",
+        "题目：": "Soru: ",
+        "录入题目": "Soru ekle",
+        "批改作业": "Ödevi notlandır",
+        "批改模式：逐题判断对错，只标出错的位置，不分析原因、不给正确答案；做对的题会显示「全对」。": "Notlandırma modu: her cevabı doğru veya yanlış olarak işaretle, yalnızca nerede yanlış olduğunu göster—neden yok, doğru cevap yok. Doğru cevaplar için “Hepsi doğru.” gösterilir.",
+        "批改结果": "Notlandırıldı",
+        "没有批改结果。": "Notlandırma sonucu yok.",
+        "按这道题的批改结果，再练一道同考点、同难度的新题。": "Bu değerlendirme sonucuna göre aynı seviye ve konuda bir soru daha çöz.",
+        "已批改 1 道题": "1 soru değerlendirildi",
+        "按经典题分析：写这道题好在哪里、关键一步、这一类题的通法，不写错因。": "Klasik soru analizi: soruyu iyi yapan nedir, kilit adım ve genel yöntem—hata nedenleri yok.",
+        "按错题分析：写错在哪一步、为什么错，不写完整解答；看不出错因会如实说明。": "Hata analizi: hangi adım yanlış gitti ve neden—tam çözüm yok. Hata görünmüyorsa belirtilir.",
+        "检查答案": "Cevabı kontrol et",
+        "退出检查": "Kontrolü çık",
+        "检查答案：把你这次的答案或步骤发给我。": "Cevabı kontrol et: yazdığın cevabı veya adımları gönder.",
+        "已批改": "Değerlendirildi",
+        "管理": "Yönet",
+        "完成": "Tamam",
+        "全选": "Tümünü seç",
+        "取消全选": "Tümünün seçimini kaldır",
+        "更多": "Daha fazla",
+        "收起": "Daha az",
+        "今天想先做什么？": "Önce ne yapmak istersin?",
+        "上传一道题，或者直接从下面开始复习。": "Bir soru yükle veya aşağıdan tekrar etmeye başla.",
+        "今日复习": "Bugün teslim",
+        "题库": "Kütüphane",
+        "本周提问": "Bu hafta sorulan",
+        "这次上传，想让 AI 怎么分析？": "AI bu yüklemeyi nasıl analiz etsin?",
+        "三选一；上传后也能在列表里筛选。": "Birini seç — daha sonra buna göre filtreleyebilirsin.",
+        "经典题：写这道题好在哪里、关键一步、这一类题的通法，不写错因。": "Klasik: soruyu iyi yapan nedir, kilit adım ve genel yöntem — hata nedenleri yok.",
+        "错题：写错在哪一步、为什么错，不写完整解答；看不出错因会如实说明。": "Hata: hangi adım yanlış gitti ve neden — tam çözüm yok; hata görünmüyorsa belirtilir.",
+        "批改作业：逐题判断对错，只标出错的位置；不分析原因、不给正确答案。": "Çalışmayı değerlendir: her cevabı doğru ya da yanlış olarak işaretle ve yalnızca yanlış olan yeri göster — neden yok, doğru cevap yok.",
+        "当前：": "Geçerli: ",
+        "拍照 / PDF / Word / 文本": "Fotoğraf / PDF / Word / metin",
+        "文档": "Belgeler",
+        "点上面的「上传题目」开始吧": "Başlamak için yukarıdaki “Soru yükle”ye dokun.",
+        "这里还没有批改结果": "Burada henüz değerlendirme sonucu yok",
+        "刚刚": "Az önce",
+        "昨天": "Dün",
+        "道 · 今日复习": "soru · bugün teslim",
+        "切换语言": "Dili değiştir",
+        "账号菜单": "Hesap menüsü",
+        "显示密码": "Şifreyi göster",
+        "隐藏密码": "Şifreyi gizle",
+        "显示": "Göster",
+        "隐藏": "Gizle",
+        "选中即生效": "Anında uygulanır",
+        "：一张图多道题会自动拆开，原图完整保留手写和红笔批改。": ": tek görseldeki birden fazla soru otomatik olarak ayrılır; el yazısı ve kırmızı kalem işaretleri korunur.",
+        "：PDF / Word / 纯文本，逐页拆成一道一道的题。": ": PDF / Word / düz metin, sayfa sayfa sorulara ayrılır.",
+        "先说说卡在哪一步？": "Önce nerede takıldın?",
+        "AI 会从这里接着带。": "AI oradan devam edecek.",
+        "没思路": "Hiçbir fikrim yok",
+        "对照": "Karşılaştır",
+        "原图": "Orijinal",
+        "去红笔": "Temizlenmiş",
+        "纯净题": "Temiz metin",
+        "把不会的，变成会的": "Bilmediğini bildiğine dönüştür",
+        "今天有": "Bugün",
+        "道要复习": "tekrar edilecek soru",
+        "错题本": "Hata defteri",
+        "今天，先弄懂一道题。": "Önce bir soruyu anlayalım.",
+        "把卷子放在桌上，小灯会帮你拆题、找错因、陪你把它弄懂。": "Kağıdı masaya koy. Küçük Lamba onu ayıracak, hatayı bulacak ve anlamana yardım edecek.",
+        "放一道题": "Soru ekle",
+        "问小灯": "Küçük Lamba'ya sor",
+        "弄懂一道题，比刷十道题更接近“会”。": "Bir soruyu anlamak, on soruyu aceleyle geçmekten seni “yapabilirim”e daha çok yaklaştırır.",
+        "书桌还空着": "Masan hâlâ boş",
+        "今天已经清空啦": "Bugün için her şey tamam",
+        "给自己倒杯水，明天再来看看。": "Biraz su iç ve yarın tekrar gel.",
+        "换个题型看看，或者放一道新题进来。": "Başka bir tür dene veya yeni bir soru ekle.",
+        "把卷子放在桌上，小灯会帮你拆成一道一道的题。": "Masaya bir kağıt koy; Küçük Lamba onu sorulara ayıracak.",
+        "放第一道题": "İlk sorunu ekle",
+        "小灯正在翻你的本子…": "Küçük Lamba defterini açıyor…",
+        "小灯要怎么帮你？": "Küçük Lamba nasıl yardım etsin?",
+        "和小灯讨论这道题": "Bu soruyu Küçük Lamba ile konuşarak çöz",
+        "小灯正在想…": "Küçük Lamba düşünüyor…",
+        "小灯正在看图…": "Küçük Lamba görsele bakıyor…",
+        "今天": "Bugün",
+        "我的": "Ben",
+        "回到今天": "Bugüne dön",
+        "我的账号": "Hesabım",
+        "中午好": "İyi günler",
+        "早上好": "Günaydın",
+        "下午好": "İyi günler",
+        "晚上好": "İyi akşamlar",
+        "夜深了": "Geç oldu",
+        "小灯正在整理": "Küçük Lamba düzenliyor",
+        "清空今日复习": "Bugünün tekrarını temizle",
+        "问小灯一个为什么": "Küçük Lamba’ya bir “neden” sor",
+        "整理一道题": "Bir soruyu düzenle",
+        "主题": "Tema",
+        "切换主题": "Temayı değiştir",
+        "换一张今天的桌面": "Bugünün masasını seç",
+        "文字、卡片、图标和纸张会一起切换；选一个让你想坐下来的颜色。": "Metin, kartlar, simgeler ve kâğıt birlikte değişir. Oturmak isteyeceğin bir renk seç.",
+        "切换到": "Şuna geç: ",
+        "雾蓝": "Sis mavisi",
+        "月白": "Ay beyazı",
+        "松石": "Yeşim",
+        "樱雾": "Sakura sisi",
+        "暮山": "Alacakaranlık tepeleri",
+        "冰川": "Buzul",
+        "熔金": "Erimiş altın",
+        "星夜": "Yıldızlı gece",
+        "紫霭": "Menekşe pusu",
+        "晨光": "Sabah ışığı",
+        "冷静专注": "Sakin odak",
+        "干净克制": "Temiz sadelik",
+        "安静生长": "Sessiz gelişim",
+        "温柔一点": "Biraz daha yumuşak",
+        "沉静专注": "Sessiz odak",
+        "清透清醒": "Berrak zihin",
+        "夜里的灯": "Gecedeki lamba",
+        "深空专注": "Derin uzay odağı",
+        "灵感流动": "Akışkan fikirler",
+        "暖纸书桌": "Sıcak kâğıt masası",
+        "雾白": "Sis beyazı",
+        "宣纸": "Xuan kâğıdı",
+        "青瓷": "Seladon",
+        "暖阳": "Sıcak güneş",
+        "水墨": "Mürekkep yıkaması",
+        "紫棠": "Menekşe çiçeği",
+        "暖砂": "Sıcak kum",
+        "黛蓝": "Çivit gecesi",
+        "绛夜": "Kızıl gece",
+        "墨夜": "Mürekkep gecesi",
+        "夜陶": "Gece seramiği",
+        "曜石": "Obsidyen",
+        "冷白电蓝 · 默认": "Serin beyaz · elektrik mavisi · varsayılan",
+        "暖纸墨青": "Sıcak kâğıt · mürekkep yeşili",
+        "天青竹绿 · 清冷": "Gökyüzü seladonu · bambu yeşili · serin",
+        "茶金赭石 · 温厚": "Çay altını · hardal sarısı · sıcak",
+        "月光银蓝 · 清冽": "Ay gümüşü · mavi · net",
+        "素纸单墨 · 极简": "Düz kâğıt · tek mürekkep · minimal",
+        "香雪紫影 · 柔润": "Kokulu kar menekşesi · yumuşak",
+        "陶土暖白 · 克制的橙": "Terakota · sıcak beyaz · ölçülü turuncu",
+        "夜航深墨 · 护眼": "Gece yolculuğu · koyu mürekkep · gözü yormaz",
+        "暗绛暖夜 · 醇厚": "Koyu kızıl · sıcak gece · yumuşak",
+        "暖黑夜墨 · 朱砂": "Sıcak siyah · mürekkep · zinober",
+        "暖黑陶土 · 低光橙": "Sıcak siyah · seramik · düşük turuncu",
+        "深空青蓝 · 冷冽": "Derin uzay · camgöbeği mavisi · soğuk",
+        "AI错题本 · 拍题整理": "AI Error Notebook",
+        "道待复习": "tekrar edilecek soru",
+        "天": "gün",
+        "接着上次，再弄懂一点。": "Kaldığın yerden devam et.",
+        "书桌已经铺好，小灯记得你上次停在哪。": "Masan hazır—Küçük Lamba nerede kaldığını hatırlıyor.",
+        "复习进度": "Tekrar ilerlemesi",
+        "继续这道题": "Bu soruya devam et",
+        "第一道题": "İlk soru",
+        "拍一张卷子，让小灯帮你拆开。": "Bir çalışma kâğıdının fotoğrafını çek, Küçük Lamba onu bölümlere ayırsın.",
+        "放一道题进来": "Soru ekle",
+        "连续学习": "Çalışma serisi",
+        "本周整理": "Bu hafta eklenen",
+        "已经弄懂": "Anlaşıldı",
+        "导出 A4": "A4 olarak dışa aktar",
+        "本周节奏": "Haftalık ritim",
+        "满格，保持住": "Tam puan—böyle devam",
+        "每天来一次就很好": "Günde bir kez yeterli",
+        "连续 3 天": "3 günlük seri",
+        "弄懂 10 道": "10 anla",
+        "本周 5 天": "Bu hafta 5 gün",
+        "桌面装饰": "Masa süslemesi",
+        "顶栏的纸鹤与光斑": "Başlıktaki vinç ve ışık",
+        "轻触反馈": "Dokunsal geri bildirim",
+        "点按时的轻微震动（支持的手机）": "Hafif bir dokunma titreşimi (destekleyen telefonlarda)",
+        "提示音": "Ses",
+        "完成时一声很轻的“叮”": "Bir iş tamamlandığında yumuşak bir “ding”",
+        "跟随晨昏": "Gün ışığını takip et",
+        "白天雾白，夜里自动换到墨夜": "Gündüz sis beyazı, karanlıkta mürekkep gecesi",
+        "界面偏好": "Arayüz tercihleri",
+        "动效 / 声音": "Hareket / ses",
+        "动效和声音都可以关掉，不会影响学习和数据。": "Hareketi ve sesi kapatabilirsin; çalışma verilerin etkilenmez.",
+        "让桌面更像你的": "Masayı kendine ait yap",
+        "滑块对比": "Kaydırıcı karşılaştırma",
+        "并排看": "Yan yana",
+        "版本A · 原图": "Sürüm A · Orijinal",
+        "把图片 / PDF 拖到这里，或按 Ctrl + V 粘贴截图": "Görselleri / PDF'leri buraya bırak veya ekran görüntüsü yapıştırmak için Ctrl + V'ye bas",
+        "已取消这次上传": "Yükleme iptal edildi",
+        "已提交": "Gönderildi",
+        "小灯：": "Küçük Lamba: ",
+        "第一次来？先放一道题，小灯在这儿等你。": "İlk kez burada mısın? Bir soru ekle—Küçük Lamba bekliyor.",
+        "今天该复习的清空了，去玩一会儿吧。": "Bugünün tekrarını tamamladın—git biraz mola ver.",
+        "连续好几天了，小灯有点佩服你。": "Üst üste birkaç gün—Küçük Lamba etkilendi.",
+        "这周问得有点多，先自己试一步，再问小灯。": "Bu hafta çok soru sordun. Küçük Lamba'ya sormadan önce bir adımı kendin dene.",
+        "不用一次做完，先挑一道最想弄懂的。": "Hepsini bitirmene gerek yok. En çok anlamak istediğinle başla.",
+        "今天清空啦": "Bugün her şey tamam",
+        "改分类": "Etiketleri düzenle",
+        "向左旋转 90°": "90° sola döndür",
+        "向右旋转 90°": "90° sağa döndür",
+        "向左旋转图片": "Görseli sola döndür",
+        "向右旋转图片": "Görseli sağa döndür",
+        "图片已转正": "Görsel düzeltildi",
+        "已旋转，但有": "Döndürüldü, ancak bazı görseller işlenemedi",
+        "待复习": "Tekrar edilecek",
+        "旋转图片": "Görseli döndür",
+        "旋转图片 90°": "Görseli 90° döndür",
+        "护眼绿": "Göz dostu yeşil",
+        "豆沙绿 · 低刺激": "Adaçayı yeşili · düşük parlama",
+        "暖灰": "Sıcak gri",
+        "暖灰纸 · 柔和": "Sıcak gri kağıt · yumuşak",
+        "深林": "Derin orman",
+        "深绿夜 · 护眼": "Derin yeşil gece · göz dostu",
+        "额度已用完，仍可继续使用；建议充值": "Kota tükendi. Kullanmaya devam edebilirsin; yükleme yapmayı düşün.",
+        "部分额度已用完，仍可继续使用；建议充值": "Kotanın bir kısmı tükendi. Kullanmaya devam edebilirsin; yükleme yapmayı düşün.",
+        "导出讲解": "Dersi dışa aktar",
+        "把当前题目和讲解过程导出为文件，或直接打印": "Geçerli soruyu ve dersi dosya olarak dışa aktar veya doğrudan yazdır",
+        "导出当前题目与讲解": "Geçerli soruyu ve dersi dışa aktar",
+        "导出内容：当前题目（纯净题干 + 插图）、错因/好题点评、已生成的答案解析，以及「和小灯讨论这道题」的全部对话记录。": "İçerik: geçerli soru (temiz metin + görseller), hata analizi / temel çıkarım, oluşturulan yanıt açıklamaları ve bu soruyla ilgili Küçük Lamba ile tüm sohbet.",
+        "导出 PDF 文件": "PDF indir",
+        "直接打印": "Şimdi yazdır",
+        "直接打印会打开打印预览，可选择打印机或“另存为 PDF”。": "Şimdi yazdır, yazıcı seçebileceğin veya “PDF olarak kaydet” seçeneğini kullanabileceğin yazdırma önizlemesini açar.",
+        "浏览器拦截了新窗口，请允许弹出窗口后重试": "Tarayıcı yeni pencereyi engelledi. Lütfen açılır pencerelere izin ver ve tekrar dene.",
+        "已导出讲解 PDF：": "Dışa aktarılan ders PDF'i: ",
+        "手机扫码使用": "Telefonda kullanmak için tara",
+        "手机浏览器登录同一账号": "Mobil tarayıcıda aynı hesapla giriş yap",
+        "手机扫码或手机浏览器登录同一账号，在手机端继续操作": "Telefonunla tara veya mobil tarayıcıda açıp aynı hesapla giriş yap",
+        "手机扫码或手机浏览器登录": "Telefon QR / mobil tarayıcı girişi",
+        "手机扫码 / 手机浏览器登录": "Telefon QR / mobil tarayıcı girişi",
+        "用手机相机或微信扫一扫，在手机浏览器打开；": "Telefon kamerası veya WeChat ile tarayıp mobil tarayıcıda aç;",
+        "登录同一账号，手机和电脑的题库自动同步。": "aynı hesapla giriş yap, kütüphanen telefon ve bilgisayar arasında eşitlenir.",
+        "复制链接": "Bağlantıyı kopyala",
+        "手机端已适配：拍照 / 上传题目、AI 答疑、导出讲解和打印都可以用。": "Mobil uyumlu: soruların fotoğrafını çek / yükle, AI ile sohbet et, açıklamaları dışa aktar ve yazdır.",
+        "已复制手机访问链接": "Mobil erişim bağlantısı kopyalandı",
+        "复制失败，请手动复制链接": "Kopyalama başarısız. Lütfen bağlantıyı manuel olarak kopyalayın.",
+        "当前 Store 版没有拿到 Microsoft Store 支付接口": "Bu Store sürümü Microsoft Store ödeme API'sine erişemedi",
+        "。请把 Microsoft Edge 更新到 134 或更高版本，然后完全退出并重新打开本应用再试。": ". Lütfen Microsoft Edge'i 134 veya daha yeni bir sürüme güncelleyin, ardından bu uygulamayı tamamen kapatıp yeniden açın.",
+        "没有查到已上架的商店商品：请确认 Microsoft Store 内购商品已发布，且当前账号地区可用。": "Yayınlanmış Store ürünü bulunamadı: lütfen uygulama içi ürünlerin yayınlandığını ve hesap bölgenizde kullanılabilir olduğunu doğrulayın.",
+        "当前 Store 版无法连接 Microsoft Store 支付服务": "Bu Store sürümü Microsoft Store ödeme hizmetine bağlanamadı",
+        "：请确认 Edge 已更新到 134+，并从 Microsoft Store 重新打开本应用。": ": lütfen Edge'in 134+ sürümüne güncellendiğinden emin olun ve bu uygulamayı Microsoft Store'dan yeniden açın.",
+        "首次生成缺少的答案解析会调用 AI，可能需要几十秒到几分钟；完成后会缓存，下次导出更快。": "İlk seferde AI'nın eksik cevap açıklamalarını oluşturması onlarca saniyeden birkaç dakikaya kadar sürebilir. Sonrasında önbelleğe alınır, bu yüzden sonraki dışa aktarmalar daha hızlıdır.",
+        "卷末附原图答案页（含当时手写与红笔批改）": "Orijinal cevap sayfalarını sona ekle (el yazısı çalışmaların ve kırmızı kalemle yapılan değerlendirmelerle birlikte)",
+        "原图 / 去红笔 / 对照卷不含答案与解析页；需要答案与解析页请选择「全新题」。": "Orijinal fotoğraf / kırmızı kalem kaldırılmış / karşılaştırma sayfaları cevap ve çözüm sayfalarını içermez. Bunları dahil etmek için “Yeni soru” seçeneğini seçin.",
+        "AI 正在生成答案解析，请保持页面打开…": "AI cevap açıklamalarını oluşturuyor. Lütfen bu sayfayı açık tutun…",
+        "正在生成，请保持页面打开…": "Oluşturuluyor. Lütfen bu sayfayı açık tutun…",
+        "正在生成 PDF，请保持页面打开…": "PDF oluşturuluyor. Lütfen bu sayfayı açık tutun…",
+        "按 / 聚焦搜索": "Aramaya odaklanmak için / tuşuna basın",
+        "首次生成缺少的答案解析会调用 AI 并独立复核，可能需要几十秒到几分钟；未通过复核的答案不会展示，通过后会缓存。": "İlk seferde AI eksik cevap açıklamalarını oluşturur ve bağımsız olarak doğrular; bu onlarca saniyeden birkaç dakikaya kadar sürebilir. Doğrulanmamış cevaplar asla gösterilmez; doğrulananlar daha hızlı dışa aktarma için önbelleğe alınır.",
+        "AI 正在生成并复核答案解析，请保持页面打开…": "AI cevap açıklamalarını oluşturuyor ve bağımsız olarak doğruluyor. Lütfen bu sayfayı açık tutun…",
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；未通过复核的答案不会展示，通过后会缓存。": "İlk seferde AI eksik cevap açıklamalarını ve diyagramları oluşturur ve bağımsız olarak doğrular; bu onlarca saniyeden birkaç dakikaya kadar sürebilir. Doğrulanmamış cevaplar asla gösterilmez; doğrulananlar daha hızlı dışa aktarma için önbelleğe alınır.",
+        "知识点掌握度": "Kavram hakimiyeti",
+        "最该补": "Sıradaki odak",
+        "导出我的数据": "Verilerimi dışa aktar",
+        "正在打包我的数据，请稍候…": "Verileriniz paketleniyor, lütfen bekleyin…",
+        "我这次错因（可多选，用于薄弱点分析）": "Hata nedenlerim (zayıf nokta analizi için çoklu seçim)",
+        "做这道题时：": "Çözerken:",
+        "有把握": "Kendinden emin",
+        "不确定 / 猜的": "Emin değil / tahmin",
+        "概念不清": "Kavram belirsiz",
+        "方法不当": "Yanlış yöntem",
+        "审题不清": "Soruyu yanlış okuma",
+        "计算失误": "Hesaplama hatası",
+        "步骤跳跃": "Adımlar atlandı",
+        "粗心": "Dikkatsizlik",
+        "公式遗忘": "Formül unutuldu",
+        "离线待上传": "Çevrimdışı bekliyor:",
+        "网络已恢复": "Tekrar çevrimiçi",
+        "离线照片": "Çevrimdışı fotoğraf",
+        "保存错因失败：": "Hata nedenleri kaydedilemedi: ",
+        "先体验，不用注册": "Hemen dene — kayıt gerekmez",
+        "直接拍照使用；绑定手机号/邮箱后永久保存并同步 →": "Hemen kullanmaya başla; kalıcı olarak kaydetmek ve senkronize etmek için daha sonra telefon/e-posta bağla →",
+        "或使用账号": "Veya bir hesap kullan",
+        "用手机号 / 邮箱验证码登录": "Telefon / e-posta koduyla giriş yap",
+        "用用户名和密码登录": "Kullanıcı adı ve şifreyle giriş yap",
+        "输入手机号或邮箱，验证后自动创建账号，无需填写用户名和密码": "Telefon veya e-postanı gir, kodu doğrula; hesabın otomatik oluşturulur — kullanıcı adı veya şifre gerekmez",
+        "输入注册时用的手机号或邮箱，我们会发登录验证码": "Kayıt olduğun telefon veya e-postayı gir; giriş kodu gönderelim",
+        "输入收到的验证码，直接登录": "Giriş yapmak için kodu gir",
+        "发送登录验证码": "Giriş kodu gönder",
+        "验证并登录": "Doğrula ve giriş yap",
+        "正在进入体验…": "Deneme başlatılıyor…",
+        "进入失败，请稍后再试": "Deneme başlatılamadı. Lütfen tekrar deneyin.",
+        "如果这个账号已注册，验证码已经发出去了": "Bu hesap varsa bir kod gönderildi",
+        "服务器还没有配置短信或邮件服务，暂时无法注册。<br>已有账号仍可登录，也可以先点「先体验」。": "SMS/e-posta henüz yapılandırılmadı, bu yüzden kayıt kullanılamıyor.<br>Mevcut hesaplar yine de giriş yapabilir veya hemen deneyebilirsin.",
+        "每个账号只看到自己的题目、照片和对话。<br>还没有账号？点上面的「注册」，或先点「先体验」。": "Her hesap yalnızca kendi sorularını, fotoğraflarını ve sohbetlerini görür.<br>Henüz hesabın yok mu? Yukarıdaki “Kayıt ol”a dokun veya kayıt olmadan dene.",
+        "验证通过后会自动生成用户名并登录；也可以稍后在账号菜单里设置密码。<br>已有账号请直接登录。": "Doğrulamadan sonra bir kullanıcı adı oluşturulur ve giriş yapmış olursun. Daha sonra hesap menüsünden şifre belirleyebilirsin.<br>Zaten hesabın var mı? Bunun yerine giriş yap.",
+        "用手机号或邮箱接收登录验证码；也可以切回密码登录。": "Telefon veya e-posta ile giriş kodu al ya da şifreyle girişe geri dön.",
+        "验证码 5 分钟内有效；收不到可以重新发送。": "Kod 5 dakika geçerlidir; almazsan yeniden gönder.",
+        "手机号（海外请带国家码）或邮箱": "Telefon (Çin anakarası dışında ülke koduyla) veya e-posta",
+        "手机号或邮箱": "Telefon veya e-posta",
+        "注册时用的手机号或邮箱": "Kayıtta kullanılan telefon veya e-posta",
+        "体验账号": "Deneme hesabı",
+        "当前是体验账号（题目/讲解额度有限）；绑定手机号/邮箱后永久保存并支持多端同步，已有题目和对话都会保留。": "Sınırlı soru/AI kotası olan bir deneme hesabı kullanıyorsun. Kalıcı olarak kaydetmek ve cihazlar arasında senkronize etmek için telefon veya e-posta bağla; soruların ve sohbetlerin korunacak.",
+        "绑定 / 保存": "Bağla / Kaydet",
+        "体验": "Deneme",
+        "绑定手机号 / 邮箱": "Telefon / e-posta bağla",
+        "设置密码": "Şifre belirle",
+        "体验额度": "Deneme kotası",
+        "体验额度已用完，绑定手机号/邮箱后继续使用": "Deneme kotası doldu. Devam etmek için telefon veya e-posta bağla.",
+        "这个账号是通过手机号/邮箱验证码创建的，还没有密码。设置后可以用用户名 + 密码登录；用户名在账号菜单顶部可以看到。": "Bu hesap telefon/e-posta koduyla oluşturuldu ve henüz şifresi yok. Kullanıcı adı + şifreyle giriş yapmak için bir şifre belirle; kullanıcı adın hesap menüsünün üstünde gösterilir.",
+        "设置后可以使用用户名 + 密码登录，也可以继续用验证码登录。": "Belirledikten sonra kullanıcı adı + şifreyle giriş yapabilir veya doğrulama kodlarını kullanmaya devam edebilirsin.",
+        "密码已设置": "Şifre belirlendi",
+        "请输入手机号或邮箱": "Telefon numaranızı veya e-postanızı girin",
+        "绑定账号，永久保存": "Kalıcı olarak kaydetmek için hesabı bağlayın",
+        "当前是体验账号。绑定手机号或邮箱后，题目、对话、复习记录都会保留，并可跨设备登录继续使用。": "Deneme hesabı kullanıyorsunuz. Bir telefon veya e-posta bağlayın; sorularınız, sohbetleriniz ve inceleme geçmişiniz kaydedilsin, tüm cihazlarda kullanılabilir olsun.",
+        "确认绑定并保存": "Bağla ve kaydet",
+        "绑定中…": "Bağlanıyor…",
+        "如果这个手机号/邮箱已经有正式账号，验证后会把体验数据合并到原账号并登录原账号。": "Bu telefon/e-posta zaten tam bir hesaba aitse deneme verileriniz o hesaba birleştirilir ve o hesaba giriş yaparsınız.",
+        "如果该手机号/邮箱尚未注册，会直接升级当前体验账号，所有题目和对话都保留。": "Henüz kayıtlı değilse bu deneme hesabı yerinde yükseltilir ve tüm sorular ile sohbetler korunur.",
+        "先继续体验": "Önce denemeye devam et",
+        "已合并到原账号，正在重新进入…": "Mevcut hesabınıza birleştirildi. Giriş yapılıyor…",
+        "绑定成功，正在保存…": "Başarıyla bağlandı. Kaydediliyor…",
+        "体验数据已合并到原账号": "Deneme verileri mevcut hesabınıza birleştirildi",
+        "绑定成功，数据已永久保存": "Bağlandı. Verileriniz artık kalıcı olarak kaydediliyor",
+        "如果这个手机号/邮箱已经有正式账号": "Bu telefon/e-posta zaten bir hesaba aitse",
+        "手机号/邮箱": "Telefon/e-posta",
+        "这个手机号/邮箱已有账号时，验证后会把体验数据合并到原账号并登录原账号。": "Bu telefon/e-posta zaten bir hesaba aitse doğrulamadan sonra deneme verileriniz o hesaba birleştirilir.",
+        "先体验中；绑定手机号/邮箱后永久保存并同步，题目和对话都会保留。": "Deneme modundasınız. Kalıcı olarak kaydetmek ve senkronize etmek için bir telefon/e-posta bağlayın; sorular ve sohbetler korunur.",
+        "绑定手机号/邮箱后可永久保存并继续使用。": "Kalıcı olarak kaydetmek ve kullanmaya devam etmek için bir telefon numarası veya e-posta bağlayın.",
+        "重试同步": "Senkronizasyonu yeniden dene",
+        "重新检查": "Tekrar kontrol et",
+        "正在恢复…": "Geri yükleniyor…",
+        "恢复购买": "Satın alımları geri yükle",
+        "由 Microsoft Store 安全支付，支持随时取消订阅": "Microsoft Store ile güvenli ödeme; aboneliğinizi istediğiniz zaman iptal edin",
+        "已同步之前未到账的购买，权益已生效": "Önceki satın alma senkronize edildi; avantajlarınız artık etkin.",
+        "当前环境不支持恢复购买，请在 Microsoft Store 安装版中操作": "Satın alımları geri yükleme burada desteklenmiyor. Lütfen Microsoft Store sürümünü kullanın.",
+        "购买记录已同步，会员权益已生效": "Satın alma geri yüklendi; üyelik avantajları etkin.",
+        "已同步购买记录": "Satın alma kaydı senkronize edildi.",
+        "没有找到可恢复的订阅": "Geri yüklenebilir abonelik bulunamadı.",
+        "恢复购买失败：": "Geri yükleme başarısız: ",
+        "没有查到已上架的商店商品：请确认已登录 Microsoft Store，且商品在当前地区可用。": "Kullanılabilir Store ürünü bulunamadı. Microsoft Store'da oturum açtığınızdan ve ürünlerin bölgenizde mevcut olduğundan emin olun.",
+        "已取消购买": "Satın alma iptal edildi.",
+        "该订阅已在当前 Microsoft 账户中拥有，正在同步权益…": "Bu abonelik zaten Microsoft hesabınıza ait; avantajlar senkronize ediliyor…",
+        "Microsoft Store 未完成购买": "Microsoft Store satın alımı tamamlamadı.",
+        "付款已完成，但网络异常导致权益暂未到账；凭证已保存，恢复网络后会自动重试同步": "Ödeme tamamlandı ancak bir ağ sorunu etkinleştirmeyi geciktirdi. Kanıtınız kaydedildi ve çevrimiçi olduğunuzda otomatik olarak yeniden denenecek.",
+        "当前环境不支持原生支付，请重新打开 Microsoft Store 安装版": "Yerel ödeme burada kullanılamıyor. Lütfen Microsoft Store sürümünü yeniden açın.",
+        "（商店确认稍有延迟，不影响使用）": " (Store onayı biraz gecikebilir; bu kullanımı etkilemez)",
+        "无法连接 Microsoft Store 原生支付：": "Yerel Microsoft Store ödemesine bağlanılamadı: ",
+        "。请确认已登录 Microsoft Store 后重新检查。": ". Microsoft Store'da oturum açtığınızdan emin olun, ardından tekrar kontrol edin.",
+        "无法打开 Microsoft Store 支付窗口：": "Microsoft Store ödeme penceresi açılamadı: ",
+        "同步未完成：": "Senkronizasyon tamamlanmadı: ",
+        "同步失败：": "Senkronizasyon başarısız: ",
+        "体验记录已升级或不存在，请直接登录或重新开始": "Deneme kaydı yükseltildi veya mevcut değil. Lütfen giriş yapın veya yeni bir deneme başlatın.",
+        "体验记录已失效，可以重新开始体验": "Deneme kaydının süresi doldu. Yeni bir deneme başlatabilirsiniz.",
+        "体验记录已失效，请重新开始体验": "Deneme kaydının süresi doldu. Lütfen yeni bir deneme başlatın.",
+        "体验账号已过期，请重新开始体验": "Deneme hesabının süresi doldu. Lütfen yeni bir deneme başlatın.",
+        "体验账号已升级或不存在，请直接登录或重新开始": "Deneme hesabı yükseltildi veya mevcut değil. Lütfen giriş yapın veya yeni bir deneme başlatın.",
+        "Microsoft Store 不可用": "Microsoft Store kullanılamıyor.",
+        "已拥有 · 同步权益": "Sahipsiniz · Avantajları senkronize et",
+        "您已拥有该会员，权益已生效": "Bu üyeliğe zaten sahipsiniz; avantajlarınız etkin.",
+        "您已拥有 Pro Max，权益已生效": "Pro Max'e zaten sahipsiniz; avantajlarınız etkin.",
+        "当前 Microsoft 账户已拥有 Pro 订阅；如需升级 Pro Max，请先在 Microsoft Store 管理订阅": "Bu Microsoft hesabı zaten bir Pro aboneliğine sahip. Pro Max'e yükseltmek için lütfen önce aboneliğinizi Microsoft Store'da yönetin.",
+        "商店显示该订阅已拥有，但权益同步未完成；请确认使用同一 Microsoft 账号并点「恢复购买」": "Microsoft Store bu aboneliğin zaten sahip olunduğunu gösteriyor ancak avantajlar henüz senkronize edilemedi. Aynı Microsoft hesabını kullandığınızdan emin olun ve \"Satın alımları geri yükle\"ye tıklayın.",
+        "商店显示该订阅已拥有；同步权益失败，请点「恢复购买」重试": "Microsoft Store bu aboneliğin zaten sahip olunduğunu gösteriyor ancak senkronizasyon başarısız oldu. Yeniden denemek için \"Satın alımları geri yükle\"ye tıklayın.",
+        "商店显示该加量包已拥有；如未到账请点「恢复购买」或联系客服": "Microsoft Store bu eklenti paketine zaten sahip olunduğunu gösteriyor. Gelmediyse \"Satın alımları geri yükle\"ye tıklayın veya destekle iletişime geçin.",
+        "排序方式": "Sıralama düzeni",
+        "题型": "Soru türü",
+        "科目": "Ders",
+        "导出顺序": "Dışa aktarma sırası",
+        "刷新同步数据": "Sunucudan yenile",
+        "正在从服务器同步…": "Sunucudan senkronize ediliyor…",
+        "从服务器刷新最新数据": "En son verileri sunucudan yenile",
+        "已从服务器同步最新数据": "En son veriler sunucudan senkronize edildi",
+        "同步失败，请检查网络后重试": "Senkronizasyon başarısız. Bağlantınızı kontrol edip tekrar deneyin.",
+        "手机号（含国家/地区代码，如 +81）或邮箱": "Telefon numarası (ülke koduyla, ör. +81) veya e-posta",
+        "手机号（含国家/地区代码）或注册邮箱": "Telefon numarası (ülke koduyla) veya kayıt e-postası",
+        "注册时用的手机号（含国家/地区代码）或邮箱": "Kayıt olduğunuz telefon numarası (ülke koduyla) veya e-posta",
+        "手机号（含国家/地区代码，如 +81）或注册邮箱": "Telefon numarası (ülke koduyla, ör. +81) veya kayıt e-postası",
+        "手机号（含国家/地区代码，如 +81）": "Telefon numarası (ülke koduyla, ör. +81)",
+        "请输入正确的手机号（含国家/地区代码，如 +81）或邮箱": "Geçerli bir telefon numarası (ülke koduyla, ör. +81) veya e-posta adresi girin.",
+        "请输入手机号（含国家/地区代码，如 +81）或注册邮箱": "Telefon numaranızı (ülke koduyla, ör. +81) veya kayıt e-postanızı girin.",
+        "手机号格式不正确（请包含国家/地区代码，如 +81）": "Geçersiz telefon numarası. Ülke kodunu ekleyin, ör. +81.",
+        "请输入含国家/地区代码的正确手机号，例如 +81 90 1234 5678": "Ülke koduyla geçerli bir telefon numarası girin, örn. +81 90 1234 5678.",
+        "该手机号所在地区的短信验证暂不可用，请改用邮箱。": "SMS doğrulaması şu anda bu telefon numarasının bölgesi için kullanılamıyor. Lütfen bunun yerine e-posta kullanın.",
+        "短信发送失败，请稍后重试": "SMS gönderilemedi. Lütfen daha sonra tekrar deneyin.",
+        "文档文件": "Belge dosyası",
+        "：点「文件」，只打开文档选择器（PDF / Word / 文本）。如果只出现拍照/相册，可以先把文件保存到手机或「文件」App，再回来选择；或在浏览器菜单里选择「在浏览器中打开」。": ": belge seçiciyi açmak için Dosyalar'a dokunun (PDF / Word / metin). Yalnızca kamera/fotoğraflar görünüyorsa, önce dosyayı telefonunuza veya Dosyalar uygulamasına kaydedin, ardından geri dönüp seçin ya da bu sayfayı tarayıcıda açmak için tarayıcı menüsünü kullanın.",
+        "设置 → 浏览器 → 照片、相机、文件 → 允许。若「文件」App 里找不到文件，请先把文件保存到「文件」App 再回来选择。": "Ayarlar → Tarayıcı → Fotoğraflar, Kamera, Dosyalar → İzin Ver. Dosyayı Dosyalar uygulamasında bulamıyorsanız, önce Dosyalar'a kaydedin, ardından geri dönüp seçin.",
+        "设置 → 应用 → 浏览器 → 权限 → 相机、存储/照片和视频 → 允许。": "Ayarlar → Uygulamalar → Tarayıcı → İzinler → Kamera, Depolama/Fotoğraflar ve videolar → İzin Ver.",
+        "用手机相机或系统扫码功能扫描，在手机浏览器打开；": "Mobil tarayıcınızda açmak için telefon kameranızla veya QR tarayıcıyla tarayın;",
+        "以商店为准": "Fiyatlar için Mağaza'ya bakın",
+        "先体验一下 →": "Şimdi deneyin →",
+        "没有账号？点「先体验」直接开始，或点上面的「注册」。": "Hesabınız yok mu? Başlamak için “Şimdi deneyin”e dokunun veya yukarıdaki “Kaydol”a dokunun.",
+        "还没有账号？点上面的「注册」，或先点「先体验」。": "Henüz hesabınız yok mu? Yukarıdaki “Kaydol”a dokunun veya kaydolmadan deneyin.",
+        "搜索题目": "Sorularda ara",
+        "查看今天该复习的题": "Bugün tekrar edilmesi gereken soruları görüntüle",
+        "主导航": "Ana gezinme",
+        "体验账号创建过于频繁，请稍后再试，或直接注册账号": "Deneme hesapları çok hızlı oluşturuluyor. Lütfen daha sonra tekrar deneyin veya bir hesap oluşturun.",
+        "请输入验证码": "Doğrulama kodunu girin.",
+        "服务器还没有配置邮件服务": "E-posta hizmeti sunucuda henüz yapılandırılmadı.",
+        "用户名、邮箱或手机号已经被注册": "Bu kullanıcı adı, e-posta veya telefon numarası zaten kayıtlı.",
+        "当前账号不是体验账号，不需要再绑定": "Bu bir deneme hesabı değil; bağlama gerekmiyor.",
+        "体验账号请使用「绑定手机号/邮箱」升级账号": "Deneme hesapları için hesabı yükseltmek üzere “Telefon / e-posta bağla”yı kullanın.",
+        "体验账号请先绑定手机号或邮箱，再设置密码": "Şifre belirlemeden önce deneme hesabınıza bir telefon numarası veya e-posta bağlayın.",
+        "体验账号请先绑定手机号或邮箱后再购买": "Satın almadan önce deneme hesabınıza bir telefon numarası veya e-posta bağlayın.",
+        "购买凭证未通过服务端验证": "Satın alma kanıtı sunucu doğrulamasından geçemedi.",
+        "购买到账过于频繁，请稍后再试": "Çok fazla satın alma etkinleştirmesi yapıldı. Lütfen daha sonra tekrar deneyin.",
+        "体验账号请先绑定手机号或邮箱后再同步购买记录": "Satın alımları eşitlemeden önce deneme hesabınıza bir telefon numarası veya e-posta bağlayın.",
+        "资源不存在": "Kaynak bulunamadı.",
+        "原生 Store 安装包还没生成": "Yerel Mağaza paketi henüz oluşturulmadı.",
+        "经典版 Store 上传包还没生成": "Klasik Mağaza yükleme paketi henüz oluşturulmadı.",
+        "答辩下载链接未配置": "Savunma indirme bağlantısı yapılandırılmadı.",
+        "文件还没生成": "Dosya henüz oluşturulmadı.",
+        "这道题还没有提取插图": "Bu soru için henüz bir şekil çıkarılmadı.",
+        "插图不存在": "Şekil bulunamadı.",
+        "没有可用的插图裁剪": "Kullanılabilir bir şekil kırpması yok.",
+        "这道题没有原图，无法提取插图": "Bu sorunun orijinal görüntüsü yok, bu nedenle şekil çıkarılamaz.",
+        "后端未配置 DEEPSEEK_API_KEY，无法提取插图": "DEEPSEEK_API_KEY yapılandırılmadı; şekil çıkarma kullanılamıyor.",
+        "AI 额度已用完，请升级 Pro / Pro Max 或购买加量包": "AI kotanız doldu. Pro / Pro Max'e yükseltin veya bir ek paket satın alın.",
+        "mode 只能是 redraw / crop": "mode, redraw veya crop olmalıdır.",
+        "文件为空": "Dosya boş.",
+        "擦除后的图片太大了": "Silinmiş görüntü çok büyük.",
+        "图片格式无法识别": "Görüntü biçimi tanınmadı.",
+        "一次最多勾选 200 道导出，请分批操作": "Tek seferde en fazla 200 seçili soru dışa aktarabilirsiniz. Lütfen toplu olarak yapın.",
+        "这道题没有可旋转的图片": "Bu sorunun döndürülecek görüntüsü yok.",
+        "degrees 只能是 90 / -90 / 180": "degrees, 90, -90 veya 180 olmalıdır.",
+        "confidence 只能是 high / medium / low": "confidence, high, medium veya low olmalıdır.",
+        "图片过大（>40MB），请用默认相机压缩后再传": "Görüntü çok büyük (>40 MB). Lütfen yüklemeden önce sıkıştırın.",
+        "模型没有返回正文": "Model hiçbir içerik döndürmedi.",
+        "验证通过后会自动生成用户名并登录；也可以稍后在账号菜单里设置密码。": "Doğrulamadan sonra otomatik olarak bir kullanıcı adı oluşturulur ve oturumunuz açılır; daha sonra hesap menüsünden bir şifre belirleyebilirsiniz.",
+        "已有账号请直接登录。": "Zaten hesabınız var mı? Yukarıdan giriş yapın.",
+        "把图片 / PDF 拖到这里，或按": "Görüntüleri / PDF'leri buraya sürükleyin veya basın",
+        "粘贴截图": "ekran görüntüsü yapıştırmak için",
+        "相册多选": "Fotoğraf kitaplığı",
+        "文件": "Dosyalar",
+        "相册可一次选多张；拍照每拍一张会自动加入预览。再点「相册多选」或「拍照」会继续追加，不会顶掉前面的。": "Kitaplığınızdan birden fazla fotoğraf seçin; her kamera çekimi önizlemeye eklenir. Fotoğraf kitaplığı veya Kamera'ya tekrar dokunmak önceki öğeleri kaldırmadan daha fazlasını ekler.",
+        "：可先裁剪只保留这道题；一张图多道题会自动拆开，原图完整保留手写和红笔批改。": ": yalnızca bu soruyu tutmak için kırpabilirsiniz; tek görüntüdeki birden fazla soru otomatik olarak ayrılır, orijinal görüntü ise el yazısını ve kırmızı kalem işaretlerini korur.",
+        "全新题": "Temiz çalışma sayfası",
+        "纯文本+图，空白无手写，公式按原样排版，适合打印重做": "Temiz metin + şekiller, el yazısı olmadan boş, dizgilenmiş formüller — yazdırmak ve yeniden çözmek için ideal.",
+        "原始照片": "Orijinal fotoğraflar",
+        "直接导出原始照片，含当时手写与红笔批改": "El yazısı ve kırmızı kalem işaretleri dahil orijinal fotoğrafları doğrudan dışa aktarın.",
+        "上半页原图、下半页重做文字": "Üst yarıda orijinal görüntü, alt yarıda yeniden çözülecek temiz metin.",
+        "重做卷（旧文字版）": "Yeniden çözme sayfası (eski metin)",
+        "旧版纯文字排版，复杂数学符号可能走样": "Eski yalnızca metin düzeni; karmaşık matematik sembolleri kusurlu görünebilir.",
+        "收藏主题": "Temayı favorilere ekle",
+        "取消收藏": "Favoriden çıkar",
+        "切换到雾白": "Sis beyazına geç",
+        "切换到宣纸": "Xuan kağıdına geç",
+        "切换到青瓷": "Seladona geç",
+        "切换到暖阳": "Sıcak güneşe geç",
+        "切换到月白": "Ay beyazına geç",
+        "切换到水墨": "Mürekkep yıkamaya geç",
+        "切换到紫棠": "Menekşe çiçeğine geç",
+        "切换到暖砂": "Sıcak kuma geç",
+        "切换到护眼绿": "Göz dostu yeşile geç",
+        "切换到暖灰": "Sıcak griye geç",
+        "切换到黛蓝": "Çivit gecesine geç",
+        "切换到绛夜": "Kızıl geceye geç",
+        "切换到墨夜": "Mürekkep gecesine geç",
+        "切换到夜陶": "Gece seramiğine geç",
+        "切换到曜石": "Obsidyene geç",
+        "切换到深林": "Derin ormana geç",
+        "：点「相册多选」一次选多张；点「拍照」一次拍一张。已选的图片不会被顶掉，再点按钮会继续追加。": ": Birden fazla fotoğraf seçmek için Fotoğraf kitaplığına, tek tek çekmek için Kameraya dokunun. Seçilen görseller önizlemede kalır; düğmelere tekrar dokunmak daha fazlasını ekler.",
+        "点地址栏左侧的图标 → 网站设置 → 相机 / 文件 → 允许。图片点「相册多选」，文档点「文件」。": "Adres çubuğunun solundaki simgeye tıklayın → Site ayarları → Kamera / Dosyalar → İzin ver. Görseller için Fotoğraf kitaplığını, belgeler için Dosyaları kullanın.",
+        "手机访问二维码": "Mobil erişim için QR kodu",
+        "当前剩余：": "Kalan: ",
+        "当前筛选：": "Filtre: ",
+        "录入时间": "Eklendi",
+        "· 编号 #": "· Kimlik #",
+        "裁剪这道题": "Bu soruyu kırp",
+        "关闭裁剪": "Kırpmayı kapat",
+        "待裁剪图片": "Kırpılacak görsel",
+        "裁剪只改变上传的图片，不会动服务器上的原题；裁完可以继续调整。": "Kırpma yalnızca yüklenecek görseli değiştirir ve sunucudaki orijinal soruya dokunmaz; kırptıktan sonra tekrar ayarlayabilirsiniz.",
+        "完成裁剪": "Kırpmayı bitir",
+        "保存": "Kaydet",
+        "保存中…": "Kaydediliyor…",
+        "再裁一次": "Tekrar kırp",
+        "裁剪这张图": "Bu görseli kırp",
+        "已裁剪": "Kırpıldı",
+        "选择这张图用于合并": "Bu görseli birleştirmek için seç",
+        "正在合并…": "Birleştiriliyor…",
+        "双指缩放 · 双击放大 · 拖拽移动": "Yakınlaştırmak için iki parmakla sıkıştırın · Büyütmek için iki kez dokunun · Taşımak için sürükleyin",
+        "放大": "Yakınlaştır",
+        "已取消": "İptal edildi",
+        "网络错误，请检查网络连接": "Ağ hatası. Bağlantınızı kontrol edin.",
+        "服务器暂时没有响应": "Sunucu şu anda yanıt vermiyor.",
+        "记下了。明天它会回到「今天该复习」里": "Kaydedildi. Yarın Bugünün tekrarına dönecek.",
+        "已撤销": "Geri alındı.",
+        "变式题已生成": "Alıştırma varyantı oluşturuldu.",
+        "这道题已经生成过了": "Bu soru için zaten bir varyant oluşturuldu.",
+        "已改用原图裁剪": "Orijinal görsel kırpmasına geçildi.",
+        "已改回 AI 重画": "AI yeniden çizimine geri dönüldü.",
+        "插图加载失败": "Şekil yüklenemedi.",
+        "导出图片失败": "Görsel dışa aktarılamadı.",
+        "已裁剪，点「上传」提交": "Kırpıldı. Göndermek için Yükle'ye dokunun.",
+        "提取中…": "Çıkarılıyor…",
+        "重新提取/重画": "Tekrar çıkar / yeniden çiz",
+        "提取/重画插图": "Şekli çıkar / yeniden çiz",
+        "原图裁剪": "Orijinal kırpma",
+        "AI 重画": "AI yeniden çizimi",
+        "用原图裁剪": "Orijinal kırpmayı kullan",
+        "查看原图裁剪 ↗": "Orijinal kırpmayı görüntüle ↗",
+        "已开启跟随晨昏：白天雾白，夜里墨夜": "Gün ışığını takip et etkin: Gündüz sis beyazı, gece mürekkep gecesi.",
+        "已关闭跟随晨昏": "Gün ışığını takip et devre dışı.",
+        "已补传 ": "Yüklendi ",
+        "正在解析文件…": "Dosya okunuyor…",
+        "这个文件里没有可识别的页面": "Bu dosyada tanınabilir sayfa bulunamadı.",
+        "把解法演示出来": "Nasıl çözüleceğini göster",
+        "这轮是生成动画": "Animasyon oluşturuluyor",
+        "小灯正在画动画…": "Küçük Lamba animasyonu çiziyor…",
+        "思考过程 · 进行中": "Akıl yürütme · devam ediyor",
+        "第一题": "İlk soru",
+        "新版本已准备好": "Yeni bir sürüm hazır",
+        "稍后": "Daha sonra",
+        "刷新": "Yenile",
+        "选择界面语言": "Arayüz dilini seç",
+        "今日书桌": "Bugünün Masası",
+        "表盘 · 桌面主题": "SAAT KADANI · MASA TEMASI",
+        "触感与反馈": "HİS & GERİ BİLDİRİM",
+        "未登录或登录已过期，请重新登录": "Oturum açılmadı veya oturum süresi doldu. Lütfen tekrar oturum açın.",
+        "题目额度已用完，请升级 Pro / Pro Max 或购买加量包": "Soru hakkınız doldu. Pro / Pro Max'e yükseltin veya ek paket satın alın.",
+        "这张图里没有识别到题目，换一张或确认照片拍全、拍清楚": "Bu görselde soru algılanamadı. Başka bir fotoğraf deneyin veya sayfanın tamamının göründüğünden ve net olduğundan emin olun.",
+        "已收到，后台处理中；好了会自动出现在列表": "Alındı. Arka planda işleniyor; hazır olduğunda listede otomatik olarak görünecek.",
+        "已收到，排队处理中…": "Alındı. Sırada işleniyor…",
+        "需要管理员登录": "Yönetici oturumu gerekli.",
+        "清空这道题的对话记录？": "Bu sorunun sohbet geçmişi temizlensin mi?",
+        "清空自由问答的对话记录？": "Serbest soru-cevap sohbet geçmişi temizlensin mi?",
+        "请用可交互的动画把这道题的解法演示出来：关键步骤一步步画，能点「上一步 / 下一步」慢慢看，最后把关键结论直接标在画面上。": "Bu sorunun çözümünü etkileşimli bir animasyonla göster: önemli adımları tek tek çiz, Önceki / Sonraki ile yavaşça ilerleyebileyim ve sonuçta önemli sonucu doğrudan görselin üzerinde işaretle.",
+        "完全没思路，从零开始": "Hiçbir fikrim yok, sıfırdan başla.",
+        "我试到哪了：": "Denemelerim şuraya kadar: ",
+        "一次最多合并 4 张，请少选几张": "Tek seferde en fazla 4 görsel birleştirilebilir. Lütfen daha az seçin.",
+        "已保存，导出时会使用擦除后的插图": "Kaydedildi. Dışa aktarırken silinmiş şekil kullanılacak.",
+        "没有识别到插图（如果是纯文字题就正常）": "Şekil algılanamadı (yalnızca metin sorusuysa bu normaldir).",
+        "这里只能添加图片；文档请重新选择": "Buraya yalnızca görsel eklenebilir; lütfen belgeleri yeniden seçin.",
+        "当前浏览器不支持离线队列": "Bu tarayıcı çevrimdışı kuyruğu desteklemiyor.",
+        "离线队列写入失败": "Çevrimdışı kuyruğa yazılamadı.",
+        "离线队列已中止": "Çevrimdışı kuyruk işlemi iptal edildi.",
+        "离线队列打开失败": "Çevrimdışı kuyruk açılamadı.",
+        "浏览器无法生成合并图": "Tarayıcı birleştirilmiş görseli oluşturamadı.",
+        "浏览器无法生成裁剪图": "Tarayıcı kırpılmış görseli oluşturamadı.",
+        "动画额度已用完，请升级 Pro / Pro Max 或购买加量包": "Animasyon hakkınız doldu. Pro / Pro Max'e yükseltin veya ek paket satın alın.",
+        "讲解额度已用完，请升级 Pro / Pro Max 或购买加量包": "Yapay zekâ açıklama hakkınız doldu. Pro / Pro Max'e yükseltin veya ek paket satın alın.",
+        "入库失败：": "Kaydedilemedi: ",
+        "文件解析失败：": "Dosya ayrıştırılamadı: ",
+        "离线保存失败：": "Çevrimdışı kaydedilemedi: ",
+        "离线补传：": "Çevrimdışı yükleme: ",
+        "图形渲染失败": "Şekil oluşturulamadı",
+        "图形规格解析失败": "Şekil tanımı ayrıştırılamadı",
+        "AI 返回的 figure-spec 不是合法 JSON。": "Yapay zekânın döndürdüğü figure-spec geçerli bir JSON değil.",
+        "没有画图，请以原图为准。": "Şekil çizilmedi; lütfen orijinal görseli esas alın.",
+        "这张图暂时无法预览": "Bu görsel şu anda önizlenemiyor.",
+        "可视化动画": "Etkileşimli animasyon",
+        "批改…": "Değerlendiriliyor…",
+        "拆题…": "Sorular ayrılıyor…",
+        "网络异常": "Ağ hatası",
+        "永久保存": "Kalıcı olarak kaydedildi",
+        "插图（全新题导出用）": "Şekiller (temiz çalışma sayfası dışa aktarımı için)",
+        "未识别到插图": "Şekil algılanamadı",
+        "用回 AI 重画": "Yapay zekâ yeniden çizimini kullan",
+        "擦除辅助线…": "Yardımcı çizgileri sil…",
+        "AI 只画印刷体，学生手写的辅助线/答案不会画进去。重画不像时，可以切到「原图裁剪」， 再用「擦除辅助线」把黑笔/铅笔线涂掉。": "Yapay zekâ yalnızca basılı şekilleri çizer; öğrencinin el yazısıyla çizdiği yardımcı çizgiler ve cevaplar eklenmez. Yeniden çizim uygun görünmüyorsa “Orijinal kırpma”ya geçin ve kalem/kurşun kalem izlerini “Yardımcı çizgileri sil” ile boyayarak kapatın.",
+        "对照原图：": "Orijinalle karşılaştır:",
+        "还没有提取插图。点上面按钮，AI 会按原图重画这道题的插图并去掉手写/辅助线； 导出「全新题」时就会带上这张图。": "Henüz şekil çıkarılmadı. Yukarıdaki düğmeye tıklayın; yapay zekâ bu sorunun şeklini orijinal görsele göre yeniden çizer ve el yazısı/yardımcı çizgileri kaldırır. “Temiz çalışma sayfası” dışa aktarılırken bu şekil eklenecek.",
+        "额度用完后仍可继续使用；开通会员可获得更多额度。": "Hakkınız dolduktan sonra da kullanmaya devam edebilirsiniz; üyelik açarak daha fazla hak elde edebilirsiniz.",
+        "输入关键词，下面的题库会实时过滤。": "Anahtar kelime girin; aşağıdaki soru kitaplığı gerçek zamanlı olarak filtrelenecek.",
+        "一道题": "Bir soru",
+        "长题或跨页：勾选多张 → 「合并为一道题」，再按一道题识别；单张也可以直接裁。": "Uzun soru veya sayfalar arası soru: birden fazla görsel seçin → “Tek soru olarak birleştir” ve tek soru olarak tanıtın; tek görseli doğrudan da kırpabilirsiniz.",
+        "立即上传": "Şimdi yükle",
+        "拖四角调整范围，只留下要拍的题。": "Dört köşeyi sürükleyerek alanı ayarlayın ve yalnızca çekmek istediğiniz soruyu bırakın.",
+        "重置": "Sıfırla",
+        "用原图": "Orijinali kullan",
+        "擦除辅助线": "Yardımcı çizgileri sil",
+        "用鼠标或手指涂掉学生画的辅助线/铅笔线，涂过的地方会变白。": "Fare veya parmağınızla öğrencinin çizdiği yardımcı çizgileri/kurşun kalem izlerini boyayarak kapatın; boyanan alanlar beyaza döner.",
+        "笔刷大小": "Fırça boyutu",
+        "还原": "Geri al",
+        "正在加载题目": "Sorular yükleniyor",
+        "修改题型或科目": "Soru türünü veya dersi değiştir",
+        "完成修改": "Değişiklikleri tamamla",
+        "对比滑块": "Karşılaştırma kaydırıcısı",
+        "左上角": "Sol üst",
+        "右上角": "Sağ üst",
+        "左下角": "Sol alt",
+        "右下角": "Sağ alt",
+        "题目图片": "Soru görseli",
+        "缩小": "Uzaklaştır",
+        "插图": "Şekil",
+        "图形": "Diyagram",
+        "查看原图 →": "Orijinal görseli görüntüle →",
+        "查看原图": "Orijinal görseli görüntüle",
+        "图形校验未通过": "Şekil doğrulaması başarısız",
+        "没有画这张图，避免给你一个错误的图形；请对照原图。": "Yanlış bir diyagram göstermemek için bu şekil çizilmedi; lütfen orijinal görselle karşılaştırın.",
+        "没有画这张图，避免给你一个错误的图形；请以原图为准。": "Yanlış bir diyagram göstermemek için bu şekil çizilmedi; lütfen orijinal görseli esas alın.",
+        "已按条件校验": "Verilen koşullara göre doğrulandı",
+        "上一步": "Önceki",
+        "下一步": "Sonraki",
+        "播放": "Oynat",
+        "暂停": "Duraklat",
+        "图形讲解": "Diyagram anlatımı",
+        "图形规格无效": "Geçersiz şekil belirtimi",
+        "AI 没有给出可解析的图形规格。": "AI, ayrıştırılabilir bir şekil belirtimi sağlamadı.",
+        "请回原题查看原图。": "Orijinal görseli görmek için lütfen orijinal soruya dönün.",
+        "图形组件未加载": "Şekil bileşeni yüklenmedi",
+        "函数图缺少 function 规格": "Fonksiyon grafiğinde function belirtimi eksik",
+        "函数类型只支持 quadratic / linear / inverse": "Fonksiyon türü yalnızca quadratic / linear / inverse destekler",
+        "函数定义域不合法": "Geçersiz fonksiyon tanım kümesi",
+        "关键点坐标不完整": "Kritik nokta koordinatları eksik",
+        "图形规格为空": "Şekil belirtimi boş",
+        "缺少图形元素": "Şekil öğeleri eksik",
+        "点缺少 id": "Noktada id eksik",
+        "多边形至少需要 3 个点": "Bir çokgen en az 3 nokta gerektirir",
+        "圆半径不合法": "Geçersiz daire yarıçapı",
+        "矩形尺寸不合法": "Geçersiz dikdörtgen boyutları",
+        "文字元素不完整": "Metin öğesi eksik",
+        "箭头端点不存在": "Ok uç noktası mevcut değil",
+        "等长约束至少需要两条线段": "Eşit uzunluk kısıtı en az iki doğru parçası gerektirir",
+        "等长约束的线段不存在": "Eşit uzunluk kısıtındaki doğru parçası mevcut değil",
+        "直角约束的顶点或边不存在": "Dik açı kısıtındaki köşe veya kenar mevcut değil",
+        "直角约束的边长度为零": "Dik açı kısıtındaki kenar uzunluğu sıfır",
+        "平行约束的线段不存在": "Paralellik kısıtındaki doğru parçası mevcut değil",
+        "共线约束的点不存在": "Doğrusallık kısıtındaki nokta mevcut değil",
+        "共点约束的线段不存在": "Eş noktalılık kısıtındaki doğru parçası mevcut değil",
+        "共点约束中有平行线": "Eş noktalılık kısıtında paralel doğrular var",
+        "共点不成立": "Eş noktalılık koşulu sağlanmıyor",
+        "请以原图为准。": "Lütfen referans olarak orijinal görüntüyü kullanın.",
+        "关闭，回到 AI 自由问答": "Kapat ve AI serbest soru-cevap bölümüne dön",
+        "来自": "Gönderen",
+        "照片": "Fotoğraf"
+    },
+    "patterns": [
+        {
+            "re": "^Total 1 questions$",
+            "to": "Toplam 1 soru"
+        },
+        {
+            "re": "^1 questions$",
+            "to": "1 soru"
+        },
+        {
+            "re": "^1 due for review today$",
+            "to": "Bugün tekrar için 1 soru var"
+        },
+        {
+            "re": "^共 (\\d+) 道$",
+            "to": "Toplam {1} soru"
+        },
+        {
+            "re": "^(\\d+) 道$",
+            "to": "{1} soru"
+        },
+        {
+            "re": "^(\\d+) 道题$",
+            "to": "{1} soru"
+        },
+        {
+            "re": "^今天该复习 (\\d+) 道$",
+            "to": "Bugün tekrar için {1} soru var"
+        },
+        {
+            "re": "^本周问小灯 (\\d+) 次$",
+            "to": "Bu hafta Little Lamp'a {1} soru"
+        },
+        {
+            "re": "^全选本页（(\\d+)）$",
+            "to": "Bu sayfadaki tümünü seç ({1})"
+        },
+        {
+            "re": "^已选 (\\d+) 道$",
+            "to": "{1} seçildi"
+        },
+        {
+            "re": "^· 已选 (\\d+)$",
+            "to": "· {1} seçildi"
+        },
+        {
+            "re": "^(\\d+) 条$",
+            "to": "{1} mesaj"
+        },
+        {
+            "re": "^(\\d+) 个$",
+            "to": "{1} animasyon"
+        },
+        {
+            "re": "^(\\d+) 张$",
+            "to": "{1} öğe"
+        },
+        {
+            "re": "^当前剩余：(.*)$",
+            "to": "Kalan: {1}"
+        },
+        {
+            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "{1} adresine gönderildi; {2} dakika geçerli."
+        },
+        {
+            "re": "^联网查了 (\\d+) 次$",
+            "to": "Çevrimiçi {1} kez arandı"
+        },
+        {
+            "re": "^后台处理中 (\\d+) 张，处理完会自动出现在列表…$",
+            "to": "{1} arka planda işleniyor; otomatik olarak görünecek…"
+        },
+        {
+            "re": "^录入时间 (.*) · 编号 #(\\d+)$",
+            "to": "{1} eklendi · No. #{2}"
+        },
+        {
+            "re": "^搜索词：(.*)$",
+            "to": "Ara: {1}"
+        },
+        {
+            "re": "^当前筛选： (.*)$",
+            "to": "Filtre: {1}"
+        },
+        {
+            "re": "^版本A · 原图（题目原貌）$",
+            "to": "Sürüm A · Orijinal (gönderildiği gibi)"
+        },
+        {
+            "re": "^版本A · 原图（看错因、查卡点）$",
+            "to": "Sürüm A · Orijinal (hatayı bul)"
+        },
+        {
+            "re": "^（第 (\\d+) 级）$",
+            "to": "(Seviye {1})"
+        },
+        {
+            "re": "^（AI 未完成：(.*)）$",
+            "to": "(AI eksik: {1})"
+        },
+        {
+            "re": "^思考过程 · (\\d+) 字$",
+            "to": "Akıl yürütme · {1} karakter"
+        },
+        {
+            "re": "^重新发送（(\\d+)s）$",
+            "to": "Yeniden gönder ({1} sn)"
+        },
+        {
+            "re": "^开通 (.*)$",
+            "to": "{1} etkinleştir"
+        },
+        {
+            "re": "^购买加量包$",
+            "to": "Ek paket satın al"
+        },
+        {
+            "re": "^失败（HTTP (\\d+)）$",
+            "to": "İstek başarısız (HTTP {1})"
+        },
+        {
+            "re": "^重发失败（HTTP (\\d+)）$",
+            "to": "Yeniden gönderme başarısız (HTTP {1})"
+        },
+        {
+            "re": "^网络错误：(.*)$",
+            "to": "Ağ hatası: {1}"
+        },
+        {
+            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "{1} adresine gönderildi; {2} dakika geçerli."
+        },
+        {
+            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "{1} adresine yeni kod gönderildi; {2} dakika geçerli."
+        },
+        {
+            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "{1} adresine kod gönderildi; {2} dakika geçerli."
+        },
+        {
+            "re": "^(\\d+) 道$",
+            "to": "{1} soru"
+        },
+        {
+            "re": "^全部 (\\d+)$",
+            "to": "Tümü {1}"
+        },
+        {
+            "re": "^错题 (\\d+)$",
+            "to": "Hatalar {1}"
+        },
+        {
+            "re": "^经典题 (\\d+)$",
+            "to": "Örnek sorular {1}"
+        },
+        {
+            "re": "^(.+) (\\d+)$",
+            "to": "{1} {2}"
+        },
+        {
+            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "{1} adresine kod gönderildi; {2} dakika geçerli."
+        },
+        {
+            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "{1} adresine yeni kod gönderildi; {2} dakika geçerli."
+        },
+        {
+            "re": "^重发失败（HTTP (\\d+)）$",
+            "to": "Yeniden gönderme başarısız (HTTP {1})"
+        },
+        {
+            "re": "^失败（HTTP (\\d+)）$",
+            "to": "İstek başarısız (HTTP {1})"
+        },
+        {
+            "re": "^网络错误：(.*)$",
+            "to": "Ağ hatası: {1}"
+        },
+        {
+            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "{1} adresine gönderildi; {2} dakika geçerli."
+        },
+        {
+            "re": "^已删除，但有 (\\d+) 个文件没删掉$",
+            "to": "Silindi, ancak {1} dosya kaldırılamadı"
+        },
+        {
+            "re": "^已清空（(\\d+) 道）$",
+            "to": "Boşaltıldı ({1} soru)"
+        },
+        {
+            "re": "^已恢复 (\\d+) 道$",
+            "to": "{1} soru geri yüklendi"
+        },
+        {
+            "re": "^已归档 (\\d+) 道题$",
+            "to": "{1} soru kaydedildi"
+        },
+        {
+            "re": "^把选中的 (\\d+) 道题移进回收站？$",
+            "to": "Seçilen {1} soru çöp kutusuna taşınsın mı?"
+        },
+        {
+            "re": "^把选中的 (\\d+) 道题移进回收站？\\\\n.*$",
+            "to": "Seçilen {1} soru çöp kutusuna taşınsın mı?"
+        },
+        {
+            "re": "^正在分析第 (\\d+) / (\\d+) 页…$",
+            "to": "Sayfa {1}/{2} analiz ediliyor…"
+        },
+        {
+            "re": "^第 (\\d+) 页…已入库$",
+            "to": "Sayfa {1} kaydedildi"
+        },
+        {
+            "re": "^第 (\\d+) 页没有题目，跳过$",
+            "to": "Sayfa {1} içinde soru yoktu; atlandı"
+        },
+        {
+            "re": "^第 (\\d+) 页没处理成功：(.*)$",
+            "to": "Sayfa {1} başarısız: {2}"
+        },
+        {
+            "re": "^已从《(.*)》拆出 (\\d+) 道$",
+            "to": "“{1}” içinden {2} soru ayrıldı"
+        },
+        {
+            "re": "^已入库 (\\d+) 道$",
+            "to": "{1} soru kaydedildi"
+        },
+        {
+            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "{1} adresine kod gönderildi; {2} dakika geçerli."
+        },
+        {
+            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "{1} adresine yeni kod gönderildi; {2} dakika geçerli."
+        },
+        {
+            "re": "^共 (\\d+) 道 · 今日复习 (\\d+) 道$",
+            "to": "Toplam {1} soru · Bugün {2} soru var"
+        },
+        {
+            "re": "^题目 (\\d+) · 讲解 (\\d+) · 动画 (\\d+)$",
+            "to": "Sorular {1} · Sohbetler {2} · Animasyonlar {3}"
+        },
+        {
+            "re": "^(\\d+) 分钟前$",
+            "to": "{1} dk önce"
+        },
+        {
+            "re": "^(\\d+) 小时前$",
+            "to": "{1} sa önce"
+        },
+        {
+            "re": "^(\\d+) 天前$",
+            "to": "{1} gün önce"
+        },
+        {
+            "re": "^已旋转，但有 (\\d+) 张图没能处理$",
+            "to": "Döndürüldü, ancak {1} görsel işlenemedi"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张，正在自动补传…$",
+            "to": "{1} çevrimdışı fotoğraf bekliyor, otomatik yükleniyor…"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张，联网后自动上传$",
+            "to": "{1} çevrimdışı fotoğraf bekliyor; çevrimiçi olunca yüklenecek"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张$",
+            "to": "{1} çevrimdışı fotoğraf bekliyor"
+        },
+        {
+            "re": "^已离线保存 (\\d+) 张，恢复网络后会自动上传$",
+            "to": "{1} fotoğraf çevrimdışı kaydedildi; çevrimiçi olunca otomatik yüklenecek"
+        },
+        {
+            "re": "^已补传 (\\d+) 张离线照片，后台处理中$",
+            "to": "{1} çevrimdışı fotoğraf yüklendi; arka planda işleniyor"
+        },
+        {
+            "re": "^当前体验额度剩余：题目 (\\d+) · 讲解 (\\d+) · 动画 (\\d+)。绑定手机号/邮箱后永久保存并支持多端同步。$",
+            "to": "Deneme kotası kalan: sorular {1} · açıklamalar {2} · animasyonlar {3}. Kalıcı olarak kaydetmek ve cihazlar arasında senkronize etmek için bir telefon/e-posta bağlayın."
+        },
+        {
+            "re": "^有 (\\d+) 笔购买等待同步到账号（已保存凭证，不会丢失）。$",
+            "to": "{1} satın alma hesabınızla senkronize edilmeyi bekliyor (kanıt kaydedildi; hiçbir şey kaybolmayacak)."
+        },
+        {
+            "re": "^已同步 (\\d+) 笔待入账购买$",
+            "to": "{1} bekleyen satın alma senkronize edildi."
+        },
+        {
+            "re": "^付款已完成，但权益入账失败：(.*)。凭证已保存，请点「重试同步」或联系客服$",
+            "to": "Ödeme tamamlandı ancak etkinleştirme başarısız oldu: {1}. Kanıtınız kaydedildi; \"Senkronizasyonu yeniden dene\"ye tıklayın veya destekle iletişime geçin."
+        },
+        {
+            "re": "^付款已完成，权益同步暂时失败（(.*)），凭证已保存并会自动重试$",
+            "to": "Ödeme tamamlandı ancak senkronizasyon geçici olarak başarısız oldu ({1}). Kanıtınız kaydedildi ve otomatik olarak yeniden denenecek."
+        },
+        {
+            "re": "^该订阅已在当前 Microsoft 账户中拥有，正在同步权益…$",
+            "to": "Bu abonelik zaten Microsoft hesabınıza ait; avantajlar senkronize ediliyor…"
+        },
+        {
+            "re": "^无法连接 Microsoft Store 原生支付：(.*)。请确认已登录 Microsoft Store 后重新检查。$",
+            "to": "Yerel Microsoft Store ödemesine bağlanılamadı: {1}. Microsoft Store'da oturum açtığınızdan emin olun, ardından tekrar kontrol edin."
+        },
+        {
+            "re": "^无法打开 Microsoft Store 支付窗口：(.*)$",
+            "to": "Microsoft Store ödeme penceresi açılamadı: {1}"
+        },
+        {
+            "re": "^恢复购买失败：(.*)$",
+            "to": "Geri yükleme başarısız: {1}"
+        },
+        {
+            "re": "^同步未完成：(.*)$",
+            "to": "Senkronizasyon tamamlanmadı: {1}"
+        },
+        {
+            "re": "^同步失败：(.*)$",
+            "to": "Senkronizasyon başarısız: {1}"
+        },
+        {
+            "re": "^购买未完成：(.*)$",
+            "to": "Satın alma tamamlanmadı: {1}"
+        },
+        {
+            "re": "^生成讲解 PDF 失败：(.*)$",
+            "to": "Açıklama PDF'i oluşturulamadı: {1}"
+        },
+        {
+            "re": "^生成讲解页面失败：(.*)$",
+            "to": "Açıklama sayfası oluşturulamadı: {1}"
+        },
+        {
+            "re": "^失败次数过多，请 (\\d+) 分钟后再试$",
+            "to": "Çok fazla deneme. {1} dakika sonra tekrar deneyin."
+        },
+        {
+            "re": "^尝试次数过多，请 (\\d+) 分钟后再试$",
+            "to": "Çok fazla deneme. {1} dakika sonra tekrar deneyin."
+        },
+        {
+            "re": "^密码至少 (\\d+) 位$",
+            "to": "Şifre en az {1} karakter olmalıdır"
+        },
+        {
+            "re": "^新密码至少 (\\d+) 位$",
+            "to": "Yeni şifre en az {1} karakter olmalıdır"
+        },
+        {
+            "re": "^新口令至少 (\\d+) 位$",
+            "to": "Yeni şifre en az {1} karakter olmalıdır"
+        },
+        {
+            "re": "^口令至少 (\\d+) 位$",
+            "to": "Şifre en az {1} karakter olmalıdır"
+        },
+        {
+            "re": "^验证码刚发过，请 (\\d+) 秒后再试$",
+            "to": "Bir kod az önce gönderildi. Lütfen {1} saniye bekleyip tekrar deneyin."
+        },
+        {
+            "re": "^验证码发送失败：(.*)$",
+            "to": "Doğrulama kodu gönderilemedi: {1}"
+        },
+        {
+            "re": "^短信发送失败：(.*)$",
+            "to": "SMS gönderilemedi: {1}"
+        },
+        {
+            "re": "^后台页面不在服务器上：(.*)$",
+            "to": "Sunucuda yönetici sayfası eksik: {1}"
+        },
+        {
+            "re": "^论文文件不在服务器上：(.*)$",
+            "to": "Sunucuda sınav dosyası eksik: {1}"
+        },
+        {
+            "re": "^没有 v(.*) 这个版本，去 /paper/versions 看有哪些$",
+            "to": "v{1} sürümü bulunamadı. Kullanılabilir sürümler için /paper/versions adresine bakın."
+        },
+        {
+            "re": "^保存失败，口令未改动：(.*)$",
+            "to": "Kaydetme başarısız; şifre değiştirilmedi: {1}"
+        },
+        {
+            "re": "^插图提取失败：(.*)$",
+            "to": "Şekil çıkarma başarısız: {1}"
+        },
+        {
+            "re": "^科目必须是：(.*)$",
+            "to": "Ders şunlardan biri olmalıdır: {1}"
+        },
+        {
+            "re": "^题型必须是：(.*)$",
+            "to": "Soru türü şunlardan biri olmalıdır: {1}"
+        },
+        {
+            "re": "^图片解析失败，请换一张 JPG/PNG 图片重试（(.*)）$",
+            "to": "Görsel okunamadı. Lütfen başka bir JPG/PNG görseli deneyin. ({1})"
+        },
+        {
+            "re": "^文件过大（>(\\d+)MB）$",
+            "to": "Dosya çok büyük (>{1} MB)."
+        },
+        {
+            "re": "^生成变式题失败：(.*)$",
+            "to": "Alıştırma varyantı oluşturulamadı: {1}"
+        },
+        {
+            "re": "^未知的错因标签：(.*)$",
+            "to": "Bilinmeyen hata etiketi: {1}"
+        },
+        {
+            "re": "^AI 答疑失败：(.*)$",
+            "to": "AI özel ders başarısız: {1}"
+        },
+        {
+            "re": "^一次最多导出 200 道（当前 (\\d+) 道），请缩小范围或分批$",
+            "to": "Tek seferde en fazla 200 soru dışa aktarabilirsiniz (şu anda {1}). Aralığı daraltın veya toplu olarak dışa aktarın."
+        },
+        {
+            "re": "^这次有 (\\d+) 道题需要生成答案解析，一次最多 (\\d+) 道；请先分批导出，或稍后再试（已生成的会缓存）。$",
+            "to": "Bu sefer {1} soru için cevap açıklaması gerekiyor; tek seferde en fazla {2} tanesi oluşturulabilir. Toplu olarak dışa aktarın veya daha sonra tekrar deneyin (oluşturulan açıklamalar önbelleğe alınır)."
+        },
+        {
+            "re": "^删除的题在这里保留 (\\d+) 天，到期自动彻底删除。恢复后照片和答疑都还在。$",
+            "to": "Silinen sorular {1} gün boyunca burada tutulur, ardından kalıcı olarak silinir. Fotoğraflar ve sohbetler de onlarla birlikte geri yüklenir."
+        },
+        {
+            "re": "^还剩 (\\d+) 天$",
+            "to": "{1} gün kaldı"
+        },
+        {
+            "re": "^还剩 1 天$",
+            "to": "1 gün kaldı"
+        },
+        {
+            "re": "^合并选中的 (\\d+) 张为一道题$",
+            "to": "Seçilen {1} görseli tek soruda birleştir"
+        },
+        {
+            "re": "^已添加 (\\d+) 张，继续裁剪或上传$",
+            "to": "{1} görsel eklendi; kırpmaya devam edin veya şimdi yükleyin."
+        },
+        {
+            "re": "^已合并 (\\d+) 张为一道题$",
+            "to": "{1} görsel tek soruda birleştirildi."
+        },
+        {
+            "re": "^一张图拆成了 (\\d+) 道题$",
+            "to": "Bir görseli {1} soruya böl"
+        },
+        {
+            "re": "^一张图批改了 (\\d+) 道题$",
+            "to": "Bir görselden {1} soru değerlendirildi"
+        },
+        {
+            "re": "^记下了。下次复习 (.*)（(\\d+) 天后）$",
+            "to": "Kaydedildi. Sonraki tekrar {1} ({2} gün sonra)."
+        },
+        {
+            "re": "^生成失败：(.*)$",
+            "to": "Oluşturma başarısız: {1}"
+        },
+        {
+            "re": "^切换失败：(.*)$",
+            "to": "Geçiş başarısız: {1}"
+        },
+        {
+            "re": "^保存失败：(.*)$",
+            "to": "Kaydetme başarısız: {1}"
+        },
+        {
+            "re": "^旋转失败：(.*)$",
+            "to": "Döndürme başarısız: {1}"
+        },
+        {
+            "re": "^裁剪失败：(.*)$",
+            "to": "Kırpma başarısız: {1}"
+        },
+        {
+            "re": "^合并失败：(.*)$",
+            "to": "Birleştirme başarısız: {1}"
+        },
+        {
+            "re": "^导出失败：(.*)$",
+            "to": "Dışa aktarma başarısız: {1}"
+        },
+        {
+            "re": "^已提取 (\\d+) 张插图，可对照原图看看像不像$",
+            "to": "{1} şekil çıkarıldı; bunları orijinal görselle karşılaştırın."
+        },
+        {
+            "re": "^文件解析失败：(.*)$",
+            "to": "Dosya ayrıştırma başarısız: {1}"
+        },
+        {
+            "re": "^共 (\\d+) 页，开始逐页拆题…$",
+            "to": "Toplam {1} sayfa; sorular sayfa sayfa bölünüyor…"
+        },
+        {
+            "re": "^正在分析第 (\\d+)/(\\d+) 页…$",
+            "to": "Sayfa {1}/{2} analiz ediliyor…"
+        },
+        {
+            "re": "^正在上传 (\\d+) 张.*$",
+            "to": "{1} görsel yükleniyor…"
+        },
+        {
+            "re": "^发送失败：(.*)$",
+            "to": "Gönderilemedi: {1}"
+        },
+        {
+            "re": "^拆出 (\\d+) 道，已保存 (\\d+)/(\\d+)$",
+            "to": "{1} soru ayrıldı, {2}/{3} kaydedildi"
+        },
+        {
+            "re": "^error:图片预处理失败 (.*)$",
+            "to": "hata: görsel ön işleme başarısız oldu: {1}"
+        },
+        {
+            "re": "^记录失败：(.*)$",
+            "to": "Kaydedilemedi: {1}"
+        },
+        {
+            "re": "^已提交 (\\d+) 张，后台处理中；你可以继续用，好了会自动出现$",
+            "to": "{1} görsel gönderildi. Arka planda işleniyor; uygulamayı kullanmaya devam edebilirsiniz, hazır olduklarında otomatik olarak görünecekler."
+        },
+        {
+            "re": "^一次最多 20 个文件，这次只添加前 (\\d+) 张$",
+            "to": "Bir seferde en fazla 20 dosya eklenebilir; bu sefer yalnızca ilk {1} dosya eklendi."
+        },
+        {
+            "re": "^把这道题移进回收站？(\\d+) 天内可以恢复。$",
+            "to": "Bu soru çöp kutusuna taşınsın mı? {1} gün içinde geri yükleyebilirsiniz."
+        },
+        {
+            "re": "^把选中的 (\\d+) 道题移进回收站？[\\s\\S]*$",
+            "to": "Seçilen {1} soru çöp kutusuna taşınsın mı? Daha sonra çöp kutusundan geri yükleyebilirsiniz."
+        },
+        {
+            "re": "^AI 这次只讲了思路、没画成动画。再点一次，或把要求说得更具体（比如「用动画演示抛物线怎么画出来」）$",
+            "to": "Yapay zekâ bu sefer yalnızca fikri açıkladı ve animasyon oluşturmadı. Tekrar deneyin veya isteğinizi daha belirgin hale getirin (örneğin, “parabolün nasıl çizildiğini canlandır”)."
+        },
+        {
+            "re": "^第 (\\d+)/(\\d+) 张：(.*)$",
+            "to": "Görsel {1}/{2}: {3}"
+        },
+        {
+            "re": "^第 (\\d+) 张：(.*)$",
+            "to": "Görsel {1}: {2}"
+        },
+        {
+            "re": "^第 (\\d+) 张$",
+            "to": "Görsel {1}"
+        },
+        {
+            "re": "^第 (\\d+)/(\\d+) 张$",
+            "to": "Görsel {1}/{2}"
+        },
+        {
+            "re": "^已经跑了 (.*)，超过上限，已中断$",
+            "to": "{1} süre çalıştı — sınır aşıldı ve durduruldu."
+        },
+        {
+            "re": "^连续 (\\d+) 秒没有响应，已中断$",
+            "to": "{1} saniye yanıt gelmedi — durduruldu."
+        },
+        {
+            "re": "^（思考时间较长，正在改用快速模式重新回答…）$",
+            "to": "(Düşünme uzun sürüyor; hızlı modda yeniden deneniyor…)"
+        },
+        {
+            "re": "^(.*)。换个更具体的问法会快很多，比如只问某一步、某一问。$",
+            "to": "{1} Daha belirgin bir soru sorun; örneğin yalnızca bir adımı veya bir alt soruyu sorun."
+        },
+        {
+            "re": "^（(.*)，还没来得及写出内容。换个更具体的问法会快很多，比如只问某一步、某一问。）$",
+            "to": "({1} — zamanında yanıt üretilmedi. Daha belirgin bir soru sorun; örneğin yalnızca bir adımı veya bir alt soruyu sorun.)"
+        },
+        {
+            "re": "^（(.*)。上面是已经生成的部分，可以先看看；想继续就把问题问得更具体一点，比如只问某一步。）$",
+            "to": "({1}. Oluşturulan kısım yukarıda gösteriliyor; devam etmek için daha belirgin bir soru sorun; örneğin bir adım hakkında.)"
+        },
+        {
+            "re": "^（生成失败：(.*)）$",
+            "to": "(Oluşturma başarısız: {1})"
+        },
+        {
+            "re": "^(\\d+) 分钟$",
+            "to": "{1} dakika"
+        },
+        {
+            "re": "^(\\d+) 秒$",
+            "to": "{1} saniye"
+        },
+        {
+            "re": "^已生成 (\\d+) 道题的 PDF（(.*?) MB）：(.*)$",
+            "to": "{1} soru için PDF oluşturuldu ({2} MB): {3}"
+        },
+        {
+            "re": "^选择 (.*)$",
+            "to": "{1} seç"
+        },
+        {
+            "re": "^裁剪 (.*)$",
+            "to": "{1} kırp"
+        },
+        {
+            "re": "^函数系数 (.*) 不是数字$",
+            "to": "{1} katsayısı bir sayı değil"
+        },
+        {
+            "re": "^关键点 (.*) 不在函数图像上$",
+            "to": "{1} kritik noktası fonksiyon grafiğinde değil"
+        },
+        {
+            "re": "^图形元素过多（上限 (\\d+)）$",
+            "to": "Çok fazla şekil öğesi (sınır {1})"
+        },
+        {
+            "re": "^第 (\\d+) 个元素缺少 type$",
+            "to": "{1} öğesinde tür eksik"
+        },
+        {
+            "re": "^点 (.*) 坐标不是数字$",
+            "to": "{1} noktasının koordinatları sayı değil"
+        },
+        {
+            "re": "^点 (.*) 超出画布$",
+            "to": "{1} noktası tuvalin dışında"
+        },
+        {
+            "re": "^线段 (.*) 端点不存在$",
+            "to": "{1} doğru parçasında uç nokta eksik"
+        },
+        {
+            "re": "^线段 (.*) 两个端点相同$",
+            "to": "{1} doğru parçasının uç noktaları aynı"
+        },
+        {
+            "re": "^多边形点 (.*) 不存在$",
+            "to": "{1} çokgen noktası mevcut değil"
+        },
+        {
+            "re": "^圆心 (.*) 不存在$",
+            "to": "{1} daire merkezi mevcut değil"
+        },
+        {
+            "re": "^等长约束的线段 (.*) 不存在$",
+            "to": "Eşit uzunluk kısıtındaki {1} doğru parçası mevcut değil"
+        },
+        {
+            "re": "^等长不成立：(.*) 与 (.*)$",
+            "to": "Eşit uzunluk koşulu sağlanmıyor: {1} ve {2}"
+        },
+        {
+            "re": "^直角不成立：(.*)$",
+            "to": "Dik açı koşulu sağlanmıyor: {1}"
+        },
+        {
+            "re": "^平行不成立：(.*)$",
+            "to": "Paralellik koşulu sağlanmıyor: {1}"
+        },
+        {
+            "re": "^共线不成立：(.*)$",
+            "to": "Doğrusallık koşulu sağlanmıyor: {1}"
+        },
+        {
+            "re": "^（当前 Edge (.*?)）$",
+            "to": "(Geçerli Kenar {1})"
+        },
+        {
+            "re": "^（第 (\\d+)/(\\d+) 份）$",
+            "to": "(Dosya {1}/{2})"
+        },
+        {
+            "re": "^（第 (\\d+)/(\\d+) 份）(.*)$",
+            "to": "(Dosya {1}/{2}) {3}"
+        },
+        {
+            "re": "^已从「(.*)」改到「(.*)」$",
+            "to": "“{1}” yerine “{2}” olarak değiştirildi"
+        },
+        {
+            "re": "^已从《(.*)》拆出 (\\d+) 道题$",
+            "to": "“{1}” içinden {2} soru ayrıldı"
+        },
+        {
+            "re": "^已从《(.*)》批改 (\\d+) 道题$",
+            "to": "“{1}” içinden {2} soru puanlandı"
+        },
+        {
+            "re": "^上传 (\\d+) 张图片$",
+            "to": "{1} görsel yükle"
+        },
+        {
+            "re": "^还没有(错题|经典题|批改)$",
+            "to": "Henüz {1} yok"
+        },
+        {
+            "re": "^切换到(.*)$",
+            "to": "{1} öğesine geç"
+        },
+        {
+            "re": "^共 (\\d+) 页，开始逐页批改…$",
+            "to": "Toplam {1} sayfa; sayfa sayfa puanlanıyor…"
+        },
+        {
+            "re": "^正在上传 (.*)…$",
+            "to": "{1} yükleniyor…"
+        },
+        {
+            "re": "^正在分析第 (\\d+) 页…已入库 (\\d+) 道$",
+            "to": "{1}. sayfa analiz ediliyor… {2} soru kaydedildi"
+        },
+        {
+            "re": "^第 (\\d+) 页：(.*)$",
+            "to": "Sayfa {1}: {2}"
+        },
+        {
+            "re": "^有 (\\d+) 页没处理成功：(.*)$",
+            "to": "{1} sayfa işlenemedi: {2}"
+        },
+        {
+            "re": "^这份文件里没有识别到题目（(.*)）$",
+            "to": "Bu dosyada ({1}) soru bulunamadı."
+        },
+        {
+            "re": "^小灯正在整理 (\\d+) 张…$",
+            "to": "Küçük Lamba {1} görseli düzenliyor…"
+        },
+        {
+            "re": "^后台处理中 (\\d+) 张…$",
+            "to": "{1} görsel işleniyor…"
+        },
+        {
+            "re": "^当前 Store 版没有拿到 Microsoft Store 支付接口（当前 Edge (.*?)）。请把 Microsoft Edge 更新到 (\\d+) 或更高版本，然后完全退出并重新打开本应用再试。$",
+            "to": "Bu Store sürümü Microsoft Store ödeme API'sine erişemedi (Geçerli Edge {1}). Lütfen Microsoft Edge'i {2} veya daha yeni bir sürüme güncelleyin, ardından bu uygulamadan tamamen çıkıp yeniden açın."
+        },
+        {
+            "re": "^当前 Store 版没有拿到 Microsoft Store 支付接口。请把 Microsoft Edge 更新到 (\\d+) 或更高版本，然后完全退出并重新打开本应用再试。$",
+            "to": "Bu Store sürümü Microsoft Store ödeme API'sine erişemedi. Lütfen Microsoft Edge'i {1} veya daha yeni bir sürüme güncelleyin, ardından bu uygulamadan tamamen çıkıp yeniden açın."
+        },
+        {
+            "re": "^当前 Store 版无法连接 Microsoft Store 支付服务（当前 Edge (.*?)）：请确认 Edge 已更新到 (\\d+)\\+，并从 Microsoft Store 重新打开本应用。$",
+            "to": "Bu Store sürümü Microsoft Store ödeme hizmetine bağlanamadı (Geçerli Edge {1}): lütfen Edge'in {2}+ sürümüne güncellendiğinden emin olun ve bu uygulamayı Microsoft Store'dan yeniden açın."
+        },
+        {
+            "re": "^当前 Store 版无法连接 Microsoft Store 支付服务：请确认 Edge 已更新到 (\\d+)\\+，并从 Microsoft Store 重新打开本应用。$",
+            "to": "Bu Store sürümü Microsoft Store ödeme hizmetine bağlanamadı: lütfen Edge'in {1}+ sürümüne güncellendiğinden emin olun ve bu uygulamayı Microsoft Store'dan yeniden açın."
+        },
+        {
+            "re": "^当前讲解：(\\d+) 条对话$",
+            "to": "Mevcut adım adım kılavuz: {1} mesaj"
+        },
+        {
+            "re": "^· 编号 #(\\d+)$",
+            "to": "· Kimlik #{1}"
+        },
+        {
+            "re": "^《(.*)》第 (\\d+) 页$",
+            "to": "“{1}”, sayfa {2}"
+        },
+        {
+            "re": "^《(.*)》$",
+            "to": "“{1}”"
+        },
+        {
+            "re": "^error:模型返回内容为空或不是合法 json（官方已知偶发问题）$",
+            "to": "error: model boş içerik veya geçersiz JSON döndürdü (bilinen ara sıra görülen bir sorun)"
+        },
+        {
+            "re": "^error:推理占满 token 预算被截断（finish_reason=length，reasoning_tokens=(.*)，上限 (\\d+)）$",
+            "to": "error: akıl yürütme token bütçesini tüketti ve kesildi (finish_reason=length, reasoning_tokens={1}, sınır {2})"
+        }
+    ],
+    "manifest": {
+        "name": "My AI Error Notebook",
+        "short_name": "AI Error Notebook",
+        "description": "Hataları ve örnek soruları fotoğrafla, adım adım AI rehberliği al, planlı tekrar yap ve temiz çalışma sayfaları dışa aktar.",
+        "shortcut_name": "Not defterini aç",
+        "shortcut_short_name": "Not defteri",
+        "screenshot_home": "Soru kütüphanesi ve yapay zekâ soru-cevap",
+        "screenshot_detail": "Orijinal ve temiz soru ile yapay zekâ açıklaması"
+    },
+    "offline": {
+        "title": "Çevrimdışısınız",
+        "desc": "Devam etmek için yeniden bağlanın ve yenileyin. Sorularınız, fotoğraflarınız ve sohbetleriniz sunucuda güvenle saklanıyor.",
+        "retry": "Yeniden bağlan",
+        "home": "Ana sayfaya dön",
+        "doc_title": "Çevrimdışı · My AI Error Notebook"
+    },
+    "subjects": {
+        "catalog": [
+            "数学",
+            "英语",
+            "物理",
+            "化学",
+            "生物",
+            "历史",
+            "地理",
+            "信息技术"
+        ],
+        "labels": {
+            "数学": "Matematik",
+            "英语": "İngilizce",
+            "物理": "Fizik",
+            "化学": "Kimya",
+            "生物": "Biyoloji",
+            "历史": "Tarih",
+            "地理": "Coğrafya",
+            "信息技术": "Bilgisayar Bilimi"
+        }
+    },
+    "export": {
+        "subject_practice": "Alıştırma",
+        "answer_area": "Cevap alanı (cevaba bakmadan bağımsız olarak yeniden çöz)",
+        "variant_practice": "[Alıştırma varyantı]",
+        "variant_analysis": "[Varyant açıklaması]",
+        "answer_head": "Cevap ve açıklama",
+        "ref_answer": "[Referans cevap]",
+        "multiple_methods": "[Birden fazla yöntem]",
+        "solution_steps": "[Çözüm adımları]",
+        "key_points": "[Önemli noktalar / Sık yapılan hatalar]",
+        "error_analysis": "[Hata analizi]",
+        "classic_analysis": "[Bu sorunun neden değerli olduğu]",
+        "graded_result": "[Değerlendirme sonucu]",
+        "method_prefix": "Yöntem",
+        "original_photo": "Orijinal fotoğraf",
+        "original_photo_alt": "Orijinal fotoğraf (el yazısı ve kırmızı kalemle değerlendirme ile)",
+        "original_photo_caption": "Orijinal fotoğraf (el yazısı ve değerlendirme ile, karşılaştırma için)",
+        "no_solution_note": "(Doğrulanmış cevap açıklaması yok; orijinal fotoğraf gösteriliyor)",
+        "ai_disclaimer": "Bu açıklama yapay zekâ tarafından oluşturulmuş ve bağımsız olarak incelenmiştir; yalnızca referans amaçlıdır. Öğretmeninizden veya resmi cevaptan farklıysa öğretmeninize ve orijinal soruya güvenin.",
+        "explain_title": "Soru çözümü",
+        "explain_question": "Soru",
+        "explain_no_text": "(Soru metni yok)",
+        "explain_process": "Çözüm (Küçük Lamba ile sohbet)",
+        "explain_no_chat": "(Küçük Lamba ile henüz sohbet yok)",
+        "explain_no_solution": "(Henüz doğrulanmış cevap açıklaması yok)",
+        "explain_me": "Ben",
+        "explain_ai": "Küçük Lamba",
+        "explain_online_refs": "Web kaynakları:",
+        "explain_animation": "Etkileşimli animasyon: ",
+        "explain_exported_at": "Dışa aktarılma tarihi: ",
+        "solution_section": "Referans cevap ve açıklama",
+        "solution_fig_invalid": "(Çözüm şeması geometri doğrulamasından geçemedi ve atlandı; çözüm adımlarına ve orijinal soruya güvenin.)",
+        "online_refs": "Web kaynakları:",
+        "print_toolbar_hint": "Geçerli soru ve çözüm · yazdırma iletişim kutusunda bir yazıcı seçin veya “PDF olarak kaydet”i seçin",
+        "print_btn": "Yazdır / PDF olarak kaydet",
+        "export_default_title": "Hata defteri dışa aktarımı",
+        "explain_export_default": "Soru çözümü",
+        "no_content": "(İçerik oluşturulmadı)",
+        "figure_parse_error_title": "Şekil belirtimi ayrıştırılamadı",
+        "figure_parse_error_body": "AI tarafından döndürülen figure-spec geçerli JSON değil; hiçbir şekil çizilmedi.",
+        "figure_verify_failed_title": "Şekil doğrulaması başarısız oldu",
+        "figure_verify_failed_body": "Şekil doğrulaması başarısız oldu",
+        "figure_render_error_title": "Şekil oluşturma başarısız oldu",
+        "please_refer_original": "lütfen orijinal görsele bakın",
+        "figure_alt": "Şekil"
+    }
+}

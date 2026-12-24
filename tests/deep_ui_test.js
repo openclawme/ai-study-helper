@@ -75,7 +75,7 @@ async function loginCookie() {
 
 (async () => {
   const browser = await puppeteer.launch({
-    executablePath: CHROME, args: ['--no-sandbox', '--disable-dev-shm-usage']
+    executablePath: CHROME, args: ['--no-sandbox', '--disable-dev-shm-usage', '--accept-lang=zh-CN']
   });
   const allErrors = [];
   function watch(p, label) {
@@ -243,6 +243,37 @@ async function loginCookie() {
   check('browser upload completes and adds card',
         uploaded && afterUpload.some(x => x.includes('测试题干')), afterUpload);
   await p.screenshot({ path: path.join(DEEP_OUT, 'desktop-after-upload.png') });
+
+  // 顶部手动刷新按钮：服务端改动后点击应拉回最新数据
+  const syncResult = await p.evaluate(async () => {
+    const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
+    const it = (q.items || []).find(x => ((x.title || '') + (x.clean_text || '')).includes('测试题干'));
+    if (!it) return { ok: false, reason: 'uploaded item missing' };
+    const r = await fetch('/api/mistakes/' + it.id, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subject: '物理' })
+    });
+    return { ok: r.ok, status: r.status, id: it.id };
+  });
+  check('server-side change prepared for sync', syncResult.ok, syncResult);
+  const staleBeforeSync = await cardTexts(p);
+  const syncBtnVisible = await p.evaluate(() => {
+    const b = document.querySelector('button[aria-label="刷新同步数据"]');
+    if (!b) return false;
+    const r = b.getBoundingClientRect();
+    return r.width >= 30 && r.height >= 30;
+  });
+  await p.click('button[aria-label="刷新同步数据"]');
+  const synced = await waitFor(async () => {
+    const s = await getProxyFields(p, ['syncing', 'toast']);
+    const cards = await cardTexts(p);
+    return syncBtnVisible && s && s.syncing === false
+      && (s.toast || '').includes('已从服务器同步最新数据')
+      && cards.some(x => x.includes('测试题干') && x.includes('物理'));
+  }, 8000);
+  check('top refresh button pulls latest server data',
+        syncBtnVisible && synced && !staleBeforeSync.some(x => x.includes('测试题干') && x.includes('物理')),
+        { syncBtnVisible, syncResult, before: staleBeforeSync, after: await cardTexts(p) });
 
   // 打开新题详情
   await p.evaluate(() => {

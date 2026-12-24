@@ -50,7 +50,7 @@ async function clickText(p, sel, text) {
 
 (async () => {
   const browser = await puppeteer.launch({
-    executablePath: CHROME, args: ['--no-sandbox', '--disable-dev-shm-usage']
+    executablePath: CHROME, args: ['--no-sandbox', '--disable-dev-shm-usage', '--accept-lang=zh-CN']
   });
   const errors = [];
 
@@ -147,7 +147,7 @@ async function clickText(p, sel, text) {
 
   // ---------- 2) 快速注册（只填手机号/邮箱） + 验证码登录 ----------
   const b2 = await puppeteer.launch({
-    executablePath: CHROME, args: ['--no-sandbox', '--disable-dev-shm-usage']
+    executablePath: CHROME, args: ['--no-sandbox', '--disable-dev-shm-usage', '--accept-lang=zh-CN']
   });
   const q = await b2.newPage();
   await q.setViewport({ width: 1366, height: 850 });

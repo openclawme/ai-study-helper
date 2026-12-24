@@ -1,0 +1,2029 @@
+{
+    "messages": {
+        "共": "Total",
+        "道": "questions",
+        "停止": "Arrêter",
+        "关闭": "Fermer",
+        "删除": "Supprimer",
+        "发送": "Envoyer",
+        "取消": "Annuler",
+        "图片": "Image",
+        "复制": "Copier",
+        "宽松": "Aéré",
+        "恢复": "Restaurer",
+        "拍照": "Prendre une photo",
+        "推荐": "Recommandé",
+        "无图": "Aucune image",
+        "清除": "Effacer",
+        "紧凑": "Compact",
+        "返回": "Retour",
+        "退出": "Se déconnecter",
+        "道题": "questions",
+        "额度": "Utilisation",
+        "做对了": "Correct",
+        "回收站": "Corbeille",
+        "将导出": "Sera exporté",
+        "我来写": "Je vais l'écrire",
+        "手机号": "Numéro de téléphone",
+        "改密码": "Changer le mot de passe",
+        "无原图": "Aucune image d'origine",
+        "知道了": "Compris",
+        "绑手机": "Lier le téléphone",
+        "该复习": "À réviser",
+        "还错着": "Toujours faux",
+        "这里是": "Ceci est ",
+        "选文件": "Choisir un fichier",
+        "验证码": "Code de vérification",
+        "③ 版式": "③ Mise en page",
+        "上传帮助": "Aide à l'import",
+        "上传题目": "Importer des questions",
+        "举一反三": "Variantes d'exercice",
+        "修改密码": "Changer le mot de passe",
+        "停止生成": "Arrêter la génération",
+        "全部题目": "Toutes les questions",
+        "加载中…": "Chargement…",
+        "动画讲解": "Explication animée",
+        "升级会员": "Mettre à niveau",
+        "处理中…": "Traitement…",
+        "当前密码": "Mot de passe actuel",
+        "当前账号": "Compte actuel",
+        "彻底删除": "Supprimer définitivement",
+        "我做对了": "J'ai eu juste",
+        "我做错了": "J'ai eu faux",
+        "最新优先": "Plus récentes d'abord",
+        "最早优先": "Plus anciennes d'abord",
+        "注销账号": "Supprimer le compte",
+        "清空对话": "Effacer la discussion",
+        "清空选择": "Effacer la sélection",
+        "确定修改": "Enregistrer les modifications",
+        "确认绑定": "Confirmer",
+        "退出登录": "Se déconnecter",
+        "隐私政策": "Politique de confidentialité",
+        "6 位数字": "Code à 6 chiffres",
+        "今天该复习": "À faire aujourd'hui",
+        "别先看解析": "Ne regarde pas la solution",
+        "勾选的题目": "Questions sélectionnées",
+        "发送验证码": "Envoyer le code",
+        "后端未配置": "Backend non configuré",
+        "完全没思路": "Aucune idée par où commencer",
+        "按科目归组": "Grouper par matière",
+        "正在看图…": "Analyse de l'image…",
+        "清空回收站": "Vider la corbeille",
+        "电脑浏览器": "Navigateur de bureau",
+        "绑定手机号": "Lier un numéro de téléphone",
+        "题目缩略图": "Miniature de la question",
+        "AI 未完成": "AI incomplet",
+        "· 每题一页": "· Une question par page",
+        "① 导出范围": "① Plage d'export",
+        "② 打印什么": "② Que imprimer",
+        "④ 附加内容": "④ Options",
+        "全科自由问答": "Ouvrir Q&R · toutes matières",
+        "再滑一次退出": "Balayez à nouveau pour quitter",
+        "回收站是空的": "La corbeille est vide",
+        "复制纯净题干": "Copier la question propre",
+        "导出 PDF": "Exporter en PDF",
+        "导出打印文档": "Exporter le document imprimable",
+        "打开动画 ↗": "Ouvrir l'animation ↗",
+        "收起预览 ▴": "Masquer l'aperçu ▴",
+        "智慧教育平台": "Plateforme d'éducation intelligente",
+        "查看权限设置": "Vérifier les autorisations",
+        "正在查资料…": "Recherche…",
+        "点错了？撤销": "Mauvaise ? Annuler",
+        "11 位手机号": "Numéro de téléphone à 11 chiffres",
+        "AI 学习问答": "Q&R AI",
+        "B站·讲解": "Bilibili · Explications",
+        "⑤ 排序与标题": "⑤ Tri et titre",
+        "多题一页，省纸": "Plusieurs questions par page pour économiser du papier",
+        "拍照 / 图片": "Photo / image",
+        "点击任意处关闭": "Cliquez n'importe où pour fermer",
+        "照片 / 图片": "Photo / image",
+        "AI 解析未生成": "Explication AI non générée",
+        "在页面内预览 ▾": "Aperçu dans la page ▾",
+        "布局自检（实时）": "Vérification de la mise en page (en direct)",
+        "我的AI错题本": "Mon AI Error Notebook",
+        "页眉标题（可空）": "Titre d'en-tête (facultatif)",
+        "iPhone 权限": "Autorisations iPhone",
+        "文档 / 微信文件": "Document / fichier WeChat",
+        "正在看：今天该复习": "Affichage : à rendre aujourd'hui",
+        "每题一页，留足空间": "Une question par page, avec de la place pour travailler",
+        "输入你的用户名确认": "Saisissez votre nom d'utilisateur pour confirmer",
+        "问小灯学习问题": "Posez une question d'étude à Little Lamp",
+        "Android 权限": "Autorisations Android",
+        "按时间（新 → 旧）": "Plus récentes d'abord",
+        "按时间（旧 → 新）": "Plus anciennes d'abord",
+        "AI 识别有误时可以改": "Vous pouvez corriger les erreurs de l'AI",
+        "搜索考点、题干关键词…": "Rechercher des notions ou du texte de question…",
+        "新密码（至少 6 位）": "Nouveau mot de passe (6 caractères ou plus)",
+        "绑定手机号，找回密码用": "Lier un numéro de téléphone pour récupérer le mot de passe",
+        "附上同考点变式题与解析": "Inclure une variante d'exercice et son explication",
+        "——不挂靠任何一道错题。": " — non lié à une question en particulier.",
+        "相机、相册或文件没反应？": "L'appareil photo, la galerie ou les fichiers ne répondent pas ? ",
+        "今天没有要复习的，休息一下": "Rien à rendre aujourd'hui—faites une pause",
+        "取消订阅，否则可能继续扣费。": "Annulez l'abonnement pour éviter d'autres frais.",
+        "版本B · 纯净题（考前重做）": "Version B · Question propre (à refaire avant l'examen)",
+        "逐页把整份卷子拆成一道一道的题": "découper chaque page du sujet en questions individuelles",
+        "问之前，先说说你试到哪一步了？": "Avant de demander, indiquez où vous êtes bloqué.",
+        "卷末附「原图答案页」（做完再对）": "Corrigé avec l'image d'origine à la fin (à vérifier après avoir terminé)",
+        "卷末附「答案与解析页」（含解题过程、一题多解，做完再对）": "Pages de réponses et de solutions à la fin (étapes détaillées et plusieurs méthodes ; à vérifier après avoir terminé)",
+        "—— 看着会做和真会做，是两回事。": "—Paraître facile et savoir vraiment le faire sont deux choses différentes.",
+        "先在纸上做完这道题，再回来点结果。": "Terminez d'abord sur papier, puis revenez marquer le résultat.",
+        "（这条没有生成内容，可以再问一次）": "(Aucun contenu généré—redemandez)",
+        "想讨论某道错题，点左边那道题就行了。": "Pour discuter d'une question, sélectionnez-la à gauche.",
+        "想问哪一步、哪一问，尽量在提问里说清楚": "Précisez l'étape ou la partie sur laquelle porte votre question.",
+        "改完当前登录不会掉，其它设备要重新登录。": "Vous resterez connecté ici ; les autres appareils devront se reconnecter.",
+        "照片 / PDF / Word / 文本": "Photo / PDF / Word / texte",
+        "网上搜来的可能过时或有错，自己判断一下。": "Les résultats de recherche peuvent être obsolètes ou erronés—vérifiez-les vous-même.",
+        "AI 判错了可以改：这道题是错题还是经典好题": "L'AI peut mal classer ; modifiez s'il s'agit d'une erreur ou d'une question type",
+        "免费额度用完后，开通会员继续使用 AI 功能。": "Quota gratuit épuisé—passez à la version supérieure pour continuer à utiliser les fonctions AI.",
+        "想不通关键一步、或想知道这类题的通法，直接问它": "Bloqué sur une étape clé ou besoin de la méthode générale ? Demandez directement.",
+        "打开 Microsoft Store 页面 →": "Ouvrir la page Microsoft Store →",
+        "这道题来自文件，AI 手上只有题干文字，没有原图": "Cette question provient d'un fichier ; l'AI ne dispose que du texte, pas de l'image d'origine",
+        "AI 能看到这道题的原图，以及上面「好在哪里」的分析": "L'AI peut voir l'image d'origine et l'analyse ci-dessus expliquant pourquoi c'est une bonne question",
+        "七科的知识点、解题方法、复习计划、应试技巧都可以问": "Posez des questions sur les notions, méthodes, plans d'étude ou conseils d'examen dans les sept matières.",
+        "不挂靠某道错题——七科知识点、解题方法、复习计划都能问": "Pas lié à une seule question — posez des questions sur les concepts, les méthodes ou les plans d'étude dans les sept matières.",
+        "如果你有 Microsoft Store 订阅，请先在": "Si vous avez un abonnement Microsoft Store, commencez par",
+        "AI 纯净题干未生成（检查 API Key 或重新上传）": "Question propre IA non générée (vérifiez la clé API ou rechargez)",
+        "AI 能看到这道题的原图（含你当时的手写和老师的红笔批改）": "L'IA peut voir l'image originale, y compris votre écriture et les marques au stylo rouge de l'enseignant",
+        "：只选文档（PDF / Word / 纯文本）， AI 会": " : documents uniquement (PDF / Word / texte) ; l'IA va ",
+        "这会永久删除你的账号、全部错题、照片、对话和动画，无法恢复。": "Cela supprime définitivement votre compte, vos questions, vos photos, vos discussions et vos animations. Cette action est irréversible.",
+        "问点什么…（Enter 发送，Shift+Enter 换行）": "Posez une question… (Entrée pour envoyer, Maj+Entrée pour un saut de ligne)",
+        "：点「拍照 / 图片」，手机上可选「拍照」或「从相册选择」。": " : appuyez sur Photo / image ; sur mobile, vous pouvez prendre une photo ou choisir dans votre galerie.",
+        "拍照上传 · AI 提炼考点 · 去红笔重做 · 变式举一反三": "Envoi de photo · Extraction de concepts par IA · Nouvelle tentative propre · Variantes d'exercice",
+        "它会先引导你自己想，不直接给答案；实在想不出来再点下面的橙色按钮": "Il vous guide pour réfléchir d'abord au lieu de donner la réponse ; si vous êtes bloqué, utilisez le bouton orange ci-dessous.",
+        "每 1.2 秒自动重测。请点开一道错题后再看——那才是真实状态。": "Vérifie toutes les 1,2 s. Ouvrez une question pour voir l'état réel.",
+        "绑了手机号，忘记密码时可以直接用短信重置。手机号只用于登录验证，不会公开。": "Ajoutez un numéro de téléphone pour réinitialiser votre mot de passe par SMS. Il sert uniquement à la vérification de connexion et n'est jamais public.",
+        "设置 → 应用 → 微信 / 浏览器 → 权限 → 相机、存储/照片和视频 → 允许。": "Paramètres → Applications → WeChat / navigateur → Autorisations → Appareil photo, Stockage/Photos et vidéos → Autoriser.",
+        "哪怕只写一句「我算到配方那步卡住了」也比直接要答案有用 —— AI 会从这里接着往下带。": "Même « je bloque à la mise au carré » est plus utile que de demander la réponse — l'IA reprendra à partir de là.",
+        "点地址栏左侧的图标 → 网站设置 → 相机 / 文件 → 允许。图片点「图片」，文档点「选文件」。": "Cliquez sur l'icône à gauche de la barre d'adresse → Paramètres du site → Appareil photo / Fichiers → Autoriser. Utilisez Photo pour les images et Choisir un fichier pour les documents.",
+        "老师（管理员）把你的密码重置成了临时密码。请先在这里换成你自己的 —— 换好之前，其它功能都还不能用。": "Un enseignant (admin) a réinitialisé votre mot de passe avec un mot de passe temporaire. Remplacez-le d'abord ici — les autres fonctionnalités restent indisponibles tant que ce n'est pas fait.",
+        "订阅由 Microsoft Store 管理，可随时在 Store 账户里取消；加量包不随会员到期清零。": "Les abonnements sont gérés par Microsoft Store et peuvent être annulés dans votre compte Store ; les packs complémentaires n'expirent pas avec l'abonnement.",
+        "： 原图与去红笔图可正常保存，但「考点识别 / 纯净题干 / 变式题 / 解析」不会生成。配置后重启即可。": " : les images originales et nettoyées sont toujours enregistrées, mais la reconnaissance de concepts, la question propre, les variantes et les explications ne seront pas générées. Redémarrez après la configuration.",
+        "设置 → 微信 / 浏览器 → 照片、相机、文件 → 允许。若「文件」App 里找不到聊天文件，先在微信里保存到「文件」。": "Paramètres → WeChat / navigateur → Photos, Appareil photo, Fichiers → Autoriser. Si vous ne trouvez pas un fichier de discussion dans Fichiers, enregistrez-le d'abord dans Fichiers depuis WeChat.",
+        "：只选图片；手机上点开可选「拍照」或「从相册」。 一张图里有多道题会自动拆成多条；图片不裁切，整张原图共用。 上传前自动压缩，原图完整保留手写与红笔批改。": " : images uniquement ; sur mobile, choisissez Appareil photo ou Galerie. Plusieurs questions dans une même image sont séparées automatiquement ; l'original n'est pas recadré. Les images sont compressées avant l'envoi, en préservant l'écriture et les marques au stylo rouge.",
+        "本图由本机 OpenCV 处理：已抹掉红笔批改、阴影与灰底，保留全部印刷体与图形。 黑笔手写痕迹无法用像素方法安全剥离（会连带削掉印刷体），请看「纯净重排」里的 AI 文字版。": "Cette image a été traitée localement avec OpenCV : les marques au stylo rouge, les ombres et le fond gris ont été supprimés tout en préservant le contenu imprimé et les schémas. L'écriture noire ne peut pas être supprimée en toute sécurité pixel par pixel (cela effacerait aussi l'impression), consultez donc la version texte IA dans Question propre.",
+        "：点「选文件」，只打开文档选择器（PDF / Word / 文本）。如果微信里点「选文件」只出现拍照/相册，可以先把聊天里的文件保存到手机/存储到文件，再回来选；或点微信右上角 ··· → 在浏览器打开。": " : appuyez sur Choisir un fichier pour ouvrir le sélecteur de documents (PDF / Word / texte). Si WeChat n'affiche que l'appareil photo/la galerie, enregistrez d'abord le fichier sur votre téléphone ou dans Fichiers, ou ouvrez cette page dans votre navigateur via ···.",
+        "密码": "Mot de passe",
+        "注册": "S'inscrire",
+        "登录": "Se connecter",
+        "进入": "Continuer",
+        "用户名": "Nom d'utilisateur",
+        "邀请码": "Code d'invitation",
+        "先问后答": "Réponses guidées d'abord",
+        "欢迎回来": "Bon retour",
+        "忘记密码？": "Mot de passe oublié ?",
+        "第 1 条": "Diapositive 1",
+        "第 2 条": "Diapositive 2",
+        "第 3 条": "Diapositive 3",
+        "练到会为止": "Entraînez-vous jusqu'à ce que ça clique",
+        "讲到你真懂": "Comprenez vraiment",
+        "请输入密码": "Saisissez votre mot de passe",
+        "1 · 拍照": "1 · Photographier",
+        "2 · 听懂": "2 · Comprendre",
+        "3 · 练会": "3 · Maîtriser",
+        "产品功能介绍": "Fonctionnalités du produit",
+        "到期自动提醒": "Rappels de révision automatiques",
+        "好题要留住。": "Gardez les bonnes.",
+        "拍照就整理好": "Photographiez et organisez",
+        "自动拆题整理": "Séparation et organisation automatiques",
+        "错题要弄懂，": "Apprenez de vos erreurs,",
+        "只属于你的题库": "Votre propre bibliothèque de questions",
+        "重新发送验证码": "Renvoyer le code",
+        "分步讲解，随时追问": "Explications étape par étape, posez des questions à tout moment",
+        "变式练习，到期复习": "Variantes d'exercice, révision programmée",
+        "拍下题目，自动整理": "Photographiez une question, organisez automatiquement",
+        "管理员提供的邀请码": "Code d'invitation de votre admin",
+        "开始整理我的错题 →": "Commencer à organiser mes questions →",
+        "拍一张照，题目自动整理": "Une photo, des questions organisées",
+        "登录 / 注册后开始 →": "Connectez-vous / inscrivez-vous pour commencer →",
+        "练到会，而不是存进去就忘": "Entraînez-vous jusqu'à maîtriser — ne vous contentez pas de classer",
+        "错题和经典题，都只属于你": "Erreurs et questions modèles — tout est à vous",
+        "11 位手机号，只用于登录验证": "Numéro de téléphone à 11 chiffres, utilisé uniquement pour la vérification de connexion",
+        "AI 不直接给答案，讲到你真懂": "L'IA ne donne pas les réponses ; elle explique jusqu'à ce que vous compreniez",
+        "还没有账号？点上面的「注册」。": "Pas de compte ? Appuyez sur S'inscrire ci-dessus.",
+        "3~20 位字母、数字、_ 或 -": "3 à 20 lettres, chiffres, _ ou -",
+        "每个账号只看到自己的题目、照片和对话。": "Chaque compte ne voit que ses propres questions, photos et discussions.",
+        "我的AI错题本 · 错题要弄懂，好题要留住": "Mon cahier d'erreurs IA · Apprenez de vos erreurs, gardez les bonnes",
+        "错题和经典题放在同一个本子里，每个账号互相看不到。": "Erreurs et questions modèles dans une seule bibliothèque, privée pour chaque compte.",
+        "不直接甩答案，一步一步拆开讲；哪步没听明白，接着问。": "Pas de réponses toutes faites : nous décomposons étape par étape, et vous pouvez continuer à poser des questions sur n'importe quelle étape.",
+        "一次可选多张，自动擦掉笔迹和阴影；错题、经典题都能录。": "Envoyez-en plusieurs à la fois ; les marques d'écriture et les ombres sont nettoyées automatiquement. Les erreurs et les questions modèles fonctionnent toutes les deux.",
+        "一步一步拆开讲，卡在哪就问哪；还能生成动画演示和同类变式题。": "Explications étape par étape ; posez des questions où vous bloquez. Vous pouvez aussi générer des animations et des variantes d'exercice.",
+        "多张一起传；自动拆题、去红笔、保留原图。错题和经典题都能收。": "Envoyez-en plusieurs ; séparation automatique, suppression des marques rouges, originaux conservés. Erreurs et questions modèles pris en charge.",
+        "一键生成同类变式题；到期的题会进「今天该复习」，不会存进去就沉底。": "Générez des variantes d'exercice en un geste ; les questions à réviser passent dans Révision du jour au lieu d'être enterrées.",
+        "按 1/3/7/16/35 天安排复习；一键导出 A4 重做卷，纸上再走一遍。": "Révisions programmées à 1/3/7/16/35 jours ; exportez une fiche de réessai A4 et travaillez-la sur papier.",
+        "拍一张照就行：做错的题，AI 一步一步讲到你懂，再出同类变式题练到会；遇到值得反复琢磨的经典题，也收进同一个本子。": "Prenez simplement une photo : l'IA explique les erreurs étape par étape jusqu'à ce que vous compreniez, puis propose des variantes d'exercices jusqu'à ce que ça clique. Les questions de modèle à revoir vont dans la même bibliothèque.",
+        "发送中…": "Envoi…",
+        "手机号 / 邮箱": "Téléphone / e-mail",
+        "手机号，或当初注册用的邮箱": "Numéro de téléphone ou e-mail utilisé lors de l'inscription",
+        "验证码已发到你的手机": "Code envoyé sur votre téléphone",
+        "输入手机号或注册邮箱，我们把验证码发过去": "Saisissez votre numéro de téléphone ou votre e-mail d'inscription et nous vous enverrons un code",
+        "输入收到的验证码，设置新密码": "Saisissez le code et définissez un nouveau mot de passe",
+        "服务器还没有配置短信服务，暂时无法注册。<br>已有账号仍可登录；老用户仍可用邮箱找回密码。": "Le service SMS n'est pas configuré, l'inscription est donc temporairement indisponible.<br>Les comptes existants peuvent toujours se connecter ; les utilisateurs existants peuvent toujours récupérer leur mot de passe par e-mail.",
+        "用户名注册后不能改。<br>密码至少 6 位；手机号只用于登录验证。": "Les noms d'utilisateur ne peuvent pas être modifiés après l'inscription.<br>Utilisez au moins 6 caractères ; le numéro de téléphone sert uniquement à la vérification de connexion.",
+        "收不到？看看手机短信，或点下面的按钮重新发送。": "Vous ne l'avez pas reçu ? Vérifiez vos messages ou appuyez sur Renvoyer ci-dessous.",
+        "这个手机号/邮箱有没有注册过，我们都会给出同样的提示。": "Pour la confidentialité, nous affichons la même réponse que le téléphone/e-mail soit enregistré ou non.",
+        "重置成功后会自动登录，其它设备的登录状态不受影响。": "Après la réinitialisation, vous serez connecté ici ; les autres appareils restent connectés.",
+        "账号已注销，数据已删除": "Compte supprimé. Vos données ont été effacées.",
+        "感谢使用。想重新开始，点上面的「注册」创建新账号。<br>": "Merci d'utiliser l'application. Pour recommencer, appuyez sur S'inscrire ci-dessus.<br>",
+        "验证码已发送到 ": "Code envoyé à ",
+        "新验证码已发送到 ": "Nouveau code envoyé à ",
+        "如果这个账号注册过，验证码已经发出去了": "Si ce compte existe, un code a été envoyé",
+        "收起 ▲": "Masquer ▲",
+        "展开 ▼": "Afficher ▼",
+        "收起解析": "Masquer la solution",
+        "展开解题解析": "Afficher la solution",
+        "再画一个": "En dessiner une autre",
+        "生成动画讲解": "Générer une animation",
+        "生成变式题": "Générer une variante d'exercice",
+        "生成中…（约 20~40 秒）": "Génération… (environ 20–40 s)",
+        "正在删除…": "Suppression…",
+        "永久删除": "Supprimer définitivement",
+        "显示全部": "Tout afficher",
+        "开始 →": "Commencer →",
+        "生成中…": "Génération…",
+        "生成并下载": "Générer et télécharger",
+        "做错了": "Incorrect",
+        "全部科目": "Toutes les matières",
+        "这里还没有题目": "Aucune question ici pour l'instant",
+        "换个题型看看，或上传一道": "Essayez un autre type ou importez une question",
+        "点上面的「拍照 / 从相册选择」开始吧": "Commencez avec Photo / Choisir dans la galerie ci-dessus",
+        "这里还没有错题": "Aucune erreur ici pour l'instant",
+        "这里还没有经典题": "Aucune question de modèle ici pour l'instant",
+        "和 AI 讨论这道题": "Discuter de cette question avec l'IA",
+        "AI 正在思考…": "L'IA réfléchit…",
+        "间隔会拉长，不用天天看它了。": "Les intervalles s'allongeront — vous n'aurez pas besoin de la revoir chaque jour.",
+        "明天它会回到「今天该复习」里，隔一天再做一遍。": "Elle reviendra dans la révision d'aujourd'hui demain ; réessayez un jour plus tard.",
+        "正在画…（通常 1~3 分钟，最多 10 分钟）": "Dessin… (généralement 1–3 minutes, jusqu'à 10)",
+        "还想换个角度看？可以再让 AI 画一个 —— 比如换个解法、或者把某一步拆得更细。": "Vous voulez un autre angle ? Demandez à l'IA d'en dessiner un autre — essayez une autre méthode ou décomposez davantage une étape.",
+        "让 AI 把这道题的解法画成「会动的图」：关键步骤一步步演示，能点「上一步 / 下一步」慢慢看，结论直接标在画面上。函数图像、几何动点、电路、受力分析、光路、化学实验装置这类题尤其好用。": "Demandez à l'IA de transformer la solution en schéma animé : les étapes clés se déroulent une par une, avec des commandes Précédent/Suivant et les conclusions marquées sur l'image. Idéal pour les graphiques, les points géométriques en mouvement, les circuits, les forces, l'optique et les appareils de chimie.",
+        "购买加量包": "Acheter un pack complémentaire",
+        "开通 ": "Activer ",
+        "重新发送（": "Renvoyer (",
+        "已选 ": "Sélectionné ",
+        "语文": "Chinois",
+        "数学": "Mathématiques",
+        "英语": "Anglais",
+        "物理": "Physique",
+        "化学": "Chimie",
+        "历史": "Histoire",
+        "道德与法治": "Éthique et droit",
+        "道法": "Éthique et droit",
+        "中考": "Examen d'entrée au lycée",
+        "七科的知识点、解题方法、复习计划、应试技巧都可以问。": "Posez des questions sur les concepts, les méthodes, les plans d'étude ou les astuces d'examen dans les sept matières.",
+        "全部": "Tout",
+        "全部题型": "Tous les types",
+        "错题": "Erreurs",
+        "经典题": "Classique",
+        "怎么安排每天的复习时间？": "Comment planifier mon temps de révision quotidien ?",
+        "考试总粗心丢分怎么办？": "Comment arrêter de perdre des points à cause d'erreurs d'inattention ?",
+        "帮我梳理一下这周该补什么": "Aidez-moi à planifier ce que je dois rattraper cette semaine",
+        "别直接说答案，引导我想": "Ne me donnez pas la réponse — guidez-moi",
+        "AI 能把这道题的解法画成「会动的图」": "L'IA peut transformer cette solution en schéma animé",
+        "登录 · 我的AI错题本": "Se connecter · Mon carnet d'erreurs IA",
+        "首页": "Accueil",
+        "—Not tied to any one question.": " — sans lien avec une question en particulier.",
+        "用户名或密码不正确": "Nom d'utilisateur ou mot de passe incorrect",
+        "失败次数过多，请 10 分钟后再试": "Trop de tentatives. Réessayez dans 10 minutes.",
+        "验证码不正确或已过期": "Code incorrect ou expiré",
+        "该用户名已被注册": "Ce nom d'utilisateur est déjà pris",
+        "邀请码不正确": "Code d'invitation incorrect",
+        "密码至少 6 位": "Le mot de passe doit contenir au moins 6 caractères",
+        "手机号格式不正确": "Numéro de téléphone invalide",
+        "发送过于频繁，请稍后再试": "Trop de requêtes. Réessayez dans un instant.",
+        "服务器还没有配置短信服务": "Le service SMS n'est pas configuré",
+        "网络连接中断了。检查一下手机的网络，稍后会自动恢复": "Connexion réseau perdue. Vérifiez votre connexion ; elle se rétablira automatiquement.",
+        "注册需要手机验证，验证通过才算建成": "L'inscription nécessite une vérification par téléphone. Votre compte est créé après vérification du code.",
+        "注册需要手机验证, 验证通过才算建成": "L'inscription nécessite une vérification par téléphone. Votre compte est créé après vérification du code.",
+        "用户名注册后不能改。": "Les noms d'utilisateur ne peuvent pas être modifiés après l'inscription.",
+        "用户名注册后不能改.": "Les noms d'utilisateur ne peuvent pas être modifiés après l'inscription.",
+        "密码至少 6 位；手机号只用于登录验证。": "Utilisez au moins 6 caractères ; le numéro de téléphone sert uniquement à la vérification de connexion.",
+        "密码至少 6 位; 手机号只用于登录验证.": "Utilisez au moins 6 caractères ; le numéro de téléphone sert uniquement à la vérification de connexion.",
+        "服务器还没有配置短信服务，暂时无法注册。": "Le service SMS n'est pas configuré, l'inscription est donc temporairement indisponible.",
+        "已有账号仍可登录；老用户仍可用邮箱找回密码。": "Les comptes existants peuvent toujours se connecter ; les utilisateurs existants peuvent récupérer leur mot de passe par e-mail.",
+        "感谢使用。想重新开始，点上面的「注册」创建新账号。": "Merci d'utiliser l'application. Pour recommencer, appuyez sur S'inscrire ci-dessus afin de créer un nouveau compte.",
+        "验证码已发送到": "Code envoyé au",
+        "新验证码已发送到": "Nouveau code envoyé au",
+        "重发失败": "Échec du renvoi",
+        "失败": "Échec de la requête",
+        "网络错误：": "Erreur réseau :",
+        "用户名、密码或手机号不正确": "Nom d'utilisateur, mot de passe ou numéro de téléphone incorrect",
+        "AI 讲解额度已用完，请升级 Pro / Pro Max 或购买加量包": "Votre quota d'explications AI est épuisé. Passez à Pro / Pro Max ou achetez un pack complémentaire.",
+        "PWA 资源缺失": "La ressource PWA est manquante.",
+        "Store 上传包还没生成": "Le package de téléversement pour le Store n'est pas prêt.",
+        "Word 版还没生成，先在服务器上跑一次 存档.sh": "La version Word n'est pas encore générée.",
+        "i18n.js 缺失": "i18n.js est manquant.",
+        "index.html 缺失，请确认与 main.py 在同一目录": "index.html est manquant ; assurez-vous qu'il se trouve à côté de main.py.",
+        "result 只能是 right / wrong / skip": "Le résultat doit être correct, incorrect ou ignoré.",
+        "上传的文件为空": "Le fichier téléversé est vide.",
+        "不存在": "Introuvable.",
+        "任务不存在": "Tâche introuvable.",
+        "出血版展板还没生成": "Le tableau prêt à imprimer n'est pas encore généré.",
+        "动画不存在": "Animation introuvable.",
+        "原口令不正确": "Le mot de passe actuel est incorrect.",
+        "原密码不正确": "Le mot de passe actuel est incorrect.",
+        "口令不正确": "Le mot de passe est incorrect.",
+        "后端未配置 DEEPSEEK_API_KEY，AI 答疑不可用": "DEEPSEEK_API_KEY n'est pas configuré ; le tutorat AI est indisponible.",
+        "后端未配置 DEEPSEEK_API_KEY，无法生成变式题": "DEEPSEEK_API_KEY n'est pas configuré ; les variantes d'exercices sont indisponibles.",
+        "后端未配置 DEEPSEEK_API_KEY，无法识别题目": "DEEPSEEK_API_KEY n'est pas configuré ; la reconnaissance des questions est indisponible.",
+        "图标缺失": "L'icône est manquante.",
+        "图片文件缺失": "Le fichier image est manquant.",
+        "图片过大（>40MB），请用手机默认相机压缩后再传": "L'image dépasse 40 Mo. Compressez-la avec l'appareil photo de votre téléphone et réessayez.",
+        "安装包还没生成": "Le package n'est pas prêt.",
+        "密码不正确": "Le mot de passe est incorrect.",
+        "密码太长了": "Le mot de passe est trop long.",
+        "展板还没生成": "L'affiche n'est pas encore générée.",
+        "手机号格式不正确，请填 11 位中国大陆手机号": "Saisissez un numéro de téléphone valide à 11 chiffres de Chine continentale.",
+        "新口令和原口令一样，等于没改": "Le nouveau mot de passe doit être différent de l'actuel.",
+        "新密码太长了": "Le nouveau mot de passe est trop long.",
+        "服务器还没有配置短信服务，暂时无法注册。请联系管理员。": "Le service SMS n'est pas configuré, l'inscription est donc temporairement indisponible. Contactez l'administrateur.",
+        "服务器还没有配置短信服务，暂时无法重置密码。请联系管理员。": "Le service SMS n'est pas configuré, la réinitialisation du mot de passe est donc temporairement indisponible. Contactez l'administrateur.",
+        "服务器还没有配置邮件服务，暂时无法重置密码。请联系管理员。": "Le service e-mail n'est pas configuré, la réinitialisation du mot de passe est donc temporairement indisponible. Contactez l'administrateur.",
+        "未知商品": "Produit inconnu.",
+        "没有待验证的注册，请重新填写注册信息": "Aucune inscription en attente trouvée. Veuillez remplir à nouveau le formulaire d'inscription.",
+        "没有符合条件的错题（请检查导出范围，或先勾选几道）": "Aucune question ne correspond à la plage d'exportation. Vérifiez la plage ou sélectionnez-en quelques-unes.",
+        "没有要修改的字段": "Aucun champ à mettre à jour.",
+        "海报还没生成": "L'affiche n'est pas encore générée.",
+        "演讲稿还没生成，先在 ~/paper 里跑一次 mkdocx_speech.py": "Le brouillon de discours n'est pas encore généré.",
+        "版本号只能是数字": "La version doit être numérique.",
+        "用户不存在": "Utilisateur introuvable.",
+        "用户名需 3~20 位，只能是字母、数字、下划线或连字符，且以字母或数字开头": "Le nom d'utilisateur doit comporter 3 à 20 caractères : lettres, chiffres, traits de soulignement ou tirets, en commençant par une lettre ou un chiffre.",
+        "答辩 PPT 还没生成，先在 ~/paper 里跑一次 mkppt.py": "Les diapositives de soutenance ne sont pas encore générées.",
+        "缺少 Store 购买凭证": "Preuve d'achat Microsoft Store manquante.",
+        "缺少 X-Admin 头": "En-tête X-Admin manquant.",
+        "语言包不存在": "Pack de langue introuvable.",
+        "请先输入你的问题": "Saisissez d'abord votre question.",
+        "请输入手机号或注册邮箱": "Saisissez votre numéro de téléphone ou l'e-mail utilisé pour l'inscription.",
+        "请输入正确的手机号或邮箱": "Saisissez un numéro de téléphone ou un e-mail valide.",
+        "账号不存在": "Compte introuvable.",
+        "输入的用户名不匹配": "Le nom d'utilisateur ne correspond pas.",
+        "输入的用户名不匹配，已中止": "Le nom d'utilisateur ne correspond pas ; opération annulée.",
+        "这个手机号已经注册过了": "Ce numéro de téléphone est déjà enregistré.",
+        "这个手机号已经被其他账号绑定了": "Ce numéro de téléphone est déjà associé à un autre compte.",
+        "这个用户名已经被注册了": "Ce nom d'utilisateur est déjà pris.",
+        "这个验证码试错太多次了，请重新获取": "Trop de tentatives de code incorrectes. Demandez un nouveau code.",
+        "这是最后一个账号，删掉之后没人能登录，已拒绝": "C'est le dernier compte ; le supprimer empêcherait toute connexion. Demande refusée.",
+        "这次注册是在旧版发起的，请重新注册": "Cette inscription a été lancée par une ancienne version. Veuillez vous inscrire à nouveau.",
+        "这道题没有图": "Cette question n'a pas d'image.",
+        "这道题没有这张图": "Cette image n'est pas disponible pour cette question.",
+        "错题不存在": "Question introuvable.",
+        "问答准备还没生成，先在 ~/paper 里生成 答辩问答.docx": "Le document de questions-réponses n'est pas encore généré.",
+        "问题太长了，请精简到 2000 字以内": "La question est trop longue ; limitez-la à moins de 2 000 caractères.",
+        "隐私政策页面缺失": "La page de politique de confidentialité est manquante.",
+        "额度功能未启用": "Le quota n'est pas activé.",
+        "额度已用完，请升级 Pro / Pro Max 或购买加量包": "Quota épuisé. Passez à Pro / Pro Max ou achetez un pack complémentaire.",
+        "验证码不正确或已过期，请重新获取": "Code incorrect ou expiré. Demandez-en un nouveau.",
+        "第 {n} 页": "Page {n}",
+        "错题专练": "Entraînement sur les erreurs",
+        "【同考点变式练习】": "[Variante d'entraînement]",
+        "【变式题解析】": "[Solution de la variante]",
+        "作答区（请独立重做，不看原答案）": "Zone de réponse (refaites seul ; ne regardez pas la réponse)",
+        "作答区": "Zone de réponse",
+        "版本A · 原图（看错因）": "Version A · Original (repérez l'erreur)",
+        "版本B · 重做题": "Version B · Nouvel essai",
+        "（本题缺少可用内容，请在网页端检查）": "(Aucun contenu exploitable ; vérifiez l'application)",
+        "（本题无原图）": "(Aucune image originale)",
+        "（本题无去红笔图）": "(Aucune image nettoyée)",
+        "答案与错因 · 【{subject}】{tag}": "Réponse et analyse des erreurs · [{subject}] {tag}",
+        "原图（含当时的手写过程与老师红笔批改）": "Original (avec votre écriture et les annotations au stylo rouge de l'enseignant)",
+        "+100 条 AI 讲解": "+100 explications AI",
+        "+100 道题": "+100 questions",
+        "+5 个动画": "+5 animations",
+        "10 个动画 / 月": "10 animations / mois",
+        "200 条 AI 讲解 / 月": "200 explications AI / mois",
+        "200 道题 / 月": "200 questions / mois",
+        "25 个动画 / 月": "25 animations / mois",
+        "500 条 AI 讲解 / 月": "500 explications AI / mois",
+        "500 道题 / 月": "500 questions / mois",
+        "<h2>⚠️ 无法加载 Vue 3（CDN 不可达）</h2>": "<h2>⚠️ Impossible de charger Vue 3 (CDN inaccessible)</h2>",
+        "<p style=\"color:#64748b\">请检查本机网络，或把 CDN 换成本地文件后刷新。</p></div>": "<p style=\"color:#64748b\">Vérifiez votre réseau, ou passez le CDN sur un fichier local et actualisez.</p></div>",
+        "AI 没能从这张照片上看出具体错因（可能是只拍了题干、没有手写或批改痕迹）。": "AI n'a pas pu identifier d'erreur précise sur cette photo (elle ne montre peut-être que la question, sans écriture ni annotations de l'enseignant).",
+        "AI 没能提炼出这道题的妙处。": "AI n'a pas pu identifier ce qui fait de cette question une bonne question.",
+        "AI 这次只讲了思路、没画成动画。再点一次，或把要求说得更具体": "AI n'a expliqué que l'idée cette fois et n'a pas produit d'animation. Réessayez ou soyez plus précis.",
+        "AI错题本": "AI Error Notebook",
+        "AI错题本 build:": "Version de AI Error Notebook :",
+        "current ? '关闭，回到 AI 自由问答' : ''": "current ? 'Fermer et revenir aux questions-réponses ouvertes' : ''",
+        "startAttempt('完全没思路，从零开始')": "startAttempt('Aucune idée par où commencer')",
+        "¥29.9/月": "¥29.9/mois",
+        "¥59.9/月": "¥59.9/mois",
+        "》拆出": "》 divisé en",
+        "一次最多 20 个文件，这次只处理前 20 个": "Jusqu'à 20 fichiers à la fois ; seuls les 20 premiers seront traités.",
+        "上半页原图、下半页重做题": "Original en haut, nouvel essai en bas",
+        "不随会员到期清零": "N'expire pas avec l'abonnement",
+        "个文件没删掉": "fichiers n'ont pas pu être supprimés",
+        "中考 压轴 技巧": "Examen d'entrée au lycée · astuces de défi",
+        "中考经典题": "Question type d'examen",
+        "中考错题": "Erreur d'examen",
+        "举个例子": "Donnez-moi un exemple",
+        "会员已开通": "Abonnement activé",
+        "修改失败：": "Échec de la modification : ",
+        "入账失败 HTTP": "Échec de la synchronisation de l'achat (HTTP ",
+        "再提示我一点": "Donnez-moi un autre indice",
+        "再讲细一点": "Expliquez cela plus en détail",
+        "出两道题考考我": "Donnez-moi deux questions à essayer",
+        "出错了：": "Une erreur s'est produite : ",
+        "分屏对比": "Diviser",
+        "列表加载失败：": "Impossible de charger la liste : ",
+        "删除失败：": "Échec de la suppression : ",
+        "加量包": "Pack complémentaire",
+        "加量包已到账": "Pack complémentaire ajouté",
+        "原图复习卷": "Feuille de révision originale",
+        "原始照片，含当时手写与红笔批改，看错因": "Photo originale avec écriture manuscrite et annotations de l’enseignant—utilisez-la pour repérer l’erreur",
+        "去掉红笔批改的题面": "Question sans annotations au stylo rouge",
+        "去红笔卷": "Feuille de questions nettoyée",
+        "发送失败：": "Échec de l’envoi : ",
+        "后台任务丢了，请重新上传": "La tâche en arrière-plan a été perdue. Veuillez téléverser à nouveau.",
+        "后台任务创建失败": "Impossible de créer la tâche en arrière-plan.",
+        "后台处理失败": "Le traitement en arrière-plan a échoué.",
+        "后台处理完成，但没有新增题目": "Le traitement est terminé, mais aucune nouvelle question n’a été ajoutée.",
+        "商店商品还没配置好，请稍后再试。": "Les produits du Store ne sont pas encore configurés. Réessayez plus tard.",
+        "回收站加载失败：": "Impossible de charger la corbeille : ",
+        "图片压缩失败": "Échec de la compression de l’image.",
+        "复制失败，请长按图片或手动选择文字": "Échec de la copie. Appuyez longuement sur l’image ou sélectionnez le texte manuellement.",
+        "天内可以恢复。": "jours pour le restaurer.",
+        "字": "caractères",
+        "它这里没讲清楚：": "Il n’a pas expliqué cela clairement : ",
+        "密码已修改": "Mot de passe modifié",
+        "密码已改成你自己的了，现在都能用了": "Votre mot de passe vous appartient désormais et toutes les fonctionnalités sont disponibles.",
+        "对照卷": "Feuille de comparaison",
+        "已从《": "Depuis « ",
+        "已入库": "Enregistré",
+        "已删除，但有": "Supprimé, mais ",
+        "已复制纯净题干": "Question nettoyée copiée",
+        "已归档 1 道题": "1 question enregistrée",
+        "已彻底删除": "Supprimé définitivement",
+        "已恢复": "Restauré",
+        "已提交，后台处理中…": "Envoyé ; traitement en arrière-plan…",
+        "已清空（": "Vidé (",
+        "已移进回收站": "Déplacé dans la corbeille",
+        "开通": "Activer",
+        "当前不是 Microsoft Store 安装版。请安装 Store 版，用同一账号登录后购买，网页端会自动同步。": "Vous n’utilisez pas la version Microsoft Store. Installez l’application Store, connectez-vous avec le même compte et les achats seront synchronisés avec l’application web.",
+        "当前在页面内预览哪个动画的 url": "L’URL de l’animation en cours d’aperçu",
+        "彻底删除这道题？照片、动画和它的答疑记录会一起删掉，不可恢复。": "Supprimer définitivement cette question ? Ses photos, animations et historique de discussion seront également supprimés. Cette action est irréversible.",
+        "思考过程 ·": "Raisonnement · ",
+        "恢复失败：": "Échec de la restauration : ",
+        "我卡在这一步了": "Je bloque à cette étape",
+        "我实在想不出来": "Je n’y arrive vraiment pas",
+        "我怀疑它这一步跳了：": "Je pense qu’une étape a été sautée : ",
+        "我的思路对吗？": "Ma méthode est-elle correcte ?",
+        "手机号已绑定": "Numéro de téléphone associé",
+        "把这道题移进回收站？": "Déplacer cette question dans la corbeille ?",
+        "把选中的": "Déplacer la sélection ",
+        "文档处理失败：": "Échec du traitement du document : ",
+        "最后 320 个字符": "320 derniers caractères",
+        "有": "a ",
+        "正在上传": "Téléversement",
+        "正在分析第": "Analyse de la page ",
+        "正在压缩并提交…": "Compression et envoi…",
+        "没有可复制的纯净题干": "Aucune question nettoyée à copier",
+        "没有拿到商店购买凭证": "Impossible d’obtenir la preuve d’achat du Store.",
+        "没有符合条件的错题": "Aucune question correspondante.",
+        "注销失败，请稍后再试": "Échec de la suppression du compte. Réessayez plus tard.",
+        "清空": "Effacer",
+        "清空回收站？里面的题会连同照片、动画和答疑记录一起彻底删除，不可恢复。": "Vider la corbeille ? Toutes les questions, photos, animations et l’historique de discussion seront définitivement supprimés. Cette action est irréversible.",
+        "清空失败：": "Échec du vidage : ",
+        "版本A·原图": "Original",
+        "版本B·去红笔": "Nettoyé",
+        "版本B·纯净重排": "Texte",
+        "现在在想什么": "À quoi pensez-vous maintenant ?",
+        "生成一道同考点、同难度的新题 —— 保留这道题最妙的那个设计，数值情境全部换新。": "Créez une nouvelle question sur le même concept et de même difficulté—gardez la conception astucieuse mais changez tous les nombres et le contexte.",
+        "生成一道同考点、同难度的新题，重点针对你这次的错因 —— 换个情境再练一遍。": "Créez une nouvelle question sur le même concept et de même difficulté, ciblant votre erreur—entraînez-vous dans un nouveau contexte.",
+        "登录已过期": "Votre session a expiré.",
+        "的对话记录？": "historique de discussion ?",
+        "确定退出登录吗？下次需要重新输入口令。": "Se déconnecter ? Vous devrez saisir à nouveau votre mot de passe.",
+        "第": "Non. ",
+        "纯净题 + 作答区，给孩子重新做": "Zone question + réponse propre pour une nouvelle tentative",
+        "绑定成功：": "Lié : ",
+        "给我一点提示": "Donne-moi un indice",
+        "网络错误，请确认手机与电脑在同一 WiFi": "Erreur réseau. Assurez-vous que votre téléphone et votre ordinateur sont connectés au même Wi-Fi.",
+        "网页版不能直接购买。请从 Microsoft Store 安装版用同一账号登录后购买，买完网页端会自动同步。": "Les achats ne sont disponibles que dans la version Microsoft Store. Installez-la et connectez-vous avec le même compte ; les achats seront synchronisés ici.",
+        "自由问答": "Ouvrir les questions-réponses",
+        "请先勾选要导出的错题": "Sélectionnez d'abord les questions à exporter.",
+        "请填 11 位手机号": "Saisissez un numéro de téléphone à 11 chiffres.",
+        "请填写用户名和密码": "Saisissez votre nom d'utilisateur et votre mot de passe.",
+        "请求超时（提交较慢，可稍后在列表中查看）": "Délai d'attente dépassé (cela peut se terminer plus tard ; vérifiez la liste).",
+        "请输入 6 位验证码": "Saisissez le code à 6 chiffres",
+        "购买未完成：": "Achat non finalisé : ",
+        "这些没传上去 ——": "Impossible de les téléverser — ",
+        "这份文件里没有识别到题目": "Aucune question trouvée dans ce fichier.",
+        "这张图读不出来，可能不是图片，或格式不支持（试试 JPG/PNG）": "Impossible de lire cette image. Ce n'est peut-être pas une image ou le format n'est pas pris en charge (essayez JPG/PNG).",
+        "这道题": "Cette question",
+        "这道题好在哪里": "Pourquoi est-ce une bonne question ?",
+        "这道题该从哪下手？": "Par où commencer pour cette question ?",
+        "这道题错在哪": "Où me suis-je trompé ?",
+        "这里还没有": "Rien ici pour l'instant : ",
+        "这题考哪个知识点？": "Quel concept cette question teste-t-elle ?",
+        "道题移进回收站？\\n": "questions dans la corbeille ?\\n",
+        "道）": ")",
+        "重做卷": "Feuille de nouvelle tentative",
+        "页…": "…",
+        "页…已入库": "… enregistré",
+        "页没处理成功：": "échec de la page : ",
+        "页没有题目，跳过": "la page ne contenait aucune question ; ignorée",
+        "页，开始逐页拆题…": "pages ; découpage une par une…",
+        "页：": "page : ",
+        "（已停止生成）": "(Génération arrêtée)",
+        "（暂无摘要）": "(Pas encore de résumé)",
+        "（比如「用动画演示抛物线怎么画出来」）": "(par exemple, « montre comment tracer une parabole avec une animation »)",
+        "（看错因、查卡点）": "(repérer l'erreur)",
+        "（题目原貌）": "(tel qu'affiché à l'origine)",
+        "注册验证": "vérification d'inscription",
+        "重置密码": "réinitialisation du mot de passe",
+        "【我的AI错题本】{what}验证码：{code}": "[My AI Error Notebook] code {what} : {code}",
+        "你的{what}验证码是：\n\n    {code}\n\n{minutes} 分钟内有效，只能使用一次。\n如果不是你本人操作，忽略这封邮件即可，你的账号不会有任何变化。\n\n—— 我的AI错题本": "Votre code {what} est :\n\n    {code}\n\nIl est valable {minutes} minutes et utilisable une seule fois.\nSi vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail ; rien ne changera sur votre compte.\n\n— My AI Error Notebook",
+        "手机号或邮箱，用于接收验证码": "Numéro de téléphone ou e-mail pour la vérification",
+        "注册需要手机或邮箱验证，验证通过才算建成": "L'inscription nécessite une vérification par téléphone ou e-mail. Votre compte est créé après la vérification.",
+        "验证码已发送，请查收": "Code de vérification envoyé — veuillez consulter vos messages.",
+        "密码至少 6 位；手机号或邮箱只用于登录验证。": "Utilisez au moins 6 caractères ; le numéro de téléphone ou l'e-mail sert uniquement à la vérification de connexion.",
+        "收不到？看看手机短信或邮箱，或点下面的按钮重新发送。": "Vous ne l'avez pas reçu ? Consultez vos messages ou e-mails, ou appuyez sur Renvoyer ci-dessous.",
+        "服务器还没有配置短信或邮件服务，暂时无法注册。": "Les services SMS et e-mail ne sont pas configurés, l'inscription est donc temporairement indisponible.",
+        "已有账号仍可登录。": "Les comptes existants peuvent toujours se connecter.",
+        "这个邮箱已经注册过了": "Cet e-mail est déjà enregistré.",
+        "这个邮箱已经注册过了。": "Cet e-mail est déjà enregistré.",
+        "手机验证码服务暂不可用，请改用邮箱注册。": "La vérification par téléphone est temporairement indisponible. Veuillez vous inscrire par e-mail.",
+        "服务器还没有配置邮件服务，暂时无法用邮箱注册。请联系管理员。": "Le service e-mail n'est pas configuré, l'inscription par e-mail est donc temporairement indisponible. Contactez l'administrateur.",
+        "海外短信服务未配置，暂时无法重置密码。请改用邮箱。": "Les SMS internationaux ne sont pas configurés ; réinitialisez votre mot de passe par e-mail.",
+        "海外短信服务未配置": "Les SMS internationaux ne sont pas configurés.",
+        "注册需要手机或邮箱验证": "L'inscription nécessite une vérification par téléphone ou e-mail",
+        "手机号（海外请带国家码）或邮箱，用于接收验证码": "Téléphone (indiquez l'indicatif pays hors Chine continentale) ou e-mail pour la vérification",
+        "批改": "Corriger",
+        "退出批改": "Quitter la correction",
+        "批改模式": "Mode de correction",
+        "批改模式：把你这次的答案或步骤发给我。": "Mode de correction : envoyez la réponse ou les étapes que vous avez écrites cette fois.",
+        "我只指出错在哪，不解释原因，也不给正确答案。": "Je signalerai uniquement où c'est faux — sans explication ni bonne réponse.",
+        "只标出错的位置，不解释原因、不给正确答案。把这次写的答案或步骤发给我。": "Uniquement l'emplacement des erreurs — sans explication ni bonne réponse. Envoyez la réponse ou les étapes que vous avez écrites cette fois.",
+        "没有选中题目时，请把题目和你的答案一起发来。": "Sans question sélectionnée, incluez à la fois la question et votre réponse.",
+        "粘贴你的答案或步骤…（只指出错在哪，不解释原因）": "Collez votre réponse ou vos étapes… (uniquement où c'est faux)",
+        "我的答案：": "Ma réponse : ",
+        "第(1)问我写的是：": "Pour la partie (1), j'ai écrit : ",
+        "题目：": "Question : ",
+        "录入题目": "Ajouter des questions",
+        "批改作业": "Corriger le travail",
+        "批改模式：逐题判断对错，只标出错的位置，不分析原因、不给正确答案；做对的题会显示「全对」。": "Mode de correction : indiquer chaque réponse comme juste ou fausse, montrer uniquement où c'est faux — sans explication ni bonne réponse. Les réponses correctes affichent « Tout est correct. »",
+        "批改结果": "Corrigé",
+        "没有批改结果。": "Aucun résultat de correction.",
+        "按这道题的批改结果，再练一道同考点、同难度的新题。": "Entraîne-toi avec une question supplémentaire du même niveau et sur le même thème, à partir de ce résultat de correction.",
+        "已批改 1 道题": "1 question corrigée",
+        "按经典题分析：写这道题好在哪里、关键一步、这一类题的通法，不写错因。": "Analyse de question classique : ce qui en fait une bonne question, l'étape clé et la méthode générale — sans causes d'erreur.",
+        "按错题分析：写错在哪一步、为什么错，不写完整解答；看不出错因会如实说明。": "Analyse de l'erreur : quelle étape a échoué et pourquoi — sans solution complète. Si l'erreur n'est pas visible, ce sera indiqué.",
+        "检查答案": "Vérifier la réponse",
+        "退出检查": "Quitter la vérification",
+        "检查答案：把你这次的答案或步骤发给我。": "Vérifier la réponse : envoie la réponse ou les étapes que tu as écrites.",
+        "已批改": "Corrigé",
+        "管理": "Gérer",
+        "完成": "Terminé",
+        "全选": "Tout sélectionner",
+        "取消全选": "Tout désélectionner",
+        "更多": "Plus",
+        "收起": "Moins",
+        "今天想先做什么？": "Que veux-tu faire en premier ?",
+        "上传一道题，或者直接从下面开始复习。": "Importe une question ou commence à réviser ci-dessous.",
+        "今日复习": "À faire aujourd'hui",
+        "题库": "Bibliothèque",
+        "本周提问": "Posées cette semaine",
+        "这次上传，想让 AI 怎么分析？": "Comment l'IA doit-elle analyser cet import ?",
+        "三选一；上传后也能在列表里筛选。": "Choisis-en une — tu pourras filtrer plus tard.",
+        "经典题：写这道题好在哪里、关键一步、这一类题的通法，不写错因。": "Classique : ce qui en fait une bonne question, l'étape clé et la méthode générale — sans causes d'erreur.",
+        "错题：写错在哪一步、为什么错，不写完整解答；看不出错因会如实说明。": "Erreur : quelle étape a échoué et pourquoi — sans solution complète ; si l'erreur n'est pas visible, ce sera indiqué.",
+        "批改作业：逐题判断对错，只标出错的位置；不分析原因、不给正确答案。": "Corriger le travail : indiquer chaque réponse comme juste ou fausse et montrer uniquement où c'est faux — sans raisons ni bonne réponse.",
+        "当前：": "Actuel : ",
+        "拍照 / PDF / Word / 文本": "Photo / PDF / Word / texte",
+        "文档": "Documents",
+        "点上面的「上传题目」开始吧": "Appuie sur « Importer des questions » ci-dessus pour commencer.",
+        "这里还没有批改结果": "Aucun résultat de correction ici pour l'instant",
+        "刚刚": "À l'instant",
+        "昨天": "Hier",
+        "道 · 今日复习": "questions · à faire aujourd'hui",
+        "切换语言": "Changer de langue",
+        "账号菜单": "Menu du compte",
+        "显示密码": "Afficher le mot de passe",
+        "隐藏密码": "Masquer le mot de passe",
+        "显示": "Afficher",
+        "隐藏": "Masquer",
+        "选中即生效": "S'applique immédiatement",
+        "：一张图多道题会自动拆开，原图完整保留手写和红笔批改。": " : plusieurs questions sur une même image sont séparées automatiquement ; l'écriture manuscrite et les marques au stylo rouge sont conservées.",
+        "：PDF / Word / 纯文本，逐页拆成一道一道的题。": " : PDF / Word / texte brut, découpé en questions page par page.",
+        "先说说卡在哪一步？": "D'abord, où t'es-tu bloqué ?",
+        "AI 会从这里接着带。": "L'IA reprendra à partir de là.",
+        "没思路": "Aucune idée",
+        "对照": "Comparer",
+        "原图": "Original",
+        "去红笔": "Nettoyé",
+        "纯净题": "Texte nettoyé",
+        "把不会的，变成会的": "Transforme ce que tu ne sais pas en ce que tu sais",
+        "今天有": "Aujourd'hui",
+        "道要复习": "questions à réviser",
+        "错题本": "Carnet d'erreurs",
+        "今天，先弄懂一道题。": "Comprenons d'abord une question.",
+        "把卷子放在桌上，小灯会帮你拆题、找错因、陪你把它弄懂。": "Pose la feuille sur le bureau. Petite Lampe la découpera, trouvera l'erreur et t'aidera à la comprendre.",
+        "放一道题": "Ajouter une question",
+        "问小灯": "Demander à Petite Lampe",
+        "弄懂一道题，比刷十道题更接近“会”。": "Comprendre une question te rapproche plus de « je sais faire » que de te précipiter sur dix.",
+        "书桌还空着": "Ton bureau est encore vide",
+        "今天已经清空啦": "Tout est fait pour aujourd'hui",
+        "给自己倒杯水，明天再来看看。": "Bois un peu d'eau et reviens demain.",
+        "换个题型看看，或者放一道新题进来。": "Essaie un autre type ou ajoute une nouvelle question.",
+        "把卷子放在桌上，小灯会帮你拆成一道一道的题。": "Pose une feuille sur le bureau ; Petite Lampe la découpera en questions.",
+        "放第一道题": "Ajoute ta première question",
+        "小灯正在翻你的本子…": "Petite Lampe ouvre ton carnet…",
+        "小灯要怎么帮你？": "Comment Petite Lampe doit-elle t'aider ?",
+        "和小灯讨论这道题": "Parle de cette question avec Petite Lampe",
+        "小灯正在想…": "Petite Lampe réfléchit…",
+        "小灯正在看图…": "Petite Lampe regarde l'image…",
+        "今天": "Aujourd'hui",
+        "我的": "Moi",
+        "回到今天": "Retour à aujourd’hui",
+        "我的账号": "Mon compte",
+        "中午好": "Bon après-midi",
+        "早上好": "Bonjour",
+        "下午好": "Bon après-midi",
+        "晚上好": "Bonsoir",
+        "夜深了": "Il est tard",
+        "小灯正在整理": "Petite Lampe organise",
+        "清空今日复习": "Effacer la révision d’aujourd’hui",
+        "问小灯一个为什么": "Poser un « pourquoi » à Petite Lampe",
+        "整理一道题": "Organiser une question",
+        "主题": "Thème",
+        "切换主题": "Changer de thème",
+        "换一张今天的桌面": "Choisir le bureau d’aujourd’hui",
+        "文字、卡片、图标和纸张会一起切换；选一个让你想坐下来的颜色。": "Texte, cartes, icônes et papier changent ensemble. Choisissez une couleur qui vous donne envie de vous asseoir.",
+        "切换到": "Passer à ",
+        "雾蓝": "Bleu brume",
+        "月白": "Blanc lune",
+        "松石": "Jade",
+        "樱雾": "Brume de sakura",
+        "暮山": "Collines du crépuscule",
+        "冰川": "Glacier",
+        "熔金": "Or fondu",
+        "星夜": "Nuit étoilée",
+        "紫霭": "Brume violette",
+        "晨光": "Lumière du matin",
+        "冷静专注": "Concentration sereine",
+        "干净克制": "Sobriété épurée",
+        "安静生长": "Croissance tranquille",
+        "温柔一点": "Un peu plus doux",
+        "沉静专注": "Concentration discrète",
+        "清透清醒": "Esprit clair",
+        "夜里的灯": "Lampe dans la nuit",
+        "深空专注": "Concentration spatiale",
+        "灵感流动": "Idées fluides",
+        "暖纸书桌": "Bureau papier chaleureux",
+        "雾白": "Blanc brume",
+        "宣纸": "Papier xuan",
+        "青瓷": "Céladon",
+        "暖阳": "Soleil chaud",
+        "水墨": "Lavis d’encre",
+        "紫棠": "Fleur violette",
+        "暖砂": "Sable chaud",
+        "黛蓝": "Nuit indigo",
+        "绛夜": "Nuit cramoisie",
+        "墨夜": "Nuit d’encre",
+        "夜陶": "Poterie nocturne",
+        "曜石": "Obsidienne",
+        "冷白电蓝 · 默认": "Blanc froid · bleu électrique · par défaut",
+        "暖纸墨青": "Papier chaud · vert encre",
+        "天青竹绿 · 清冷": "Céladon ciel · vert bambou · frais",
+        "茶金赭石 · 温厚": "Or thé · ocre · chaud",
+        "月光银蓝 · 清冽": "Argent lune · bleu · net",
+        "素纸单墨 · 极简": "Papier uni · encre unique · minimal",
+        "香雪紫影 · 柔润": "Violet neige parfumée · doux",
+        "陶土暖白 · 克制的橙": "Terre cuite · blanc chaud · orange sobre",
+        "夜航深墨 · 护眼": "Voyage nocturne · encre profonde · reposant pour les yeux",
+        "暗绛暖夜 · 醇厚": "Cramoisi sombre · nuit chaude · doux",
+        "暖黑夜墨 · 朱砂": "Noir chaud · encre · cinabre",
+        "暖黑陶土 · 低光橙": "Noir chaud · poterie · orange discret",
+        "深空青蓝 · 冷冽": "Espace profond · bleu cyan · froid",
+        "AI错题本 · 拍题整理": "AI Error Notebook",
+        "道待复习": "questions à réviser",
+        "天": "jours",
+        "接着上次，再弄懂一点。": "Reprenez là où vous vous êtes arrêté.",
+        "书桌已经铺好，小灯记得你上次停在哪。": "Votre bureau est prêt—Petite Lampe se souvient où vous vous êtes arrêté.",
+        "复习进度": "Progression de la révision",
+        "继续这道题": "Continuer cette question",
+        "第一道题": "Première question",
+        "拍一张卷子，让小灯帮你拆开。": "Prenez une photo d’une fiche d’exercices et laissez Petite Lampe la découper.",
+        "放一道题进来": "Ajouter une question",
+        "连续学习": "Série d'étude",
+        "本周整理": "Ajoutées cette semaine",
+        "已经弄懂": "Compris",
+        "导出 A4": "Exporter en A4",
+        "本周节奏": "Rythme hebdomadaire",
+        "满格，保持住": "Note maximale—continuez ainsi",
+        "每天来一次就很好": "Une fois par jour suffit",
+        "连续 3 天": "Série de 3 jours",
+        "弄懂 10 道": "Comprendre 10",
+        "本周 5 天": "5 jours cette semaine",
+        "桌面装饰": "Décoration du bureau",
+        "顶栏的纸鹤与光斑": "La grue et la lumière dans l'en-tête",
+        "轻触反馈": "Retour haptique",
+        "点按时的轻微震动（支持的手机）": "Une légère vibration au toucher (sur les téléphones compatibles)",
+        "提示音": "Son",
+        "完成时一声很轻的“叮”": "Un doux « ding » quand une tâche est terminée",
+        "跟随晨昏": "Suivre la lumière du jour",
+        "白天雾白，夜里自动换到墨夜": "Blanc brume le jour, nuit d'encre après la tombée de la nuit",
+        "界面偏好": "Préférences d'interface",
+        "动效 / 声音": "Mouvement / son",
+        "动效和声音都可以关掉，不会影响学习和数据。": "Vous pouvez désactiver le mouvement et le son ; vos données d'étude ne sont pas affectées.",
+        "让桌面更像你的": "Personnalisez votre bureau",
+        "滑块对比": "Comparaison par curseur",
+        "并排看": "Côte à côte",
+        "版本A · 原图": "Version A · Originale",
+        "把图片 / PDF 拖到这里，或按 Ctrl + V 粘贴截图": "Déposez des images / PDF ici, ou appuyez sur Ctrl + V pour coller une capture d'écran",
+        "已取消这次上传": "Téléversement annulé",
+        "已提交": "Envoyé",
+        "小灯：": "Petite Lampe : ",
+        "第一次来？先放一道题，小灯在这儿等你。": "Première visite ? Ajoutez une question—Petite Lampe vous attend.",
+        "今天该复习的清空了，去玩一会儿吧。": "Vous avez terminé la révision d'aujourd'hui—allez faire une pause.",
+        "连续好几天了，小灯有点佩服你。": "Plusieurs jours d'affilée—Petite Lampe est impressionnée.",
+        "这周问得有点多，先自己试一步，再问小灯。": "Vous avez beaucoup demandé cette semaine. Essayez une étape par vous-même avant de demander à Petite Lampe.",
+        "不用一次做完，先挑一道最想弄懂的。": "Pas besoin de tout finir. Commencez par ce que vous voulez le plus comprendre.",
+        "今天清空啦": "Tout est clair aujourd'hui",
+        "改分类": "Modifier les étiquettes",
+        "向左旋转 90°": "Pivoter à gauche de 90°",
+        "向右旋转 90°": "Pivoter à droite de 90°",
+        "向左旋转图片": "Pivoter l'image à gauche",
+        "向右旋转图片": "Pivoter l'image à droite",
+        "图片已转正": "Image redressée",
+        "已旋转，但有": "Pivotée, mais certaines images n'ont pas pu être traitées",
+        "待复习": "À réviser",
+        "旋转图片": "Pivoter l'image",
+        "旋转图片 90°": "Pivoter l'image de 90°",
+        "护眼绿": "Vert repos visuel",
+        "豆沙绿 · 低刺激": "Vert sauge · faible éblouissement",
+        "暖灰": "Gris chaud",
+        "暖灰纸 · 柔和": "Papier gris chaud · doux",
+        "深林": "Forêt profonde",
+        "深绿夜 · 护眼": "Nuit vert profond · agréable pour les yeux",
+        "额度已用完，仍可继续使用；建议充值": "Quota épuisé. Vous pouvez continuer à l'utiliser ; envisagez de recharger.",
+        "部分额度已用完，仍可继续使用；建议充值": "Une partie du quota est épuisée. Vous pouvez continuer à l'utiliser ; envisagez de recharger.",
+        "导出讲解": "Exporter la leçon",
+        "把当前题目和讲解过程导出为文件，或直接打印": "Exporter la question et la leçon actuelles sous forme de fichier, ou imprimer directement",
+        "导出当前题目与讲解": "Exporter la question et la leçon actuelles",
+        "导出内容：当前题目（纯净题干 + 插图）、错因/好题点评、已生成的答案解析，以及「和小灯讨论这道题」的全部对话记录。": "Inclut : la question actuelle (texte propre + figures), l'analyse d'erreur / l'essentiel à retenir, toute explication de réponse générée, et la conversation complète avec Petite Lampe à propos de cette question.",
+        "导出 PDF 文件": "Télécharger le PDF",
+        "直接打印": "Imprimer maintenant",
+        "直接打印会打开打印预览，可选择打印机或“另存为 PDF”。": "Imprimer maintenant ouvre l'aperçu avant impression, où vous pouvez choisir une imprimante ou « Enregistrer au format PDF ».",
+        "浏览器拦截了新窗口，请允许弹出窗口后重试": "Le navigateur a bloqué la nouvelle fenêtre. Veuillez autoriser les fenêtres pop-up et réessayer.",
+        "已导出讲解 PDF：": "Leçon exportée en PDF : ",
+        "手机扫码使用": "Scannez pour utiliser sur téléphone",
+        "手机浏览器登录同一账号": "Connectez-vous avec le même compte dans un navigateur mobile",
+        "手机扫码或手机浏览器登录同一账号，在手机端继续操作": "Scannez avec votre téléphone ou ouvrez dans un navigateur mobile et connectez-vous avec le même compte",
+        "手机扫码或手机浏览器登录": "QR téléphone / connexion navigateur mobile",
+        "手机扫码 / 手机浏览器登录": "QR téléphone / connexion navigateur mobile",
+        "用手机相机或微信扫一扫，在手机浏览器打开；": "Scannez avec l'appareil photo de votre téléphone ou WeChat pour ouvrir dans votre navigateur mobile ;",
+        "登录同一账号，手机和电脑的题库自动同步。": "connectez-vous avec le même compte et votre bibliothèque se synchronise entre téléphone et ordinateur.",
+        "复制链接": "Copier le lien",
+        "手机端已适配：拍照 / 上传题目、AI 答疑、导出讲解和打印都可以用。": "Compatible mobile : prenez des photos / importez des questions, discutez avec l'IA, exportez les explications et imprimez.",
+        "已复制手机访问链接": "Lien d'accès mobile copié",
+        "复制失败，请手动复制链接": "Échec de la copie. Veuillez copier le lien manuellement.",
+        "当前 Store 版没有拿到 Microsoft Store 支付接口": "Cette version Store n'a pas pu accéder à l'API de paiement du Microsoft Store",
+        "。请把 Microsoft Edge 更新到 134 或更高版本，然后完全退出并重新打开本应用再试。": ". Veuillez mettre à jour Microsoft Edge vers la version 134 ou plus récente, puis quitter complètement et rouvrir cette application.",
+        "没有查到已上架的商店商品：请确认 Microsoft Store 内购商品已发布，且当前账号地区可用。": "Aucun produit Store publié n'a été trouvé : veuillez confirmer que les produits intégrés à l'application sont publiés et disponibles dans la région de votre compte.",
+        "当前 Store 版无法连接 Microsoft Store 支付服务": "Cette version Store n'a pas pu se connecter au service de paiement du Microsoft Store",
+        "：请确认 Edge 已更新到 134+，并从 Microsoft Store 重新打开本应用。": " : veuillez vous assurer qu'Edge est mis à jour vers 134+ et rouvrir cette application depuis le Microsoft Store.",
+        "首次生成缺少的答案解析会调用 AI，可能需要几十秒到几分钟；完成后会缓存，下次导出更快。": "La première fois, l'IA peut avoir besoin de plusieurs dizaines de secondes à quelques minutes pour générer les explications de réponse manquantes. Elles sont ensuite mises en cache, ce qui accélère les exports suivants.",
+        "卷末附原图答案页（含当时手写与红笔批改）": "Ajouter les pages de réponses originales à la fin (avec votre travail manuscrit et les corrections au stylo rouge)",
+        "原图 / 去红笔 / 对照卷不含答案与解析页；需要答案与解析页请选择「全新题」。": "La photo originale / le stylo rouge retiré / les feuilles de comparaison n'incluent pas les pages de réponses et de solutions. Choisissez « Nouvelle question » pour les inclure.",
+        "AI 正在生成答案解析，请保持页面打开…": "L'IA génère les explications de réponse. Veuillez garder cette page ouverte…",
+        "正在生成，请保持页面打开…": "Génération en cours. Veuillez garder cette page ouverte…",
+        "正在生成 PDF，请保持页面打开…": "Génération du PDF en cours. Veuillez garder cette page ouverte…",
+        "按 / 聚焦搜索": "Appuyez sur / pour accéder à la recherche",
+        "首次生成缺少的答案解析会调用 AI 并独立复核，可能需要几十秒到几分钟；未通过复核的答案不会展示，通过后会缓存。": "La première fois, l'IA génère et vérifie indépendamment les explications de réponse manquantes, ce qui peut prendre de plusieurs dizaines de secondes à quelques minutes. Les réponses non vérifiées ne sont jamais affichées ; celles qui sont vérifiées sont mises en cache pour des exports plus rapides.",
+        "AI 正在生成并复核答案解析，请保持页面打开…": "L'IA génère et vérifie indépendamment les explications de réponse. Veuillez garder cette page ouverte…",
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；未通过复核的答案不会展示，通过后会缓存。": "La première fois, l'IA génère et vérifie indépendamment les explications de réponse et les schémas manquants, ce qui peut prendre de plusieurs dizaines de secondes à quelques minutes. Les réponses non vérifiées ne sont jamais affichées ; celles qui sont vérifiées sont mises en cache pour des exports plus rapides.",
+        "知识点掌握度": "Maîtrise des concepts",
+        "最该补": "À revoir ensuite",
+        "导出我的数据": "Exporter mes données",
+        "正在打包我的数据，请稍候…": "Préparation de vos données, veuillez patienter…",
+        "我这次错因（可多选，用于薄弱点分析）": "Mes causes d'erreur (sélection multiple pour l'analyse des points faibles)",
+        "做这道题时：": "Lors de la résolution :",
+        "有把握": "Confiant",
+        "不确定 / 猜的": "Incertain / au hasard",
+        "概念不清": "Concept flou",
+        "方法不当": "Mauvaise méthode",
+        "审题不清": "Question mal lue",
+        "计算失误": "Erreur de calcul",
+        "步骤跳跃": "Étapes omises",
+        "粗心": "Inattention",
+        "公式遗忘": "Formule oubliée",
+        "离线待上传": "En attente hors ligne :",
+        "网络已恢复": "De nouveau en ligne",
+        "离线照片": "Photo hors ligne",
+        "保存错因失败：": "Échec de l'enregistrement des causes d'erreur : ",
+        "先体验，不用注册": "Essayez maintenant — sans inscription",
+        "直接拍照使用；绑定手机号/邮箱后永久保存并同步 →": "Commencez tout de suite ; liez un téléphone/e-mail plus tard pour enregistrer définitivement et synchroniser →",
+        "或使用账号": "Ou utilisez un compte",
+        "用手机号 / 邮箱验证码登录": "Se connecter avec un code par téléphone / e-mail",
+        "用用户名和密码登录": "Se connecter avec nom d'utilisateur et mot de passe",
+        "输入手机号或邮箱，验证后自动创建账号，无需填写用户名和密码": "Saisissez votre téléphone ou e-mail, vérifiez le code, et votre compte est créé automatiquement — aucun nom d'utilisateur ni mot de passe requis",
+        "输入注册时用的手机号或邮箱，我们会发登录验证码": "Saisissez le téléphone ou l'e-mail utilisé lors de l'inscription ; nous vous enverrons un code de connexion",
+        "输入收到的验证码，直接登录": "Saisissez le code pour vous connecter",
+        "发送登录验证码": "Envoyer le code de connexion",
+        "验证并登录": "Vérifier et se connecter",
+        "正在进入体验…": "Démarrage de l'essai…",
+        "进入失败，请稍后再试": "Impossible de démarrer l'essai. Veuillez réessayer.",
+        "如果这个账号已注册，验证码已经发出去了": "Si ce compte existe, un code a été envoyé",
+        "服务器还没有配置短信或邮件服务，暂时无法注册。<br>已有账号仍可登录，也可以先点「先体验」。": "Le SMS/e-mail n'est pas encore configuré, l'inscription est donc indisponible.<br>Les comptes existants peuvent toujours se connecter, ou vous pouvez essayer maintenant.",
+        "每个账号只看到自己的题目、照片和对话。<br>还没有账号？点上面的「注册」，或先点「先体验」。": "Chaque compte ne voit que ses propres questions, photos et discussions.<br>Pas encore de compte ? Appuyez sur « S'inscrire » ci-dessus, ou essayez sans inscription.",
+        "验证通过后会自动生成用户名并登录；也可以稍后在账号菜单里设置密码。<br>已有账号请直接登录。": "Après vérification, un nom d'utilisateur est généré et vous êtes connecté. Vous pourrez définir un mot de passe plus tard dans le menu du compte.<br>Vous avez déjà un compte ? Connectez-vous plutôt.",
+        "用手机号或邮箱接收登录验证码；也可以切回密码登录。": "Obtenez un code de connexion par téléphone ou e-mail, ou revenez à la connexion par mot de passe.",
+        "验证码 5 分钟内有效；收不到可以重新发送。": "Le code est valable 5 minutes ; renvoyez-le si vous ne le recevez pas.",
+        "手机号（海外请带国家码）或邮箱": "Téléphone (inclure l'indicatif pays hors Chine continentale) ou e-mail",
+        "手机号或邮箱": "Téléphone ou e-mail",
+        "注册时用的手机号或邮箱": "Téléphone ou e-mail utilisé à l'inscription",
+        "体验账号": "Compte d'essai",
+        "当前是体验账号（题目/讲解额度有限）；绑定手机号/邮箱后永久保存并支持多端同步，已有题目和对话都会保留。": "Vous utilisez un compte d'essai avec des quotas limités de questions/IA. Liez un téléphone ou un e-mail pour enregistrer définitivement et synchroniser entre appareils ; vos questions et discussions seront conservées.",
+        "绑定 / 保存": "Lier / Enregistrer",
+        "体验": "Essai",
+        "绑定手机号 / 邮箱": "Lier téléphone / e-mail",
+        "设置密码": "Définir un mot de passe",
+        "体验额度": "Quota d'essai",
+        "体验额度已用完，绑定手机号/邮箱后继续使用": "Quota d'essai épuisé. Liez un téléphone ou un e-mail pour continuer.",
+        "这个账号是通过手机号/邮箱验证码创建的，还没有密码。设置后可以用用户名 + 密码登录；用户名在账号菜单顶部可以看到。": "Ce compte a été créé par code téléphone/e-mail et n'a pas encore de mot de passe. Définissez-en un pour vous connecter avec nom d'utilisateur + mot de passe ; votre nom d'utilisateur est affiché en haut du menu du compte.",
+        "设置后可以使用用户名 + 密码登录，也可以继续用验证码登录。": "Après l'avoir défini, vous pouvez vous connecter avec nom d'utilisateur + mot de passe ou continuer à utiliser les codes de vérification.",
+        "密码已设置": "Mot de passe défini",
+        "请输入手机号或邮箱": "Saisissez votre téléphone ou votre e-mail",
+        "绑定账号，永久保存": "Liez un compte pour enregistrer définitivement",
+        "当前是体验账号。绑定手机号或邮箱后，题目、对话、复习记录都会保留，并可跨设备登录继续使用。": "Vous utilisez un compte d'essai. Liez un téléphone ou un e-mail pour que vos questions, discussions et historique de révision restent enregistrés et soient accessibles sur tous vos appareils.",
+        "确认绑定并保存": "Lier et enregistrer",
+        "绑定中…": "Liaison…",
+        "如果这个手机号/邮箱已经有正式账号，验证后会把体验数据合并到原账号并登录原账号。": "Si ce téléphone/e-mail possède déjà un compte complet, vos données d'essai y seront fusionnées et vous serez connecté à ce compte.",
+        "如果该手机号/邮箱尚未注册，会直接升级当前体验账号，所有题目和对话都保留。": "S'il n'est pas encore enregistré, ce compte d'essai est mis à niveau sur place et toutes les questions et discussions sont conservées.",
+        "先继续体验": "Continuer d'essayer d'abord",
+        "已合并到原账号，正在重新进入…": "Fusionné dans votre compte existant. Connexion…",
+        "绑定成功，正在保存…": "Liaison réussie. Enregistrement…",
+        "体验数据已合并到原账号": "Données d'essai fusionnées dans votre compte existant",
+        "绑定成功，数据已永久保存": "Compte lié. Vos données sont désormais enregistrées définitivement",
+        "如果这个手机号/邮箱已经有正式账号": "Si ce téléphone/e-mail possède déjà un compte",
+        "手机号/邮箱": "Téléphone/e-mail",
+        "这个手机号/邮箱已有账号时，验证后会把体验数据合并到原账号并登录原账号。": "Si ce téléphone/e-mail appartient déjà à un compte, vos données d'essai y seront fusionnées après vérification.",
+        "先体验中；绑定手机号/邮箱后永久保存并同步，题目和对话都会保留。": "Vous êtes en mode essai. Liez un téléphone/e-mail pour enregistrer définitivement et synchroniser ; les questions et discussions sont conservées.",
+        "绑定手机号/邮箱后可永久保存并继续使用。": "Liez un numéro de téléphone ou un e-mail pour enregistrer définitivement et continuer à utiliser.",
+        "重试同步": "Réessayer la synchronisation",
+        "重新检查": "Vérifier à nouveau",
+        "正在恢复…": "Restauration…",
+        "恢复购买": "Restaurer les achats",
+        "由 Microsoft Store 安全支付，支持随时取消订阅": "Paiement sécurisé par Microsoft Store ; annulez votre abonnement à tout moment",
+        "已同步之前未到账的购买，权益已生效": "Achat précédent synchronisé ; vos avantages sont désormais actifs.",
+        "当前环境不支持恢复购买，请在 Microsoft Store 安装版中操作": "La restauration des achats n'est pas prise en charge ici. Veuillez utiliser la version Microsoft Store.",
+        "购买记录已同步，会员权益已生效": "Achat restauré ; les avantages de l'adhésion sont actifs.",
+        "已同步购买记录": "Historique d'achat synchronisé.",
+        "没有找到可恢复的订阅": "Aucun abonnement restaurable trouvé.",
+        "恢复购买失败：": "Échec de la restauration : ",
+        "没有查到已上架的商店商品：请确认已登录 Microsoft Store，且商品在当前地区可用。": "Aucun produit Store disponible trouvé. Assurez-vous d'être connecté à Microsoft Store et que les produits sont disponibles dans votre région.",
+        "已取消购买": "Achat annulé.",
+        "该订阅已在当前 Microsoft 账户中拥有，正在同步权益…": "Cet abonnement appartient déjà à votre compte Microsoft ; synchronisation des avantages…",
+        "Microsoft Store 未完成购买": "Microsoft Store n'a pas finalisé l'achat.",
+        "付款已完成，但网络异常导致权益暂未到账；凭证已保存，恢复网络后会自动重试同步": "Paiement effectué, mais un problème réseau a retardé l'activation. Votre preuve est enregistrée et une nouvelle tentative sera faite automatiquement dès la reconnexion.",
+        "当前环境不支持原生支付，请重新打开 Microsoft Store 安装版": "Le paiement natif n'est pas disponible ici. Veuillez rouvrir la version Microsoft Store.",
+        "（商店确认稍有延迟，不影响使用）": " (La confirmation du Store peut être légèrement retardée ; cela n'affecte pas l'utilisation)",
+        "无法连接 Microsoft Store 原生支付：": "Impossible de se connecter au paiement natif Microsoft Store : ",
+        "。请确认已登录 Microsoft Store 后重新检查。": ". Assurez-vous d'être connecté à Microsoft Store, puis vérifiez à nouveau.",
+        "无法打开 Microsoft Store 支付窗口：": "Impossible d'ouvrir la fenêtre de paiement Microsoft Store : ",
+        "同步未完成：": "Synchronisation non terminée : ",
+        "同步失败：": "Échec de la synchronisation : ",
+        "体验记录已升级或不存在，请直接登录或重新开始": "L'enregistrement d'essai a été mis à niveau ou n'existe pas. Veuillez vous connecter ou démarrer un nouvel essai.",
+        "体验记录已失效，可以重新开始体验": "L'enregistrement d'essai a expiré. Vous pouvez démarrer un nouvel essai.",
+        "体验记录已失效，请重新开始体验": "L'enregistrement d'essai a expiré. Veuillez démarrer un nouvel essai.",
+        "体验账号已过期，请重新开始体验": "Le compte d'essai a expiré. Veuillez démarrer un nouvel essai.",
+        "体验账号已升级或不存在，请直接登录或重新开始": "Le compte d'essai a été mis à niveau ou n'existe pas. Veuillez vous connecter ou démarrer un nouvel essai.",
+        "Microsoft Store 不可用": "Microsoft Store est indisponible.",
+        "已拥有 · 同步权益": "Possédé · Synchroniser les avantages",
+        "您已拥有该会员，权益已生效": "Vous possédez déjà cette adhésion ; vos avantages sont actifs.",
+        "您已拥有 Pro Max，权益已生效": "Vous possédez déjà Pro Max ; vos avantages sont actifs.",
+        "当前 Microsoft 账户已拥有 Pro 订阅；如需升级 Pro Max，请先在 Microsoft Store 管理订阅": "Ce compte Microsoft possède déjà un abonnement Pro. Pour passer à Pro Max, veuillez d'abord gérer votre abonnement dans Microsoft Store.",
+        "商店显示该订阅已拥有，但权益同步未完成；请确认使用同一 Microsoft 账号并点「恢复购买」": "Microsoft Store indique que cet abonnement est déjà possédé, mais les avantages n'ont pas encore pu être synchronisés. Assurez-vous d'utiliser le même compte Microsoft et cliquez sur « Restaurer les achats ».",
+        "商店显示该订阅已拥有；同步权益失败，请点「恢复购买」重试": "Microsoft Store indique que cet abonnement est déjà possédé, mais la synchronisation a échoué. Cliquez sur « Restaurer les achats » pour réessayer.",
+        "商店显示该加量包已拥有；如未到账请点「恢复购买」或联系客服": "Microsoft Store indique que ce pack complémentaire est déjà possédé. S'il n'est pas apparu, cliquez sur « Restaurer les achats » ou contactez le support.",
+        "排序方式": "Ordre de tri",
+        "题型": "Type de question",
+        "科目": "Matière",
+        "导出顺序": "Ordre d'exportation",
+        "刷新同步数据": "Actualiser depuis le serveur",
+        "正在从服务器同步…": "Synchronisation depuis le serveur…",
+        "从服务器刷新最新数据": "Actualiser les dernières données depuis le serveur",
+        "已从服务器同步最新数据": "Dernières données synchronisées depuis le serveur",
+        "同步失败，请检查网络后重试": "Échec de la synchronisation. Vérifiez votre connexion et réessayez.",
+        "手机号（含国家/地区代码，如 +81）或邮箱": "Numéro de téléphone (avec indicatif pays, ex. +81) ou e-mail",
+        "手机号（含国家/地区代码）或注册邮箱": "Numéro de téléphone (avec indicatif pays) ou e-mail d'inscription",
+        "注册时用的手机号（含国家/地区代码）或邮箱": "Le numéro de téléphone (avec indicatif pays) ou l'e-mail utilisé lors de l'inscription",
+        "手机号（含国家/地区代码，如 +81）或注册邮箱": "Numéro de téléphone (avec indicatif pays, ex. +81) ou e-mail d'inscription",
+        "手机号（含国家/地区代码，如 +81）": "Numéro de téléphone (avec indicatif pays, ex. +81)",
+        "请输入正确的手机号（含国家/地区代码，如 +81）或邮箱": "Saisissez un numéro de téléphone valide (avec indicatif pays, ex. +81) ou une adresse e-mail.",
+        "请输入手机号（含国家/地区代码，如 +81）或注册邮箱": "Saisissez votre numéro de téléphone (avec indicatif pays, ex. +81) ou votre e-mail d'inscription.",
+        "手机号格式不正确（请包含国家/地区代码，如 +81）": "Numéro de téléphone invalide. Indiquez l'indicatif pays, ex. +81.",
+        "请输入含国家/地区代码的正确手机号，例如 +81 90 1234 5678": "Saisissez un numéro de téléphone valide avec l'indicatif du pays, par ex. +81 90 1234 5678.",
+        "该手机号所在地区的短信验证暂不可用，请改用邮箱。": "La vérification par SMS n'est actuellement pas disponible pour la région de ce numéro de téléphone. Veuillez utiliser l'e-mail à la place.",
+        "短信发送失败，请稍后重试": "Échec de l'envoi du SMS. Veuillez réessayer plus tard.",
+        "文档文件": "Fichier de document",
+        "：点「文件」，只打开文档选择器（PDF / Word / 文本）。如果只出现拍照/相册，可以先把文件保存到手机或「文件」App，再回来选择；或在浏览器菜单里选择「在浏览器中打开」。": " : appuyez sur Fichiers pour ouvrir le sélecteur de documents (PDF / Word / texte). Si seuls l'appareil photo et les photos apparaissent, enregistrez d'abord le fichier sur votre téléphone ou dans l'app Fichiers, puis revenez le sélectionner, ou utilisez le menu de votre navigateur pour ouvrir cette page dans le navigateur.",
+        "设置 → 浏览器 → 照片、相机、文件 → 允许。若「文件」App 里找不到文件，请先把文件保存到「文件」App 再回来选择。": "Réglages → Navigateur → Photos, Appareil photo, Fichiers → Autoriser. Si vous ne trouvez pas le fichier dans l'app Fichiers, enregistrez-le d'abord dans Fichiers, puis revenez le sélectionner.",
+        "设置 → 应用 → 浏览器 → 权限 → 相机、存储/照片和视频 → 允许。": "Réglages → Applications → Navigateur → Autorisations → Appareil photo, Stockage/Photos et vidéos → Autoriser.",
+        "用手机相机或系统扫码功能扫描，在手机浏览器打开；": "Scannez avec l'appareil photo de votre téléphone ou un lecteur de QR code pour l'ouvrir dans votre navigateur mobile ;",
+        "以商店为准": "Voir les tarifs dans le Store",
+        "先体验一下 →": "Essayer maintenant →",
+        "没有账号？点「先体验」直接开始，或点上面的「注册」。": "Pas de compte ? Appuyez sur « Essayer maintenant » pour commencer, ou sur « S'inscrire » ci-dessus.",
+        "还没有账号？点上面的「注册」，或先点「先体验」。": "Pas encore de compte ? Appuyez sur « S'inscrire » ci-dessus, ou essayez sans vous inscrire.",
+        "搜索题目": "Rechercher des questions",
+        "查看今天该复习的题": "Voir les questions à réviser aujourd'hui",
+        "主导航": "Navigation principale",
+        "体验账号创建过于频繁，请稍后再试，或直接注册账号": "Trop de comptes d'essai sont créés en peu de temps. Veuillez réessayer plus tard ou créer un compte.",
+        "请输入验证码": "Saisissez le code de vérification.",
+        "服务器还没有配置邮件服务": "Le service d'e-mail n'est pas encore configuré sur le serveur.",
+        "用户名、邮箱或手机号已经被注册": "Ce nom d'utilisateur, cet e-mail ou ce numéro de téléphone est déjà enregistré.",
+        "当前账号不是体验账号，不需要再绑定": "Ce n'est pas un compte d'essai ; aucune liaison n'est nécessaire.",
+        "体验账号请使用「绑定手机号/邮箱」升级账号": "Pour les comptes d'essai, utilisez « Lier téléphone / e-mail » pour mettre à niveau le compte.",
+        "体验账号请先绑定手机号或邮箱，再设置密码": "Liez un numéro de téléphone ou une adresse e-mail à votre compte d'essai avant de définir un mot de passe.",
+        "体验账号请先绑定手机号或邮箱后再购买": "Liez un numéro de téléphone ou une adresse e-mail à votre compte d'essai avant d'acheter.",
+        "购买凭证未通过服务端验证": "La vérification serveur de la preuve d'achat a échoué.",
+        "购买到账过于频繁，请稍后再试": "Trop d'activations d'achat. Veuillez réessayer plus tard.",
+        "体验账号请先绑定手机号或邮箱后再同步购买记录": "Liez un numéro de téléphone ou une adresse e-mail à votre compte d'essai avant de synchroniser les achats.",
+        "资源不存在": "Ressource introuvable.",
+        "原生 Store 安装包还没生成": "Le package Native Store n'a pas encore été généré.",
+        "经典版 Store 上传包还没生成": "Le package de téléversement Classic Store n'a pas encore été généré.",
+        "答辩下载链接未配置": "Le lien de téléchargement Defense n'est pas configuré.",
+        "文件还没生成": "Le fichier n'a pas encore été généré.",
+        "这道题还没有提取插图": "Aucune figure n'a encore été extraite pour cette question.",
+        "插图不存在": "Figure introuvable.",
+        "没有可用的插图裁剪": "Aucun recadrage de figure n'est disponible.",
+        "这道题没有原图，无法提取插图": "Cette question n'a pas d'image d'origine, une figure ne peut donc pas être extraite.",
+        "后端未配置 DEEPSEEK_API_KEY，无法提取插图": "DEEPSEEK_API_KEY n'est pas configuré ; l'extraction de figures n'est pas disponible.",
+        "AI 额度已用完，请升级 Pro / Pro Max 或购买加量包": "Votre quota AI est épuisé. Passez à Pro / Pro Max ou achetez un pack complémentaire.",
+        "mode 只能是 redraw / crop": "mode doit être redraw ou crop.",
+        "文件为空": "Le fichier est vide.",
+        "擦除后的图片太大了": "L'image effacée est trop volumineuse.",
+        "图片格式无法识别": "Format d'image non reconnu.",
+        "一次最多勾选 200 道导出，请分批操作": "Vous pouvez exporter au maximum 200 questions sélectionnées à la fois. Veuillez procéder par lots.",
+        "这道题没有可旋转的图片": "Cette question n'a pas d'image à faire pivoter.",
+        "degrees 只能是 90 / -90 / 180": "degrees doit être 90, -90 ou 180.",
+        "confidence 只能是 high / medium / low": "confidence doit être high, medium ou low.",
+        "图片过大（>40MB），请用默认相机压缩后再传": "L'image est trop volumineuse (>40 Mo). Veuillez la compresser avant de la téléverser.",
+        "模型没有返回正文": "Le modèle n'a renvoyé aucun contenu.",
+        "验证通过后会自动生成用户名并登录；也可以稍后在账号菜单里设置密码。": "Après vérification, un nom d'utilisateur est généré automatiquement et vous êtes connecté ; vous pourrez définir un mot de passe plus tard dans le menu du compte.",
+        "已有账号请直接登录。": "Vous avez déjà un compte ? Connectez-vous ci-dessus.",
+        "把图片 / PDF 拖到这里，或按": "Glissez des images / PDF ici, ou appuyez sur",
+        "粘贴截图": "pour coller une capture d'écran",
+        "相册多选": "Photothèque",
+        "文件": "Fichiers",
+        "相册可一次选多张；拍照每拍一张会自动加入预览。再点「相册多选」或「拍照」会继续追加，不会顶掉前面的。": "Choisissez plusieurs photos dans votre photothèque ; chaque prise de vue est ajoutée à l'aperçu. Appuyer à nouveau sur Photothèque ou Appareil photo ajoute d'autres éléments sans supprimer les précédents.",
+        "：可先裁剪只保留这道题；一张图多道题会自动拆开，原图完整保留手写和红笔批改。": " : vous pouvez recadrer pour ne garder que cette question ; plusieurs questions dans une même image sont séparées automatiquement, tandis que l'image d'origine conserve l'écriture manuscrite et les marques au stylo rouge.",
+        "全新题": "Fiche propre",
+        "纯文本+图，空白无手写，公式按原样排版，适合打印重做": "Texte propre + figures, vierge sans écriture manuscrite, formules composées — idéal pour imprimer et refaire.",
+        "原始照片": "Photos d'origine",
+        "直接导出原始照片，含当时手写与红笔批改": "Exporter directement les photos d'origine, y compris l'écriture manuscrite et les marques au stylo rouge.",
+        "上半页原图、下半页重做文字": "Image d'origine sur la moitié supérieure, texte propre à refaire sur la moitié inférieure.",
+        "重做卷（旧文字版）": "Fiche à refaire (texte hérité)",
+        "旧版纯文字排版，复杂数学符号可能走样": "Mise en page héritée en texte seul ; les symboles mathématiques complexes peuvent s'afficher imparfaitement.",
+        "收藏主题": "Thème favori",
+        "取消收藏": "Retirer des favoris",
+        "切换到雾白": "Passer à Blanc brume",
+        "切换到宣纸": "Passer à Papier Xuan",
+        "切换到青瓷": "Passer à Céladon",
+        "切换到暖阳": "Passer à Soleil chaud",
+        "切换到月白": "Passer à Blanc lune",
+        "切换到水墨": "Passer à Lavis d'encre",
+        "切换到紫棠": "Passer à Fleur de violette",
+        "切换到暖砂": "Passer à Sable chaud",
+        "切换到护眼绿": "Passer à Vert repos visuel",
+        "切换到暖灰": "Passer à Gris chaud",
+        "切换到黛蓝": "Passer à Nuit indigo",
+        "切换到绛夜": "Passer à Nuit cramoisie",
+        "切换到墨夜": "Passer à Nuit encre",
+        "切换到夜陶": "Passer à Poterie nocturne",
+        "切换到曜石": "Passer à Obsidienne",
+        "切换到深林": "Passer à Forêt profonde",
+        "：点「相册多选」一次选多张；点「拍照」一次拍一张。已选的图片不会被顶掉，再点按钮会继续追加。": " : appuyez sur Photothèque pour choisir plusieurs photos, ou sur Appareil photo pour en prendre une à la fois. Les images sélectionnées restent dans l'aperçu ; appuyer à nouveau sur les boutons en ajoute d'autres.",
+        "点地址栏左侧的图标 → 网站设置 → 相机 / 文件 → 允许。图片点「相册多选」，文档点「文件」。": "Cliquez sur l'icône à gauche de la barre d'adresse → Paramètres du site → Appareil photo / Fichiers → Autoriser. Utilisez Photothèque pour les images et Fichiers pour les documents.",
+        "手机访问二维码": "Code QR pour l'accès mobile",
+        "当前剩余：": "Restant : ",
+        "当前筛选：": "Filtre : ",
+        "录入时间": "Ajouté",
+        "· 编号 #": "· ID #",
+        "裁剪这道题": "Recadrer cette question",
+        "关闭裁剪": "Fermer le recadrage",
+        "待裁剪图片": "Image à recadrer",
+        "裁剪只改变上传的图片，不会动服务器上的原题；裁完可以继续调整。": "Le recadrage modifie uniquement l'image à envoyer et laisse la question d'origine sur le serveur intacte ; vous pouvez l'ajuster à nouveau après le recadrage.",
+        "完成裁剪": "Terminer le recadrage",
+        "保存": "Enregistrer",
+        "保存中…": "Enregistrement…",
+        "再裁一次": "Recadrer à nouveau",
+        "裁剪这张图": "Recadrer cette image",
+        "已裁剪": "Recadrée",
+        "选择这张图用于合并": "Sélectionner cette image pour la fusion",
+        "正在合并…": "Fusion…",
+        "双指缩放 · 双击放大 · 拖拽移动": "Pincez pour zoomer · Double-touchez pour agrandir · Faites glisser pour déplacer",
+        "放大": "Zoom avant",
+        "已取消": "Annulé",
+        "网络错误，请检查网络连接": "Erreur réseau. Vérifiez votre connexion.",
+        "服务器暂时没有响应": "Le serveur ne répond pas pour le moment.",
+        "记下了。明天它会回到「今天该复习」里": "Enregistré. Elle reviendra dans la révision d'aujourd'hui demain.",
+        "已撤销": "Annulé.",
+        "变式题已生成": "Variante d'exercice générée.",
+        "这道题已经生成过了": "Une variante a déjà été générée pour cette question.",
+        "已改用原图裁剪": "Passé au recadrage de l'image d'origine.",
+        "已改回 AI 重画": "Retour au redessin AI.",
+        "插图加载失败": "Échec du chargement de la figure.",
+        "导出图片失败": "Échec de l'exportation de l'image.",
+        "已裁剪，点「上传」提交": "Recadrée. Appuyez sur Envoyer pour soumettre.",
+        "提取中…": "Extraction…",
+        "重新提取/重画": "Extraire / redessiner à nouveau",
+        "提取/重画插图": "Extraire / redessiner la figure",
+        "原图裁剪": "Recadrage d'origine",
+        "AI 重画": "Redessin AI",
+        "用原图裁剪": "Utiliser le recadrage d'origine",
+        "查看原图裁剪 ↗": "Voir le recadrage d'origine ↗",
+        "已开启跟随晨昏：白天雾白，夜里墨夜": "Suivi de la lumière du jour activé : Blanc brume le jour, Nuit encre la nuit.",
+        "已关闭跟随晨昏": "Suivi de la lumière du jour désactivé.",
+        "已补传 ": "Envoyé ",
+        "正在解析文件…": "Lecture du fichier…",
+        "这个文件里没有可识别的页面": "Aucune page reconnaissable n'a été trouvée dans ce fichier.",
+        "把解法演示出来": "Montrer comment le résoudre",
+        "这轮是生成动画": "Génération de l'animation",
+        "小灯正在画动画…": "Little Lamp dessine l'animation…",
+        "思考过程 · 进行中": "Raisonnement · en cours",
+        "第一题": "Première question",
+        "新版本已准备好": "Une nouvelle version est prête",
+        "稍后": "Plus tard",
+        "刷新": "Actualiser",
+        "选择界面语言": "Choisir la langue de l'interface",
+        "今日书桌": "Bureau du jour",
+        "表盘 · 桌面主题": "CADRAN · THÈME DE BUREAU",
+        "触感与反馈": "RESSENTI & RETOURS",
+        "未登录或登录已过期，请重新登录": "Non connecté ou session expirée. Veuillez vous reconnecter.",
+        "题目额度已用完，请升级 Pro / Pro Max 或购买加量包": "Votre quota de questions est épuisé. Passez à Pro / Pro Max ou achetez un pack supplémentaire.",
+        "这张图里没有识别到题目，换一张或确认照片拍全、拍清楚": "Aucune question détectée dans cette image. Essayez-en une autre et assurez-vous que la page entière est visible et nette.",
+        "已收到，后台处理中；好了会自动出现在列表": "Reçu. Traitement en arrière-plan ; le résultat apparaîtra automatiquement dans votre liste une fois prêt.",
+        "已收到，排队处理中…": "Reçu. En attente de traitement…",
+        "需要管理员登录": "Connexion administrateur requise.",
+        "清空这道题的对话记录？": "Effacer l'historique de discussion pour cette question ?",
+        "清空自由问答的对话记录？": "Effacer l'historique de discussion du chat libre ?",
+        "请用可交互的动画把这道题的解法演示出来：关键步骤一步步画，能点「上一步 / 下一步」慢慢看，最后把关键结论直接标在画面上。": "Utilisez une animation interactive pour démontrer la solution de cette question : montrez les étapes clés une par une, permettez de naviguer avec Précédent / Suivant, et indiquez la conclusion clé directement sur le schéma.",
+        "完全没思路，从零开始": "Je n'ai aucune idée par où commencer.",
+        "我试到哪了：": "Voici ce que j'ai essayé : ",
+        "一次最多合并 4 张，请少选几张": "Vous pouvez fusionner au maximum 4 images à la fois. Veuillez en sélectionner moins.",
+        "已保存，导出时会使用擦除后的插图": "Enregistré. La figure effacée sera utilisée lors de l'export.",
+        "没有识别到插图（如果是纯文字题就正常）": "Aucune figure détectée (c'est normal pour une question uniquement textuelle).",
+        "这里只能添加图片；文档请重新选择": "Seules les images peuvent être ajoutées ici ; veuillez sélectionner à nouveau les documents.",
+        "当前浏览器不支持离线队列": "Ce navigateur ne prend pas en charge la file d'attente hors ligne.",
+        "离线队列写入失败": "Échec de l'enregistrement dans la file d'attente hors ligne.",
+        "离线队列已中止": "L'opération de la file d'attente hors ligne a été interrompue.",
+        "离线队列打开失败": "Impossible d'ouvrir la file d'attente hors ligne.",
+        "浏览器无法生成合并图": "Le navigateur n'a pas pu créer l'image fusionnée.",
+        "浏览器无法生成裁剪图": "Le navigateur n'a pas pu créer l'image recadrée.",
+        "动画额度已用完，请升级 Pro / Pro Max 或购买加量包": "Votre quota d'animations est épuisé. Passez à Pro / Pro Max ou achetez un pack supplémentaire.",
+        "讲解额度已用完，请升级 Pro / Pro Max 或购买加量包": "Votre quota d'explications IA est épuisé. Passez à Pro / Pro Max ou achetez un pack supplémentaire.",
+        "入库失败：": "Échec de l'enregistrement : ",
+        "文件解析失败：": "Impossible d'analyser le fichier : ",
+        "离线保存失败：": "Échec de l'enregistrement hors ligne : ",
+        "离线补传：": "Envoi hors ligne : ",
+        "图形渲染失败": "Échec du rendu de la figure",
+        "图形规格解析失败": "Impossible d'analyser la spécification de la figure",
+        "AI 返回的 figure-spec 不是合法 JSON。": "Le figure-spec renvoyé par l'IA n'est pas un JSON valide.",
+        "没有画图，请以原图为准。": "Aucune figure n'a été dessinée ; veuillez vous référer à l'image d'origine.",
+        "这张图暂时无法预览": "Cette image ne peut pas être prévisualisée pour le moment.",
+        "可视化动画": "Animation interactive",
+        "批改…": "Correction…",
+        "拆题…": "Découpage des questions…",
+        "网络异常": "Erreur réseau",
+        "永久保存": "Enregistré définitivement",
+        "插图（全新题导出用）": "Figures (pour l'export de fiches vierges)",
+        "未识别到插图": "Aucune figure détectée",
+        "用回 AI 重画": "Utiliser le redessin IA",
+        "擦除辅助线…": "Effacer les lignes auxiliaires…",
+        "AI 只画印刷体，学生手写的辅助线/答案不会画进去。重画不像时，可以切到「原图裁剪」， 再用「擦除辅助线」把黑笔/铅笔线涂掉。": "L'IA ne dessine que les figures imprimées ; les lignes auxiliaires et réponses manuscrites ne sont pas incluses. Si le redessin ne ressemble pas à l'original, passez à « Recadrage de l'original » puis utilisez « Effacer les lignes auxiliaires » pour masquer les traits au stylo/crayon.",
+        "对照原图：": "Comparer avec l'original :",
+        "还没有提取插图。点上面按钮，AI 会按原图重画这道题的插图并去掉手写/辅助线； 导出「全新题」时就会带上这张图。": "Aucune figure n'a encore été extraite. Cliquez sur le bouton ci-dessus : l'IA redessinera les figures de cette question à partir de l'image d'origine en supprimant l'écriture manuscrite et les lignes auxiliaires. La figure sera incluse lors de l'export d'une fiche vierge.",
+        "额度用完后仍可继续使用；开通会员可获得更多额度。": "Vous pouvez continuer à utiliser l'application une fois le quota épuisé ; passez à un abonnement pour obtenir plus de quota.",
+        "输入关键词，下面的题库会实时过滤。": "Saisissez des mots-clés pour filtrer votre bibliothèque en temps réel.",
+        "一道题": "Une question",
+        "长题或跨页：勾选多张 → 「合并为一道题」，再按一道题识别；单张也可以直接裁。": "Pour une question longue ou sur plusieurs pages : sélectionnez plusieurs images → « Fusionner en une question », puis identifiez-les comme une seule question ; une image seule peut aussi être recadrée directement.",
+        "立即上传": "Téléverser maintenant",
+        "拖四角调整范围，只留下要拍的题。": "Faites glisser les quatre coins pour ajuster la zone et ne garder que la question à photographier.",
+        "重置": "Réinitialiser",
+        "用原图": "Utiliser l'original",
+        "擦除辅助线": "Effacer les lignes auxiliaires",
+        "用鼠标或手指涂掉学生画的辅助线/铅笔线，涂过的地方会变白。": "Utilisez la souris ou le doigt pour masquer les lignes auxiliaires et traits au crayon tracés par l'élève ; les zones peintes deviennent blanches.",
+        "笔刷大小": "Taille du pinceau",
+        "还原": "Rétablir",
+        "正在加载题目": "Chargement des questions",
+        "修改题型或科目": "Modifier le type ou la matière",
+        "完成修改": "Terminer la modification",
+        "对比滑块": "Curseur de comparaison",
+        "左上角": "Coin supérieur gauche",
+        "右上角": "Coin supérieur droit",
+        "左下角": "Coin inférieur gauche",
+        "右下角": "Coin inférieur droit",
+        "题目图片": "Image de la question",
+        "缩小": "Zoom arrière",
+        "插图": "Figure",
+        "图形": "Diagramme",
+        "查看原图 →": "Voir l'image originale →",
+        "查看原图": "Voir l'image originale",
+        "图形校验未通过": "Échec de la validation du diagramme",
+        "没有画这张图，避免给你一个错误的图形；请对照原图。": "Aucun diagramme n'a été dessiné pour éviter de vous montrer une figure incorrecte ; veuillez comparer avec l'image originale.",
+        "没有画这张图，避免给你一个错误的图形；请以原图为准。": "Aucun diagramme n'a été dessiné pour éviter de vous montrer une figure incorrecte ; veuillez vous référer à l'image originale.",
+        "已按条件校验": "Validé selon les conditions données",
+        "上一步": "Précédent",
+        "下一步": "Suivant",
+        "播放": "Lire",
+        "暂停": "Pause",
+        "图形讲解": "Explication du diagramme",
+        "图形规格无效": "Spécification de diagramme invalide",
+        "AI 没有给出可解析的图形规格。": "L'IA n'a pas fourni de spécification de diagramme exploitable.",
+        "请回原题查看原图。": "Revenez à la question d'origine pour voir l'image originale.",
+        "图形组件未加载": "Composant de diagramme non chargé",
+        "函数图缺少 function 规格": "Le graphique de fonction ne contient pas la spécification function",
+        "函数类型只支持 quadratic / linear / inverse": "Le type de fonction ne prend en charge que quadratic / linear / inverse",
+        "函数定义域不合法": "Domaine de définition de la fonction invalide",
+        "关键点坐标不完整": "Coordonnées des points clés incomplètes",
+        "图形规格为空": "Spécification de diagramme vide",
+        "缺少图形元素": "Aucun élément de diagramme fourni",
+        "点缺少 id": "Le point n'a pas d'id",
+        "多边形至少需要 3 个点": "Un polygone nécessite au moins 3 points",
+        "圆半径不合法": "Rayon du cercle invalide",
+        "矩形尺寸不合法": "Dimensions du rectangle invalides",
+        "文字元素不完整": "Élément texte incomplet",
+        "箭头端点不存在": "Le point d'extrémité de la flèche n'existe pas",
+        "等长约束至少需要两条线段": "Une contrainte d'égalité de longueur nécessite au moins deux segments",
+        "等长约束的线段不存在": "Le segment de la contrainte d'égalité de longueur n'existe pas",
+        "直角约束的顶点或边不存在": "Le sommet ou le côté de la contrainte d'angle droit n'existe pas",
+        "直角约束的边长度为零": "La longueur du côté de la contrainte d'angle droit est nulle",
+        "平行约束的线段不存在": "Le segment de la contrainte de parallélisme n'existe pas",
+        "共线约束的点不存在": "Le point de la contrainte de colinéarité n'existe pas",
+        "共点约束的线段不存在": "Le segment de la contrainte de concourance n'existe pas",
+        "共点约束中有平行线": "La contrainte de concourance contient des droites parallèles",
+        "共点不成立": "La condition de concourance n'est pas vérifiée",
+        "请以原图为准。": "Veuillez utiliser l'image originale comme référence.",
+        "关闭，回到 AI 自由问答": "Fermer et revenir aux questions-réponses libres avec l'IA",
+        "来自": "De",
+        "照片": "Photo"
+    },
+    "patterns": [
+        {
+            "re": "^Total 1 questions$",
+            "to": "1 question au total"
+        },
+        {
+            "re": "^1 questions$",
+            "to": "1 question"
+        },
+        {
+            "re": "^1 due for review today$",
+            "to": "1 à réviser aujourd'hui"
+        },
+        {
+            "re": "^共 (\\d+) 道$",
+            "to": "{1} questions au total"
+        },
+        {
+            "re": "^(\\d+) 道$",
+            "to": "{1} questions"
+        },
+        {
+            "re": "^(\\d+) 道题$",
+            "to": "{1} questions"
+        },
+        {
+            "re": "^今天该复习 (\\d+) 道$",
+            "to": "{1} à réviser aujourd'hui"
+        },
+        {
+            "re": "^本周问小灯 (\\d+) 次$",
+            "to": "{1} questions à Little Lamp cette semaine"
+        },
+        {
+            "re": "^全选本页（(\\d+)）$",
+            "to": "Tout sélectionner sur cette page ({1})"
+        },
+        {
+            "re": "^已选 (\\d+) 道$",
+            "to": "{1} sélectionnée(s)"
+        },
+        {
+            "re": "^· 已选 (\\d+)$",
+            "to": "· {1} sélectionnée(s)"
+        },
+        {
+            "re": "^(\\d+) 条$",
+            "to": "{1} messages"
+        },
+        {
+            "re": "^(\\d+) 个$",
+            "to": "{1} animations"
+        },
+        {
+            "re": "^(\\d+) 张$",
+            "to": "{1} éléments"
+        },
+        {
+            "re": "^当前剩余：(.*)$",
+            "to": "Restant : {1}"
+        },
+        {
+            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Envoyé à {1} ; valable {2} minutes."
+        },
+        {
+            "re": "^联网查了 (\\d+) 次$",
+            "to": "Recherches en ligne : {1}"
+        },
+        {
+            "re": "^后台处理中 (\\d+) 张，处理完会自动出现在列表…$",
+            "to": "Traitement de {1} en arrière-plan ; ils apparaîtront automatiquement…"
+        },
+        {
+            "re": "^录入时间 (.*) · 编号 #(\\d+)$",
+            "to": "Ajouté {1} · N° #{2}"
+        },
+        {
+            "re": "^搜索词：(.*)$",
+            "to": "Recherche : {1}"
+        },
+        {
+            "re": "^当前筛选： (.*)$",
+            "to": "Filtre : {1}"
+        },
+        {
+            "re": "^版本A · 原图（题目原貌）$",
+            "to": "Version A · Original (tel que soumis)"
+        },
+        {
+            "re": "^版本A · 原图（看错因、查卡点）$",
+            "to": "Version A · Original (repère l'erreur)"
+        },
+        {
+            "re": "^（第 (\\d+) 级）$",
+            "to": "(Niveau {1})"
+        },
+        {
+            "re": "^（AI 未完成：(.*)）$",
+            "to": "(AI incomplet : {1})"
+        },
+        {
+            "re": "^思考过程 · (\\d+) 字$",
+            "to": "Raisonnement · {1} caractères"
+        },
+        {
+            "re": "^重新发送（(\\d+)s）$",
+            "to": "Renvoyer ({1}s)"
+        },
+        {
+            "re": "^开通 (.*)$",
+            "to": "Activer {1}"
+        },
+        {
+            "re": "^购买加量包$",
+            "to": "Acheter un pack complémentaire"
+        },
+        {
+            "re": "^失败（HTTP (\\d+)）$",
+            "to": "Échec de la requête (HTTP {1})"
+        },
+        {
+            "re": "^重发失败（HTTP (\\d+)）$",
+            "to": "Échec du renvoi (HTTP {1})"
+        },
+        {
+            "re": "^网络错误：(.*)$",
+            "to": "Erreur réseau : {1}"
+        },
+        {
+            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Envoyé à {1} ; valable {2} minutes."
+        },
+        {
+            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Nouveau code envoyé à {1} ; valable {2} minutes."
+        },
+        {
+            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Code envoyé à {1} ; valable {2} minutes."
+        },
+        {
+            "re": "^(\\d+) 道$",
+            "to": "{1} questions"
+        },
+        {
+            "re": "^全部 (\\d+)$",
+            "to": "Tous {1}"
+        },
+        {
+            "re": "^错题 (\\d+)$",
+            "to": "Erreurs {1}"
+        },
+        {
+            "re": "^经典题 (\\d+)$",
+            "to": "Questions modèles {1}"
+        },
+        {
+            "re": "^(.+) (\\d+)$",
+            "to": "{1} {2}"
+        },
+        {
+            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Code envoyé à {1} ; valable {2} minutes."
+        },
+        {
+            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Nouveau code envoyé à {1} ; valable {2} minutes."
+        },
+        {
+            "re": "^重发失败（HTTP (\\d+)）$",
+            "to": "Échec du renvoi (HTTP {1})"
+        },
+        {
+            "re": "^失败（HTTP (\\d+)）$",
+            "to": "Échec de la requête (HTTP {1})"
+        },
+        {
+            "re": "^网络错误：(.*)$",
+            "to": "Erreur réseau : {1}"
+        },
+        {
+            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Envoyé à {1} ; valable {2} minutes."
+        },
+        {
+            "re": "^已删除，但有 (\\d+) 个文件没删掉$",
+            "to": "Supprimé, mais {1} fichiers n'ont pas pu être retirés"
+        },
+        {
+            "re": "^已清空（(\\d+) 道）$",
+            "to": "Vidé ({1} questions)"
+        },
+        {
+            "re": "^已恢复 (\\d+) 道$",
+            "to": "{1} questions restaurées"
+        },
+        {
+            "re": "^已归档 (\\d+) 道题$",
+            "to": "{1} questions enregistrées"
+        },
+        {
+            "re": "^把选中的 (\\d+) 道题移进回收站？$",
+            "to": "Déplacer les {1} questions sélectionnées vers la corbeille ?"
+        },
+        {
+            "re": "^把选中的 (\\d+) 道题移进回收站？\\\\n.*$",
+            "to": "Déplacer les {1} questions sélectionnées vers la corbeille ?"
+        },
+        {
+            "re": "^正在分析第 (\\d+) / (\\d+) 页…$",
+            "to": "Analyse de la page {1} sur {2}…"
+        },
+        {
+            "re": "^第 (\\d+) 页…已入库$",
+            "to": "Page {1} enregistrée"
+        },
+        {
+            "re": "^第 (\\d+) 页没有题目，跳过$",
+            "to": "La page {1} ne contenait aucune question ; ignorée"
+        },
+        {
+            "re": "^第 (\\d+) 页没处理成功：(.*)$",
+            "to": "Échec de la page {1} : {2}"
+        },
+        {
+            "re": "^已从《(.*)》拆出 (\\d+) 道$",
+            "to": "{2} questions séparées de « {1} »"
+        },
+        {
+            "re": "^已入库 (\\d+) 道$",
+            "to": "{1} questions enregistrées"
+        },
+        {
+            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Code envoyé à {1} ; valable {2} minutes."
+        },
+        {
+            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
+            "to": "Nouveau code envoyé à {1} ; valable {2} minutes."
+        },
+        {
+            "re": "^共 (\\d+) 道 · 今日复习 (\\d+) 道$",
+            "to": "{1} questions au total · {2} à réviser aujourd'hui"
+        },
+        {
+            "re": "^题目 (\\d+) · 讲解 (\\d+) · 动画 (\\d+)$",
+            "to": "Questions {1} · Discussions {2} · Animations {3}"
+        },
+        {
+            "re": "^(\\d+) 分钟前$",
+            "to": "il y a {1} min"
+        },
+        {
+            "re": "^(\\d+) 小时前$",
+            "to": "il y a {1} h"
+        },
+        {
+            "re": "^(\\d+) 天前$",
+            "to": "il y a {1} jours"
+        },
+        {
+            "re": "^已旋转，但有 (\\d+) 张图没能处理$",
+            "to": "Rotation effectuée, mais {1} images n'ont pas pu être traitées"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张，正在自动补传…$",
+            "to": "{1} photos hors ligne en attente, envoi automatique…"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张，联网后自动上传$",
+            "to": "{1} photos hors ligne en attente ; elles seront envoyées une fois en ligne"
+        },
+        {
+            "re": "^离线待上传 (\\d+) 张$",
+            "to": "{1} photos hors ligne en attente"
+        },
+        {
+            "re": "^已离线保存 (\\d+) 张，恢复网络后会自动上传$",
+            "to": "{1} photos enregistrées hors ligne ; elles seront envoyées automatiquement une fois en ligne"
+        },
+        {
+            "re": "^已补传 (\\d+) 张离线照片，后台处理中$",
+            "to": "{1} photos hors ligne importées ; traitement en arrière-plan"
+        },
+        {
+            "re": "^当前体验额度剩余：题目 (\\d+) · 讲解 (\\d+) · 动画 (\\d+)。绑定手机号/邮箱后永久保存并支持多端同步。$",
+            "to": "Quota d'essai restant : questions {1} · explications {2} · animations {3}. Associez un téléphone/e-mail pour enregistrer définitivement et synchroniser sur tous les appareils."
+        },
+        {
+            "re": "^有 (\\d+) 笔购买等待同步到账号（已保存凭证，不会丢失）。$",
+            "to": "{1} achat(s) en attente de synchronisation avec votre compte (preuve enregistrée ; rien ne sera perdu)."
+        },
+        {
+            "re": "^已同步 (\\d+) 笔待入账购买$",
+            "to": "{1} achat(s) en attente synchronisé(s)."
+        },
+        {
+            "re": "^付款已完成，但权益入账失败：(.*)。凭证已保存，请点「重试同步」或联系客服$",
+            "to": "Paiement effectué, mais l'activation a échoué : {1}. Votre preuve est enregistrée ; cliquez sur « Réessayer la synchronisation » ou contactez le support."
+        },
+        {
+            "re": "^付款已完成，权益同步暂时失败（(.*)），凭证已保存并会自动重试$",
+            "to": "Paiement effectué, mais la synchronisation a temporairement échoué ({1}). Votre preuve est enregistrée et une nouvelle tentative sera faite automatiquement."
+        },
+        {
+            "re": "^该订阅已在当前 Microsoft 账户中拥有，正在同步权益…$",
+            "to": "Cet abonnement appartient déjà à votre compte Microsoft ; synchronisation des avantages…"
+        },
+        {
+            "re": "^无法连接 Microsoft Store 原生支付：(.*)。请确认已登录 Microsoft Store 后重新检查。$",
+            "to": "Impossible de se connecter au paiement natif du Microsoft Store : {1}. Assurez-vous d'être connecté au Microsoft Store, puis vérifiez à nouveau."
+        },
+        {
+            "re": "^无法打开 Microsoft Store 支付窗口：(.*)$",
+            "to": "Impossible d'ouvrir la fenêtre de paiement du Microsoft Store : {1}"
+        },
+        {
+            "re": "^恢复购买失败：(.*)$",
+            "to": "Échec de la restauration : {1}"
+        },
+        {
+            "re": "^同步未完成：(.*)$",
+            "to": "Synchronisation non terminée : {1}"
+        },
+        {
+            "re": "^同步失败：(.*)$",
+            "to": "Échec de la synchronisation : {1}"
+        },
+        {
+            "re": "^购买未完成：(.*)$",
+            "to": "Achat non terminé : {1}"
+        },
+        {
+            "re": "^生成讲解 PDF 失败：(.*)$",
+            "to": "Échec de la génération du PDF d'explication : {1}"
+        },
+        {
+            "re": "^生成讲解页面失败：(.*)$",
+            "to": "Échec de la génération de la page d'explication : {1}"
+        },
+        {
+            "re": "^失败次数过多，请 (\\d+) 分钟后再试$",
+            "to": "Trop de tentatives. Réessayez dans {1} minutes."
+        },
+        {
+            "re": "^尝试次数过多，请 (\\d+) 分钟后再试$",
+            "to": "Trop de tentatives. Réessayez dans {1} minutes."
+        },
+        {
+            "re": "^密码至少 (\\d+) 位$",
+            "to": "Le mot de passe doit contenir au moins {1} caractères"
+        },
+        {
+            "re": "^新密码至少 (\\d+) 位$",
+            "to": "Le nouveau mot de passe doit contenir au moins {1} caractères"
+        },
+        {
+            "re": "^新口令至少 (\\d+) 位$",
+            "to": "Le nouveau mot de passe doit contenir au moins {1} caractères"
+        },
+        {
+            "re": "^口令至少 (\\d+) 位$",
+            "to": "Le mot de passe doit contenir au moins {1} caractères"
+        },
+        {
+            "re": "^验证码刚发过，请 (\\d+) 秒后再试$",
+            "to": "Un code vient d'être envoyé. Veuillez patienter {1} secondes avant de réessayer."
+        },
+        {
+            "re": "^验证码发送失败：(.*)$",
+            "to": "Échec de l'envoi du code de vérification : {1}"
+        },
+        {
+            "re": "^短信发送失败：(.*)$",
+            "to": "Échec de l'envoi du SMS : {1}"
+        },
+        {
+            "re": "^后台页面不在服务器上：(.*)$",
+            "to": "La page d'administration est introuvable sur le serveur : {1}"
+        },
+        {
+            "re": "^论文文件不在服务器上：(.*)$",
+            "to": "Le fichier de sujet est introuvable sur le serveur : {1}"
+        },
+        {
+            "re": "^没有 v(.*) 这个版本，去 /paper/versions 看有哪些$",
+            "to": "Version v{1} introuvable. Consultez /paper/versions pour les versions disponibles."
+        },
+        {
+            "re": "^保存失败，口令未改动：(.*)$",
+            "to": "Échec de l'enregistrement ; le mot de passe n'a pas été modifié : {1}"
+        },
+        {
+            "re": "^插图提取失败：(.*)$",
+            "to": "Échec de l'extraction des figures : {1}"
+        },
+        {
+            "re": "^科目必须是：(.*)$",
+            "to": "La matière doit être l'une des suivantes : {1}"
+        },
+        {
+            "re": "^题型必须是：(.*)$",
+            "to": "Le type de question doit être l'un des suivants : {1}"
+        },
+        {
+            "re": "^图片解析失败，请换一张 JPG/PNG 图片重试（(.*)）$",
+            "to": "Impossible de lire l'image. Veuillez essayer une autre image JPG/PNG. ({1})"
+        },
+        {
+            "re": "^文件过大（>(\\d+)MB）$",
+            "to": "Le fichier est trop volumineux (>{1} Mo)."
+        },
+        {
+            "re": "^生成变式题失败：(.*)$",
+            "to": "Échec de la génération de la variante d'exercice : {1}"
+        },
+        {
+            "re": "^未知的错因标签：(.*)$",
+            "to": "Balise d'erreur inconnue : {1}"
+        },
+        {
+            "re": "^AI 答疑失败：(.*)$",
+            "to": "Échec du tutorat AI : {1}"
+        },
+        {
+            "re": "^一次最多导出 200 道（当前 (\\d+) 道），请缩小范围或分批$",
+            "to": "Vous pouvez exporter au maximum 200 questions à la fois (actuellement {1}). Réduisez la plage ou exportez par lots."
+        },
+        {
+            "re": "^这次有 (\\d+) 道题需要生成答案解析，一次最多 (\\d+) 道；请先分批导出，或稍后再试（已生成的会缓存）。$",
+            "to": "{1} questions nécessitent des explications de réponse cette fois ; au maximum {2} peuvent être générées à la fois. Exportez par lots ou réessayez plus tard (les explications générées sont mises en cache)."
+        },
+        {
+            "re": "^删除的题在这里保留 (\\d+) 天，到期自动彻底删除。恢复后照片和答疑都还在。$",
+            "to": "Les questions supprimées sont conservées ici pendant {1} jours, puis supprimées définitivement. Les photos et les discussions sont restaurées avec elles."
+        },
+        {
+            "re": "^还剩 (\\d+) 天$",
+            "to": "{1} jours restants"
+        },
+        {
+            "re": "^还剩 1 天$",
+            "to": "1 jour restant"
+        },
+        {
+            "re": "^合并选中的 (\\d+) 张为一道题$",
+            "to": "Fusionner {1} images sélectionnées en une seule question"
+        },
+        {
+            "re": "^已添加 (\\d+) 张，继续裁剪或上传$",
+            "to": "{1} images ajoutées ; continuez le recadrage ou importez maintenant."
+        },
+        {
+            "re": "^已合并 (\\d+) 张为一道题$",
+            "to": "{1} images fusionnées en une seule question."
+        },
+        {
+            "re": "^一张图拆成了 (\\d+) 道题$",
+            "to": "Diviser une image en {1} questions"
+        },
+        {
+            "re": "^一张图批改了 (\\d+) 道题$",
+            "to": "{1} questions corrigées à partir d'une image"
+        },
+        {
+            "re": "^记下了。下次复习 (.*)（(\\d+) 天后）$",
+            "to": "Enregistré. Prochaine révision {1} (dans {2} jours)."
+        },
+        {
+            "re": "^生成失败：(.*)$",
+            "to": "Échec de la génération : {1}"
+        },
+        {
+            "re": "^切换失败：(.*)$",
+            "to": "Échec du changement : {1}"
+        },
+        {
+            "re": "^保存失败：(.*)$",
+            "to": "Échec de l'enregistrement : {1}"
+        },
+        {
+            "re": "^旋转失败：(.*)$",
+            "to": "Échec de la rotation : {1}"
+        },
+        {
+            "re": "^裁剪失败：(.*)$",
+            "to": "Échec du recadrage : {1}"
+        },
+        {
+            "re": "^合并失败：(.*)$",
+            "to": "Échec de la fusion : {1}"
+        },
+        {
+            "re": "^导出失败：(.*)$",
+            "to": "Échec de l'exportation : {1}"
+        },
+        {
+            "re": "^已提取 (\\d+) 张插图，可对照原图看看像不像$",
+            "to": "{1} figures extraites ; comparez-les avec l'image d'origine."
+        },
+        {
+            "re": "^文件解析失败：(.*)$",
+            "to": "Échec de l'analyse du fichier : {1}"
+        },
+        {
+            "re": "^共 (\\d+) 页，开始逐页拆题…$",
+            "to": "{1} pages au total ; division des questions page par page…"
+        },
+        {
+            "re": "^正在分析第 (\\d+)/(\\d+) 页…$",
+            "to": "Analyse de la page {1}/{2}…"
+        },
+        {
+            "re": "^正在上传 (\\d+) 张.*$",
+            "to": "Importation de {1} images…"
+        },
+        {
+            "re": "^发送失败：(.*)$",
+            "to": "Échec de l'envoi : {1}"
+        },
+        {
+            "re": "^拆出 (\\d+) 道，已保存 (\\d+)/(\\d+)$",
+            "to": "{1} questions séparées, {2}/{3} enregistrées"
+        },
+        {
+            "re": "^error:图片预处理失败 (.*)$",
+            "to": "erreur : échec du prétraitement de l’image : {1}"
+        },
+        {
+            "re": "^记录失败：(.*)$",
+            "to": "Échec de l’enregistrement : {1}"
+        },
+        {
+            "re": "^已提交 (\\d+) 张，后台处理中；你可以继续用，好了会自动出现$",
+            "to": "{1} image(s) envoyée(s). Traitement en arrière-plan ; vous pouvez continuer à utiliser l’application et les résultats apparaîtront automatiquement."
+        },
+        {
+            "re": "^一次最多 20 个文件，这次只添加前 (\\d+) 张$",
+            "to": "Vous pouvez ajouter au maximum 20 fichiers à la fois ; seuls les {1} premiers ont été ajoutés cette fois."
+        },
+        {
+            "re": "^把这道题移进回收站？(\\d+) 天内可以恢复。$",
+            "to": "Déplacer cette question dans la corbeille ? Vous pourrez la restaurer dans les {1} jours."
+        },
+        {
+            "re": "^把选中的 (\\d+) 道题移进回收站？[\\s\\S]*$",
+            "to": "Déplacer les {1} questions sélectionnées dans la corbeille ? Vous pourrez les restaurer plus tard depuis la corbeille."
+        },
+        {
+            "re": "^AI 这次只讲了思路、没画成动画。再点一次，或把要求说得更具体（比如「用动画演示抛物线怎么画出来」）$",
+            "to": "L’IA n’a expliqué que l’idée cette fois et n’a pas produit d’animation. Réessayez ou précisez votre demande (par exemple, « animez le tracé de la parabole »)."
+        },
+        {
+            "re": "^第 (\\d+)/(\\d+) 张：(.*)$",
+            "to": "Image {1} sur {2} : {3}"
+        },
+        {
+            "re": "^第 (\\d+) 张：(.*)$",
+            "to": "Image {1} : {2}"
+        },
+        {
+            "re": "^第 (\\d+) 张$",
+            "to": "Image {1}"
+        },
+        {
+            "re": "^第 (\\d+)/(\\d+) 张$",
+            "to": "Image {1} sur {2}"
+        },
+        {
+            "re": "^已经跑了 (.*)，超过上限，已中断$",
+            "to": "Exécution de {1} — limite dépassée, arrêtée."
+        },
+        {
+            "re": "^连续 (\\d+) 秒没有响应，已中断$",
+            "to": "Aucune réponse pendant {1} secondes — arrêté."
+        },
+        {
+            "re": "^（思考时间较长，正在改用快速模式重新回答…）$",
+            "to": "(La réflexion prend du temps ; nouvelle tentative en mode rapide…)"
+        },
+        {
+            "re": "^(.*)。换个更具体的问法会快很多，比如只问某一步、某一问。$",
+            "to": "{1} Posez une question plus précise, par exemple sur une seule étape ou une seule sous-question."
+        },
+        {
+            "re": "^（(.*)，还没来得及写出内容。换个更具体的问法会快很多，比如只问某一步、某一问。）$",
+            "to": "({1} — aucune réponse produite à temps. Posez une question plus précise, par exemple sur une seule étape ou une seule sous-question.)"
+        },
+        {
+            "re": "^（(.*)。上面是已经生成的部分，可以先看看；想继续就把问题问得更具体一点，比如只问某一步。）$",
+            "to": "({1}. La partie générée est affichée ci-dessus ; pour continuer, posez une question plus précise, par exemple sur une étape.)"
+        },
+        {
+            "re": "^（生成失败：(.*)）$",
+            "to": "(Échec de la génération : {1})"
+        },
+        {
+            "re": "^(\\d+) 分钟$",
+            "to": "{1} minutes"
+        },
+        {
+            "re": "^(\\d+) 秒$",
+            "to": "{1} secondes"
+        },
+        {
+            "re": "^已生成 (\\d+) 道题的 PDF（(.*?) MB）：(.*)$",
+            "to": "PDF généré pour {1} question(s) ({2} Mo) : {3}"
+        },
+        {
+            "re": "^选择 (.*)$",
+            "to": "Sélectionner {1}"
+        },
+        {
+            "re": "^裁剪 (.*)$",
+            "to": "Recadrer {1}"
+        },
+        {
+            "re": "^函数系数 (.*) 不是数字$",
+            "to": "Le coefficient {1} n'est pas un nombre"
+        },
+        {
+            "re": "^关键点 (.*) 不在函数图像上$",
+            "to": "Le point clé {1} n'est pas sur le graphique de la fonction"
+        },
+        {
+            "re": "^图形元素过多（上限 (\\d+)）$",
+            "to": "Trop d'éléments de diagramme (limite {1})"
+        },
+        {
+            "re": "^第 (\\d+) 个元素缺少 type$",
+            "to": "L'élément {1} n'a pas de type"
+        },
+        {
+            "re": "^点 (.*) 坐标不是数字$",
+            "to": "Les coordonnées du point {1} ne sont pas des nombres"
+        },
+        {
+            "re": "^点 (.*) 超出画布$",
+            "to": "Le point {1} est en dehors du canevas"
+        },
+        {
+            "re": "^线段 (.*) 端点不存在$",
+            "to": "Le segment {1} a un point d'extrémité manquant"
+        },
+        {
+            "re": "^线段 (.*) 两个端点相同$",
+            "to": "Le segment {1} a des points d'extrémité identiques"
+        },
+        {
+            "re": "^多边形点 (.*) 不存在$",
+            "to": "Le point {1} du polygone n'existe pas"
+        },
+        {
+            "re": "^圆心 (.*) 不存在$",
+            "to": "Le centre {1} du cercle n'existe pas"
+        },
+        {
+            "re": "^等长约束的线段 (.*) 不存在$",
+            "to": "Le segment {1} de la contrainte d'égalité de longueur n'existe pas"
+        },
+        {
+            "re": "^等长不成立：(.*) 与 (.*)$",
+            "to": "La condition d'égalité de longueur n'est pas vérifiée : {1} et {2}"
+        },
+        {
+            "re": "^直角不成立：(.*)$",
+            "to": "La condition d'angle droit n'est pas vérifiée : {1}"
+        },
+        {
+            "re": "^平行不成立：(.*)$",
+            "to": "La condition de parallélisme n'est pas vérifiée : {1}"
+        },
+        {
+            "re": "^共线不成立：(.*)$",
+            "to": "La condition de colinéarité n'est pas vérifiée : {1}"
+        },
+        {
+            "re": "^（当前 Edge (.*?)）$",
+            "to": "(Arête actuelle {1})"
+        },
+        {
+            "re": "^（第 (\\d+)/(\\d+) 份）$",
+            "to": "(Fichier {1} sur {2})"
+        },
+        {
+            "re": "^（第 (\\d+)/(\\d+) 份）(.*)$",
+            "to": "(Fichier {1} sur {2}) {3}"
+        },
+        {
+            "re": "^已从「(.*)」改到「(.*)」$",
+            "to": "Modifié de « {1} » à « {2} »"
+        },
+        {
+            "re": "^已从《(.*)》拆出 (\\d+) 道题$",
+            "to": "{2} questions extraites de « {1} »"
+        },
+        {
+            "re": "^已从《(.*)》批改 (\\d+) 道题$",
+            "to": "{2} questions corrigées de « {1} »"
+        },
+        {
+            "re": "^上传 (\\d+) 张图片$",
+            "to": "Téléverser {1} images"
+        },
+        {
+            "re": "^还没有(错题|经典题|批改)$",
+            "to": "Aucun {1} pour l'instant"
+        },
+        {
+            "re": "^切换到(.*)$",
+            "to": "Passer à {1}"
+        },
+        {
+            "re": "^共 (\\d+) 页，开始逐页批改…$",
+            "to": "{1} pages au total ; correction page par page…"
+        },
+        {
+            "re": "^正在上传 (.*)…$",
+            "to": "Téléversement de {1}…"
+        },
+        {
+            "re": "^正在分析第 (\\d+) 页…已入库 (\\d+) 道$",
+            "to": "Analyse de la page {1}… {2} questions enregistrées"
+        },
+        {
+            "re": "^第 (\\d+) 页：(.*)$",
+            "to": "Page {1} : {2}"
+        },
+        {
+            "re": "^有 (\\d+) 页没处理成功：(.*)$",
+            "to": "{1} page(s) n'ont pas pu être traitées : {2}"
+        },
+        {
+            "re": "^这份文件里没有识别到题目（(.*)）$",
+            "to": "Aucune question trouvée dans ce fichier ({1})."
+        },
+        {
+            "re": "^小灯正在整理 (\\d+) 张…$",
+            "to": "Little Lamp organise {1} image(s)…"
+        },
+        {
+            "re": "^后台处理中 (\\d+) 张…$",
+            "to": "Traitement de {1} image(s)…"
+        },
+        {
+            "re": "^当前 Store 版没有拿到 Microsoft Store 支付接口（当前 Edge (.*?)）。请把 Microsoft Edge 更新到 (\\d+) 或更高版本，然后完全退出并重新打开本应用再试。$",
+            "to": "Cette version du Store n'a pas pu accéder à l'API de paiement du Microsoft Store (Edge actuel {1}). Veuillez mettre à jour Microsoft Edge vers la version {2} ou ultérieure, puis quitter complètement et rouvrir cette application."
+        },
+        {
+            "re": "^当前 Store 版没有拿到 Microsoft Store 支付接口。请把 Microsoft Edge 更新到 (\\d+) 或更高版本，然后完全退出并重新打开本应用再试。$",
+            "to": "Cette version du Store n'a pas pu accéder à l'API de paiement du Microsoft Store. Veuillez mettre à jour Microsoft Edge vers la version {1} ou ultérieure, puis quitter complètement et rouvrir cette application."
+        },
+        {
+            "re": "^当前 Store 版无法连接 Microsoft Store 支付服务（当前 Edge (.*?)）：请确认 Edge 已更新到 (\\d+)\\+，并从 Microsoft Store 重新打开本应用。$",
+            "to": "Cette version du Store n'a pas pu se connecter au service de paiement du Microsoft Store (Edge actuel {1}) : veuillez vous assurer qu'Edge est mis à jour vers {2}+ et rouvrir cette application depuis le Microsoft Store."
+        },
+        {
+            "re": "^当前 Store 版无法连接 Microsoft Store 支付服务：请确认 Edge 已更新到 (\\d+)\\+，并从 Microsoft Store 重新打开本应用。$",
+            "to": "Cette version du Store n'a pas pu se connecter au service de paiement du Microsoft Store : veuillez vous assurer qu'Edge est mis à jour vers {1}+ et rouvrir cette application depuis le Microsoft Store."
+        },
+        {
+            "re": "^当前讲解：(\\d+) 条对话$",
+            "to": "Visite guidée en cours : {1} message(s)"
+        },
+        {
+            "re": "^· 编号 #(\\d+)$",
+            "to": "· ID #{1}"
+        },
+        {
+            "re": "^《(.*)》第 (\\d+) 页$",
+            "to": "« {1} », page {2}"
+        },
+        {
+            "re": "^《(.*)》$",
+            "to": "« {1} »"
+        },
+        {
+            "re": "^error:模型返回内容为空或不是合法 json（官方已知偶发问题）$",
+            "to": "error: le modèle a renvoyé un contenu vide ou un JSON invalide (problème occasionnel connu)"
+        },
+        {
+            "re": "^error:推理占满 token 预算被截断（finish_reason=length，reasoning_tokens=(.*)，上限 (\\d+)）$",
+            "to": "error: le raisonnement a épuisé le budget de tokens et a été tronqué (finish_reason=length, reasoning_tokens={1}, limite {2})"
+        }
+    ],
+    "manifest": {
+        "name": "My AI Error Notebook",
+        "short_name": "AI Error Notebook",
+        "description": "Photographiez vos erreurs et les questions de modèle, recevez un coaching IA étape par étape, révisez selon un planning et exportez des fiches d'exercices claires.",
+        "shortcut_name": "Ouvrir le carnet",
+        "shortcut_short_name": "Carnet",
+        "screenshot_home": "Bibliothèque de questions et questions-réponses IA",
+        "screenshot_detail": "Question originale vs. nettoyée et explication IA"
+    },
+    "offline": {
+        "title": "Vous êtes hors ligne",
+        "desc": "Reconnectez-vous et actualisez pour continuer. Vos questions, photos et discussions sont enregistrées en toute sécurité sur le serveur.",
+        "retry": "Se reconnecter",
+        "home": "Retour à l'accueil",
+        "doc_title": "Hors ligne · My AI Error Notebook"
+    },
+    "subjects": {
+        "catalog": [
+            "数学",
+            "英语",
+            "物理",
+            "化学",
+            "生物",
+            "历史",
+            "地理",
+            "信息技术"
+        ],
+        "labels": {
+            "数学": "Mathématiques",
+            "英语": "Anglais",
+            "物理": "Physique",
+            "化学": "Chimie",
+            "生物": "Biologie",
+            "历史": "Histoire",
+            "地理": "Géographie",
+            "信息技术": "Informatique"
+        }
+    },
+    "export": {
+        "subject_practice": "Entraînement",
+        "answer_area": "Zone de réponse (refaire seul sans regarder la correction)",
+        "variant_practice": "[Variante d'entraînement]",
+        "variant_analysis": "[Explication de la variante]",
+        "answer_head": "Réponse et explication",
+        "ref_answer": "[Corrigé de référence]",
+        "multiple_methods": "[Plusieurs méthodes]",
+        "solution_steps": "[Étapes de résolution]",
+        "key_points": "[Points clés / Erreurs fréquentes]",
+        "error_analysis": "[Analyse des erreurs]",
+        "classic_analysis": "[Pourquoi cet exercice est utile]",
+        "graded_result": "[Résultat de la correction]",
+        "method_prefix": "Méthode",
+        "original_photo": "Photo originale",
+        "original_photo_alt": "Photo originale (avec écriture manuscrite et correction au stylo rouge)",
+        "original_photo_caption": "Photo originale (avec écriture manuscrite et correction, pour comparaison)",
+        "no_solution_note": "(Aucune explication de corrigé vérifiée n'est disponible ; affichage de la photo originale)",
+        "ai_disclaimer": "Cette explication est générée par IA et vérifiée indépendamment, à titre indicatif uniquement. En cas de divergence avec ton professeur ou le corrigé officiel, fie-toi au professeur et à l'énoncé original.",
+        "explain_title": "Explication de l'exercice",
+        "explain_question": "Énoncé",
+        "explain_no_text": "(Pas de texte d'énoncé)",
+        "explain_process": "Explication (discussion avec Petite Lampe)",
+        "explain_no_chat": "(Pas encore de discussion avec Petite Lampe)",
+        "explain_no_solution": "(Pas encore d'explication de corrigé vérifiée)",
+        "explain_me": "Moi",
+        "explain_ai": "Petite Lampe",
+        "explain_online_refs": "Références web :",
+        "explain_animation": "Animation interactive : ",
+        "explain_exported_at": "Exporté le ",
+        "solution_section": "Corrigé et explication",
+        "solution_fig_invalid": "(Le schéma de résolution n'a pas passé la validation géométrique et a été omis ; appuie-toi sur les étapes de résolution et l'énoncé original.)",
+        "online_refs": "Références web :",
+        "print_toolbar_hint": "Exercice actuel et explication · choisis une imprimante ou « Enregistrer au format PDF » dans la boîte de dialogue d'impression",
+        "print_btn": "Imprimer / Enregistrer au format PDF",
+        "export_default_title": "Export du carnet d'erreurs",
+        "explain_export_default": "Explication de l'exercice",
+        "no_content": "(Aucun contenu n'a été généré)",
+        "figure_parse_error_title": "Impossible d'analyser la spécification de la figure",
+        "figure_parse_error_body": "Le figure-spec renvoyé par l'IA n'est pas un JSON valide ; aucune figure n'a été dessinée.",
+        "figure_verify_failed_title": "Échec de la validation de la figure",
+        "figure_verify_failed_body": "Échec de la validation de la figure",
+        "figure_render_error_title": "Échec du rendu de la figure",
+        "please_refer_original": "veuillez vous référer à l'image d'origine",
+        "figure_alt": "Figure"
+    }
+}

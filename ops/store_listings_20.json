@@ -1,0 +1,722 @@
+{
+  "zh-cn": {
+    "title": "我的AI错题本",
+    "shortDescription": "拍照整理错题和经典题，AI 不直接给答案，按天复习，导出空白全新题和原图打印卷。",
+    "description": "我的AI错题本面向中学生：拍照或上传 PDF / Word / 文本，自动拆成一道一道题，去红笔、保留原图。AI 不直接给答案，而是先问后答、一步一步讲到懂；还支持同考点变式题和可交互动画演示。错题和经典题放在同一个题库里，按 1/3/7/16/35 天安排复习。\n\n科目会根据界面语言和地区自动调整（国际科目包含生物、地理、信息技术等）。\n\n导出支持「全新题」（纯文本 + 按原图重画的插图，空白无手写、无辅助线，公式排版清晰）、「原始照片」「去红笔卷」「对照卷」，还可以附上变式题和原图答案页。\n\n主要功能：\n- 拍照 / PDF / Word / 文本录入，自动拆题\n- 去红笔、保留原图，生成纯净题\n- AI 先问后答、分步讲解、变式题、动画演示\n- 全新题导出：KaTeX 公式排版 + 插图按原图重画 / 原图裁剪擦除\n- 原始照片、去红笔卷、对照卷导出\n- 今天该复习、间隔复习、回收站\n- 账号数据隔离、账号注销、隐私政策\n- 支持 20 种界面语言，自动跟随 Windows 或浏览器语言",
+    "features": [
+      "拍照 / PDF / Word / 文本录入，自动拆题",
+      "去红笔、保留原图，生成纯净题",
+      "AI 先问后答、分步讲解、变式题、动画演示",
+      "全新题导出：KaTeX 公式排版 + 插图按原图重画 / 原图裁剪擦除",
+      "原始照片、去红笔卷、对照卷导出",
+      "今天该复习、间隔复习、回收站",
+      "账号数据隔离、账号注销、隐私政策"
+    ],
+    "keywords": [
+      "错题本",
+      "经典题",
+      "AI 错题本",
+      "初中",
+      "复习",
+      "错题打印",
+      "学习助手"
+    ],
+    "releaseNotes": "1.1.3 版本：界面与商店说明支持 20 种语言，自动跟随 Windows 显示语言，并按地区提供合适的科目列表（含国际科目）。",
+    "screenshotDescriptions": [
+      "首页：题库、今日书桌与待复习",
+      "原图与去红笔纯净题对照，查看错因",
+      "全新题：纯文本 + 插图按原图重画",
+      "导出全新题、原始照片、去红笔卷或对照卷",
+      "AI 先问后答，一步一步引导讲解"
+    ],
+    "storeLocale": "zh-cn",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "en-us": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "Snap mistakes and model questions, get step-by-step AI coaching, review on schedule, and export clean A4 worksheets or original photos.",
+    "description": "My AI Error Notebook is built for secondary school students. Snap a photo or upload a PDF, Word file, or text; the app splits the paper into individual questions, removes red-pen marks, and keeps the original. Instead of dumping answers, AI asks what you have tried and guides you step by step, with practice variants and interactive animated walkthroughs. Mistakes and model questions live in one library, with reviews scheduled at 1/3/7/16/35 days.\n\nSubject options adapt to your language and region (for example, Biology, Geography and Computer Science are available in the international subject set).\n\nExport a clean blank worksheet (re-typeset text with math formulas and figures redrawn from the original, with handwriting and helper lines removed), the original photo, red-pen-cleaned pages, or side-by-side comparisons, optionally with variants and an original-image answer page.\n\nFeatures:\n- Photo / PDF / Word / text input with automatic question splitting\n- Red-pen removal, original image preserved, clean question view\n- Guided AI explanations, practice variants, and animated walkthroughs\n- Clean worksheet export: KaTeX math typesetting plus figures redrawn from the original or cropped and erased\n- Original photo, red-pen-cleaned, and comparison exports\n- Due-today review, spaced repetition, and recycle bin\n- Per-account data isolation, account deletion, and privacy policy\n- 20 interface languages that follow your Windows or browser language automatically",
+    "features": [
+      "Photo / PDF / Word / text input with automatic question splitting",
+      "Red-pen removal, original image preserved, clean question view",
+      "Guided AI explanations, practice variants, and animated walkthroughs",
+      "Clean worksheet export: KaTeX math typesetting plus figures redrawn from the original or cropped and erased",
+      "Original photo, red-pen-cleaned, and comparison exports",
+      "Due-today review, spaced repetition, and recycle bin",
+      "Per-account data isolation, account deletion, and privacy policy"
+    ],
+    "keywords": [
+      "error notebook",
+      "mistake notebook",
+      "AI tutor",
+      "exam review",
+      "spaced repetition",
+      "study helper",
+      "worksheet export"
+    ],
+    "releaseNotes": "Version 1.1.3: support for 20 interface languages, automatic language detection from your Windows display language, and region-appropriate subject lists (including international subjects).",
+    "screenshotDescriptions": [
+      "Home: question library, today's desk, and due review",
+      "Original photo vs. red-pen-cleaned question",
+      "Clean worksheet: typeset text and redrawn figure",
+      "Export options: clean worksheet, original photo, cleaned page, or comparison",
+      "Guided AI chat that asks before explaining"
+    ],
+    "storeLocale": "en-us",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "pt-br": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "Fotografe erros e questões modelo, receba orientação passo a passo com IA, revise no ritmo certo e exporte folhas A4 limpas ou as fotos originais.",
+    "description": "O My AI Error Notebook foi feito para estudantes do ensino médio. Tire uma foto ou envie um PDF, arquivo do Word ou texto; o app separa a página em questões individuais, remove as marcas de caneta vermelha e preserva o original. Em vez de entregar respostas prontas, a IA pergunta o que você já tentou e orienta passo a passo, com variações de prática e explicações animadas interativas. Erros e questões modelo ficam em uma única biblioteca, com revisões agendadas em 1/3/7/16/35 dias.\n\nAs opções de matérias se adaptam ao seu idioma e região (por exemplo, Biologia, Geografia e Ciência da Computação estão disponíveis no conjunto internacional de matérias).\n\nExporte uma folha em branco limpa (texto recomposto com fórmulas matemáticas e figuras redesenhadas a partir do original, sem caligrafia nem linhas auxiliares), a foto original, páginas limpas da caneta vermelha ou comparações lado a lado, opcionalmente com variações e uma página de respostas com a imagem original.\n\nRecursos:\n- Entrada por foto / PDF / Word / texto com separação automática de questões\n- Remoção de caneta vermelha, imagem original preservada e visualização limpa da questão\n- Explicações guiadas por IA, variações de prática e explicações animadas\n- Exportação de folha limpa: composição matemática com KaTeX e figuras redesenhadas a partir do original ou recortadas e apagadas\n- Exportações da foto original, da página limpa da caneta vermelha e de comparação\n- Revisão de hoje, repetição espaçada e lixeira\n- Isolamento de dados por conta, exclusão de conta e política de privacidade\n- 20 idiomas de interface que seguem automaticamente o idioma do Windows ou do navegador",
+    "features": [
+      "Entrada por foto / PDF / Word / texto com separação automática de questões",
+      "Remoção de caneta vermelha, imagem original preservada e visualização limpa da questão",
+      "Explicações guiadas por IA, variações de prática e explicações animadas",
+      "Exportação de folha limpa: composição matemática com KaTeX e figuras redesenhadas a partir do original ou recortadas e apagadas",
+      "Exportações da foto original, da página limpa da caneta vermelha e de comparação",
+      "Revisão de hoje, repetição espaçada e lixeira",
+      "Isolamento de dados por conta, exclusão de conta e política de privacidade"
+    ],
+    "keywords": [
+      "caderno de erros",
+      "caderno de equívocos",
+      "tutor com IA",
+      "revisão para provas",
+      "repetição espaçada",
+      "auxílio nos estudos",
+      "exportação de folhas"
+    ],
+    "releaseNotes": "Versão 1.1.3: suporte a 20 idiomas de interface, detecção automática do idioma de exibição do Windows e listas de matérias adequadas à região (incluindo matérias internacionais).",
+    "screenshotDescriptions": [
+      "Início: biblioteca de questões, mesa de hoje e revisões pendentes",
+      "Foto original vs. questão limpa da caneta vermelha",
+      "Folha limpa: texto composto e figura redesenhada",
+      "Opções de exportação: folha limpa, foto original, página limpa ou comparação",
+      "Chat guiado por IA que pergunta antes de explicar"
+    ],
+    "storeLocale": "pt-br",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "es-es": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "Haz fotos de tus errores y preguntas modelo, recibe orientación paso a paso con IA, repasa según un calendario y exporta hojas A4 limpias o las fotos originales.",
+    "description": "My AI Error Notebook está pensado para estudiantes de secundaria. Haz una foto o sube un PDF, un archivo de Word o texto; la app divide el papel en preguntas individuales, elimina las marcas de bolígrafo rojo y conserva el original. En lugar de darte las respuestas directamente, la IA te pregunta qué has intentado y te guía paso a paso, con variantes de práctica y explicaciones animadas interactivas. Los errores y las preguntas modelo se guardan en una única biblioteca, con repasos programados a los 1/3/7/16/35 días.\n\nLas opciones de asignaturas se adaptan a tu idioma y región (por ejemplo, Biología, Geografía e Informática están disponibles en el conjunto internacional de asignaturas).\n\nExporta una hoja en blanco limpia (texto recompuesto con fórmulas matemáticas y figuras redibujadas a partir del original, sin escritura a mano ni líneas auxiliares), la foto original, páginas limpias de bolígrafo rojo o comparaciones lado a lado, opcionalmente con variantes y una página de respuestas con la imagen original.\n\nFunciones:\n- Entrada de foto / PDF / Word / texto con división automática de preguntas\n- Eliminación del bolígrafo rojo, imagen original conservada y vista limpia de la pregunta\n- Explicaciones guiadas con IA, variantes de práctica y explicaciones animadas\n- Exportación de hoja limpia: composición matemática con KaTeX y figuras redibujadas a partir del original o recortadas y borradas\n- Exportaciones de foto original, página limpia de bolígrafo rojo y comparación\n- Repaso de hoy, repetición espaciada y papelera de reciclaje\n- Aislamiento de datos por cuenta, eliminación de cuenta y política de privacidad\n- 20 idiomas de interfaz que siguen automáticamente el idioma de Windows o del navegador",
+    "features": [
+      "Entrada de foto / PDF / Word / texto con división automática de preguntas",
+      "Eliminación del bolígrafo rojo, imagen original conservada y vista limpia de la pregunta",
+      "Explicaciones guiadas con IA, variantes de práctica y explicaciones animadas",
+      "Exportación de hoja limpia: composición matemática con KaTeX y figuras redibujadas a partir del original o recortadas y borradas",
+      "Exportaciones de foto original, página limpia de bolígrafo rojo y comparación",
+      "Repaso de hoy, repetición espaciada y papelera de reciclaje",
+      "Aislamiento de datos por cuenta, eliminación de cuenta y política de privacidad"
+    ],
+    "keywords": [
+      "cuaderno de errores",
+      "cuaderno de fallos",
+      "tutor con IA",
+      "repaso de exámenes",
+      "repetición espaciada",
+      "ayuda para estudiar",
+      "exportar hojas"
+    ],
+    "releaseNotes": "Versión 1.1.3: compatibilidad con 20 idiomas de interfaz, detección automática del idioma según el idioma de pantalla de Windows y listas de asignaturas adaptadas a la región (incluidas asignaturas internacionales).",
+    "screenshotDescriptions": [
+      "Inicio: biblioteca de preguntas, escritorio de hoy y repaso pendiente",
+      "Foto original frente a pregunta limpia de bolígrafo rojo",
+      "Hoja limpia: texto compuesto y figura redibujada",
+      "Opciones de exportación: hoja limpia, foto original, página limpia o comparación",
+      "Chat guiado con IA que pregunta antes de explicar"
+    ],
+    "storeLocale": "es-es",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "fr-fr": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "Photographiez vos erreurs et vos questions modèles, bénéficiez d'un accompagnement IA pas à pas, révisez selon un planning et exportez de propres fiches A4 ou les photos originales.",
+    "description": "My AI Error Notebook est conçu pour les élèves du secondaire. Photographiez une page ou importez un PDF, un fichier Word ou du texte : l'application découpe la feuille en questions individuelles, efface les annotations au stylo rouge et conserve l'original. Plutôt que de donner directement les réponses, l'IA vous demande ce que vous avez déjà essayé et vous guide pas à pas, avec des variantes d'entraînement et des démonstrations animées interactives. Vos erreurs et vos questions modèles sont réunies dans une seule bibliothèque, avec des révisions programmées à 1/3/7/16/35 jours.\n\nLes matières proposées s'adaptent à votre langue et à votre région (par exemple, Biologie, Géographie et Informatique figurent dans l'ensemble international des matières).\n\nExportez une fiche vierge et propre (texte recomposé avec formules mathématiques et figures redessinées à partir de l'original, sans écriture manuscrite ni lignes de guidage), la photo originale, des pages nettoyées du stylo rouge ou des comparaisons côte à côte, éventuellement avec des variantes et une page de réponses à partir de l'image originale.\n\nFonctionnalités :\n- Saisie par photo / PDF / Word / texte avec découpage automatique des questions\n- Effacement du stylo rouge, image originale conservée, vue nette de la question\n- Explications IA guidées, variantes d'entraînement et démonstrations animées\n- Export de fiches propres : composition mathématique KaTeX et figures redessinées à partir de l'original ou recadrées et effacées\n- Exports : photo originale, page nettoyée du stylo rouge et comparaison\n- Révisions du jour, répétition espacée et corbeille\n- Isolation des données par compte, suppression du compte et politique de confidentialité\n- 20 langues d'interface qui suivent automatiquement la langue de Windows ou du navigateur",
+    "features": [
+      "Saisie par photo / PDF / Word / texte avec découpage automatique des questions",
+      "Effacement du stylo rouge, image originale conservée, vue nette de la question",
+      "Explications IA guidées, variantes d'entraînement et démonstrations animées",
+      "Export de fiches propres : composition mathématique KaTeX et figures redessinées à partir de l'original ou recadrées et effacées",
+      "Exports : photo originale, page nettoyée du stylo rouge et comparaison",
+      "Révisions du jour, répétition espacée et corbeille",
+      "Isolation des données par compte, suppression du compte et politique de confidentialité"
+    ],
+    "keywords": [
+      "cahier d'erreurs",
+      "cahier de fautes",
+      "tuteur IA",
+      "révision d'examen",
+      "répétition espacée",
+      "aide aux devoirs",
+      "export de fiches"
+    ],
+    "releaseNotes": "Version 1.1.3 : prise en charge de 20 langues d'interface, détection automatique de la langue à partir de la langue d'affichage de Windows et listes de matières adaptées à la région (y compris les matières internationales).",
+    "screenshotDescriptions": [
+      "Accueil : bibliothèque de questions, bureau du jour et révisions à faire",
+      "Photo originale vs question nettoyée du stylo rouge",
+      "Fiche propre : texte composé et figure redessinée",
+      "Options d'export : fiche propre, photo originale, page nettoyée ou comparaison",
+      "Chat IA guidé qui demande avant d'expliquer"
+    ],
+    "storeLocale": "fr-fr",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "zh-tw": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "拍照整理錯題和經典題，AI 不直接給答案，按天複習，匯出空白全新題和原圖列印卷。",
+    "description": "My AI Error Notebook 專為中學生打造。拍張照片，或上傳 PDF、Word 檔案、文字內容；應用程式會將紙本拆分成個別題目、去除紅筆痕跡，並保留原始影像。AI 不會直接丟出答案，而是先詢問你已經嘗試過什麼，再一步步引導你，並提供練習變式與互動式動畫解說。錯題與典範題目集中存放在同一個題庫，並依 1/3/7/16/35 天的間隔安排複習。\n\n科目選項會依你的語言與地區自動調整（例如國際科目組合中包含生物、地理與電腦科學）。\n\n可匯出乾淨的空白學習單（重新排版文字，數學公式與圖形依原圖重繪，並去除手寫與輔助線）、原始照片、去除紅筆痕跡的頁面，或並排對照圖；也可選擇加入變式題與原始影像答案頁。\n\n功能：\n- 支援照片 / PDF / Word / 文字輸入，並自動拆分題目\n- 去除紅筆痕跡、保留原始影像、提供乾淨題目檢視\n- AI 引導式解說、練習變式與動畫解說\n- 乾淨學習單匯出：KaTeX 數學排版，圖形依原圖重繪或裁切並擦除\n- 原始照片、去除紅筆痕跡與對照圖匯出\n- 今日到期複習、間隔重複與資源回收筒\n- 各帳號資料隔離、帳號刪除與隱私權政策\n- 20 種介面語言，會自動跟隨你的 Windows 或瀏覽器語言",
+    "features": [
+      "支援照片 / PDF / Word / 文字輸入，並自動拆分題目",
+      "去除紅筆痕跡、保留原始影像、提供乾淨題目檢視",
+      "AI 引導式解說、練習變式與動畫解說",
+      "乾淨學習單匯出：KaTeX 數學排版，圖形依原圖重繪或裁切並擦除",
+      "原始照片、去除紅筆痕跡與對照圖匯出",
+      "今日到期複習、間隔重複與資源回收筒",
+      "各帳號資料隔離、帳號刪除與隱私權政策"
+    ],
+    "keywords": [
+      "錯題本",
+      "錯題筆記",
+      "AI 家教",
+      "考試複習",
+      "間隔重複",
+      "學習助手",
+      "學習單匯出"
+    ],
+    "releaseNotes": "1.1.3 版本：介面與商店說明支援 20 種語言，自動跟隨 Windows 顯示語言，並依地區提供合適的科目列表（含國際科目）。",
+    "screenshotDescriptions": [
+      "首頁：題庫、今日待辦與到期複習",
+      "原始照片與去除紅筆痕跡後的題目對照",
+      "乾淨學習單：排版文字與重繪圖形",
+      "匯出選項：乾淨學習單、原始照片、去紅筆頁面或對照圖",
+      "引導式 AI 對話：先詢問再解說"
+    ],
+    "storeLocale": "zh-tw",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "de-de": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "Fehler und Modellaufgaben fotografieren, Schritt-für-Schritt-KI-Coaching erhalten, planmäßig wiederholen und saubere A4-Arbeitsblätter oder Originalfotos exportieren.",
+    "description": "My AI Error Notebook ist für Schülerinnen und Schüler der Sekundarstufe gemacht. Fotografiere eine Aufgabe oder lade eine PDF-, Word- oder Textdatei hoch: Die App zerlegt das Blatt in einzelne Aufgaben, entfernt rote Korrekturmarkierungen und bewahrt das Original auf. Statt einfach Lösungen auszuspucken, fragt die KI zuerst, was du schon versucht hast, und führt dich Schritt für Schritt – mit Übungsvarianten und interaktiven animierten Erklärungen. Fehler und Modellaufgaben liegen in einer Bibliothek, mit Wiederholungen nach 1/3/7/16/35 Tagen.\n\nDie Fächer passen sich an deine Sprache und Region an (im internationalen Fächersatz stehen zum Beispiel Biologie, Geografie und Informatik zur Verfügung).\n\nExportiere ein sauberes leeres Arbeitsblatt (neu gesetzter Text mit aus dem Original neu gezeichneten Formeln und Abbildungen, ohne Handschrift und Hilfslinien), das Originalfoto, von roten Markierungen bereinigte Seiten oder direkte Vergleiche – optional mit Varianten und einer Antwortseite mit Originalbild.\n\nFunktionen:\n- Eingabe per Foto / PDF / Word / Text mit automatischer Aufgabentrennung\n- Entfernen roter Markierungen, Originalbild bleibt erhalten, saubere Aufgabenansicht\n- Geführte KI-Erklärungen, Übungsvarianten und animierte Erklärungen\n- Sauberer Arbeitsblatt-Export: KaTeX-Mathematiksatz plus aus dem Original neu gezeichnete oder zugeschnittene und bereinigte Abbildungen\n- Exporte als Originalfoto, rot bereinigte Seite und Vergleich\n- Heute fällige Wiederholung, verteiltes Wiederholen und Papierkorb\n- Datentrennung pro Konto, Kontolöschung und Datenschutzerklärung\n- 20 Oberflächensprachen, die automatisch deiner Windows- oder Browser-Sprache folgen",
+    "features": [
+      "Eingabe per Foto / PDF / Word / Text mit automatischer Aufgabentrennung",
+      "Entfernen roter Markierungen, Originalbild bleibt erhalten, saubere Aufgabenansicht",
+      "Geführte KI-Erklärungen, Übungsvarianten und animierte Erklärungen",
+      "Sauberer Arbeitsblatt-Export: KaTeX-Mathematiksatz plus aus dem Original neu gezeichnete oder zugeschnittene und bereinigte Abbildungen",
+      "Exporte als Originalfoto, rot bereinigte Seite und Vergleich",
+      "Heute fällige Wiederholung, verteiltes Wiederholen und Papierkorb",
+      "Datentrennung pro Konto, Kontolöschung und Datenschutzerklärung"
+    ],
+    "keywords": [
+      "Fehlerheft",
+      "Fehlermappe",
+      "KI-Lerncoach",
+      "Prüfungsvorbereitung",
+      "verteiltes Wiederholen",
+      "Lernhilfe",
+      "Arbeitsblatt-Export"
+    ],
+    "releaseNotes": "Version 1.1.3: Unterstützung für 20 Oberflächensprachen, automatische Spracherkennung anhand deiner Windows-Anzeigesprache und regionsgerechte Fächerlisten (einschließlich internationaler Fächer).",
+    "screenshotDescriptions": [
+      "Start: Aufgabenbibliothek, heutiger Schreibtisch und fällige Wiederholungen",
+      "Originalfoto im Vergleich zur von roten Markierungen bereinigten Aufgabe",
+      "Sauberes Arbeitsblatt: gesetzter Text und neu gezeichnete Abbildung",
+      "Exportoptionen: sauberes Arbeitsblatt, Originalfoto, bereinigte Seite oder Vergleich",
+      "Geführter KI-Chat, der erst fragt und dann erklärt"
+    ],
+    "storeLocale": "de-de",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "it-it": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "Fotografa errori e domande modello, ricevi coaching AI passo passo, ripassa secondo una pianificazione e esporta schede A4 pulite o le foto originali.",
+    "description": "My AI Error Notebook è pensato per gli studenti della scuola secondaria. Scatta una foto o carica un PDF, un file Word o un testo: l'app divide il foglio in singole domande, rimuove i segni di penna rossa e conserva l'originale. Invece di fornire subito le risposte, l'AI ti chiede cosa hai già provato e ti guida passo dopo passo, con varianti di esercizio e spiegazioni animate interattive. Errori e domande modello sono raccolti in un'unica libreria, con ripassi programmati a 1/3/7/16/35 giorni.\n\nLe opzioni delle materie si adattano alla tua lingua e alla tua area geografica (ad esempio, Biologia, Geografia e Informatica sono disponibili nel set internazionale delle materie).\n\nEsporta una scheda vuota e pulita (testo ricomposto con formule matematiche e figure ridisegnate dall'originale, senza scrittura a mano né righe di supporto), la foto originale, le pagine ripulite dalla penna rossa oppure confronti affiancati, con varianti facoltative e una pagina di risposte con l'immagine originale.\n\nFunzioni:\n- Inserimento da foto / PDF / Word / testo con divisione automatica delle domande\n- Rimozione della penna rossa, immagine originale conservata, visualizzazione pulita della domanda\n- Spiegazioni AI guidate, varianti di esercizio e spiegazioni animate\n- Esportazione di schede pulite: composizione matematica con KaTeX e figure ridisegnate dall'originale oppure ritagliate e cancellate\n- Esportazione di foto originale, pagina ripulita dalla penna rossa e confronto\n- Ripasso di oggi, ripetizione dilazionata e cestino\n- Isolamento dei dati per account, eliminazione dell'account e informativa sulla privacy\n- 20 lingue dell'interfaccia che seguono automaticamente la lingua di Windows o del browser",
+    "features": [
+      "Inserimento da foto / PDF / Word / testo con divisione automatica delle domande",
+      "Rimozione della penna rossa, immagine originale conservata, visualizzazione pulita della domanda",
+      "Spiegazioni AI guidate, varianti di esercizio e spiegazioni animate",
+      "Esportazione di schede pulite: composizione matematica con KaTeX e figure ridisegnate dall'originale oppure ritagliate e cancellate",
+      "Esportazione di foto originale, pagina ripulita dalla penna rossa e confronto",
+      "Ripasso di oggi, ripetizione dilazionata e cestino",
+      "Isolamento dei dati per account, eliminazione dell'account e informativa sulla privacy"
+    ],
+    "keywords": [
+      "quaderno degli errori",
+      "quaderno degli sbagli",
+      "tutor AI",
+      "ripasso per l'esame",
+      "ripetizione dilazionata",
+      "supporto allo studio",
+      "esportazione schede"
+    ],
+    "releaseNotes": "Versione 1.1.3: supporto per 20 lingue dell'interfaccia, rilevamento automatico della lingua dalla lingua di visualizzazione di Windows ed elenchi di materie adatti all'area geografica (incluse le materie internazionali).",
+    "screenshotDescriptions": [
+      "Home: libreria delle domande, scrivania di oggi e ripassi in scadenza",
+      "Foto originale a confronto con la domanda ripulita dalla penna rossa",
+      "Scheda pulita: testo composto e figura ridisegnata",
+      "Opzioni di esportazione: scheda pulita, foto originale, pagina ripulita o confronto",
+      "Chat AI guidata che chiede prima di spiegare"
+    ],
+    "storeLocale": "it-it",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "nl-nl": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "Maak foto's van fouten en voorbeeldvragen, krijg stapsgewijze AI-coaching, herhaal volgens schema en exporteer nette A4-werkbladen of originele foto's.",
+    "description": "My AI Error Notebook is gemaakt voor leerlingen in het voortgezet onderwijs. Maak een foto of upload een PDF, Word-bestand of tekst; de app splitst het papier in afzonderlijke vragen, verwijdert rode pennstrepen en bewaart het origineel. In plaats van alleen antwoorden te geven, vraagt AI wat je al hebt geprobeerd en begeleidt je stap voor stap, met oefenvarianten en interactieve geanimeerde uitleg. Fouten en voorbeeldvragen staan in één bibliotheek, met herhalingen gepland na 1/3/7/16/35 dagen.\n\nVakopties passen zich aan je taal en regio aan (bijvoorbeeld Biologie, Aardrijkskunde en Informatica zijn beschikbaar in de internationale vakkenlijst).\n\nExporteer een schoon blanco werkblad (opnieuw gezette tekst met wiskundige formules en figuren opnieuw getekend vanaf het origineel, zonder handschrift en hulplijnen), de originele foto, pagina's zonder rode pen of vergelijkingen naast elkaar, optioneel met varianten en een antwoordpagina met de originele afbeelding.\n\nFuncties:\n- Invoer via foto / PDF / Word / tekst met automatische vraagopsplitsing\n- Verwijderen van rode pen, originele afbeelding behouden, schone vraagweergave\n- Begeleide AI-uitleg, oefenvarianten en geanimeerde uitleg\n- Export van schone werkbladen: KaTeX-wiskundezetting plus figuren opnieuw getekend vanaf het origineel of bijgesneden en gewist\n- Export van originele foto, pagina zonder rode pen en vergelijking\n- Herhaling van vandaag, gespreide herhaling en prullenbak\n- Gegevensisolatie per account, accountverwijdering en privacybeleid\n- 20 interfacetalen die automatisch je Windows- of browsertaal volgen",
+    "features": [
+      "Invoer via foto / PDF / Word / tekst met automatische vraagopsplitsing",
+      "Verwijderen van rode pen, originele afbeelding behouden, schone vraagweergave",
+      "Begeleide AI-uitleg, oefenvarianten en geanimeerde uitleg",
+      "Export van schone werkbladen: KaTeX-wiskundezetting plus figuren opnieuw getekend vanaf het origineel of bijgesneden en gewist",
+      "Export van originele foto, pagina zonder rode pen en vergelijking",
+      "Herhaling van vandaag, gespreide herhaling en prullenbak",
+      "Gegevensisolatie per account, accountverwijdering en privacybeleid"
+    ],
+    "keywords": [
+      "foutennotitieboek",
+      "foutenschrift",
+      "AI-tutor",
+      "examentraining",
+      "gespreide herhaling",
+      "studiehulp",
+      "werkbladexport"
+    ],
+    "releaseNotes": "Versie 1.1.3: ondersteuning voor 20 interfacetalen, automatische taaldetectie op basis van je Windows-weergavetaal en regio-passende vakkenlijsten (inclusief internationale vakken).",
+    "screenshotDescriptions": [
+      "Start: vragenbibliotheek, bureau van vandaag en herhaling die vandaag moet",
+      "Originele foto versus vraag zonder rode pen",
+      "Schoon werkblad: gezette tekst en opnieuw getekende figuur",
+      "Exportopties: schoon werkblad, originele foto, schone pagina of vergelijking",
+      "Begeleide AI-chat die eerst vraagt voordat er wordt uitgelegd"
+    ],
+    "storeLocale": "nl-nl",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "pl-pl": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "Rób zdjęcia błędów i zadań wzorcowych, otrzymuj krok po kroku wskazówki AI, powtarzaj według harmonogramu i eksportuj czyste arkusze A4 lub oryginalne zdjęcia.",
+    "description": "My AI Error Notebook powstał z myślą o uczniach szkół średnich. Zrób zdjęcie lub prześlij plik PDF, Word albo tekst — aplikacja podzieli kartkę na pojedyncze zadania, usunie czerwone oznaczenia i zachowa oryginał. Zamiast podawać gotowe odpowiedzi, AI pyta, co już próbowałeś zrobić, i prowadzi Cię krok po kroku, oferując warianty ćwiczeń oraz interaktywne animowane omówienia. Błędy i zadania wzorcowe trafiają do jednej biblioteki, a powtórki są planowane po 1/3/7/16/35 dniach.\n\nLista przedmiotów dostosowuje się do języka i regionu (na przykład Biologia, Geografia i Informatyka są dostępne w międzynarodowym zestawie przedmiotów).\n\nEksportuj czysty, pusty arkusz (ponownie złożony tekst z wzorami matematycznymi i rysunkami odtworzonymi z oryginału, bez odręcznych zapisów i linii pomocniczych), oryginalne zdjęcie, strony oczyszczone z czerwonych oznaczeń lub porównania obok siebie — opcjonalnie z wariantami i stroną odpowiedzi z oryginalnym obrazem.\n\nFunkcje:\n- Wprowadzanie zdjęć / PDF / Word / tekstu z automatycznym podziałem na zadania\n- Usuwanie czerwonych oznaczeń, zachowanie oryginalnego obrazu i czysty widok zadania\n- Prowadzone przez AI wyjaśnienia, warianty ćwiczeń i animowane omówienia\n- Eksport czystego arkusza: skład matematyczny KaTeX oraz rysunki odtworzone z oryginału albo przycięte i wyczyszczone\n- Eksport oryginalnego zdjęcia, strony oczyszczonej z czerwonych oznaczeń i porównania\n- Powtórki na dziś, powtarzanie z odstępami i kosz\n- Izolacja danych dla każdego konta, usuwanie konta i polityka prywatności\n- 20 języków interfejsu, które automatycznie podążają za językiem Windows lub przeglądarki",
+    "features": [
+      "Wprowadzanie zdjęć / PDF / Word / tekstu z automatycznym podziałem na zadania",
+      "Usuwanie czerwonych oznaczeń, zachowanie oryginalnego obrazu i czysty widok zadania",
+      "Prowadzone przez AI wyjaśnienia, warianty ćwiczeń i animowane omówienia",
+      "Eksport czystego arkusza: skład matematyczny KaTeX oraz rysunki odtworzone z oryginału albo przycięte i wyczyszczone",
+      "Eksport oryginalnego zdjęcia, strony oczyszczonej z czerwonych oznaczeń i porównania",
+      "Powtórki na dziś, powtarzanie z odstępami i kosz",
+      "Izolacja danych dla każdego konta, usuwanie konta i polityka prywatności"
+    ],
+    "keywords": [
+      "zeszyt błędów",
+      "zeszyt pomyłek",
+      "korepetytor AI",
+      "powtórka do egzaminu",
+      "powtarzanie z odstępami",
+      "pomoc w nauce",
+      "eksport arkuszy"
+    ],
+    "releaseNotes": "Wersja 1.1.3: obsługa 20 języków interfejsu, automatyczne wykrywanie języka na podstawie języka wyświetlania Windows oraz listy przedmiotów dopasowane do regionu (w tym przedmioty międzynarodowe).",
+    "screenshotDescriptions": [
+      "Strona główna: biblioteka zadań, dzisiejszy biurko i powtórki na dziś",
+      "Oryginalne zdjęcie a zadanie oczyszczone z czerwonych oznaczeń",
+      "Czysty arkusz: złożony tekst i odtworzony rysunek",
+      "Opcje eksportu: czysty arkusz, oryginalne zdjęcie, oczyszczona strona lub porównanie",
+      "Prowadzona przez AI rozmowa, która najpierw pyta, zanim wyjaśni"
+    ],
+    "storeLocale": "pl-pl",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "ru-ru": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "Фотографируйте ошибки и образцовые задачи, получайте пошаговые объяснения от AI, повторяйте по расписанию и экспортируйте аккуратные листы A4 или исходные фото.",
+    "description": "My AI Error Notebook создан для учеников средней и старшей школы. Сфотографируйте страницу или загрузите PDF, файл Word либо текст: приложение разделит материал на отдельные задания, уберёт красные пометки и сохранит оригинал. Вместо готовых ответов AI спросит, что вы уже пробовали, и проведёт по шагам, предложит варианты для тренировки и интерактивные анимированные разборы. Ошибки и образцовые задачи хранятся в одной библиотеке, а повторения планируются через 1/3/7/16/35 дней.\n\nНабор предметов подстраивается под ваш язык и регион (например, в международном наборе доступны биология, география и информатика).\n\nЭкспортируйте чистый пустой лист для работы (текст заново набран, математические формулы и рисунки перерисованы по оригиналу, рукописные пометки и вспомогательные линии удалены), исходное фото, страницы без красных пометок или сравнение «до/после», при желании — с вариантами заданий и страницей ответов по исходному изображению.\n\nВозможности:\n- Ввод фото / PDF / Word / текста с автоматическим разделением на задания\n- Удаление красных пометок, сохранение исходного изображения, чистый вид задания\n- Пошаговые объяснения AI, варианты для тренировки и анимированные разборы\n- Экспорт чистого листа: вёрстка формул через KaTeX и рисунки, перерисованные по оригиналу либо обрезанные и очищенные\n- Экспорт исходного фото, страницы без красных пометок и сравнения\n- Повторение «на сегодня», интервальное повторение и корзина\n- Изоляция данных по аккаунтам, удаление аккаунта и политика конфиденциальности\n- 20 языков интерфейса с автоматическим выбором по языку Windows или браузера",
+    "features": [
+      "Ввод фото / PDF / Word / текста с автоматическим разделением на задания",
+      "Удаление красных пометок, сохранение исходного изображения, чистый вид задания",
+      "Пошаговые объяснения AI, варианты для тренировки и анимированные разборы",
+      "Экспорт чистого листа: вёрстка формул через KaTeX и рисунки, перерисованные по оригиналу либо обрезанные и очищенные",
+      "Экспорт исходного фото, страницы без красных пометок и сравнения",
+      "Повторение «на сегодня», интервальное повторение и корзина",
+      "Изоляция данных по аккаунтам, удаление аккаунта и политика конфиденциальности"
+    ],
+    "keywords": [
+      "тетрадь ошибок",
+      "сборник ошибок",
+      "AI-репетитор",
+      "подготовка к экзаменам",
+      "интервальное повторение",
+      "помощник в учёбе",
+      "экспорт листов"
+    ],
+    "releaseNotes": "Версия 1.1.3: поддержка 20 языков интерфейса, автоматическое определение языка по языку отображения Windows и списки предметов с учётом региона (включая международные предметы).",
+    "screenshotDescriptions": [
+      "Главная: библиотека заданий, стол на сегодня и повторения к сроку",
+      "Исходное фото и задание после удаления красных пометок",
+      "Чистый лист: набранный текст и перерисованный рисунок",
+      "Варианты экспорта: чистый лист, исходное фото, очищенная страница или сравнение",
+      "Пошаговый чат с AI, который сначала спрашивает, а потом объясняет"
+    ],
+    "storeLocale": "ru-ru",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "tr-tr": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "Hataları ve örnek soruları fotoğrafla, adım adım AI rehberliği al, planlı tekrar yap ve temiz A4 çalışma sayfaları ya da orijinal fotoğrafları dışa aktar.",
+    "description": "My AI Error Notebook ortaokul ve lise öğrencileri için tasarlandı. Bir fotoğraf çekin ya da PDF, Word veya metin dosyası yükleyin; uygulama kâğıdı tek tek sorulara ayırır, kırmızı kalem işaretlerini temizler ve orijinali saklar. AI cevapları önünüze dökmez; bunun yerine ne denediğinizi sorar ve sizi adım adım yönlendirir, pratik varyasyonlar ve etkileşimli animasyonlu çözümler sunar. Hatalar ve örnek sorular tek bir kütüphanede toplanır; tekrarlar 1/3/7/16/35 gün aralıklarıyla planlanır.\n\nDers seçenekleri dilinize ve bölgenize göre uyarlanır (örneğin uluslararası ders setinde Biyoloji, Coğrafya ve Bilgisayar Bilimi bulunur).\n\nTemiz ve boş bir çalışma sayfası (metin yeniden dizilir, matematik formülleri ve şekiller orijinalden yeniden çizilir, el yazısı ve yardımcı çizgiler kaldırılır), orijinal fotoğraf, kırmızı kalemden temizlenmiş sayfalar veya yan yana karşılaştırmalar dışa aktarın; isteğe bağlı olarak varyasyonlar ve orijinal görselli cevap sayfası ekleyin.\n\nÖzellikler:\n- Fotoğraf / PDF / Word / metin girişi ve otomatik soru ayırma\n- Kırmızı kalem temizleme, orijinal görseli koruma, temiz soru görünümü\n- Rehberli AI açıklamaları, pratik varyasyonlar ve animasyonlu çözümler\n- Temiz çalışma sayfası dışa aktarma: KaTeX ile matematik dizgisi ve orijinalden yeniden çizilen ya da kırpılıp silinen şekiller\n- Orijinal fotoğraf, kırmızı kalemden temizlenmiş sayfa ve karşılaştırma dışa aktarmaları\n- Bugün tekrar edilecekler, aralıklı tekrar ve geri dönüşüm kutusu\n- Hesap başına veri izolasyonu, hesap silme ve gizlilik politikası\n- Windows veya tarayıcı dilinizi otomatik izleyen 20 arayüz dili",
+    "features": [
+      "Fotoğraf / PDF / Word / metin girişi ve otomatik soru ayırma",
+      "Kırmızı kalem temizleme, orijinal görseli koruma, temiz soru görünümü",
+      "Rehberli AI açıklamaları, pratik varyasyonlar ve animasyonlu çözümler",
+      "Temiz çalışma sayfası dışa aktarma: KaTeX ile matematik dizgisi ve orijinalden yeniden çizilen ya da kırpılıp silinen şekiller",
+      "Orijinal fotoğraf, kırmızı kalemden temizlenmiş sayfa ve karşılaştırma dışa aktarmaları",
+      "Bugün tekrar edilecekler, aralıklı tekrar ve geri dönüşüm kutusu",
+      "Hesap başına veri izolasyonu, hesap silme ve gizlilik politikası"
+    ],
+    "keywords": [
+      "hata defteri",
+      "yanlış defteri",
+      "AI öğretmen",
+      "sınav tekrarı",
+      "aralıklı tekrar",
+      "çalışma yardımcısı",
+      "çalışma sayfası dışa aktarma"
+    ],
+    "releaseNotes": "Sürüm 1.1.3: 20 arayüz dili desteği, Windows görüntüleme dilinizden otomatik dil algılama ve bölgenize uygun ders listeleri (uluslararası dersler dahil).",
+    "screenshotDescriptions": [
+      "Ana sayfa: soru kütüphanesi, bugünün masası ve tekrar zamanı gelenler",
+      "Orijinal fotoğraf ile kırmızı kalemden temizlenmiş soru",
+      "Temiz çalışma sayfası: dizilmiş metin ve yeniden çizilmiş şekil",
+      "Dışa aktarma seçenekleri: temiz çalışma sayfası, orijinal fotoğraf, temizlenmiş sayfa veya karşılaştırma",
+      "Açıklamadan önce soran rehberli AI sohbeti"
+    ],
+    "storeLocale": "tr-tr",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "ar-sa": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "التقط صور الأخطاء والأسئلة النموذجية، واحصل على إرشاد ذكي خطوة بخطوة، وراجع وفق جدول زمني، وصدّر أوراق عمل A4 نظيفة أو الصور الأصلية.",
+    "description": "صُمم My AI Error Notebook لطلاب المرحلة الثانوية. التقط صورة أو ارفع ملف PDF أو Word أو نصًا؛ يقسّم التطبيق الورقة إلى أسئلة منفصلة، ويزيل علامات القلم الأحمر، ويحتفظ بالنسخة الأصلية. بدلًا من إعطائك الإجابات مباشرة، يسألك الذكاء الاصطناعي عمّا حاولت فعله ويرشدك خطوة بخطوة، مع نسخ تدريبية وشروحات تفاعلية متحركة. تُحفظ الأخطاء والأسئلة النموذجية في مكتبة واحدة، مع مراجعات مجدولة بعد 1/3/7/16/35 يومًا.\n\nتتكيف خيارات المواد مع لغتك ومنطقتك (على سبيل المثال، تتوفر الأحياء والجغرافيا وعلوم الحاسوب ضمن مجموعة المواد الدولية).\n\nصدّر ورقة عمل فارغة ونظيفة (نص معاد صفّه مع صيغ رياضية وأشكال معاد رسمها من الأصل، مع إزالة الكتابة اليدوية والخطوط المساعدة)، أو الصورة الأصلية، أو صفحات منظّفة من القلم الأحمر، أو مقارنات جنبًا إلى جنب، مع إمكانية إضافة نسخ تدريبية وصفحة إجابات بالصورة الأصلية.\n\nالميزات:\n- إدخال عبر الصور / PDF / Word / النص مع تقسيم تلقائي للأسئلة\n- إزالة القلم الأحمر مع الاحتفاظ بالصورة الأصلية وعرض نظيف للسؤال\n- شروحات ذكية موجّهة ونسخ تدريبية وشروحات متحركة\n- تصدير ورقة عمل نظيفة: تنسيق رياضي KaTeX مع إعادة رسم الأشكال من الأصل أو قصّها ومسحها\n- تصدير الصورة الأصلية والصفحة المنظّفة من القلم الأحمر والمقارنة\n- مراجعة المستحق اليوم والتكرار المتباعد وسلة المحذوفات\n- عزل البيانات لكل حساب وحذف الحساب وسياسة الخصوصية\n- 20 لغة واجهة تتبع لغة Windows أو المتصفح تلقائيًا",
+    "features": [
+      "إدخال عبر الصور / PDF / Word / النص مع تقسيم تلقائي للأسئلة",
+      "إزالة القلم الأحمر مع الاحتفاظ بالصورة الأصلية وعرض نظيف للسؤال",
+      "شروحات ذكية موجّهة ونسخ تدريبية وشروحات متحركة",
+      "تصدير ورقة عمل نظيفة: تنسيق رياضي KaTeX مع إعادة رسم الأشكال من الأصل أو قصّها ومسحها",
+      "تصدير الصورة الأصلية والصفحة المنظّفة من القلم الأحمر والمقارنة",
+      "مراجعة المستحق اليوم والتكرار المتباعد وسلة المحذوفات",
+      "عزل البيانات لكل حساب وحذف الحساب وسياسة الخصوصية"
+    ],
+    "keywords": [
+      "دفتر الأخطاء",
+      "دفتر المراجعة",
+      "مدرّس ذكي",
+      "مراجعة الامتحانات",
+      "التكرار المتباعد",
+      "مساعد الدراسة",
+      "تصدير أوراق العمل"
+    ],
+    "releaseNotes": "الإصدار 1.1.3: دعم 20 لغة للواجهة، واكتشاف تلقائي للغة من لغة عرض Windows، وقوائم مواد مناسبة للمنطقة (بما في ذلك المواد الدولية).",
+    "screenshotDescriptions": [
+      "الرئيسية: مكتبة الأسئلة ومكتب اليوم والمراجعات المستحقة",
+      "الصورة الأصلية مقابل السؤال المنظّف من القلم الأحمر",
+      "ورقة عمل نظيفة: نص منسّق وشكل معاد رسمه",
+      "خيارات التصدير: ورقة عمل نظيفة أو الصورة الأصلية أو الصفحة المنظّفة أو المقارنة",
+      "محادثة ذكية موجّهة تسأل قبل أن تشرح"
+    ],
+    "storeLocale": "ar-sa",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "hi-in": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "गलतियों और मॉडल प्रश्नों की फ़ोटो लें, चरण-दर-चरण AI मार्गदर्शन पाएँ, समय पर दोहराव करें और साफ़ A4 वर्कशीट या मूल फ़ोटो निर्यात करें।",
+    "description": "My AI Error Notebook माध्यमिक विद्यालय के विद्यार्थियों के लिए बनाया गया है। फ़ोटो लें या PDF, Word फ़ाइल या टेक्स्ट अपलोड करें; ऐप पेपर को अलग-अलग प्रश्नों में बाँटता है, लाल पेन के निशान हटाता है और मूल प्रति सुरक्षित रखता है। सीधे उत्तर देने के बजाय AI पूछता है कि आपने क्या प्रयास किया है और चरण-दर-चरण मार्गदर्शन करता है, साथ में अभ्यास वेरिएंट और इंटरैक्टिव एनिमेटेड वॉकथ्रू देता है। गलतियाँ और मॉडल प्रश्न एक ही लाइब्रेरी में रहते हैं, और दोहराव 1/3/7/16/35 दिनों के अंतराल पर निर्धारित होता है।\n\nविषय विकल्प आपकी भाषा और क्षेत्र के अनुसार बदलते हैं (उदाहरण के लिए, अंतरराष्ट्रीय विषय सेट में Biology, Geography और Computer Science उपलब्ध हैं)।\n\nसाफ़ खाली वर्कशीट निर्यात करें (गणितीय सूत्रों के साथ टेक्स्ट फिर से टाइप किया गया और आकृतियाँ मूल से दोबारा बनाई गईं, हस्तलेखन और सहायक रेखाएँ हटाई गईं), मूल फ़ोटो, लाल पेन से साफ़ किए गए पेज, या साथ-साथ तुलना; वैकल्पिक रूप से वेरिएंट और मूल-छवि उत्तर पेज के साथ।\n\nविशेषताएँ:\n- फ़ोटो / PDF / Word / टेक्स्ट इनपुट और स्वचालित प्रश्न विभाजन\n- लाल पेन हटाना, मूल छवि सुरक्षित, साफ़ प्रश्न दृश्य\n- निर्देशित AI व्याख्याएँ, अभ्यास वेरिएंट और एनिमेटेड वॉकथ्रू\n- साफ़ वर्कशीट निर्यात: KaTeX गणित टाइपसेटिंग और मूल से दोबारा बनाई गई या क्रॉप-एरेज़ की गई आकृतियाँ\n- मूल फ़ोटो, लाल पेन से साफ़ किया गया पेज और तुलना निर्यात\n- आज देय दोहराव, स्पेस्ड रिपिटिशन और रीसायकल बिन\n- प्रति-खाता डेटा अलगाव, खाता हटाना और गोपनीयता नीति\n- 20 इंटरफ़ेस भाषाएँ जो आपकी Windows या ब्राउज़र भाषा का स्वतः अनुसरण करती हैं",
+    "features": [
+      "फ़ोटो / PDF / Word / टेक्स्ट इनपुट और स्वचालित प्रश्न विभाजन",
+      "लाल पेन हटाना, मूल छवि सुरक्षित, साफ़ प्रश्न दृश्य",
+      "निर्देशित AI व्याख्याएँ, अभ्यास वेरिएंट और एनिमेटेड वॉकथ्रू",
+      "साफ़ वर्कशीट निर्यात: KaTeX गणित टाइपसेटिंग और मूल से दोबारा बनाई गई या क्रॉप-एरेज़ की गई आकृतियाँ",
+      "मूल फ़ोटो, लाल पेन से साफ़ किया गया पेज और तुलना निर्यात",
+      "आज देय दोहराव, स्पेस्ड रिपिटिशन और रीसायकल बिन",
+      "प्रति-खाता डेटा अलगाव, खाता हटाना और गोपनीयता नीति"
+    ],
+    "keywords": [
+      "गलती नोटबुक",
+      "त्रुटि नोटबुक",
+      "AI ट्यूटर",
+      "परीक्षा दोहराव",
+      "स्पेस्ड रिपिटिशन",
+      "अध्ययन सहायक",
+      "वर्कशीट निर्यात"
+    ],
+    "releaseNotes": "संस्करण 1.1.3: 20 इंटरफ़ेस भाषाओं का समर्थन, आपकी Windows डिस्प्ले भाषा से स्वचालित भाषा पहचान, और क्षेत्र-अनुकूल विषय सूचियाँ (अंतरराष्ट्रीय विषयों सहित)।",
+    "screenshotDescriptions": [
+      "होम: प्रश्न लाइब्रेरी, आज का डेस्क और देय दोहराव",
+      "मूल फ़ोटो बनाम लाल पेन से साफ़ किया गया प्रश्न",
+      "साफ़ वर्कशीट: टाइपसेट टेक्स्ट और दोबारा बनाई गई आकृति",
+      "निर्यात विकल्प: साफ़ वर्कशीट, मूल फ़ोटो, साफ़ किया गया पेज या तुलना",
+      "निर्देशित AI चैट जो समझाने से पहले पूछती है"
+    ],
+    "storeLocale": "hi-in",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "id-id": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "Foto kesalahan dan soal model, dapatkan bimbingan AI langkah demi langkah, ulas sesuai jadwal, lalu ekspor lembar kerja A4 rapi atau foto asli.",
+    "description": "My AI Error Notebook dirancang untuk siswa sekolah menengah. Ambil foto atau unggah PDF, file Word, atau teks; aplikasi memecah halaman menjadi soal-soal terpisah, menghapus coretan pena merah, dan menyimpan gambar aslinya. Alih-alih langsung memberi jawaban, AI menanyakan apa yang sudah kamu coba dan membimbingmu langkah demi langkah, lengkap dengan variasi latihan dan penjelasan animasi interaktif. Kesalahan dan soal model tersimpan dalam satu pustaka, dengan jadwal ulangan 1/3/7/16/35 hari.\n\nPilihan mata pelajaran menyesuaikan bahasa dan wilayahmu (misalnya Biologi, Geografi, dan Ilmu Komputer tersedia dalam set mata pelajaran internasional).\n\nEkspor lembar kerja kosong yang rapi (teks disusun ulang dengan rumus matematika dan gambar digambar ulang dari aslinya, tanpa tulisan tangan dan garis bantu), foto asli, halaman bersih dari pena merah, atau perbandingan berdampingan, opsional dengan variasi dan halaman jawaban gambar asli.\n\nFitur:\n- Input foto / PDF / Word / teks dengan pemecahan soal otomatis\n- Penghapusan pena merah, gambar asli tetap tersimpan, tampilan soal bersih\n- Penjelasan AI terpandu, variasi latihan, dan penjelasan animasi\n- Ekspor lembar kerja rapi: penataan matematika KaTeX plus gambar digambar ulang dari aslinya atau dipotong dan dihapus\n- Ekspor foto asli, halaman bersih pena merah, dan perbandingan\n- Ulasan jatuh tempo hari ini, pengulangan berjarak, dan tempat sampah\n- Isolasi data per akun, penghapusan akun, dan kebijakan privasi\n- 20 bahasa antarmuka yang mengikuti bahasa Windows atau browser secara otomatis",
+    "features": [
+      "Input foto / PDF / Word / teks dengan pemecahan soal otomatis",
+      "Penghapusan pena merah, gambar asli tetap tersimpan, tampilan soal bersih",
+      "Penjelasan AI terpandu, variasi latihan, dan penjelasan animasi",
+      "Ekspor lembar kerja rapi: penataan matematika KaTeX plus gambar digambar ulang dari aslinya atau dipotong dan dihapus",
+      "Ekspor foto asli, halaman bersih pena merah, dan perbandingan",
+      "Ulasan jatuh tempo hari ini, pengulangan berjarak, dan tempat sampah",
+      "Isolasi data per akun, penghapusan akun, dan kebijakan privasi"
+    ],
+    "keywords": [
+      "buku kesalahan",
+      "buku catatan kesalahan",
+      "tutor AI",
+      "ulasan ujian",
+      "pengulangan berjarak",
+      "pembantu belajar",
+      "ekspor lembar kerja"
+    ],
+    "releaseNotes": "Versi 1.1.3: dukungan untuk 20 bahasa antarmuka, deteksi bahasa otomatis dari bahasa tampilan Windows, dan daftar mata pelajaran sesuai wilayah (termasuk mata pelajaran internasional).",
+    "screenshotDescriptions": [
+      "Beranda: pustaka soal, meja hari ini, dan ulasan jatuh tempo",
+      "Foto asli vs. soal bersih dari pena merah",
+      "Lembar kerja rapi: teks tertata dan gambar digambar ulang",
+      "Opsi ekspor: lembar kerja rapi, foto asli, halaman bersih, atau perbandingan",
+      "Obrolan AI terpandu yang bertanya sebelum menjelaskan"
+    ],
+    "storeLocale": "id-id",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "ms-my": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "Ambil gambar kesilapan dan soalan model, dapatkan bimbingan AI langkah demi langkah, ulang kaji mengikut jadual, dan eksport lembaran kerja A4 yang kemas atau foto asal.",
+    "description": "My AI Error Notebook dibina untuk pelajar sekolah menengah. Ambil gambar atau muat naik fail PDF, Word, atau teks; aplikasi memisahkan kertas kepada soalan individu, membuang tanda pen merah, dan menyimpan imej asal. Daripada terus memberikan jawapan, AI bertanya apa yang telah anda cuba dan membimbing anda langkah demi langkah, dengan variasi latihan dan panduan animasi interaktif. Kesilapan dan soalan model disimpan dalam satu pustaka, dengan ulang kaji dijadualkan pada 1/3/7/16/35 hari.\n\nPilihan subjek menyesuaikan bahasa dan wilayah anda (contohnya, Biologi, Geografi dan Sains Komputer tersedia dalam set subjek antarabangsa).\n\nEksport lembaran kerja kosong yang kemas (teks disusun semula dengan formula matematik dan rajah dilukis semula daripada asal, dengan tulisan tangan dan garis bantuan dibuang), foto asal, halaman yang dibersihkan daripada pen merah, atau perbandingan sebelah-menyebelah, secara pilihan dengan variasi dan halaman jawapan imej asal.\n\nCiri-ciri:\n- Input foto / PDF / Word / teks dengan pemisahan soalan automatik\n- Pembuangan pen merah, imej asal dikekalkan, paparan soalan yang kemas\n- Penjelasan AI berpandu, variasi latihan, dan panduan animasi\n- Eksport lembaran kerja kemas: susun atur matematik KaTeX serta rajah dilukis semula daripada asal atau dipotong dan dipadam\n- Eksport foto asal, halaman dibersihkan pen merah, dan perbandingan\n- Ulang kaji hari ini, pengulangan berjarak, dan tong sampah\n- Pengasingan data setiap akaun, pemadaman akaun, dan dasar privasi\n- 20 bahasa antara muka yang mengikut bahasa Windows atau pelayar anda secara automatik",
+    "features": [
+      "Input foto / PDF / Word / teks dengan pemisahan soalan automatik",
+      "Pembuangan pen merah, imej asal dikekalkan, paparan soalan yang kemas",
+      "Penjelasan AI berpandu, variasi latihan, dan panduan animasi",
+      "Eksport lembaran kerja kemas: susun atur matematik KaTeX serta rajah dilukis semula daripada asal atau dipotong dan dipadam",
+      "Eksport foto asal, halaman dibersihkan pen merah, dan perbandingan",
+      "Ulang kaji hari ini, pengulangan berjarak, dan tong sampah",
+      "Pengasingan data setiap akaun, pemadaman akaun, dan dasar privasi"
+    ],
+    "keywords": [
+      "buku nota kesilapan",
+      "buku nota kesalahan",
+      "tutor AI",
+      "ulang kaji peperiksaan",
+      "pengulangan berjarak",
+      "pembantu belajar",
+      "eksport lembaran kerja"
+    ],
+    "releaseNotes": "Versi 1.1.3: sokongan untuk 20 bahasa antara muka, pengesanan bahasa automatik daripada bahasa paparan Windows anda, dan senarai subjek yang sesuai mengikut wilayah (termasuk subjek antarabangsa).",
+    "screenshotDescriptions": [
+      "Utama: pustaka soalan, meja hari ini, dan ulang kaji yang perlu dibuat",
+      "Foto asal vs. soalan yang dibersihkan daripada pen merah",
+      "Lembaran kerja kemas: teks disusun atur dan rajah dilukis semula",
+      "Pilihan eksport: lembaran kerja kemas, foto asal, halaman dibersihkan, atau perbandingan",
+      "Sembang AI berpandu yang bertanya sebelum menerangkan"
+    ],
+    "storeLocale": "ms-my",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "ja-jp": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "間違いや模範問題を撮影してAIが段階的に指導。予定どおりに復習し、きれいなA4ワークシートや元の写真を書き出せます。",
+    "description": "My AI Error Notebookは中学生・高校生のための学習アプリです。写真を撮るか、PDF・Word・テキストをアップロードすると、用紙を問題ごとに分割し、赤ペンの書き込みを取り除きながら元の画像も保存します。AIは答えをいきなり示さず、まず「どこまで考えたか」を尋ね、ステップごとに導きます。類題やアニメーション付きの解説も用意しています。間違いと模範問題は1つのライブラリにまとまり、1/3/7/16/35日の間隔で復習を予定できます。\n\n教科の選択肢は言語と地域に合わせて変わります（例：国際版の教科セットでは生物・地理・情報科学などが利用可能）。\n\n書き出しでは、きれいな白紙ワークシート（本文を再組版し、数式や図は元画像から描き直し、手書きや補助線を除去）、元の写真、赤ペンを消したページ、左右比較を選べます。類題や元画像の解答ページを付けることもできます。\n\n主な機能：\n- 写真／PDF／Word／テキスト入力と自動問題分割\n- 赤ペン除去、元画像の保持、見やすい問題表示\n- AIによる段階的解説、類題、アニメーション解説\n- きれいなワークシート書き出し：KaTeXによる数式組版と、元画像から描き直しまたは切り抜き・消去した図\n- 元の写真、赤ペン除去済みページ、比較画像の書き出し\n- 今日の復習、間隔反復、ごみ箱\n- アカウントごとのデータ分離、アカウント削除、プライバシーポリシー\n- Windowsやブラウザの言語に自動で追従する20言語のインターフェース",
+    "features": [
+      "写真／PDF／Word／テキスト入力と自動問題分割",
+      "赤ペン除去、元画像の保持、見やすい問題表示",
+      "AIによる段階的解説、類題、アニメーション解説",
+      "きれいなワークシート書き出し：KaTeXによる数式組版と、元画像から描き直しまたは切り抜き・消去した図",
+      "元の写真、赤ペン除去済みページ、比較画像の書き出し",
+      "今日の復習、間隔反復、ごみ箱",
+      "アカウントごとのデータ分離、アカウント削除、プライバシーポリシー"
+    ],
+    "keywords": [
+      "間違いノート",
+      "復習ノート",
+      "AIチューター",
+      "試験対策",
+      "間隔反復",
+      "学習サポート",
+      "ワークシート書き出し"
+    ],
+    "releaseNotes": "バージョン1.1.3：20言語のインターフェースに対応し、Windowsの表示言語から言語を自動判定。地域に合った教科リスト（国際版の教科を含む）を追加しました。",
+    "screenshotDescriptions": [
+      "ホーム：問題ライブラリ、今日の机、復習予定",
+      "元の写真と赤ペン除去後の問題の比較",
+      "きれいなワークシート：組版された本文と描き直した図",
+      "書き出しオプション：きれいなワークシート、元の写真、赤ペン除去済みページ、比較",
+      "説明の前にまず質問するAIガイドチャット"
+    ],
+    "storeLocale": "ja-jp",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "ko-kr": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "틀린 문제와 모범 문제를 찍어 올리면 단계별 AI 코칭으로 이해하고, 정해진 일정에 맞춰 복습하며, 깔끔한 A4 학습지나 원본 사진으로 내보낼 수 있습니다.",
+    "description": "My AI Error Notebook은 중·고등학생을 위한 학습 앱입니다. 사진을 찍거나 PDF, Word 파일, 텍스트를 올리면 앱이 종이를 개별 문제로 나누고, 빨간 펜 표시를 지우면서 원본은 그대로 보관합니다. AI는 답만 던져 주지 않고 무엇을 시도해 봤는지 먼저 묻고 단계별로 안내하며, 변형 문제와 인터랙티브 애니메이션 풀이도 제공합니다. 틀린 문제와 모범 문제는 하나의 라이브러리에 모이고, 1/3/7/16/35일 간격으로 복습 일정이 잡힙니다.\n\n과목 목록은 언어와 지역에 맞게 달라집니다(예: 국제 과목 세트에서는 생물, 지리, 컴퓨터 과학 등을 선택할 수 있습니다).\n\n깔끔한 빈 학습지(수식과 그림을 원본에서 다시 그려 조판하고 손글씨와 보조선을 제거), 원본 사진, 빨간 펜을 지운 페이지, 나란히 비교한 화면으로 내보낼 수 있으며, 원하면 변형 문제와 원본 이미지 답안 페이지도 함께 넣을 수 있습니다.\n\n주요 기능:\n- 사진 / PDF / Word / 텍스트 입력과 자동 문제 분할\n- 빨간 펜 제거, 원본 이미지 보존, 깔끔한 문제 보기\n- 안내형 AI 설명, 변형 문제, 애니메이션 풀이\n- 깔끔한 학습지 내보내기: KaTeX 수식 조판과 원본에서 다시 그리거나 잘라 지운 그림\n- 원본 사진, 빨간 펜 제거본, 비교본 내보내기\n- 오늘 복습할 문제, 간격 반복, 휴지통\n- 계정별 데이터 분리, 계정 삭제, 개인정보 처리방침\n- Windows 또는 브라우저 언어를 자동으로 따르는 20개 인터페이스 언어",
+    "features": [
+      "사진 / PDF / Word / 텍스트 입력과 자동 문제 분할",
+      "빨간 펜 제거, 원본 이미지 보존, 깔끔한 문제 보기",
+      "안내형 AI 설명, 변형 문제, 애니메이션 풀이",
+      "깔끔한 학습지 내보내기: KaTeX 수식 조판과 원본에서 다시 그리거나 잘라 지운 그림",
+      "원본 사진, 빨간 펜 제거본, 비교본 내보내기",
+      "오늘 복습할 문제, 간격 반복, 휴지통",
+      "계정별 데이터 분리, 계정 삭제, 개인정보 처리방침"
+    ],
+    "keywords": [
+      "오답노트",
+      "틀린 문제 노트",
+      "AI 튜터",
+      "시험 복습",
+      "간격 반복",
+      "공부 도우미",
+      "학습지 내보내기"
+    ],
+    "releaseNotes": "버전 1.1.3: 20개 인터페이스 언어 지원, Windows 표시 언어에 따른 자동 언어 감지, 지역에 맞는 과목 목록(국제 과목 포함)을 추가했습니다.",
+    "screenshotDescriptions": [
+      "홈: 문제 라이브러리, 오늘의 책상, 복습 예정 문제",
+      "원본 사진과 빨간 펜을 지운 문제 비교",
+      "깔끔한 학습지: 조판된 텍스트와 다시 그린 그림",
+      "내보내기 옵션: 깔끔한 학습지, 원본 사진, 정리된 페이지, 비교본",
+      "설명하기 전에 먼저 묻는 안내형 AI 대화"
+    ],
+    "storeLocale": "ko-kr",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "th-th": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "ถ่ายภาพข้อผิดพลาดและโจทย์ตัวอย่าง รับคำแนะนำจาก AI ทีละขั้น ทบทวนตามกำหนด และส่งออกใบงาน A4 สะอาดหรือภาพต้นฉบับ",
+    "description": "My AI Error Notebook สร้างมาเพื่อนักเรียนมัธยมศึกษา ถ่ายภาพหรืออัปโหลดไฟล์ PDF, Word หรือข้อความ แอปจะแยกกระดาษเป็นรายข้อ ลบรอยปากกาแดง และเก็บภาพต้นฉบับไว้ แทนที่จะโยนคำตอบให้ AI จะถามว่าคุณลองทำอะไรไปแล้วและแนะนำทีละขั้น พร้อมโจทย์ฝึกแบบแปรผันและวิดีโออธิบายแบบเคลื่อนไหว ข้อผิดพลาดและโจทย์ตัวอย่างอยู่ในคลังเดียว โดยมีการทบทวนตามกำหนดที่ 1/3/7/16/35 วัน\n\nตัวเลือกวิชาปรับตามภาษาและภูมิภาคของคุณ (เช่น ชีววิทยา ภูมิศาสตร์ และวิทยาการคอมพิวเตอร์มีในชุดวิชาระดับสากล)\n\nส่งออกใบงานเปล่าสะอาด (จัดเรียงข้อความใหม่พร้อมสูตรคณิตศาสตร์และภาพวาดใหม่จากต้นฉบับ โดยลบลายมือและเส้นช่วยออก) ภาพต้นฉบับ หน้าที่ลบรอยปากกาแดงแล้ว หรือภาพเปรียบเทียบแบบเคียงข้าง พร้อมตัวเลือกเพิ่มโจทย์แปรผันและหน้าคำตอบจากภาพต้นฉบับ\n\nคุณสมบัติ:\n- รับภาพ / PDF / Word / ข้อความ พร้อมแยกข้ออัตโนมัติ\n- ลบรอยปากกาแดง เก็บภาพต้นฉบับไว้ และมุมมองโจทย์สะอาด\n- คำอธิบายจาก AI แบบแนะนำทีละขั้น โจทย์ฝึกแปรผัน และวิดีโออธิบายเคลื่อนไหว\n- ส่งออกใบงานสะอาด: จัดสูตรคณิตศาสตร์ด้วย KaTeX พร้อมภาพวาดใหม่จากต้นฉบับหรือครอปและลบรอย\n- ส่งออกภาพต้นฉบับ หน้าที่ลบรอยปากกาแดง และภาพเปรียบเทียบ\n- ทบทวนที่ครบกำหนดวันนี้ การทบทวนแบบเว้นระยะ และถังรีไซเคิล\n- แยกข้อมูลตามบัญชี ลบบัญชีได้ และมีนโยบายความเป็นส่วนตัว\n- 20 ภาษาของอินเทอร์เฟซที่ตามภาษาของ Windows หรือเบราว์เซอร์โดยอัตโนมัติ",
+    "features": [
+      "รับภาพ / PDF / Word / ข้อความ พร้อมแยกข้ออัตโนมัติ",
+      "ลบรอยปากกาแดง เก็บภาพต้นฉบับไว้ และมุมมองโจทย์สะอาด",
+      "คำอธิบายจาก AI แบบแนะนำทีละขั้น โจทย์ฝึกแปรผัน และวิดีโออธิบายเคลื่อนไหว",
+      "ส่งออกใบงานสะอาด: จัดสูตรคณิตศาสตร์ด้วย KaTeX พร้อมภาพวาดใหม่จากต้นฉบับหรือครอปและลบรอย",
+      "ส่งออกภาพต้นฉบับ หน้าที่ลบรอยปากกาแดง และภาพเปรียบเทียบ",
+      "ทบทวนที่ครบกำหนดวันนี้ การทบทวนแบบเว้นระยะ และถังรีไซเคิล",
+      "แยกข้อมูลตามบัญชี ลบบัญชีได้ และมีนโยบายความเป็นส่วนตัว"
+    ],
+    "keywords": [
+      "สมุดข้อผิดพลาด",
+      "สมุดบันทึกข้อผิดพลาด",
+      "ติวเตอร์ AI",
+      "ทบทวนข้อสอบ",
+      "การทบทวนแบบเว้นระยะ",
+      "ตัวช่วยเรียน",
+      "ส่งออกใบงาน"
+    ],
+    "releaseNotes": "เวอร์ชัน 1.1.3: รองรับ 20 ภาษาของอินเทอร์เฟซ ตรวจจับภาษาอัตโนมัติจากภาษาการแสดงผลของ Windows และรายการวิชาที่เหมาะกับภูมิภาค (รวมวิชาระดับสากล)",
+    "screenshotDescriptions": [
+      "หน้าแรก: คลังโจทย์ โต๊ะวันนี้ และการทบทวนที่ครบกำหนด",
+      "ภาพต้นฉบับเทียบกับโจทย์ที่ลบรอยปากกาแดงแล้ว",
+      "ใบงานสะอาด: ข้อความจัดเรียงใหม่และภาพวาดใหม่",
+      "ตัวเลือกส่งออก: ใบงานสะอาด ภาพต้นฉบับ หน้าที่ลบรอย หรือภาพเปรียบเทียบ",
+      "แชต AI แบบแนะนำที่ถามก่อนอธิบาย"
+    ],
+    "storeLocale": "th-th",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  },
+  "vi-vn": {
+    "title": "My AI Error Notebook",
+    "shortDescription": "Chụp lỗi sai và câu hỏi mẫu, nhận hướng dẫn AI từng bước, ôn tập đúng lịch và xuất phiếu bài tập A4 sạch hoặc ảnh gốc.",
+    "description": "My AI Error Notebook được thiết kế dành cho học sinh trung học. Bạn chỉ cần chụp ảnh hoặc tải lên tệp PDF, Word hay văn bản; ứng dụng sẽ tách trang thành từng câu hỏi, xóa dấu bút đỏ và vẫn giữ lại ảnh gốc. Thay vì đưa đáp án ngay, AI sẽ hỏi bạn đã thử làm gì rồi dẫn dắt từng bước, kèm các biến thể luyện tập và bài giảng minh họa có hoạt ảnh tương tác. Lỗi sai và câu hỏi mẫu được lưu chung trong một thư viện, với lịch ôn tập vào các ngày 1/3/7/16/35.\n\nDanh sách môn học được điều chỉnh theo ngôn ngữ và khu vực của bạn (ví dụ: Sinh học, Địa lý và Tin học có trong bộ môn quốc tế).\n\nBạn có thể xuất phiếu bài tập trắng sạch (văn bản được sắp chữ lại, công thức toán và hình vẽ được vẽ lại từ ảnh gốc, đã xóa chữ viết tay và đường kẻ phụ), ảnh gốc, trang đã xóa dấu bút đỏ hoặc ảnh so sánh song song; tùy chọn kèm biến thể luyện tập và trang đáp án dùng ảnh gốc.\n\nTính năng:\n- Nhập ảnh / PDF / Word / văn bản với tự động tách câu hỏi\n- Xóa dấu bút đỏ, giữ nguyên ảnh gốc, xem câu hỏi sạch\n- Giải thích AI có hướng dẫn, biến thể luyện tập và bài giảng có hoạt ảnh\n- Xuất phiếu bài tập sạch: sắp chữ toán bằng KaTeX cùng hình vẽ được vẽ lại từ ảnh gốc hoặc cắt và xóa\n- Xuất ảnh gốc, trang đã xóa dấu bút đỏ và ảnh so sánh\n- Ôn tập đến hạn hôm nay, lặp lại ngắt quãng và thùng rác\n- Tách dữ liệu theo từng tài khoản, xóa tài khoản và chính sách quyền riêng tư\n- 20 ngôn ngữ giao diện tự động theo ngôn ngữ Windows hoặc trình duyệt của bạn",
+    "features": [
+      "Nhập ảnh / PDF / Word / văn bản với tự động tách câu hỏi",
+      "Xóa dấu bút đỏ, giữ nguyên ảnh gốc, xem câu hỏi sạch",
+      "Giải thích AI có hướng dẫn, biến thể luyện tập và bài giảng có hoạt ảnh",
+      "Xuất phiếu bài tập sạch: sắp chữ toán bằng KaTeX cùng hình vẽ được vẽ lại từ ảnh gốc hoặc cắt và xóa",
+      "Xuất ảnh gốc, trang đã xóa dấu bút đỏ và ảnh so sánh",
+      "Ôn tập đến hạn hôm nay, lặp lại ngắt quãng và thùng rác",
+      "Tách dữ liệu theo từng tài khoản, xóa tài khoản và chính sách quyền riêng tư"
+    ],
+    "keywords": [
+      "sổ lỗi sai",
+      "sổ ghi lỗi",
+      "gia sư AI",
+      "ôn thi",
+      "lặp lại ngắt quãng",
+      "trợ thủ học tập",
+      "xuất phiếu bài tập"
+    ],
+    "releaseNotes": "Phiên bản 1.1.3: hỗ trợ 20 ngôn ngữ giao diện, tự động nhận diện ngôn ngữ từ ngôn ngữ hiển thị của Windows và danh sách môn học phù hợp theo khu vực (bao gồm các môn quốc tế).",
+    "screenshotDescriptions": [
+      "Trang chủ: thư viện câu hỏi, bàn học hôm nay và mục ôn tập đến hạn",
+      "Ảnh gốc so với câu hỏi đã xóa dấu bút đỏ",
+      "Phiếu bài tập sạch: văn bản được sắp chữ và hình vẽ được vẽ lại",
+      "Tùy chọn xuất: phiếu bài tập sạch, ảnh gốc, trang đã làm sạch hoặc ảnh so sánh",
+      "Trò chuyện AI có hướng dẫn, hỏi trước khi giải thích"
+    ],
+    "storeLocale": "vi-vn",
+    "privacyPolicy": "https://goodgoodstudy.cc/privacy/en",
+    "supportContact": "openclawmail@qq.com",
+    "websiteUrl": "https://goodgoodstudy.cc",
+    "copyrightAndTrademarkInfo": "© 2026 WzzT"
+  }
+}

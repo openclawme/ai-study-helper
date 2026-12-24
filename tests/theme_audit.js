@@ -13,11 +13,11 @@ const themes = ['fog','xuan','celadon','sun','moon','ink','violet','sand','green
 (async () => {
   const r = await fetch(BASE + '/api/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:TEST_USER,password:TEST_PASS}) });
   const [name,value] = r.headers.getSetCookie()[0].split(';')[0].split('=');
-  const b = await puppeteer.launch({ executablePath: CHROME, args: ['--no-sandbox','--disable-dev-shm-usage'] });
+  const b = await puppeteer.launch({ executablePath: CHROME, args: ['--no-sandbox','--disable-dev-shm-usage', '--accept-lang=zh-CN'] });
   const p = await b.newPage();
   await p.setViewport({ width: 1366, height: 850 });
   await p.setCookie({ name, value, domain:'127.0.0.1', path:'/' });
-  await p.goto(BASE + '/', { waitUntil:'networkidle2' });
+  await p.goto(BASE + '/?lang=zh-CN', { waitUntil:'networkidle2' });
   await p.evaluate(() => { try { localStorage.clear(); } catch (_) {} });
   await p.setCookie({ name:'gcl_lang', value:'zh-CN', domain:'127.0.0.1', path:'/' });
   const report = [];

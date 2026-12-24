@@ -42,11 +42,13 @@ done
 # ── 中文字体 ────────────────────────────────────────────────────────────
 # 新服务器上多半一个中文字体都没有，而 fonts.google.com 在国内机器上不一定连得通。
 # 带上这 17MB，导出 PDF 就不会卡在下载上。
-if [ -f fonts/NotoSansSC.ttf ]; then
-  mkdir -p "$STAGE/fonts"
-  cp -a fonts/NotoSansSC.ttf "$STAGE/fonts/"
-  echo "  fonts/NotoSansSC.ttf  $(du -h fonts/NotoSansSC.ttf | cut -f1)"
-fi
+mkdir -p "$STAGE/fonts"
+for f in NotoSansSC.ttf NotoSansKR.ttf NotoSansDevanagari.ttf NotoSansThai.ttf NotoSansArabic.ttf; do
+  if [ -f "fonts/$f" ]; then
+    cp -a "fonts/$f" "$STAGE/fonts/"
+    echo "  fonts/$f  $(du -h "fonts/$f" | cut -f1)"
+  fi
+done
 
 # ── 数据 ────────────────────────────────────────────────────────────────
 if [ -f mistakes.db ]; then

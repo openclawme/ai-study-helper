@@ -58,7 +58,7 @@
 <!-- SVG 净化：模型生成的 SVG 要注入进 DOM，必须过一遍过滤器（见 renderInlineSvg） -->
 <script src="/vendor/purify.min.js"></script>
 <!-- 结构化图形渲染：模型只给点/线/约束，前端确定性地画并校验 -->
-<script src="/figspec.js?v=1"></script>
+<script src="/figspec.js?v=2"></script>
 
 <style>
   /* ---- 兜底样式层：即使 Tailwind CDN 被墙/超时，App 依然完整可用 ---- */
@@ -450,8 +450,8 @@
     --paper: var(--bg); --paper-deep: var(--surface-2);
   }
   :root {
-    --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-    --sans: "HarmonyOS Sans SC", "PingFang SC", "MiSans", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "Nirmala UI", "Leelawadee UI", "Noto Sans Devanagari", "Noto Sans Thai", "Noto Sans Arabic", serif;
+    --sans: "HarmonyOS Sans SC", "PingFang SC", "MiSans", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", "Nirmala UI", "Leelawadee UI", "Noto Sans Devanagari", "Noto Sans Thai", "Noto Sans Arabic", sans-serif;
     --ease-out: cubic-bezier(.22, 1, .36, 1);
     --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
     --dur-fast: .16s; --dur-base: .28s; --dur-slow: .45s;
@@ -806,6 +806,15 @@
   }
   .theme-fab:hover { transform: translateY(-1px) rotate(-6deg); box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 35%, transparent); }
   .theme-fab svg { width: 17px; height: 17px; }
+  .sync-fab {
+    background: var(--surface); color: var(--primary);
+    border: 1px solid var(--line);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .sync-fab:hover { transform: translateY(-1px); border-color: var(--primary); box-shadow: 0 5px 14px color-mix(in srgb, var(--primary) 18%, transparent); }
+  .sync-fab:disabled { opacity: .7; cursor: wait; }
+  .sync-fab svg { width: 17px; height: 17px; }
+  .sync-fab.syncing svg { animation: sp 1s linear infinite; }
   .mobile-search-btn {
     position: relative; width: 38px; height: 42px; flex: 0 0 38px;
     border-radius: 12px; border: 1px solid var(--line);
@@ -973,7 +982,10 @@
   .question-card[data-subject="物理"] { --subj: var(--lilac); }
   .question-card[data-subject="化学"] { --subj: var(--warning); }
   .question-card[data-subject="历史"] { --subj: var(--coral); }
-  .question-card[data-subject="道法"] { --subj: var(--info); }
+    .question-card[data-subject="道法"] { --subj: var(--info); }
+  .question-card[data-subject="生物"] { --subj: var(--success); }
+  .question-card[data-subject="地理"] { --subj: var(--info); }
+  .question-card[data-subject="信息技术"] { --subj: var(--primary); }
   .question-card::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit;
     pointer-events: none; opacity: 0; z-index: 0;
@@ -1023,7 +1035,10 @@
   .q-subj[data-subject="物理"] { --subj: var(--lilac); }
   .q-subj[data-subject="化学"] { --subj: var(--warning); }
   .q-subj[data-subject="历史"] { --subj: var(--coral); }
-  .q-subj[data-subject="道法"] { --subj: var(--info); }
+    .q-subj[data-subject="道法"] { --subj: var(--info); }
+  .q-subj[data-subject="生物"] { --subj: var(--success); }
+  .q-subj[data-subject="地理"] { --subj: var(--info); }
+  .q-subj[data-subject="信息技术"] { --subj: var(--primary); }
   .q-title { font-size: 14px; line-height: 1.62; color: var(--ink); font-weight: 650; }
   .q-title p { margin: 0; display: inline; }
   .q-title .katex { font-size: 1em; }
@@ -1957,6 +1972,17 @@
         <svg class="w-4 h-4" aria-hidden="true"><use href="#i-palette"/></svg>
       </button>
 
+      <!-- 手动刷新/同步服务器数据：页面偶尔没赶上状态变化时用 -->
+      <button type="button"
+              class="sync-fab inline-flex items-center justify-center w-9 h-9 rounded-full shrink-0"
+              :class="{ syncing }"
+              :disabled="syncing"
+              @click="manualSync"
+              aria-label="刷新同步数据"
+              :title="syncing ? '正在从服务器同步…' : '从服务器刷新最新数据'">
+        <svg aria-hidden="true"><use href="#i-rotate-cw"/></svg>
+      </button>
+
       <!-- 账号入口：头像菜单。 -->
       <div v-if="me" class="relative shrink-0" ref="accountMenu">
         <button @click="showAccountMenu = !showAccountMenu; showAccountMenu && loadQuota()"
@@ -2008,7 +2034,7 @@
             <button v-if="!isGuest" class="menu-item" @click="showAccountMenu = false; openPw()">
               <svg aria-hidden="true"><use href="#i-lock"/></svg> {{ hasPassword ? '修改密码' : '设置密码' }}
             </button>
-            <button class="menu-item" onclick="I18N.toggle()">
+            <button class="menu-item" onclick="I18N.openPicker()">
               <svg aria-hidden="true"><use href="#i-globe"/></svg>
               <span class="flex-1">切换语言</span>
               <span class="text-[11px] font-bold theme-primary i18n-toggle-label">EN</span>
@@ -2035,7 +2061,7 @@
           </div>
         </transition>
       </div>
-      <button v-else onclick="I18N.toggle()" title="Switch language"
+      <button v-else onclick="I18N.openPicker()" title="Switch language"
               class="shrink-0 text-xs px-2.5 py-1.5 rounded-xl theme-surface-3 theme-soft">
         <span class="i18n-toggle-label">EN</span>
       </button>
@@ -2046,7 +2072,7 @@
               @click="switchSubject(s)"
               class="chip shrink-0"
               :class="{ 'on': activeSubject === s }">
-        {{ s }}
+        {{ subjectLabel(s) }}
       </button>
     </div>
   </header>
@@ -2226,7 +2252,7 @@
           </div>
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-1.5 mb-1 min-w-0">
-              <span class="q-subj">{{ it.subject }}</span>
+              <span class="q-subj">{{ subjectLabel(it.subject) }}</span>
               <span class="q-meta truncate">
                 <template v-if="it.tag">{{ it.tag }}</template>
               </span>
@@ -2237,8 +2263,8 @@
               <span v-if="!it.ai_ok" class="w-1.5 h-1.5 rounded-full theme-warning shrink-0"
                     title="AI 未完成"></span>
             </div>
-            <div class="q-title" v-rich="it.title || '（暂无摘要）'"></div>
-            <p class="text-[10.5px] theme-muted mt-1.5">{{ relTime(it.created_at) }}</p>
+            <div class="q-title" v-rich="it.title || askText('（暂无摘要）')"></div>
+            <p class="text-[10.5px] theme-muted mt-1.5">{{ relTime(it.created_at_iso || it.created_at) }}</p>
           </div>
         </article>
       </div>
@@ -2271,12 +2297,12 @@
          <div class="dash-hero">
            <div class="flex items-start gap-3">
              <div class="flex-1 min-w-0">
-               <p class="library-kicker">TODAY'S DESK</p>
+               <p class="library-kicker">今日书桌</p>
                <h3 class="font-bold text-xl mt-1" style="font-family:var(--serif)">
                  {{ latestItem ? '接着上次，再弄懂一点。' : '今天，先弄懂一道题。' }}
                </h3>
                <p class="text-xs mt-1.5 leading-relaxed">
-                 <span class="lamp-whisper">小灯：{{ lampWhisper }}</span>
+                 <span class="lamp-whisper">小灯：<span>{{ lampWhisper }}</span></span>
                </p>
              </div>
              <div class="lamp-wrap w-16 h-16 sm:w-20 sm:h-20 shrink-0 opacity-90"
@@ -2308,10 +2334,10 @@
            <!-- 继续上次 / 空桌引导 -->
            <button v-if="latestItem" class="dash-continue text-left" @click="openDetail(latestItem)">
              <span class="dash-continue-top">
-               <span class="q-subj" :data-subject="latestItem.subject">{{ latestItem.subject }}</span>
-               <span class="dash-continue-time">{{ relTime(latestItem.created_at) }}</span>
+               <span class="q-subj" :data-subject="latestItem.subject">{{ subjectLabel(latestItem.subject) }}</span>
+               <span class="dash-continue-time">{{ relTime(latestItem.created_at_iso || latestItem.created_at) }}</span>
              </span>
-             <span class="dash-continue-title" v-rich="latestItem.title || '（暂无摘要）'"></span>
+             <span class="dash-continue-title" v-rich="latestItem.title || askText('（暂无摘要）')"></span>
              <span class="dash-continue-go">继续这道题 <i>→</i></span>
            </button>
            <button v-else class="dash-continue dash-continue-empty" @click="openUpload">
@@ -2324,7 +2350,7 @@
            <span>知识点掌握度</span><b>{{ learningInsight.avg_mastery }}%</b>
            <template v-if="weakestConcept">
              <span class="ls-sep" aria-hidden="true">·</span>
-             <span>最该补</span><span class="ls-weak">{{ weakestConcept.concept }}（{{ weakestConcept.mastery }}%）</span>
+             <span>最该补</span><span class="ls-weak" data-no-i18n>{{ weakestConcept.concept }} ({{ weakestConcept.mastery }}%)</span>
            </template>
          </div>
 
@@ -2348,7 +2374,7 @@
                     已批改
                   </span>
                   <span class="text-xs font-bold px-2 py-0.5 rounded"
-                        :class="subjMeta(current.subject).cls">{{ current.subject }}</span>
+                        :class="subjMeta(current.subject).cls">{{ subjectLabel(current.subject) }}</span>
                   <button class="detail-meta-edit" @click="editMeta = true" title="修改题型或科目">
                     <svg class="w-3 h-3" aria-hidden="true"><use href="#i-pen"/></svg>
                     改分类
@@ -2365,21 +2391,21 @@
                           title="AI 识别有误时可以改"
                           class="text-xs font-bold px-2 py-0.5 rounded border-0 outline-none cursor-pointer"
                           :class="subjMeta(current.subject).cls">
-                    <option v-for="s in subjectList" :key="s" :value="s">{{ s }}</option>
+                    <option v-for="s in subjectList" :key="s" :value="s">{{ subjectLabel(s) }}</option>
                   </select>
                   <button class="detail-meta-edit" @click="editMeta = false" title="完成修改">
                     <svg class="w-3 h-3" aria-hidden="true"><use href="#i-check"/></svg>
                     完成
                   </button>
                 </template>
-                <h2 class="detail-title text-base sm:text-lg font-bold break-all">
+                <h2 class="detail-title text-base sm:text-lg font-bold break-words">
                   {{ current.tag || kindMeta(current.kind).placeholder }}
                 </h2>
               </div>
               <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
-                录入时间 {{ current.created_at }} · 编号 #{{ current.id }}
-                <span v-if="current.source" class="ml-1">· 来自 {{ current.source }}</span>
-                <span v-if="!current.ai_ok" class="text-amber-600 ml-1">（AI 未完成：{{ current.ai_status }}）</span>
+                录入时间 {{ fmtDateTime(current.created_at_iso || current.created_at) }} · 编号 #{{ current.id }}
+                <span v-if="current.source" class="ml-1">· {{ askText('来自') }} {{ askText(current.source) }}</span>
+                <span v-if="!current.ai_ok" class="text-amber-600 ml-1">{{ askText('（AI 未完成：' + current.ai_status + '）') }}</span>
               </p>
             </div>
 
@@ -2391,15 +2417,15 @@
                 <svg class="w-4 h-4" aria-hidden="true"><use href="#i-file"/></svg>
                 {{ explainBusy ? '生成中…' : '导出讲解' }}
               </button>
-              <a :href="biliLink(current)" target="_blank" rel="noopener"
+              <a v-if="showCnResources" :href="biliLink(current)" target="_blank" rel="noopener"
                  :title="'B站搜索：' + studyKeyword(current) + ' 讲解'"
                  class="btn detail-resource-btn" style="background:#fb7299;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-play"/></svg> B站·讲解</a>
-              <a :href="smarteduLink(current)" target="_blank" rel="noopener"
+              <a v-if="showCnResources" :href="smarteduLink(current)" target="_blank" rel="noopener"
                  :title="'智慧教育平台搜索：' + studyKeyword(current)"
                  class="btn detail-resource-btn" style="background:#0e7490;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-cap"/></svg> 智慧教育平台</a>
               <button class="btn btn-danger text-[11px] py-1.5 px-2.5 shrink-0" @click="removeItem(current)">删除</button>
               <button class="btn btn-ghost text-[11px] py-1.5 px-2.5 shrink-0 hidden md:inline-flex"
-                      @click="closeDetail" :title="current ? '关闭，回到 AI 自由问答' : ''">
+                      @click="closeDetail" :title="current ? askText('关闭，回到 AI 自由问答') : ''">
                 <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-x"/></svg>
                 <span>关闭</span>
               </button>
@@ -2769,7 +2795,7 @@
                 </p>
                 <div class="chat-empty-grid">
                   <button v-for="(c, ci) in (current ? quickAsks : generalAsks).slice(0, 3)" :key="c.q"
-                          @click="c.prefill ? prefillAsk(c.q) : sendChat(c.q, c.mode)"
+                          @click="c.prefill ? prefillAsk(askText(c.q)) : sendChat(askText(c.q), c.mode)"
                           class="chat-empty-card">
                     <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use :href="'#i-' + ['bulb','message','sparkle'][ci]"/></svg>
                     <span>{{ c.q }}</span>
@@ -2903,7 +2929,7 @@
               {{ animBusy ? '生成中…' : '动画讲解' }}
             </button>
             <button v-for="c in visibleSuggestions" :key="c.q"
-                    @click="c.prefill ? prefillAsk(c.q) : sendChat(c.q, c.mode)" :disabled="chatSending"
+                    @click="c.prefill ? prefillAsk(askText(c.q)) : sendChat(askText(c.q), c.mode)" :disabled="chatSending"
                     class="chat-chip shrink-0 text-xs px-3 py-1.5 rounded-full border transition"
                     :class="chatSending
                       ? 'border-slate-100 text-slate-300 cursor-not-allowed'
@@ -2976,7 +3002,7 @@
       <div class="p-5 flex items-start gap-3">
         <div class="flex-1 min-w-0">
           <h3 class="text-lg font-bold text-slate-800">升级会员</h3>
-          <p v-if="quota" class="text-xs text-slate-500 mt-1">当前剩余：{{ quotaText }}</p>
+          <p v-if="quota" class="text-xs text-slate-500 mt-1"><span>当前剩余：</span><span>{{ quotaText }}</span></p>
           <p v-else class="text-xs text-slate-500 mt-1">额度用完后仍可继续使用；开通会员可获得更多额度。</p>
         </div>
         <button class="btn btn-ghost text-xs px-3 py-1.5" @click="payOpen=false">关闭</button>
@@ -2991,7 +3017,7 @@
           </div>
           <div class="text-2xl font-black text-slate-900 mt-2">{{ priceFor(p) }}</div>
           <ul class="mt-3 space-y-1 text-xs text-slate-600 flex-1">
-            <li v-for="f in p.features" :key="f">✓ {{ f }}</li>
+            <li v-for="f in p.features" :key="f"><span aria-hidden="true">✓</span> <span>{{ f }}</span></li>
           </ul>
           <button class="btn btn-primary w-full mt-4 text-xs py-2"
                   :disabled="payBusy || !storeAvailable"
@@ -3101,7 +3127,7 @@
           <label for="guest-bind-account" class="block text-xs font-semibold text-slate-500 mb-1.5">手机号 / 邮箱</label>
           <input id="guest-bind-account" v-model="guestBindAccount" type="text" autocomplete="username"
                  :disabled="guestBindSent || guestBindBusy"
-                 placeholder="手机号（海外请带国家码）或邮箱"
+                 placeholder="手机号（含国家/地区代码，如 +81）或邮箱"
                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none disabled:opacity-60">
         </div>
         <template v-if="guestBindSent">
@@ -3209,8 +3235,8 @@
         </p>
         <div>
           <label class="block text-xs font-semibold text-slate-500 mb-1.5">手机号</label>
-          <input v-model="bindPhone" type="tel" inputmode="numeric" maxlength="11"
-                 placeholder="11 位手机号" :disabled="bindSent"
+          <input v-model="bindPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24"
+                 placeholder="手机号（含国家/地区代码，如 +81）" :disabled="bindSent"
                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none disabled:opacity-60">
         </div>
         <div v-if="bindSent">
@@ -3223,7 +3249,7 @@
           </p>
         </div>
         <button v-if="!bindSent" class="btn btn-primary w-full py-2.5 text-sm"
-                :disabled="bindBusy || bindPhone.length !== 11" @click="sendBindCode">
+                :disabled="bindBusy || !phoneLooksValid(bindPhone)" @click="sendBindCode">
           <span v-if="bindBusy" class="spin">⏳</span><span>发送验证码</span>
         </button>
         <button v-else class="btn btn-primary w-full py-2.5 text-sm"
@@ -3253,14 +3279,14 @@
       </div>
       <div class="flex-1 overflow-y-auto px-5 py-4 space-y-3 text-[13px] leading-relaxed text-slate-600">
         <p><b class="text-slate-800">照片 / 图片</b>：点「相册多选」一次选多张；点「拍照」一次拍一张。已选的图片不会被顶掉，再点按钮会继续追加。</p>
-        <p><b class="text-slate-800">文档 / 微信文件</b>：点「文件」，只打开文档选择器（PDF / Word / 文本）。如果微信里点「文件」只出现拍照/相册，可以先把聊天里的文件保存到手机/存储到文件，再回来选；或点微信右上角 ··· → 在浏览器打开。</p>
+        <p><b class="text-slate-800">文档文件</b>：点「文件」，只打开文档选择器（PDF / Word / 文本）。如果只出现拍照/相册，可以先把文件保存到手机或「文件」App，再回来选择；或在浏览器菜单里选择「在浏览器中打开」。</p>
         <div class="rounded-xl bg-slate-50 p-3">
           <p class="font-semibold text-slate-800 mb-1">iPhone 权限</p>
-          <p>设置 → 微信 / 浏览器 → 照片、相机、文件 → 允许。若「文件」App 里找不到聊天文件，先在微信里保存到「文件」。</p>
+          <p>设置 → 浏览器 → 照片、相机、文件 → 允许。若「文件」App 里找不到文件，请先把文件保存到「文件」App 再回来选择。</p>
         </div>
         <div class="rounded-xl bg-slate-50 p-3">
           <p class="font-semibold text-slate-800 mb-1">Android 权限</p>
-          <p>设置 → 应用 → 微信 / 浏览器 → 权限 → 相机、存储/照片和视频 → 允许。</p>
+          <p>设置 → 应用 → 浏览器 → 权限 → 相机、存储/照片和视频 → 允许。</p>
         </div>
         <div class="rounded-xl bg-slate-50 p-3">
           <p class="font-semibold text-slate-800 mb-1">电脑浏览器</p>
@@ -3307,9 +3333,9 @@
           <img :src="it.thumb_url || it.clean_url || it.orig_url" alt=""
                class="w-11 h-11 rounded-lg object-cover bg-slate-50 border border-slate-200 shrink-0">
           <div class="flex-1 min-w-0">
-            <p class="text-sm text-slate-700 line-clamp-1">{{ it.title || '（暂无摘要）' }}</p>
+            <p class="text-sm text-slate-700 line-clamp-1">{{ it.title || askText('（暂无摘要）') }}</p>
             <p class="text-[10.5px] text-slate-400 mt-0.5">
-              {{ it.subject }} · {{ (it.deleted_at || '').slice(0, 16) }} 删除 · 还剩 {{ it.days_left }} 天
+              {{ subjectLabel(it.subject) }} · {{ fmtDateTime(it.deleted_at_iso || it.deleted_at) }} <span>删除</span> · <span>{{ '还剩 ' + it.days_left + ' 天' }}</span>
             </p>
           </div>
           <button class="btn btn-ghost text-xs py-1.5 px-2.5 shrink-0" @click="restoreItem(it)">恢复</button>
@@ -3332,7 +3358,7 @@
     <div class="theme-sheet w-full sm:max-w-3xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col sheet-pop">
       <div class="flex items-start gap-3 px-5 sm:px-6 pt-5 pb-3">
         <div class="flex-1 min-w-0">
-          <p class="library-kicker">WATCH FACE · DESK THEME</p>
+          <p class="library-kicker">表盘 · 桌面主题</p>
           <h3 class="theme-sheet-title">换一张今天的桌面</h3>
           <p class="text-xs theme-muted mt-1">文字、卡片、图标和纸张会一起切换；选一个让你想坐下来的颜色。</p>
         </div>
@@ -3368,7 +3394,7 @@
         </div>
       </div>
       <div class="px-5 sm:px-6 py-4 flex items-center gap-2 flex-wrap border-t theme-line">
-        <p class="text-[11px] theme-muted flex-1 min-w-[120px]">当前：{{ currentTheme.name }} · {{ currentTheme.mood }} · 选中即生效</p>
+        <p class="text-[11px] theme-muted flex-1 min-w-[120px]">当前：<span>{{ currentTheme.name }}</span> · <span>{{ currentTheme.mood }}</span> · <span>选中即生效</span></p>
         <button class="theme-auto-btn" :class="{ on: themeAuto }" @click="setThemeAuto(!themeAuto)">
           <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-calendar"/></svg>
           跟随晨昏
@@ -3384,7 +3410,7 @@
     <div class="theme-sheet w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col sheet-pop">
       <div class="flex items-start gap-3 px-5 pt-5 pb-3">
         <div class="flex-1 min-w-0">
-          <p class="library-kicker">FEEL & FEEDBACK</p>
+          <p class="library-kicker">触感与反馈</p>
           <h3 class="theme-sheet-title">让桌面更像你的</h3>
           <p class="text-xs theme-muted mt-1">动效和声音都可以关掉，不会影响学习和数据。</p>
         </div>
@@ -3713,10 +3739,7 @@
               </label>
               <label class="flex items-center gap-2.5 text-sm cursor-pointer">
                 <input type="radio" value="filter" v-model="exportOpts.scope" class="accent-indigo-600 w-4 h-4">
-                <span>当前筛选：
-                  {{ activeSubject === '全部' ? '全部科目' : activeSubject }}
-                  <template v-if="activeKind">· {{ kindLabel(activeKind) }}</template>
-                </span>
+                <span><span>当前筛选：</span><span>{{ activeSubject === '全部' ? '全部科目' : subjectLabel(activeSubject) }}</span><template v-if="activeKind"> · <span>{{ kindLabel(activeKind) }}</span></template></span>
                 <span class="text-xs text-slate-400">{{ countFor('filter') }} 道</span>
               </label>
               <label class="flex items-center gap-2.5 text-sm cursor-pointer">
@@ -3848,7 +3871,7 @@
             导出内容：当前题目（纯净题干 + 插图）、错因/好题点评、已生成的答案解析，以及「和小灯讨论这道题」的全部对话记录。
           </p>
           <p class="text-xs text-slate-400">
-            当前讲解：{{ chatMsgs.length }} 条对话<span v-if="current"> · 编号 #{{ current.id }}</span>
+            {{ askText('当前讲解：' + chatMsgs.length + ' 条对话') }}<span v-if="current"> {{ askText('· 编号 #' + current.id) }}</span>
           </p>
           <div class="grid grid-cols-1 gap-2.5 pt-1">
             <button class="btn btn-primary justify-center" :disabled="explainBusy" @click="exportExplain(false)">
@@ -3892,7 +3915,7 @@
             <svg viewBox="0 0 29 29" role="img" aria-label="手机访问二维码"><use href="#i-phone-qr"/></svg>
           </div>
           <p class="text-sm text-slate-600 leading-relaxed">
-            用手机相机或微信扫一扫，在手机浏览器打开；<br>
+            用手机相机或系统扫码功能扫描，在手机浏览器打开；<br>
             登录同一账号，手机和电脑的题库自动同步。
           </p>
           <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
@@ -3999,6 +4022,22 @@ if (!window.Vue) {
 }
 
 const SUBJECTS = ['语文', '数学', '英语', '物理', '化学', '历史', '道法'];
+/* 界面语言决定科目目录：中文课程保留语文/道法，其他语言采用通用国际科目。 */
+function i18nSubjectMeta() {
+  if (window.I18N && typeof I18N.subjects === 'function') {
+    try {
+      const m = I18N.subjects();
+      if (m && Array.isArray(m.catalog) && m.catalog.length) return m;
+    } catch (e) {}
+  }
+  return { catalog: SUBJECTS.slice(), labels: {} };
+}
+function defaultSubjectKey() {
+  const m = i18nSubjectMeta();
+  const cat = (m && m.catalog) || [];
+  if (cat.indexOf('数学') >= 0) return '数学';
+  return cat.length ? cat[0] : '数学';
+}
 /* 「自由问答」线程的 id：没选中任何错题时，AI 对话走这条线程。
    mistakes 表的自增 id 从 1 开始，0 永远空着，正好拿来当哨兵值。
    必须和 main.py 的 GENERAL_CHAT_ID 保持一致。 */
@@ -4079,7 +4118,10 @@ const SUBJ_META = {
   '物理':      { cls: 'bg-violet-100 text-violet-700' },
   '化学':      { cls: 'bg-amber-100 text-amber-700' },
   '历史':      { cls: 'bg-orange-100 text-orange-700' },
-  '道法': { cls: 'bg-cyan-100 text-cyan-700' }
+  '道法': { cls: 'bg-cyan-100 text-cyan-700' },
+  '生物': { cls: 'bg-lime-100 text-lime-700' },
+  '地理': { cls: 'bg-teal-100 text-teal-700' },
+  '信息技术': { cls: 'bg-indigo-100 text-indigo-700' }
 };
 
 /* ================= Markdown + LaTeX 渲染管线 =================
@@ -4292,21 +4334,32 @@ function renderInlineSvg(html) {
 function renderFigureSpecs(html) {
   if (!html || html.indexOf('language-figure-spec') < 0) return html;
   if (!window.FigureSpec || typeof window.FigureSpec.render !== 'function') return html;
+  var tr = function (s) {
+    try {
+      if (window.I18N && typeof window.I18N.t === 'function') {
+        var out = window.I18N.t(s);
+        if (out) return out;
+      }
+    } catch (e) {}
+    return s;
+  };
   var re = /<pre><code[^>]*class="[^"]*language-figure-spec[^"]*"[^>]*>([\s\S]*?)<\/code><\/pre>/g;
   return html.replace(re, function (whole, code) {
     var raw = decodeEntities(code).trim();
     var spec;
     try { spec = JSON.parse(raw); } catch (e) {
       return '<figure class="svg-fig fig-invalid"><div class="fig-invalid-box">' +
-        '<b>图形规格解析失败</b><p>AI 返回的 figure-spec 不是合法 JSON。</p>' +
-        '<small>没有画图，请以原图为准。</small></div></figure>';
+        '<b>' + escapeHtml(tr('图形规格解析失败')) + '</b><p>' +
+        escapeHtml(tr('AI 返回的 figure-spec 不是合法 JSON。')) + '</p>' +
+        '<small>' + escapeHtml(tr('请以原图为准。')) + '</small></div></figure>';
     }
     try {
       return window.FigureSpec.render(spec, { origUrl: window.__figOrigUrl || '' }).html;
     } catch (e) {
       return '<figure class="svg-fig fig-invalid"><div class="fig-invalid-box">' +
-        '<b>图形渲染失败</b><p>' + escapeHtml(e && e.message ? e.message : String(e)) + '</p>' +
-        '<small>没有画图，请以原图为准。</small></div></figure>';
+        '<b>' + escapeHtml(tr('图形渲染失败')) + '</b><p>' +
+        escapeHtml(e && e.message ? e.message : String(e)) + '</p>' +
+        '<small>' + escapeHtml(tr('请以原图为准。')) + '</small></div></figure>';
     }
   });
 }
@@ -4500,10 +4553,11 @@ const app = createApp({
       storeRestoring: false,
       pendingStoreCount: 0,
       storeOwned: [],
+      syncing: false,
       exporting: false,
+      i18nTick: 0,
       /* 归档科目由 AI 从图片识别（后端看 tag 前缀），认得不对可以在详情页改。
-         上传前不再需要用户手选，所以这里只有一份可选列表给「改科目」用。 */
-      subjectList: ['语文', '数学', '英语', '物理', '化学', '历史', '道法'],
+         可选列表由当前界面语言决定（见 computed.subjectList）。 */
       /* 整理：搜索 + 排序 + 题型筛选 */
       search: '',
       /* '' = 全部题型。错题和经典题在同一个列表里，靠这个筛。 */
@@ -4657,7 +4711,30 @@ const app = createApp({
   },
 
   computed: {
-    subjectTabs() { return ['全部'].concat(SUBJECTS); },
+    showCnResources() {
+      void this.i18nTick;
+      const loc = (window.I18N && window.I18N.locale) || 'zh-CN';
+      return loc === 'zh-CN';
+    },
+    subjectCatalog() {
+      void this.i18nTick;
+      const m = i18nSubjectMeta();
+      const cat = (m.catalog && m.catalog.length ? m.catalog : SUBJECTS).slice();
+      return cat;
+    },
+    subjectTabs() {
+      const cat = this.subjectCatalog.slice();
+      const present = Object.keys((this.stats && this.stats.by_subject) || {});
+      for (const k of present) if (k && k !== '全部' && cat.indexOf(k) < 0) cat.push(k);
+      return ['全部'].concat(cat);
+    },
+    subjectList() {
+      const cat = this.subjectCatalog.slice();
+      if (this.current && this.current.subject && cat.indexOf(this.current.subject) < 0) {
+        cat.push(this.current.subject);
+      }
+      return cat;
+    },
     allSelected() {
       return this.items.length > 0 && this.items.every(i => this.selectedIds.includes(i.id));
     },
@@ -4785,12 +4862,12 @@ const app = createApp({
     },
     payPlans() {
       return [
-        { sku: 'gcl_pro_monthly', name: 'Pro', fallback: '¥29.9/月',
+        { sku: 'gcl_pro_monthly', name: 'Pro', fallback: '以商店为准',
           features: ['200 道题 / 月', '200 条 AI 讲解 / 月', '10 个动画 / 月'] },
-        { sku: 'gcl_pro_max_monthly', name: 'Pro Max', fallback: '¥59.9/月',
+        { sku: 'gcl_pro_max_monthly', name: 'Pro Max', fallback: '以商店为准',
           features: ['500 道题 / 月', '500 条 AI 讲解 / 月', '25 个动画 / 月'],
           best: true },
-        { sku: 'gcl_boost', name: '加量包', fallback: '¥12.9',
+        { sku: 'gcl_boost', name: '加量包', fallback: '以商店为准',
           features: ['+100 道题', '+100 条 AI 讲解', '+5 个动画', '不随会员到期清零'] }
       ];
     }
@@ -4838,6 +4915,15 @@ const app = createApp({
 
   methods: {
     subjMeta(s) { return SUBJ_META[s] || { cls: 'bg-slate-100 text-slate-600' }; },
+    subjectLabel(s) {
+      if (!s) return '';
+      const m = i18nSubjectMeta();
+      if (s === '全部') {
+        return (window.I18N && typeof I18N.t === 'function') ? I18N.t(s) : s;
+      }
+      if (m.labels && m.labels[s]) return m.labels[s];
+      return (window.I18N && typeof I18N.t === 'function') ? I18N.t(s) : s;
+    },
     kindMeta(k) { return KIND_META[k] || KIND_META.mistake; },
     kindLabel(k) { return k === 'graded' ? '批改' : this.kindMeta(k).label; },
     /* 只允许 http(s) 链接：联网检索来源和历史对话都可能是外部数据，
@@ -4851,6 +4937,19 @@ const app = createApp({
 
     /* 列表里的时间用相对时间，比完整时间戳轻得多。
        后端存的是本地时间字符串（YYYY-MM-DD HH:MM:SS），这里按本地时间解析。 */
+    fmtDateTime(s) {
+      if (!s) return '';
+      const d = new Date(String(s).replace(' ', 'T'));
+      if (isNaN(d.getTime())) return String(s).slice(0, 16);
+      try {
+        const loc = (window.I18N && window.I18N.locale) ? window.I18N.locale : 'zh-CN';
+        return d.toLocaleString(loc, {
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', hour12: false
+        });
+      } catch (e) { return String(s).slice(0, 16); }
+    },
+
     relTime(s) {
       if (!s) return '';
       const d = new Date(String(s).replace(' ', 'T'));
@@ -5096,10 +5195,10 @@ const app = createApp({
     },
 
     /* ---------------- Store 额度 / 内购 ---------------- */
-    async loadQuota() {
+    async loadQuota(silent = false) {
       try {
         const r = await fetch('/api/quota', { cache: 'no-store' });
-        if (!r.ok) return;
+        if (!r.ok) return false;
         const d = await r.json();
         this.storeMode = !!d.store_mode;
         this.quota = d.store_mode ? (d.quota || null) : null;
@@ -5110,7 +5209,8 @@ const app = createApp({
           this._storeSynced = true;
           this.syncStorePurchases();
         }
-      } catch (e) { /* 未登录/离线：忽略 */ }
+        return true;
+      } catch (e) { /* 未登录/离线：忽略 */ return false; }
     },
 
     readPendingStore() {
@@ -5234,7 +5334,7 @@ const app = createApp({
             body: JSON.stringify({ items, source: hasNative ? 'native' : 'pwa' })
           });
           let d = null; try { d = await r.json(); } catch (e) {}
-          if (!r.ok) throw new Error((d && d.detail) || ('同步失败 HTTP ' + r.status));
+          if (!r.ok) throw new Error((d && d.detail) || ('同步失败：HTTP ' + r.status));
           if (d && d.quota) this.quota = d.quota;
         }
         const active = this.quota && this.quota.plan &&
@@ -5341,7 +5441,7 @@ const app = createApp({
         blob: blob,
         name: (file && file.name) || '离线照片.jpg',
         mode: this.uploadMode,
-        subject: this.activeSubject === '全部' ? '数学' : this.activeSubject,
+        subject: this.activeSubject === '全部' ? defaultSubjectKey() : this.activeSubject,
         single: !!single,
         created_at: Date.now()
       });
@@ -5360,7 +5460,7 @@ const app = createApp({
           if (!navigator.onLine) break;
           try {
             const res = await this.doUpload(item.blob, '离线补传：', !!item.single,
-              { mode: item.mode || 'mistake', subject: item.subject || '数学' });
+              { mode: item.mode || 'mistake', subject: item.subject || defaultSubjectKey() });
             if (!res.job_id) throw new Error('后台任务创建失败');
             this.bgJobs.push({ id: res.job_id, label: '离线照片' });
             await OfflineQueue.remove(item.id);
@@ -5790,6 +5890,13 @@ const app = createApp({
     },
 
     /* ---------------- 绑定手机号 ---------------- */
+    phoneLooksValid(raw) {
+      const s = String(raw || '').trim();
+      if (!s || !/^\+?[0-9()\-\s.]{6,24}$/.test(s)) return false;
+      const digits = s.replace(/\D/g, '');
+      return digits.length >= 8 && digits.length <= 15;
+    },
+
     openPhone() {
       this.showPhone = true;
       this.bindPhone = ''; this.bindCode = ''; this.bindSent = false;
@@ -5811,7 +5918,10 @@ const app = createApp({
     async sendBindCode() {
       if (this.bindBusy || this.bindWait > 0) return;
       const phone = (this.bindPhone || '').trim();
-      if (phone.length !== 11) { this.bindErr = '请填 11 位手机号'; return; }
+      if (!this.phoneLooksValid(phone)) {
+        this.bindErr = '请输入含国家/地区代码的正确手机号，例如 +81 90 1234 5678';
+        return;
+      }
       this.bindBusy = true; this.bindErr = ''; this.bindOk = '';
       try {
         const r = this.guard(await fetch('/api/phone/bind/request', {
@@ -5877,14 +5987,16 @@ const app = createApp({
       } catch (e) { /* 拿不到就不显示，不影响使用 */ }
     },
 
-    async loadStats() {
+    async loadStats(silent = false) {
       try {
         const r = await fetchGet('/api/stats');
-        if (r.status === 401) { location.href = '/login'; return; }
+        if (r.status === 401) { location.href = '/login'; return false; }
+        if (!r.ok) return false;
         const d = await r.json();
         this._statsLoaded = true;
         this.stats = d;
-      } catch (e) { /* 统计失败不影响主流程 */ }
+        return true;
+      } catch (e) { /* 统计失败不影响主流程 */ return false; }
     },
 
     /* 搜索输入防抖，避免每敲一个字就打一次接口 */
@@ -5893,7 +6005,7 @@ const app = createApp({
       this.searchTimer = setTimeout(() => this.loadList(), 300);
     },
 
-    async loadList() {
+    async loadList(silent = false) {
       // 连着点几个科目 chip 会同时飞出好几个请求。不取消上一次的话有两宗罪：
       //   1) 请求堆在一起，占满浏览器对同源的并发连接数
       //   2) **先发的慢响应可能后到**，把后点那个科目的列表覆盖掉 ——
@@ -5911,8 +6023,9 @@ const app = createApp({
         if (this.search.trim()) p.set('q', this.search.trim());
         p.set('order', this.order);
         const r = this.guard(await fetchGet('/api/mistakes?' + p.toString(), { signal: ac.signal }));
+        if (!r.ok) throw new Error('HTTP ' + r.status);
         const d = await r.json();
-        if (ac.signal.aborted) return;      // 期间又切了科目，这份结果作废
+        if (ac.signal.aborted) return null;      // 期间又切了科目，这份结果作废
         this.items = d.items || [];
         // 清理已不在列表中的勾选
         const ids = new Set(this.items.map(i => i.id));
@@ -5921,11 +6034,42 @@ const app = createApp({
           const fresh = this.items.find(i => i.id === this.current.id);
           this.current = fresh || null;
         }
+        return true;
       } catch (e) {
-        if (e && e.name === 'AbortError') return;   // 被新请求取代，不是故障
-        this.notify('列表加载失败：' + netErrMsg(e), 'error');
+        if (e && e.name === 'AbortError') return null;   // 被新请求取代，不是故障
+        if (!silent && !this.authExpired) this.notify('列表加载失败：' + netErrMsg(e), 'error');
+        return false;
       } finally {
         if (!ac.signal.aborted) this.loading = false;
+      }
+    },
+
+    /* 顶部手动刷新：把列表、统计、额度、当前对话、离线队列、待入账购买和账号状态一起重新拉一遍。 */
+    async manualSync() {
+      if (this.syncing) return;
+      this.syncing = true;
+      try {
+        const [listOk, statsOk, quotaOk] = await Promise.all([
+          this.loadList(true), this.loadStats(true), this.loadQuota(true)
+        ]);
+        if (this.authExpired) return;
+        if (!listOk || !statsOk || !quotaOk) {
+          throw new Error('服务器暂时没有响应');
+        }
+        if (this.chatOpen && !this.chatSending) await this.loadChat(this.threadId);
+        await this.refreshOfflineQueue();
+        if (this.online && this.offlineQueueCount) {
+          try { await this.drainOfflineQueue(); } catch (e) { /* 队列保留，下次重试 */ }
+        }
+        if (this.me && this.pendingStoreCount) {
+          try { await this.flushPendingStorePurchases(true); } catch (e) {}
+        }
+        await this.loadHealth();
+        this.notify('已从服务器同步最新数据');
+      } catch (e) {
+        if (!this.authExpired) this.notify('同步失败，请检查网络后重试', 'error');
+      } finally {
+        this.syncing = false;
       }
     },
 
@@ -6202,7 +6346,7 @@ const app = createApp({
       this.uploadMsg = label + '正在上传 ' + file.name + '…';
       const fd = new FormData();
       fd.append('file', file);
-      fd.append('subject', this.activeSubject === '全部' ? '数学' : this.activeSubject);
+      fd.append('subject', this.activeSubject === '全部' ? defaultSubjectKey() : this.activeSubject);
       fd.append('mode', this.uploadMode);
       const gradeMode = this.uploadMode === 'grade';
       let created = 0, ok = false;
@@ -6725,7 +6869,7 @@ const app = createApp({
                 continue;
               } catch (e2) { /* fallthrough */ }
             }
-            failed.push((file.name || `第 ${i + 1} 张`) + '：' + err.message);
+            failed.push((file.name || this.askText(`第 ${i + 1} 张`)) + ': ' + err.message);
           }
         }
       } finally {
@@ -6747,7 +6891,8 @@ const app = createApp({
         this.sound('done');
       }
       if (failed.length) {
-        this.notify('这些没传上去 —— ' + failed.join('；'), 'error');
+        const sep = /^zh/i.test((window.I18N && window.I18N.locale) || '') ? '；' : '; ';
+        this.notify('这些没传上去 —— ' + failed.join(sep), 'error');
       }
     },
 
@@ -6801,7 +6946,7 @@ const app = createApp({
         const fd = new FormData();
         fd.append('file', blob, 'photo.jpg');
         // 只是个提示：后端以 AI 从 tag 认出的科目为准（认错可在详情页改）
-        fd.append('subject', (opts && opts.subject) || (this.activeSubject === '全部' ? '数学' : this.activeSubject));
+        fd.append('subject', (opts && opts.subject) || (this.activeSubject === '全部' ? defaultSubjectKey() : this.activeSubject));
         fd.append('mode', (opts && opts.mode) || this.uploadMode);
         if (single) fd.append('single', '1');
         const xhr = new XMLHttpRequest();
@@ -7126,6 +7271,14 @@ const app = createApp({
        AI 的引导模式本来就在等这句话，等于把它的第一个反问前置了。 */
     /* 把话填进输入框但不发送 —— 让孩子自己把后半句补完，
        这正是「自我解释」起作用的地方，替他写完就等于又替他想了。 */
+    askText(text) {
+      const raw = String(text == null ? '' : text);
+      if (window.I18N && typeof window.I18N.t === 'function') {
+        try { return window.I18N.t(raw); } catch (e) {}
+      }
+      return raw;
+    },
+
     prefillAsk(text) {
       this.chatInput = (this.chatInput ? this.chatInput + ' ' : '') + text;
       this.$nextTick(() => {
@@ -7135,8 +7288,9 @@ const app = createApp({
     },
 
     startAttempt(preset) {
-      if (preset) return this.sendChat('我试到哪了：' + preset, 'guide');
-      this.chatInput = '我试到哪了：';
+      const prefix = this.askText('我试到哪了：');
+      if (preset) return this.sendChat(prefix + this.askText(preset), 'guide');
+      this.chatInput = prefix;
       this.$nextTick(() => {
         const t = document.querySelector('#app textarea');
         if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
@@ -7254,9 +7408,11 @@ const app = createApp({
       }
       if (f.crop_url) {
         return '<img src="' + String(f.crop_url).replace(/"/g, '&quot;') +
-               '" class="w-full rounded-lg border border-slate-200 bg-white" alt="插图">';
+               '" class="w-full rounded-lg border border-slate-200 bg-white" alt="' +
+               this.askText('插图') + '">';
       }
-      return '<p class="text-xs text-slate-400 py-4 text-center">这张图暂时无法预览</p>';
+      return '<p class="text-xs text-slate-400 py-4 text-center">' +
+             this.askText('这张图暂时无法预览') + '</p>';
     },
 
     async genFigure(it) {
@@ -7429,14 +7585,16 @@ const app = createApp({
     /* 改归档科目。上传时科目是 AI 从图上识别的（见 main.py 的 subject_fixed_from），
        这条路径是给「AI 认错了」兜底用的。 */
     async changeSubject(it, subject) {
-      await this._patchItem(it, { subject }, it ? it.subject : '', subject);
+      await this._patchItem(it, { subject },
+        it ? this.subjectLabel(it.subject) : '', this.subjectLabel(subject));
     },
 
     /* 改题型（错题 / 经典题）。改完 analysis 的含义也跟着变：
        同一段文字，标签从「这道题错在哪」变成「这道题好在哪里」。 */
     async changeKind(it, kind) {
-      await this._patchItem(it, { kind }, it ? this.kindMeta(it.kind).label : '',
-                            this.kindMeta(kind).label);
+      await this._patchItem(it, { kind },
+        it ? this.askText(this.kindMeta(it.kind).label) : '',
+        this.askText(this.kindMeta(kind).label));
     },
 
     async _patchItem(it, patch, oldLabel, newLabel) {
@@ -7497,10 +7655,10 @@ const app = createApp({
       const animBefore = this.chatAnims.length;
       this.animBusy = true;
       try {
-        await this.sendChat(
+        const animPrompt = this.askText(
           '请用可交互的动画把这道题的解法演示出来：关键步骤一步步画，'
-          + '能点「上一步 / 下一步」慢慢看，最后把关键结论直接标在画面上。',
-          'full', true);          // ← 声明"这轮是生成动画"：后端据此放宽时限、不限制思考
+          + '能点「上一步 / 下一步」慢慢看，最后把关键结论直接标在画面上。');
+        await this.sendChat(animPrompt, 'full', true);          // ← 声明"这轮是生成动画"：后端据此放宽时限、不限制思考
         // 模型有时只讲不画。这种情况必须明说，否则孩子会以为是按钮坏了。
         if (this.chatAnims.length === animBefore && !this.authExpired) {
           this.notify('AI 这次只讲了思路、没画成动画。再点一次，或把要求说得更具体'
@@ -7922,6 +8080,8 @@ const app = createApp({
   },
 
   mounted() {
+    this._onI18nReady = () => { this.i18nTick++; };
+    window.addEventListener('gcl-i18n-ready', this._onI18nReady);
     if (location.hash === '#debug') {
       this.debug = this.runLayoutCheck();
       this._dbgTimer = setInterval(function () {
@@ -7986,6 +8146,7 @@ const app = createApp({
     if (this._keyHandler) document.removeEventListener('keydown', this._keyHandler);
     if (this._onlineHandler) window.removeEventListener('online', this._onlineHandler);
     if (this._offlineHandler) window.removeEventListener('offline', this._offlineHandler);
+    if (this._onI18nReady) window.removeEventListener('gcl-i18n-ready', this._onI18nReady);
     if (this._menuOutside) document.removeEventListener('pointerdown', this._menuOutside, true);
     document.removeEventListener('pointerdown', this._armExit, true);
     document.removeEventListener('touchstart', this.onEdgeTouchStart, true);

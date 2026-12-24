@@ -182,7 +182,7 @@ def main():
           r.headers.get("content-security-policy", "")[:200])
     for path, must in [
         ("/privacy", "隐私"), ("/privacy/en", "Privacy"), ("/manifest.webmanifest", "name"),
-        ("/sw.js", "gcl-shell-v6"), ("/i18n.js", "I18N"), ("/offline.html", "离线"),
+        ("/sw.js", "gcl-shell-v9"), ("/i18n.js", "I18N"), ("/offline.html", "离线"),
         ("/favicon.svg", "<svg"), ("/pwa-icon-192.png", ""), ("/admin", "管理员"),
         ("/download/poster-50x80.jpg", ""),
         ("/download/MyAIErrorNotebook-1.0.2.msixbundle", ""),
@@ -530,6 +530,13 @@ def main():
         "scope": "filter", "subject": "数学", "kind": "graded", "content": "clean"
     }, timeout=60)
     check("export filter", r.status_code == 200 and r.content.startswith(b"%PDF"), r.status_code)
+    for lang in ("ja", "ar", "hi"):
+        r = user1.post(BASE + "/api/export_pdf?lang=" + lang, json={
+            "ids": ids[:1], "scope": "selected", "content": "new", "layout": "roomy"
+        }, timeout=90)
+        check("localized export PDF " + lang,
+              r.status_code == 200 and r.content.startswith(b"%PDF") and len(r.content) > 1000,
+              {"status": r.status_code, "len": len(r.content)})
     r = user1.post(BASE + "/api/export_pdf", json={"scope": "selected", "ids": list(range(1, 202))}, timeout=30)
     check("export over 200 rejected", r.status_code == 400, r.status_code)
     r = user2.post(BASE + "/api/export_pdf", json={"scope": "selected", "ids": ids}, timeout=30)
@@ -665,6 +672,24 @@ def main():
     check("locale endpoint", True)
     r = user1.get(BASE + "/?lang=en-US", timeout=10)
     check("english app page", r.status_code == 200 and "i18n.js" in r.text, r.status_code)
+
+    # ---------- locale-aware subject catalogs ----------
+    h = json_req(user1, "GET", "/api/health?lang=ja-JP", headers={"Accept-Language": "ja-JP"})
+    check("health exposes locale-aware subject catalog",
+          "道法" not in h.get("subject_catalog", []) and "生物" in h.get("subject_catalog", [])
+          and h.get("subject_labels", {}).get("信息技术") == "情報科学", h)
+    hz = json_req(user1, "GET", "/api/health?lang=zh-CN", headers={"Accept-Language": "zh-CN"})
+    check("Chinese health keeps mainland subject catalog",
+          "道法" in hz.get("subject_catalog", []) and "生物" not in hz.get("subject_catalog", []), hz)
+    items1 = json_req(user1, "GET", "/api/mistakes")["items"]
+    check("user1 has mistakes for subject update", bool(items1), len(items1))
+    mid1 = items1[0]["id"]
+    j = json_req(user1, "PATCH", f"/api/mistakes/{mid1}", json={"subject": "生物"})
+    check("subject update accepts international subject", j.get("subject") == "生物", j)
+    j = json_req(user1, "PATCH", f"/api/mistakes/{mid1}", json={"subject": "Biology"})
+    check("subject update resolves localized subject label", j.get("subject") == "生物", j)
+    rbad = user1.patch(BASE + f"/api/mistakes/{mid1}", json={"subject": "not-a-subject"}, timeout=10)
+    check("invalid subject still rejected", rbad.status_code == 400, rbad.status_code)
 
     # ---------- result ----------
     passed = sum(1 for x in results if x["ok"])
