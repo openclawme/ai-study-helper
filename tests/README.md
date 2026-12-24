@@ -153,3 +153,22 @@ python3 ops/fsrs_backtest.py --db /path/to/mistakes.db   # 只读回测并给出
 - 生产/真实数据只在 `static/origin`、`static/clean`、`static/thumb`、`static/anim` 与 `mistakes.db` 中；测试服务全部指向 `tests/.artifacts/`。
 - 测试管理员口令只是测试环境默认值，不要用于线上。
 - 若测试失败，先看 `tests/.artifacts/server.log`。
+
+## 9. 体验账号 / 简化注册 / 验证码登录
+
+```bash
+node tests/guest_ui_test.js   # 一键体验 → 绑定邮箱；快速注册；验证码登录
+```
+
+前提同样是隔离测试服务 + `seed_ui_user.py`。
+
+## 原生 Store 支付 UI 回归
+
+```bash
+python3 tests/seed_ui_user.py
+cd tests
+CHROME_PATH=/path/to/chrome node native_store_ui_test.js
+```
+
+用 mock 的 `window.__gclNativeStore` 覆盖原生商品加载、购买入账、入账失败后本地凭证补记、
+恢复购买；不会调用真实 Microsoft Store。

@@ -178,6 +178,8 @@ def main():
     check("root redirects to login", r.status_code == 302 and "/login" in r.headers.get("location", ""), r.status_code)
     r = public.get(BASE + "/login", timeout=10)
     check("login page", r.status_code == 200 and "pw-toggle" in r.text and "忘记密码" in r.text, r.status_code)
+    check("csp allows store payment", "https://store.microsoft.com" in r.headers.get("content-security-policy", ""),
+          r.headers.get("content-security-policy", "")[:200])
     for path, must in [
         ("/privacy", "隐私"), ("/privacy/en", "Privacy"), ("/manifest.webmanifest", "name"),
         ("/sw.js", "gcl-shell-v6"), ("/i18n.js", "I18N"), ("/offline.html", "离线"),
@@ -421,6 +423,102 @@ def main():
     check("account export cross-user isolated",
           "apitest2" not in json.dumps(exported, ensure_ascii=False), None)
 
+    # ---------- guest trial / quick register / OTP login ----------
+    def tiny_upload_bytes():
+        im = Image.new("RGB", (640, 480), "white")
+        d = ImageDraw.Draw(im)
+        d.text((30, 30), "1+1=2", fill="black")
+        b = io.BytesIO(); im.save(b, format="JPEG", quality=85)
+        return b.getvalue()
+
+    g = requests.Session()
+    j = json_req(g, "POST", "/api/guest", json={})
+    check("guest created", j.get("ok") and j.get("is_guest") is True
+          and str(j.get("username", "")).startswith("u_"), j)
+    guest_name = j.get("username")
+    guest_token = j.get("guest_token") or ""
+    check("guest resume token issued", len(guest_token) > 20, len(guest_token))
+    # 同一台机器退出登录后点「先体验」，应恢复同一个体验账号
+    g_resume = requests.Session()
+    jr = json_req(g_resume, "POST", "/api/guest/resume", json={"token": guest_token})
+    check("guest resume same account",
+          jr.get("ok") and jr.get("username") == guest_name
+          and jr.get("is_guest") is True and jr.get("resumed") is True, jr)
+    r = g_resume.post(BASE + "/api/guest/resume",
+                      json={"token": "guest.1.9999999999.0.deadbeef"}, timeout=30)
+    check("guest resume rejects bad token", r.status_code == 401, r.status_code)
+    sess = json_req(g, "GET", "/api/session")
+    check("guest session", sess.get("is_guest") is True
+          and (sess.get("guest_limits") or {}).get("q") == 5
+          and bool(sess.get("guest_token")), sess)
+    gj = upload_image(g, "mistake")
+    check("guest upload works", len(gj.get("items", [])) >= 1, gj)
+    r = g.post(BASE + "/api/store/purchase", json={"sku": "gcl_pro_monthly", "token": "x"}, timeout=30)
+    check("guest cannot purchase", r.status_code == 403, r.status_code)
+
+    mark = mail_mark()
+    j = json_req(g, "POST", "/api/guest/bind/request", json={"account": "guest_bind@example.com"})
+    code = mail_code("guest_bind@example.com", mark)
+    j = json_req(g, "POST", "/api/guest/bind/verify",
+                 json={"account": "guest_bind@example.com", "code": code})
+    check("guest bind upgrades account",
+          j.get("ok") and j.get("is_guest") is False and j.get("merged") is False, j)
+    sess = json_req(g, "GET", "/api/session")
+    check("guest upgraded session", sess.get("is_guest") is False
+          and sess.get("has_password") is False, sess)
+    check("guest bind keeps data", len(json_req(g, "GET", "/api/mistakes")["items"]) >= 1)
+    r = requests.Session().post(BASE + "/api/guest/resume",
+                                json={"token": guest_token}, timeout=30)
+    check("guest resume invalid after bind", r.status_code in (401, 404), r.status_code)
+
+    # 绑定到已有正式账号：合并体验数据并登录原账号
+    g2 = requests.Session()
+    json_req(g2, "POST", "/api/guest", json={})
+    upload_image(g2, "mistake")
+    mark = mail_mark()
+    json_req(g2, "POST", "/api/guest/bind/request", json={"account": "apitest2@example.com"})
+    code = mail_code("apitest2@example.com", mark)
+    j = json_req(g2, "POST", "/api/guest/bind/verify",
+                 json={"account": "apitest2@example.com", "code": code})
+    check("guest bind merges into existing",
+          j.get("ok") and j.get("merged") is True and j.get("username") == "apitest2", j)
+    check("guest merge switches session",
+          json_req(g2, "GET", "/api/session").get("username") == "apitest2")
+
+    # 体验额度用尽必须真正拦截（不是只提示）
+    g3 = requests.Session()
+    json_req(g3, "POST", "/api/guest", json={})
+    for _ in range(5):
+        upload_image(g3, "mistake")
+    r = g3.post(BASE + "/api/upload",
+                files={"file": ("test.jpg", tiny_upload_bytes(), "image/jpeg")},
+                data={"subject": "数学", "mode": "mistake"}, timeout=30)
+    check("guest quota enforced", r.status_code == 402 and r.json().get("quota_exhausted") == "q",
+          {"status": r.status_code, "body": r.text[:200]})
+
+    # 方案二：手机号/邮箱验证码一步注册（自动用户名、无密码） + 验证码登录 + 后置设密码
+    quick = requests.Session()
+    mark = mail_mark()
+    j = json_req(quick, "POST", "/api/register", json={"email": "quick1@example.com"})
+    check("quick register starts",
+          j.get("ok") and j.get("quick") is True and str(j.get("username", "")).startswith("u_"), j)
+    qname = j["username"]
+    code = mail_code("quick1@example.com", mark)
+    j = json_req(quick, "POST", "/api/register/verify", json={"username": qname, "code": code})
+    check("quick register verify",
+          j.get("ok") and j.get("username") == qname and j.get("has_password") is False, j)
+    s2 = requests.Session()
+    mark = mail_mark()
+    j = json_req(s2, "POST", "/api/login/code/request", json={"account": "quick1@example.com"})
+    code = mail_code("quick1@example.com", mark)
+    j = json_req(s2, "POST", "/api/login/code/verify",
+                 json={"account": "quick1@example.com", "code": code})
+    check("otp login", j.get("ok") and j.get("username") == qname
+          and j.get("has_password") is False, j)
+    j = json_req(s2, "POST", "/api/password", json={"old": "", "new": NEW_PASSWORD})
+    check("passwordless account can set password", j.get("ok"), j)
+    login(qname, NEW_PASSWORD)
+
     # ---------- export ----------
     ids = [x["id"] for x in items[:3]]
     r = user1.post(BASE + "/api/export_pdf", json={
@@ -481,9 +579,16 @@ def main():
     j = json_req(user2, "POST", "/api/store/purchase", expect=400, json={"sku": "nope", "token": "x"})
     j = json_req(user2, "POST", "/api/store/purchase", expect=400, json={"sku": "gcl_pro_monthly", "token": ""})
     j = json_req(user2, "POST", "/api/store/purchase", json={
-        "sku": "gcl_pro_monthly", "token": "integration-token"
+        "sku": "gcl_pro_monthly", "token": "integration-token", "source": "native"
     })
     check("store purchase grants plan", j.get("quota", {}).get("plan") == "pro", j)
+    exp1 = j.get("quota", {}).get("plan_expires_at")
+    jdup = json_req(user2, "POST", "/api/store/purchase", json={
+        "sku": "gcl_pro_monthly", "token": "integration-token", "source": "native"
+    })
+    check("store purchase idempotent",
+          jdup.get("ok") is True and jdup.get("already_granted") is True
+          and jdup.get("quota", {}).get("plan_expires_at") == exp1, jdup)
     j = json_req(user2, "POST", "/api/store/sync", json={
         "items": [{"itemId": "gcl_pro_max_monthly"}]
     })
@@ -493,6 +598,25 @@ def main():
         "items": [{"itemId": "gcl_pro_max_monthly", "purchaseToken": "fake"}]
     })
     check("forged store sync ignored", j.get("quota", {}).get("plan") == "free", j)
+    # 原生壳的 source=native 不能绕过历史流水校验，不能白拿订阅/加量包
+    j = json_req(user3, "POST", "/api/store/sync", json={
+        "source": "native",
+        "items": [
+            {"itemId": "gcl_pro_max_monthly", "purchaseToken": "native-license:gcl_pro_max_monthly"},
+            {"itemId": "gcl_boost", "purchaseToken": "native-restore:9P8RSXV8TR0V"},
+        ],
+    })
+    check("forged native store sync ignored",
+          j.get("quota", {}).get("plan") == "free"
+          and (j.get("quota", {}).get("boost") or {}).get("q", 0) == 0, j)
+    # 已有订阅购买流水的账号，原生壳恢复购买可以确认会员状态
+    j2 = json_req(user2, "POST", "/api/store/sync", json={
+        "source": "native",
+        "items": [{"itemId": "gcl_pro_monthly", "purchaseToken": "native-license:gcl_pro_monthly"}],
+    })
+    check("native store sync with history",
+          j2.get("ok") and j2.get("quota", {}).get("plan") == "pro"
+          and j2.get("quota", {}).get("plan_expires_at") == exp1, j2)
 
     # ---------- admin ----------
     admin = requests.Session()

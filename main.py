@@ -203,6 +203,10 @@ STORE_MSIXBUNDLE_PATH = os.path.join(
     STATIC_DIR, "storepkg", "MyAIErrorNotebook-1.0.2.msixbundle")
 STORE_CLASSIC_BUNDLE_PATH = os.path.join(
     STATIC_DIR, "storepkg", "MyAIErrorNotebook-1.0.2.classic.appxbundle")
+STORE_NATIVE_BUNDLE_PATH = os.path.join(
+    STATIC_DIR, "storepkg", "MyAIErrorNotebook-1.1.0.msixbundle")
+STORE_NATIVE_BUNDLE_111_PATH = os.path.join(
+    STATIC_DIR, "storepkg", "MyAIErrorNotebook-1.1.1.msixbundle")
 # 隐私政策联系渠道；可用环境变量替换成邮箱（mailto:...）或支持页面
 PRIVACY_CONTACT = os.getenv("PRIVACY_CONTACT", "https://github.com/openclawme/ai-study-helper/issues").strip()
 PRIVACY_PAGE_FILE = os.path.join(STATIC_DIR, "privacy.html")
@@ -227,6 +231,25 @@ STORE_PLAN_QUOTAS: Dict[str, Dict[str, int]] = {
     "pro":     {"q": 200, "chat": 200, "anim": 10},
     "pro_max": {"q": 500, "chat": 500, "anim": 25},
 }
+
+
+def _env_int(name: str, default: int, lo: int = 0, hi: int = 1_000_000) -> int:
+    try:
+        v = int(os.getenv(name, str(default)) or default)
+    except Exception:
+        v = default
+    return max(lo, min(hi, v))
+
+
+# 体验账号（游客）额度：先体验再绑定，额度比正式免费账号低，且用尽会真正拦截。
+GUEST_QUOTA: Dict[str, int] = {
+    "q": _env_int("GUEST_Q_LIMIT", 5, 1, 100),
+    "chat": _env_int("GUEST_CHAT_LIMIT", 10, 1, 500),
+    "anim": _env_int("GUEST_ANIM_LIMIT", 1, 0, 50),
+}
+GUEST_RETENTION_DAYS = _env_int("GUEST_RETENTION_DAYS", 30, 1, 3650)
+GUEST_CREATE_HOURLY = _env_int("GUEST_CREATE_HOURLY", 20, 1, 10000)
+GUEST_CREATE_DAILY = _env_int("GUEST_CREATE_DAILY", 60, 1, 100000)
 STORE_PLAN_LABELS = {"free": "免费版", "pro": "Pro", "pro_max": "Pro Max"}
 # SKU 必须与 Partner Center 里 add-on 的 InAppOfferToken 完全一致。
 STORE_SKUS: Dict[str, Dict[str, Any]] = {
@@ -351,6 +374,7 @@ def get_conn() -> sqlite3.Connection:
             ("boost_chat", "INTEGER NOT NULL DEFAULT 0"),
             ("boost_anim", "INTEGER NOT NULL DEFAULT 0"),
             ("store_grandfathered", "INTEGER NOT NULL DEFAULT 0"),
+            ("is_guest", "INTEGER NOT NULL DEFAULT 0"),
         ):
             if _col not in u_cols:
                 conn.execute(f"ALTER TABLE users ADD COLUMN {_col} {_ddl}")
@@ -426,7 +450,9 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             boost_chat      INTEGER NOT NULL DEFAULT 0,
             boost_anim      INTEGER NOT NULL DEFAULT 0,
             -- 上线额度前就存在的老账号：一次性送 Pro 一年，避免突然被锁
-            store_grandfathered INTEGER NOT NULL DEFAULT 0
+            store_grandfathered INTEGER NOT NULL DEFAULT 0,
+            -- 体验账号（游客）：1=未绑定的匿名体验账号；绑定后置 0
+            is_guest        INTEGER NOT NULL DEFAULT 0
         )
         """
     )
@@ -693,6 +719,13 @@ def quota_enforced() -> bool:
     return QUOTA_ENFORCED
 
 
+def _row_is_guest(row: Any) -> bool:
+    try:
+        return bool(int(row["is_guest"] or 0))
+    except Exception:
+        return False
+
+
 def _now_s() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -735,6 +768,20 @@ def quota_snapshot(uid: int) -> Dict[str, Any]:
     """给前端的额度快照。total 是三类额度各自还能用多少次。"""
     with closing(get_conn()) as conn, conn:
         row = _quota_refresh(conn, uid)
+        if _row_is_guest(row):
+            free = {
+                "q": max(0, GUEST_QUOTA["q"] - int(row["free_q_used"] or 0)),
+                "chat": max(0, GUEST_QUOTA["chat"] - int(row["free_chat_used"] or 0)),
+                "anim": max(0, GUEST_QUOTA["anim"] - int(row["free_anim_used"] or 0)),
+            }
+            zero = {"q": 0, "chat": 0, "anim": 0}
+            return {
+                "plan": "guest", "plan_label": "体验版", "plan_expires_at": "",
+                "period": "", "free": free, "plan_quota": zero,
+                "boost": zero.copy(), "total": free,
+                "limits": {"free": GUEST_QUOTA, "plan": GUEST_QUOTA},
+                "is_guest": True, "guest_limits": GUEST_QUOTA,
+            }
         plan = row["plan"] if _plan_is_active(row) else "free"
         pq = STORE_PLAN_QUOTAS.get(plan, STORE_PLAN_QUOTAS["free"])
         free = {
@@ -757,6 +804,7 @@ def quota_snapshot(uid: int) -> Dict[str, Any]:
             "period": row["quota_period"] or "",
             "free": free, "plan_quota": plan_rem, "boost": boost, "total": total,
             "limits": {"free": STORE_PLAN_QUOTAS["free"], "plan": pq},
+            "is_guest": False,
         }
 
 
@@ -777,6 +825,14 @@ def quota_take(uid: int, kind: str) -> Optional[Dict[str, Any]]:
         conn.execute("BEGIN IMMEDIATE")
         try:
             row = _quota_refresh(conn, uid)
+            if _row_is_guest(row):
+                limit = GUEST_QUOTA.get(kind, 0)
+                if int(row[used_col] or 0) >= limit:
+                    conn.rollback()
+                    return None       # 体验额度用尽：真正拦截，引导绑定
+                conn.execute(f"UPDATE users SET {used_col}={used_col}+1 WHERE id=?", (uid,))
+                conn.commit()
+                return {"kind": kind, "source": "free", "period": ""}
             plan = row["plan"] if _plan_is_active(row) else "free"
             pq = STORE_PLAN_QUOTAS.get(plan, STORE_PLAN_QUOTAS["free"])
             if int(row[used_col] or 0) < STORE_PLAN_QUOTAS["free"][kind]:
@@ -5254,6 +5310,38 @@ def verify_token(tok: Optional[str]) -> Optional[Tuple[int, int]]:
     return uid, ver
 
 
+GUEST_RESUME_TTL = 90 * 86400
+
+
+def make_guest_resume_token(uid: int, session_ver: int = 0) -> str:
+    """本机「继续上次体验」凭证：独立于会话 Cookie，退出登录后仍可恢复同一体验账号。"""
+    exp = str(int(time.time()) + GUEST_RESUME_TTL)
+    payload = f"guest.{int(uid)}.{exp}.{int(session_ver)}"
+    sig = hmac.new(_secret, payload.encode(), hashlib.sha256).hexdigest()
+    return f"{payload}.{sig}"
+
+
+def verify_guest_resume_token(tok: Optional[str]) -> Optional[Tuple[int, int]]:
+    if not tok:
+        return None
+    parts = tok.split(".")
+    if len(parts) != 5 or parts[0] != "guest":
+        return None
+    _, uid_s, exp_s, ver_s, sig = parts
+    try:
+        if int(exp_s) < time.time():
+            return None
+        uid = int(uid_s)
+        ver = int(ver_s)
+    except ValueError:
+        return None
+    want = hmac.new(_secret, f"guest.{uid_s}.{exp_s}.{ver_s}".encode(),
+                    hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(sig, want):
+        return None
+    return uid, ver
+
+
 def _request_locale(request: Request) -> str:
     raw = (request.cookies.get("gcl_lang") or request.headers.get("accept-language") or "").lower()
     return "en-US" if raw.startswith("en") else "zh-CN"
@@ -6134,6 +6222,18 @@ LOGIN_PAGE = """<!DOCTYPE html>
   .tabs button.on{background:#fff;color:#4f46e5;box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .tabs button:hover{background:transparent}
   .tabs button.on:hover{background:#fff}
+  .guest-btn{width:100%;margin:0 0 12px;padding:12px 14px;border-radius:12px;
+             background:#eef2ff;color:#3730a3;border:1.5px solid #c7d2fe;box-shadow:none;
+             display:flex;flex-direction:column;align-items:center;gap:3px;
+             font-size:14.5px;font-weight:800;cursor:pointer}
+  .guest-btn em{font-style:normal;font-weight:500;font-size:11px;color:#6366f1;line-height:1.5}
+  .guest-btn:hover{background:#e0e7ff;color:#312e81}
+  .guest-btn:disabled{opacity:.6;cursor:wait}
+  .or-line{display:flex;align-items:center;gap:8px;margin:0 0 14px;color:#94a3b8;font-size:11px}
+  .or-line::before,.or-line::after{content:"";flex:1;height:1px;background:#e2e8f0}
+  #alt-login a{color:var(--primary);text-decoration:none;font-weight:600}
+  #alt-login a:hover{text-decoration:underline}
+  .fog-note{font-size:11.5px;color:#647787;line-height:1.6}
 
   /* 矮屏笔记本：左边内容压紧一点，别被裁掉 */
   @media (min-width:881px) and (max-height:730px){
@@ -6314,6 +6414,12 @@ LOGIN_PAGE = """<!DOCTYPE html>
       <h1>欢迎回来</h1>
       <p class="sub" id="sub">错题和经典题，都只属于你</p>
 
+  <button type="button" id="guest-btn" class="guest-btn">
+    <span>先体验，不用注册</span>
+    <em>直接拍照使用；绑定手机号/邮箱后永久保存并同步 →</em>
+  </button>
+  <div class="or-line"><span>或使用账号</span></div>
+
   <div class="tabs">
     <button type="button" id="tab-login" class="on">登录</button>
     <button type="button" id="tab-reg" >注册</button>
@@ -6336,6 +6442,9 @@ LOGIN_PAGE = """<!DOCTYPE html>
   </div>
   <p id="reset-link">
     <a href="#" id="forgot">忘记密码？</a>
+  </p>
+  <p id="alt-login" style="margin:-7px 0 14px;text-align:right;font-size:12px">
+    <a href="#" id="alt-login-link">用手机号 / 邮箱验证码登录</a>
   </p>
   <div class="field" id="phone-field" style="display:none">
     <label for="ph" id="ph-label">手机号</label>
@@ -6368,7 +6477,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
   <button type="submit" id="b">进入</button>
   <div class="err" id="e"></div>
   <div class="tip" id="tip">
-    每个账号只看到自己的题目、照片和对话。<br>还没有账号？点上面的「注册」。<br>
+    每个账号只看到自己的题目、照片和对话。<br>没有账号？点「先体验」直接开始，或点上面的「注册」。<br>
     <a href="/privacy" target="_blank" rel="noopener"
        style="color:#6366f1;text-decoration:none">隐私政策</a>
   </div>
@@ -6382,19 +6491,19 @@ LOGIN_PAGE = """<!DOCTYPE html>
           <span class="promo-badge">自动拆题整理</span>
           <h3>拍一张照，题目自动整理</h3>
           <p>多张一起传；自动拆题、去红笔、保留原图。错题和经典题都能收。</p>
-          <a class="promo-cta" href="#u">登录 / 注册后开始 →</a>
+          <a class="promo-cta" href="#guest-btn">先体验一下 →</a>
         </article>
         <article class="promo-slide">
           <span class="promo-badge">先问后答</span>
           <h3>AI 不直接给答案，讲到你真懂</h3>
           <p>一步一步拆开讲，卡在哪就问哪；还能生成动画演示和同类变式题。</p>
-          <a class="promo-cta" href="#u">登录 / 注册后开始 →</a>
+          <a class="promo-cta" href="#guest-btn">先体验一下 →</a>
         </article>
         <article class="promo-slide">
           <span class="promo-badge">到期自动提醒</span>
           <h3>练到会，而不是存进去就忘</h3>
           <p>按 1/3/7/16/35 天安排复习；一键导出 A4 重做卷，纸上再走一遍。</p>
-          <a class="promo-cta" href="#u">开始整理我的错题 →</a>
+          <a class="promo-cta" href="#guest-btn">先体验一下 →</a>
         </article>
       </div>
       <div class="promo-dots" id="promoDots" aria-hidden="true">
@@ -6414,6 +6523,8 @@ LOGIN_PAGE = """<!DOCTYPE html>
       b=document.getElementById('b'),e=document.getElementById('e'),
       tip=document.getElementById('tip'),sub=document.getElementById('sub'),
       inviteField=document.getElementById('invite-field'),resetLink=document.getElementById('reset-link'),
+      altLogin=document.getElementById('alt-login'),altLoginLink=document.getElementById('alt-login-link'),
+      guestBtn=document.getElementById('guest-btn'),
       tabLogin=document.getElementById('tab-login'),tabReg=document.getElementById('tab-reg'),
       mode='login';
   // 短信 / 邮件服务是否可用。**初始按可用算**，拿到服务端答复才降级 ——
@@ -6430,7 +6541,8 @@ LOGIN_PAGE = """<!DOCTYPE html>
      跟标签页那个 bug 同一个病根：同一处 DOM 由两个地方写。 */
   function btnText(m){
     return {login:'进入', register:'发送验证码', verify:'验证并进入',
-            reset:'发送验证码', reset2:'重置并进入'}[m] || '确定';
+            reset:'发送验证码', reset2:'重置并进入',
+            codelogin:'发送登录验证码', codelogin2:'验证并登录'}[m] || '确定';
   }
 
   /* 唯一的渲染入口：四种（五种）状态全在这里决定显隐和文案。
@@ -6442,70 +6554,120 @@ LOGIN_PAGE = """<!DOCTYPE html>
     var isVerify= (m === 'verify');
     var isReset = (m === 'reset');
     var isReset2= (m === 'reset2');
+    var isLoginCode  = (m === 'codelogin');
+    var isLoginCode2 = (m === 'codelogin2');
     var inRegFlow = isReg || isVerify;
+    var inLoginCode = isLoginCode || isLoginCode2;
+    var needsAccount = isReg || isVerify || isReset || isReset2 || inLoginCode || isLoginCode2;
 
     tabLogin.className = inRegFlow ? '' : 'on';
     tabReg.className   = inRegFlow ? 'on' : '';
-    // ⚠️ 这两个标签必须**始终可点**（除非服务端根本不支持注册）。
-    // 我上一版在 reset 模式下把两个都禁用了 —— 用户点了「忘记密码」之后
-    // 就再也切不回登录，被困在一张重填密码的表单里。标签是出口，出口不能锁。
     tabLogin.disabled = false;
-    tabReg.disabled   = !(smsReady || mailReady);   // 手机或邮箱任意一个可用即可
+    tabReg.disabled   = !(smsReady || mailReady);
 
-    // 字段显隐：**只留这一步真正用得上的**
-    // 「重置第一步」只要邮箱。之前把用户名和密码也留着，用户点完「忘记密码」
-    // 看到的还是一张登录表单，自然会觉得「点了没反应」。
-    show(u.closest('.field'),  !isReset && !isReset2);   // 重置流程里用户名无关
-    show(p.closest('.field'),  !isReset);                // 第一步不要密码；第二步当「新密码」
-    show(phoneField,           isReg || isReset || isReset2);
-    show(codeField,            isVerify || isReset2);
+    // 字段显隐：只留这一步真正用得上的
+    show(u.closest('.field'),  m === 'login');
+    show(p.closest('.field'),  (m === 'login') || isReset2);
+    show(phoneField,           needsAccount);
+    show(codeField,            isVerify || isReset2 || isLoginCode2);
     show(inviteField,          isReg && inviteField.dataset.needed==='1');
-    // 找回密码：手机走短信、老用户走邮箱，两条通道任意一条能用就显示入口
     show(resetLink,            m === 'login' && (smsReady || mailReady));
+    show(altLogin,             m === 'login' || inLoginCode);
 
-    // 第二步的「密码」其实要填的是新密码，标签得跟着改
+    // 第二步/重置的密码标签
     document.querySelector('label[for="p"]').textContent =
       isReset2 ? '新密码（至少 6 位）' : '密码';
-    p.setAttribute('autocomplete', (isReg || isReset2) ? 'new-password' : 'current-password');
+    p.setAttribute('autocomplete', isReset2 ? 'new-password' : 'current-password');
     if (isReset2) p.value = '';
-    // 每次切换表单状态都把密码恢复成隐藏，别把刚输入的密码留在屏幕上。
     p.type = 'password';
     pwToggle.textContent = '显示';
     pwToggle.setAttribute('aria-label', '显示密码');
 
-    // 同一个输入框：注册可填手机号或邮箱；找回时也支持两者
+    // 手机号/邮箱输入框
     phLabel.textContent = '手机号 / 邮箱';
     ph.setAttribute('type', 'text');
-    ph.setAttribute('inputmode', isReg ? 'text' : 'text');
+    ph.setAttribute('inputmode', 'text');
     ph.setAttribute('maxlength', '120');
-    ph.placeholder = isReg ? '手机号（海外请带国家码）或邮箱，用于接收验证码'
-                           : '手机号，或当初注册用的邮箱';
+    if (isReset) {
+      ph.placeholder = '手机号，或当初注册用的邮箱';
+    } else if (inLoginCode) {
+      ph.placeholder = '注册时用的手机号或邮箱';
+    } else {
+      ph.placeholder = '手机号（海外请带国家码）或邮箱，用于接收验证码';
+    }
 
-    u.disabled = isVerify || isReset || isReset2;        // 这几个阶段用户名/手机号已经定了
-    ph.disabled = isReset2;
+    u.disabled = isVerify || isReset || isReset2 || inLoginCode || isLoginCode2 || isReg;
+    ph.disabled = isReset2 || isLoginCode2;
+
+    if (m === 'login') altLoginLink.textContent = '用手机号 / 邮箱验证码登录';
+    else altLoginLink.textContent = '用用户名和密码登录';
 
     b.textContent = btnText(m);
     sub.textContent = {
       login:   '错题和经典题，都只属于你',
-      register:'注册需要手机或邮箱验证，验证通过才算建成',
+      register:'输入手机号或邮箱，验证后自动创建账号，无需填写用户名和密码',
       verify:  '验证码已发送，请查收',
       reset:   '输入手机号或注册邮箱，我们把验证码发过去',
-      reset2:  '输入收到的验证码，设置新密码'
+      reset2:  '输入收到的验证码，设置新密码',
+      codelogin:'输入注册时用的手机号或邮箱，我们会发登录验证码',
+      codelogin2:'输入收到的验证码，直接登录'
     }[m];
-    // 短信没配好时，说明必须在**每一次**渲染里都带上 —— 之前在 fetch 回调里
-    // 直接改 tip.innerHTML，用户一点「登录」就被这里覆盖掉，于是
-    // 「为什么注册点不动」变得没有任何解释。
     tip.innerHTML = !(smsReady || mailReady)
-      ? '服务器还没有配置短信或邮件服务，暂时无法注册。<br>已有账号仍可登录。'
+      ? '服务器还没有配置短信或邮件服务，暂时无法注册。<br>已有账号仍可登录，也可以先点「先体验」。'
       : {
-        login:   '每个账号只看到自己的题目、照片和对话。<br>还没有账号？点上面的「注册」。',
-        register:'用户名注册后不能改。<br>密码至少 6 位；手机号或邮箱只用于登录验证。',
+        login:   '每个账号只看到自己的题目、照片和对话。<br>还没有账号？点上面的「注册」，或先点「先体验」。',
+        register:'验证通过后会自动生成用户名并登录；也可以稍后在账号菜单里设置密码。<br>已有账号请直接登录。',
         verify:  '收不到？看看手机短信或邮箱，或点下面的按钮重新发送。',
         reset:   '这个手机号/邮箱有没有注册过，我们都会给出同样的提示。',
-        reset2:  '重置成功后会自动登录，其它设备的登录状态不受影响。'
+        reset2:  '重置成功后会自动登录，其它设备的登录状态不受影响。',
+        codelogin: '用手机号或邮箱接收登录验证码；也可以切回密码登录。',
+        codelogin2: '验证码 5 分钟内有效；收不到可以重新发送。'
       }[m];
-    e.style.display='none';
   }
+
+  guestBtn.onclick = async function(){
+    if (guestBtn.disabled) return;
+    e.style.display='none';
+    guestBtn.disabled = true;
+    var old = guestBtn.querySelector('span').textContent;
+    guestBtn.querySelector('span').textContent = '正在进入体验…';
+    try {
+      var GUEST_KEY = 'gcl_guest_resume_v1';
+      var token = '';
+      try { token = localStorage.getItem(GUEST_KEY) || ''; } catch(_) {}
+      var r = null, d = null;
+      if (token) {
+        r = await fetch('/api/guest/resume', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({token: token})
+        });
+        try { d = await r.json(); } catch(_) {}
+        if (!r.ok) {
+          try { localStorage.removeItem(GUEST_KEY); } catch(_) {}
+          token = '';
+        }
+      }
+      if (!r || !r.ok) {
+        r = await fetch('/api/guest', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+        d = null; try { d = await r.json(); } catch(_) {}
+      }
+      if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+      if (d && d.guest_token) {
+        try { localStorage.setItem(GUEST_KEY, d.guest_token); } catch(_) {}
+      }
+      location.href = '/';
+    } catch (ex) {
+      err(ex.message || '进入失败，请稍后再试');
+      guestBtn.disabled = false;
+      guestBtn.querySelector('span').textContent = old;
+    }
+  };
+
+  altLoginLink.onclick = function(ev){
+    ev.preventDefault();
+    if (mode === 'login') { setMode('codelogin'); ph.focus(); }
+    else if (mode === 'codelogin' || mode === 'codelogin2') { setMode('login'); u.focus(); }
+  };
 
   tabLogin.onclick = function(){ setMode('login'); };
   tabReg.onclick   = function(){ setMode('register'); };
@@ -6545,16 +6707,20 @@ LOGIN_PAGE = """<!DOCTYPE html>
     if(el.disabled) return;
     el.disabled = true; el.textContent = '发送中…';
     try{
-      var reg = (mode === 'verify');
-      var url = reg ? '/api/register/resend' : '/api/reset/request';
-      var body = reg ? {username: pending.username} : {account: pending.account};
+      var isRegVerify = (mode === 'verify');
+      var isLoginCode = (mode === 'codelogin2');
+      var url = isRegVerify ? '/api/register/resend'
+              : (isLoginCode ? '/api/login/code/request' : '/api/reset/request');
+      var body = isRegVerify ? {username: pending.username} : {account: pending.account};
       var r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'},
                                 body: JSON.stringify(body)});
       var d = null; try{ d = await r.json(); } catch(_){}
       if(r.ok){
-        codeHint.textContent = reg
+        codeHint.textContent = isRegVerify
           ? ('新验证码已发送到 ' + (d.target || d.phone || d.email || '') + '，' + d.ttl_min + ' 分钟内有效。')
-          : ((d && d.msg) || '如果这个账号注册过，验证码已经发出去了');
+          : (isLoginCode
+              ? ('新验证码已发送到 ' + (d.target || pending.account) + '，' + d.ttl_min + ' 分钟内有效。')
+              : ((d && d.msg) || '如果这个账号注册过，验证码已经发出去了'));
         cd.value = ''; cd.focus();
         e.style.display = 'none';
         startResendCountdown((d && d.resend_after) || 60);
@@ -6600,11 +6766,15 @@ LOGIN_PAGE = """<!DOCTYPE html>
         url='/api/register';
         var account = ph.value.trim();
         var isEmail = account.indexOf('@') >= 0;
-        body={username:u.value.trim(), password:p.value,
-              phone:isEmail ? '' : account, email:isEmail ? account : '',
+        // 方案二：一步注册，自动生成用户名、无需先设密码
+        body={phone:isEmail ? '' : account, email:isEmail ? account : '',
               invite:iv.value.trim()};
       } else if(mode==='verify'){
         url='/api/register/verify'; body={username:pending.username, code:cd.value.trim()};
+      } else if(mode==='codelogin'){
+        url='/api/login/code/request'; body={account:ph.value.trim()};
+      } else if(mode==='codelogin2'){
+        url='/api/login/code/verify'; body={account:pending.account, code:cd.value.trim()};
       } else if(mode==='reset'){
         url='/api/reset/request'; body={account:ph.value.trim()};
       } else {
@@ -6616,12 +6786,19 @@ LOGIN_PAGE = """<!DOCTYPE html>
       var d = null; try{ d = await r.json(); } catch(_){}
       if(r.ok){
         if(mode==='register'){
-          pending.username = u.value.trim().toLowerCase();
+          pending.username = d.username || '';
+          pending.account = ph.value.trim();
           setMode('verify');
           codeHint.textContent = '验证码已发送到 ' + (d.target || d.phone || d.email || ph.value) + '，'
                                + d.ttl_min + ' 分钟内有效。';
           cd.value=''; cd.focus();
           startResendCountdown(d.resend_after || 60);
+        } else if(mode==='codelogin'){
+          pending.account = ph.value.trim();
+          codeHint.textContent = (d && d.msg) || '如果这个账号已注册，验证码已经发出去了';
+          setMode('codelogin2');
+          cd.value=''; cd.focus();
+          startResendCountdown((d && d.resend_after) || 60);
         } else if(mode==='reset'){
           pending.account = ph.value.trim();
           codeHint.textContent = (d && d.msg) || '如果这个账号注册过，验证码已经发出去了';
@@ -7731,6 +7908,8 @@ def explain_html(mid: int, autoprint: int = 0):
 # 才知道要不要显示邀请码输入框。漏了它，配了邀请码也不会出现那个框。
 PUBLIC_PATHS = {"/login", "/api/login", "/api/register", "/api/register/verify",
                 "/api/register/resend", "/api/reset/request", "/api/reset/do",
+                "/api/guest", "/api/guest/resume",
+                "/api/login/code/request", "/api/login/code/verify",
                 "/api/signup_policy", "/api/mail_policy", "/api/sms_policy",
                 # 管理后台：页面本身要能打开（否则登录表单都加载不出来），
                 # 登录/登出接口也要能不带 Cookie 调。数据接口在下面单独把关。
@@ -7747,6 +7926,8 @@ PUBLIC_PATHS = {"/login", "/api/login", "/api/register", "/api/register/verify",
                 # Partner Center 直接上传包文件，不需要先解压 zip。
                 "/download/MyAIErrorNotebook-1.0.2.msixbundle",
                 "/download/MyAIErrorNotebook-1.0.2.classic.appxbundle",
+                "/download/MyAIErrorNotebook-1.1.0.msixbundle",
+                "/download/MyAIErrorNotebook-1.1.1.msixbundle",
                 # 旧包名链接保留，统一跳到新包。
                 "/download/MyAIStudyHelper-1.0.1.msixbundle",
                 "/download/MyAIStudyHelper-1.0.1.classic.appxbundle",
@@ -7823,7 +8004,11 @@ _CSP_MAIN = (
     "img-src 'self' data: blob:; "
     "media-src 'self' data: blob:; "
     "font-src 'self' data:; "
-    "connect-src 'self'; "
+    # Payment Request API（Microsoft Store Digital Goods）会按 CSP 的 connect-src
+    # 检查支付方式标识及其重定向链；不列白名单会报
+    # "payment method identifier violates Content Security Policy"。
+    "connect-src 'self' https://store.microsoft.com https://www.microsoftstore.com "
+    "https://www.microsoft.com https://*.microsoft.com; "
     "frame-src 'self' blob:; "
     "worker-src 'self' blob:; "
     "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
@@ -7862,6 +8047,24 @@ def get_lan_ip() -> str:
 class LoginReq(BaseModel):
     username: str = ""
     password: str = ""
+
+
+class LoginCodeReq(BaseModel):
+    account: str = ""       # 手机号或邮箱
+
+
+class LoginCodeVerifyReq(BaseModel):
+    account: str = ""
+    code: str = ""
+
+
+class GuestBindReq(BaseModel):
+    account: str = ""       # 手机号或邮箱
+
+
+class GuestBindVerifyReq(BaseModel):
+    account: str = ""
+    code: str = ""
 
 
 class RegisterReq(BaseModel):
@@ -7913,6 +8116,136 @@ def _set_session_cookie(resp: JSONResponse, uid: int, session_ver: int = 0) -> N
         max_age=SESSION_TTL, httponly=True, samesite="lax", path="/",
         secure=COOKIE_SECURE,
     )
+
+
+def _new_auto_username(conn: sqlite3.Connection) -> str:
+    """自动生成一个合法且未占用的用户名（体验账号 / 快速注册共用）。"""
+    for _ in range(20):
+        cand = "u_" + secrets.token_hex(5)
+        taken = conn.execute(
+            "SELECT 1 FROM users WHERE username=? UNION ALL SELECT 1 FROM signups WHERE username=?",
+            (cand, cand)).fetchone()
+        if not taken:
+            return cand
+    raise RuntimeError("无法生成可用用户名")
+
+
+_guest_rate_buckets: Dict[str, list] = {}
+_guest_rate_lock = threading.Lock()
+
+
+def _guest_rate_ok(ip: str) -> bool:
+    now = time.time()
+    with _guest_rate_lock:
+        lst = [t for t in _guest_rate_buckets.get(ip, []) if now - t < 86400]
+        if sum(1 for t in lst if now - t < 3600) >= GUEST_CREATE_HOURLY:
+            _guest_rate_buckets[ip] = lst
+            return False
+        if len(lst) >= GUEST_CREATE_DAILY:
+            _guest_rate_buckets[ip] = lst
+            return False
+        lst.append(now)
+        _guest_rate_buckets[ip] = lst
+        # 偶尔清理老 IP，防止字典无限增长
+        if len(_guest_rate_buckets) > 5000:
+            for k in list(_guest_rate_buckets)[:1000]:
+                if k != ip:
+                    _guest_rate_buckets.pop(k, None)
+        return True
+
+
+@app.post("/api/guest")
+def api_guest(request: Request):
+    """一键体验：创建匿名体验账号并直接登录，不需注册。"""
+    ip = _client_ip(request)
+    if not _guest_rate_ok(ip):
+        raise HTTPException(429, "体验账号创建过于频繁，请稍后再试，或直接注册账号")
+    now_s = _now_s()
+    with closing(get_conn()) as conn, conn:
+        name = _new_auto_username(conn)
+        cur = conn.execute(
+            "INSERT INTO users (username, pw_hash, email, phone, locale, created_at,"
+            " last_login_at, is_guest) VALUES (?,?,?,?,?,?,?,1)",
+            (name, "", "", "", _locale_ctx.get() or "zh-CN", now_s, now_s))
+        uid = int(cur.lastrowid)
+    return _session_response(uid, {
+        "username": name, "is_guest": True,
+        "guest_token": make_guest_resume_token(uid, 0),
+    })
+
+
+class GuestResumeReq(BaseModel):
+    token: str = ""
+
+
+@app.post("/api/guest/resume")
+def api_guest_resume(req: GuestResumeReq, request: Request):
+    """用本机保存的凭证恢复上次的体验账号，而不是每次都新建一个。"""
+    parsed = verify_guest_resume_token((req.token or "").strip())
+    if not parsed:
+        raise HTTPException(401, "体验记录已失效，可以重新开始体验")
+    uid, ver = parsed
+    with closing(get_conn()) as conn:
+        row = conn.execute(
+            "SELECT username, is_guest, session_ver, created_at, last_login_at"
+            " FROM users WHERE id=?", (uid,)).fetchone()
+    if not row or not _row_is_guest(row):
+        raise HTTPException(404, "体验账号已升级或不存在，请直接登录或重新开始")
+    if int(row["session_ver"] or 0) != ver:
+        raise HTTPException(401, "体验记录已失效，请重新开始体验")
+    last = (row["last_login_at"] or row["created_at"] or "").strip()
+    cutoff = (datetime.now() - timedelta(days=GUEST_RETENTION_DAYS)).strftime("%Y-%m-%d %H:%M:%S")
+    if not last or last < cutoff:
+        raise HTTPException(404, "体验账号已过期，请重新开始体验")
+    return _session_response(uid, {
+        "username": row["username"], "is_guest": True, "resumed": True,
+        "guest_token": make_guest_resume_token(uid, ver),
+    })
+
+
+def _parse_contact_account(raw: str) -> Tuple[str, str]:
+    """手机号或邮箱 -> (email, phone)；识别不了返回空串对。"""
+    s = (raw or "").strip()
+    if not s:
+        return "", ""
+    if EMAIL_RE.match(s):
+        return s.lower(), ""
+    phone = normalize_phone_global(s)
+    if phone:
+        return "", phone
+    return "", ""
+
+
+def _contact_target(email: str, phone: str) -> str:
+    return mask_email(email) if email else (mask_phone(phone) if phone else "")
+
+
+def _send_code_to_contact(email: str, phone: str, ip: str, purpose: str,
+                          display_name: str, throttle_prefix: str) -> Tuple[bool, str, str, int]:
+    """发注册/登录/绑定验证码；返回 (ok, err_msg, code_hash, ttl_sec)。"""
+    if email:
+        if not MAIL_READY:
+            return False, "服务器还没有配置邮件服务，暂时无法用邮箱验证。请联系管理员。", "", 0
+        wait = mail_throttle(throttle_prefix + email)
+        if wait:
+            return False, f"验证码刚发过，请 {wait} 秒后再试", "", 0
+        code = "".join(secrets.choice("0123456789") for _ in range(6))
+        ok, msg = _send_code(email, display_name, code, purpose)
+        if not ok:
+            return False, f"验证码发送失败：{msg}", "", 0
+        return True, "", _code_hash(email, code), VERIFY_TTL_MIN * 60
+    if not phone:
+        return False, "请输入正确的手机号或邮箱", "", 0
+    if not (TENCENT_SMS_READY if not is_cn_phone(phone) else SMS_READY):
+        return False, "手机验证码服务暂不可用，请改用邮箱。", "", 0
+    wait = sms_throttle(phone, ip)
+    if wait:
+        return False, _sms_wait_msg(wait), "", 0
+    ok, msg, code_hash = send_phone_code(phone, purpose, ip)
+    if not ok:
+        sms_throttle_undo(phone, ip)
+        return False, f"短信发送失败：{msg}", "", 0
+    return True, "", code_hash, SMS_CODE_TTL_SEC
 
 
 def _session_response(uid: int, extra: Optional[Dict[str, Any]] = None) -> JSONResponse:
@@ -7969,8 +8302,105 @@ def api_login(req: LoginReq, request: Request):
     return _session_response(int(row["id"]), {"username": name})
 
 
+@app.post("/api/login/code/request")
+def api_login_code_request(req: LoginCodeReq, request: Request):
+    """免密登录第一步：给已注册账号的手机号/邮箱发登录验证码。"""
+    ip = _client_ip(request)
+    if _login_locked(ip):
+        raise HTTPException(429, f"尝试次数过多，请 {LOGIN_WINDOW // 60} 分钟后再试")
+    email, phone = _parse_contact_account(req.account)
+    if not email and not phone:
+        raise HTTPException(400, "请输入正确的手机号或邮箱")
+    target = _contact_target(email, phone)
+    generic = {"ok": True, "channel": "email" if email else "sms",
+               "target": target, "email": target if email else "", "phone": target if phone else "",
+               "ttl_min": max(1, VERIFY_TTL_MIN if email else SMS_CODE_TTL_SEC // 60),
+               "resend_after": VERIFY_RESEND_SEC, "msg": "如果这个账号已注册，验证码已经发出去了"}
+    with closing(get_conn()) as conn:
+        row = conn.execute(
+            "SELECT id, username FROM users WHERE (?<>'' AND email=?) OR (?<>'' AND phone=?) LIMIT 1",
+            (email, email, phone, phone)).fetchone()
+    if not row:
+        return generic       # 不向未知账号发验证码，也不暴露账号是否存在
+    ok, emsg, code_hash, ttl_sec = _send_code_to_contact(
+        email, phone, ip, "login", row["username"], "login:")
+    if not ok:
+        if "刚发过" in emsg or "频繁" in emsg:
+            raise HTTPException(429, emsg)
+        if "未配置" in emsg or "暂不可用" in emsg:
+            raise HTTPException(503, emsg)
+        raise HTTPException(502, emsg)
+    key = "login:" + (email or phone)
+    now = datetime.now()
+    with closing(get_conn()) as conn, conn:
+        conn.execute("DELETE FROM signups WHERE username=?", (key,))
+        conn.execute(
+            "INSERT INTO signups (username, email, phone, pw_hash, code_hash,"
+            " expires_at, sent_at, ip) VALUES (?,?,?,?,?,?,?,?)",
+            (key, email, phone, "", code_hash,
+             (now + timedelta(seconds=ttl_sec)).strftime("%Y-%m-%d %H:%M:%S"),
+             now.strftime("%Y-%m-%d %H:%M:%S"), "login"))
+    generic["ttl_min"] = max(1, ttl_sec // 60)
+    return generic
+
+
+@app.post("/api/login/code/verify")
+def api_login_code_verify(req: LoginCodeVerifyReq, request: Request):
+    """免密登录第二步：验码后直接登录（适用于快速注册/未设密码账号）。"""
+    ip = _client_ip(request)
+    if _login_locked(ip):
+        raise HTTPException(429, f"尝试次数过多，请 {LOGIN_WINDOW // 60} 分钟后再试")
+    email, phone = _parse_contact_account(req.account)
+    code = (req.code or "").strip()
+    if not email and not phone:
+        raise HTTPException(400, "请输入正确的手机号或邮箱")
+    if not code:
+        raise HTTPException(400, "请输入验证码")
+    key = "login:" + (email or phone)
+    with closing(get_conn()) as conn:
+        pending = conn.execute(
+            "SELECT * FROM signups WHERE username=? AND ip='login'", (key,)).fetchone()
+    bad = HTTPException(400, "验证码不正确或已过期，请重新获取")
+    if not pending:
+        _record_fail(ip)
+        raise bad
+    if int(pending["attempts"] or 0) >= VERIFY_MAX_TRY:
+        _record_fail(ip)
+        raise HTTPException(429, "这个验证码试错太多次了，请重新获取")
+    if datetime.strptime(pending["expires_at"], "%Y-%m-%d %H:%M:%S") < datetime.now():
+        _record_fail(ip)
+        raise bad
+    if email:
+        ok = hmac.compare_digest(pending["code_hash"] or "", _code_hash(email, code))
+    else:
+        ok, _why = check_phone_code(phone, code, "login", pending["code_hash"] or "")
+    if not ok:
+        with closing(get_conn()) as conn, conn:
+            conn.execute("UPDATE signups SET attempts=attempts+1 WHERE id=?", (pending["id"],))
+        _record_fail(ip)
+        raise bad
+    with closing(get_conn()) as conn, conn:
+        u = conn.execute(
+            "SELECT * FROM users WHERE (?<>'' AND email=?) OR (?<>'' AND phone=?) LIMIT 1",
+            (email, email, phone, phone)).fetchone()
+        conn.execute("DELETE FROM signups WHERE id=?", (pending["id"],))
+    if not u:
+        _record_fail(ip)
+        raise bad
+    _clear_fails(ip)
+    return _session_response(int(u["id"]), {
+        "username": u["username"], "is_guest": _row_is_guest(u),
+        "has_password": bool(u["pw_hash"]),
+    })
+
+
 def _send_code(to: str, username: str, code: str, purpose: str) -> Tuple[bool, str]:
-    what = _tr("注册验证" if purpose == "signup" else "重置密码")
+    what = _tr({
+        "signup": "注册验证",
+        "reset": "重置密码",
+        "bind": "账号绑定验证",
+        "login": "登录验证",
+    }.get(purpose, "验证"))
     body = _trf(
         "你的{what}验证码是：\n\n    {code}\n\n"
         "{minutes} 分钟内有效，只能使用一次。\n"
@@ -7992,26 +8422,31 @@ def api_register(req: RegisterReq, request: Request):
         _record_fail(ip)
         raise HTTPException(403, "邀请码不正确")
 
-    name = (req.username or "").strip().lower()
+    raw_name = (req.username or "").strip().lower()
+    quick = not raw_name
     pw = req.password or ""
     account = (req.email or req.phone or "").strip()
     email = account.lower() if EMAIL_RE.match(account) else ""
     phone = "" if email else normalize_phone_global(account)
 
-    if not USERNAME_RE.match(name):
+    if raw_name and not USERNAME_RE.match(raw_name):
         raise HTTPException(400, "用户名需 3~20 位，只能是字母、数字、下划线或连字符，且以字母或数字开头")
     if not email and not phone:
         raise HTTPException(400, "请输入正确的手机号或邮箱")
-    if len(pw) < MIN_PW_LEN:
+    if pw and len(pw) < MIN_PW_LEN:
         raise HTTPException(400, f"密码至少 {MIN_PW_LEN} 位")
     if len(pw) > 200:
         raise HTTPException(400, "密码太长了")
 
     now = datetime.now()
     with closing(get_conn()) as conn:
-        if conn.execute("SELECT 1 FROM users WHERE username=?", (name,)).fetchone():
-            _record_fail(ip)
-            raise HTTPException(409, "这个用户名已经被注册了")
+        name = raw_name
+        if raw_name:
+            if conn.execute("SELECT 1 FROM users WHERE username=?", (name,)).fetchone():
+                _record_fail(ip)
+                raise HTTPException(409, "这个用户名已经被注册了")
+        else:
+            name = _new_auto_username(conn)   # 一步注册：自动生成用户名
         if email and conn.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
             _record_fail(ip)
             raise HTTPException(409, "这个邮箱已经注册过了")
@@ -8048,11 +8483,12 @@ def api_register(req: RegisterReq, request: Request):
         conn.execute(
             "INSERT INTO signups (username, email, phone, pw_hash, code_hash,"
             " expires_at, sent_at, ip) VALUES (?,?,?,?,?,?,?,?)",
-            (name, email, phone, hash_password(pw), code_hash,
+            (name, email, phone, hash_password(pw) if pw else "", code_hash,
              (now + timedelta(seconds=ttl_sec)).strftime("%Y-%m-%d %H:%M:%S"),
              now.strftime("%Y-%m-%d %H:%M:%S"), ip))
     target = mask_email(email) if email else mask_phone(phone)
     return {"ok": True, "need_code": True, "channel": "email" if email else "sms",
+            "username": name, "quick": quick,
             "email": target if email else "", "phone": target if phone else "",
             "target": target, "ttl_min": max(1, ttl_sec // 60),
             "resend_after": VERIFY_RESEND_SEC}
@@ -8187,7 +8623,145 @@ def api_register_verify(req: VerifyReq, request: Request):
             conn.execute("UPDATE chats SET user_id=? WHERE user_id=0", (uid,))
 
     _clear_fails(ip)
-    return _session_response(uid, {"username": name, "claimed": claimed})
+    return _session_response(uid, {"username": name, "claimed": claimed,
+                                   "is_guest": False, "has_password": bool(row["pw_hash"])})
+
+
+# ── 体验账号绑定手机号 / 邮箱（保留全部数据）────────────────────────────────
+def _require_guest_row(conn: sqlite3.Connection, uid: int) -> sqlite3.Row:
+    row = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+    if not row:
+        raise HTTPException(404, "账号不存在")
+    if not _row_is_guest(row):
+        raise HTTPException(409, "当前账号不是体验账号，不需要再绑定")
+    return row
+
+
+def _bind_pending_key(uid: int) -> str:
+    return "gbind:" + str(uid)
+
+
+@app.post("/api/guest/bind/request")
+def api_guest_bind_request(req: GuestBindReq, request: Request):
+    """给体验账号发送绑定验证码（手机号或邮箱）。"""
+    ip = _client_ip(request)
+    if _login_locked(ip):
+        raise HTTPException(429, f"尝试次数过多，请 {LOGIN_WINDOW // 60} 分钟后再试")
+    uid = current_uid()
+    with closing(get_conn()) as conn:
+        row = _require_guest_row(conn, uid)
+    email, phone = _parse_contact_account(req.account)
+    if not email and not phone:
+        raise HTTPException(400, "请输入正确的手机号或邮箱")
+    ok, emsg, code_hash, ttl_sec = _send_code_to_contact(
+        email, phone, ip, "bind", row["username"], "bind:")
+    if not ok:
+        if "刚发过" in emsg or "频繁" in emsg:
+            raise HTTPException(429, emsg)
+        if "未配置" in emsg or "暂不可用" in emsg:
+            raise HTTPException(503, emsg)
+        raise HTTPException(502, emsg)
+    key = _bind_pending_key(uid)
+    now = datetime.now()
+    with closing(get_conn()) as conn, conn:
+        conn.execute("DELETE FROM signups WHERE username=?", (key,))
+        conn.execute(
+            "INSERT INTO signups (username, email, phone, pw_hash, code_hash,"
+            " expires_at, sent_at, ip) VALUES (?,?,?,?,?,?,?,?)",
+            (key, email, phone, "", code_hash,
+             (now + timedelta(seconds=ttl_sec)).strftime("%Y-%m-%d %H:%M:%S"),
+             now.strftime("%Y-%m-%d %H:%M:%S"), "guestbind"))
+    target = _contact_target(email, phone)
+    return {"ok": True, "channel": "email" if email else "sms",
+            "target": target, "email": target if email else "",
+            "phone": target if phone else "",
+            "ttl_min": max(1, ttl_sec // 60), "resend_after": VERIFY_RESEND_SEC}
+
+
+@app.post("/api/guest/bind/verify")
+def api_guest_bind_verify(req: GuestBindVerifyReq, request: Request):
+    """
+    验证体验账号的绑定码：
+      · 手机号/邮箱未注册：直接把当前体验账号升级为正式账号（保留所有数据）；
+      · 已属于另一个正式账号：把体验账号的题目/对话/学习记录合并到原账号并登录原账号。
+    """
+    ip = _client_ip(request)
+    if _login_locked(ip):
+        raise HTTPException(429, f"尝试次数过多，请 {LOGIN_WINDOW // 60} 分钟后再试")
+    uid = current_uid()
+    with closing(get_conn()) as conn:
+        row = _require_guest_row(conn, uid)
+    email, phone = _parse_contact_account(req.account)
+    code = (req.code or "").strip()
+    if not email and not phone:
+        raise HTTPException(400, "请输入正确的手机号或邮箱")
+    if not code:
+        raise HTTPException(400, "请输入验证码")
+    key = _bind_pending_key(uid)
+    with closing(get_conn()) as conn:
+        pending = conn.execute(
+            "SELECT * FROM signups WHERE username=? AND ip='guestbind'", (key,)).fetchone()
+    bad = HTTPException(400, "验证码不正确或已过期，请重新获取")
+    if not pending:
+        _record_fail(ip)
+        raise bad
+    if int(pending["attempts"] or 0) >= VERIFY_MAX_TRY:
+        _record_fail(ip)
+        raise HTTPException(429, "这个验证码试错太多次了，请重新获取")
+    if datetime.strptime(pending["expires_at"], "%Y-%m-%d %H:%M:%S") < datetime.now():
+        _record_fail(ip)
+        raise bad
+    # 必须和发码时的目标一致，防止换邮箱/手机号偷换绑定
+    if (pending["email"] or "") != email or (pending["phone"] or "") != phone:
+        _record_fail(ip)
+        raise bad
+    if email:
+        ok = hmac.compare_digest(pending["code_hash"] or "", _code_hash(email, code))
+    else:
+        ok, _why = check_phone_code(phone, code, "bind", pending["code_hash"] or "")
+    if not ok:
+        with closing(get_conn()) as conn, conn:
+            conn.execute("UPDATE signups SET attempts=attempts+1 WHERE id=?", (pending["id"],))
+        _record_fail(ip)
+        raise bad
+
+    now_s = _now_s()
+    with closing(get_conn()) as conn, conn:
+        existing = conn.execute(
+            "SELECT id, username, pw_hash FROM users WHERE id<>? AND"
+            " ((?<>'' AND email=?) OR (?<>'' AND phone=?)) LIMIT 1",
+            (uid, email, email, phone, phone)).fetchone()
+        if existing:
+            target_uid = int(existing["id"])
+            target_username = existing["username"]
+            # 合并体验数据到原正式账号；全部按 user_id 归属迁移，不改变题号/文件路径
+            for table in ("mistakes", "chats", "learning_events", "ai_quality_log", "store_orders"):
+                conn.execute(f"UPDATE {table} SET user_id=? WHERE user_id=?", (target_uid, uid))
+            for rr in conn.execute(
+                    "SELECT day, kind, calls FROM llm_usage WHERE user_id=?", (uid,)).fetchall():
+                conn.execute(
+                    "INSERT INTO llm_usage (user_id, day, kind, calls) VALUES (?,?,?,?)"
+                    " ON CONFLICT(user_id, day, kind) DO UPDATE SET calls=calls+excluded.calls",
+                    (target_uid, rr["day"], rr["kind"], int(rr["calls"] or 0)))
+            conn.execute("DELETE FROM llm_usage WHERE user_id=?", (uid,))
+            conn.execute("DELETE FROM users WHERE id=?", (uid,))
+            conn.execute("DELETE FROM signups WHERE id=?", (pending["id"],))
+            merged = True
+        else:
+            target_uid = uid
+            target_username = row["username"]
+            conn.execute(
+                "UPDATE users SET is_guest=0, email=?, phone=?, phone_verified_at=?, locale=?"
+                " WHERE id=?",
+                (email, phone, now_s if phone else (row["phone_verified_at"] or ""),
+                 _locale_ctx.get() or row["locale"] or "zh-CN", uid))
+            conn.execute("DELETE FROM signups WHERE id=?", (pending["id"],))
+            merged = False
+    _clear_fails(ip)
+    return _session_response(target_uid, {
+        "username": target_username, "is_guest": False, "merged": merged,
+        "has_password": bool(existing["pw_hash"]) if merged else False,
+    })
 
 
 # ── 忘记密码 ────────────────────────────────────────────────────────────────
@@ -8372,6 +8946,9 @@ def api_bind_phone_request(req: BindPhoneReq, request: Request):
     elif not TENCENT_SMS_READY:
         raise HTTPException(503, "海外短信服务未配置")
     with closing(get_conn()) as conn:
+        me = conn.execute("SELECT is_guest FROM users WHERE id=?", (uid,)).fetchone()
+        if me and _row_is_guest(me):
+            raise HTTPException(409, "体验账号请使用「绑定手机号/邮箱」升级账号")
         if conn.execute("SELECT 1 FROM users WHERE phone=? AND id<>?",
                         (phone, uid)).fetchone():
             raise HTTPException(409, "这个手机号已经被其他账号绑定了")
@@ -8554,8 +9131,14 @@ def api_change_password(req: PwReq):
     if len(req.new) > 200:
         raise HTTPException(400, "新密码太长了")
     with closing(get_conn()) as conn:
-        row = conn.execute("SELECT pw_hash FROM users WHERE id=?", (uid,)).fetchone()
-    if not row or not verify_password(req.old or "", row["pw_hash"]):
+        row = conn.execute("SELECT pw_hash, is_guest FROM users WHERE id=?", (uid,)).fetchone()
+    if not row:
+        raise HTTPException(404, "账号不存在")
+    if _row_is_guest(row):
+        raise HTTPException(403, "体验账号请先绑定手机号或邮箱，再设置密码")
+    # 验证码快速注册/免密绑定的账号还没有密码：当前已登录会话就是身份证明，
+    # 允许直接设置第一个密码；已有密码的账号仍必须验旧密码。
+    if row["pw_hash"] and not verify_password(req.old or "", row["pw_hash"]):
         time.sleep(0.4)
         raise HTTPException(401, "原密码不正确")
     with closing(get_conn()) as conn, conn:
@@ -8584,12 +9167,21 @@ def api_session():
     """前端用它拿当前用户名显示在顶栏。"""
     uid = current_uid()
     with closing(get_conn()) as conn:
-        row = conn.execute("SELECT username, must_change_pw FROM users WHERE id=?", (uid,)).fetchone()
-    return {"ok": True, "ttl": SESSION_TTL,
+        row = conn.execute(
+            "SELECT username, must_change_pw, pw_hash, is_guest, session_ver"
+            " FROM users WHERE id=?", (uid,)).fetchone()
+    body = {"ok": True, "ttl": SESSION_TTL,
             "username": row["username"] if row else "",
             "user_id": uid,
             # 管理员重置过口令 → 前端必须弹一个不能关的改密码框
-            "must_change_pw": bool(row["must_change_pw"]) if row else False}
+            "must_change_pw": bool(row["must_change_pw"]) if row else False,
+            "is_guest": _row_is_guest(row) if row else False,
+            "has_password": bool(row["pw_hash"]) if row else False,
+            "guest_limits": GUEST_QUOTA if (row and _row_is_guest(row)) else None}
+    if row and _row_is_guest(row):
+        # 让已经登录的体验账号也能把「继续体验」凭证存到本机，退出后可恢复。
+        body["guest_token"] = make_guest_resume_token(uid, int(row["session_ver"] or 0))
+    return body
 
 
 # ---------------------------- 路由：注销自己的账号 ---------------------------
@@ -8818,10 +9410,12 @@ def api_export_account():
 class StorePurchaseReq(BaseModel):
     sku: str
     token: str = ""
+    source: str = ""
 
 
 class StoreSyncReq(BaseModel):
     items: List[Dict[str, Any]] = Field(default_factory=list)
+    source: str = ""
 
 
 @app.get("/api/quota")
@@ -8901,7 +9495,9 @@ def store_purchase(req: StorePurchaseReq, request: Request):
         raise HTTPException(400, "未知商品")
     uid = current_uid()
     with closing(get_conn()) as conn:
-        u = conn.execute("SELECT username FROM users WHERE id=?", (uid,)).fetchone()
+        u = conn.execute("SELECT username, is_guest FROM users WHERE id=?", (uid,)).fetchone()
+    if u and _row_is_guest(u):
+        raise HTTPException(403, "体验账号请先绑定手机号或邮箱后再购买")
     verified = _verify_store_purchase_external(
         uid, (u["username"] if u else ""), sku_key, str(sku.get("kind") or ""), req.token or "")
     if verified is False:
@@ -8914,14 +9510,42 @@ def store_purchase(req: StorePurchaseReq, request: Request):
     now = _now_s()
     ip = _client_ip(request)
     ua = (request.headers.get("user-agent") or "")[:300]
-    with closing(get_conn()) as conn, conn:
-        if not _store_grant_rate_ok(conn, uid, sku_key):
-            raise HTTPException(429, "购买到账过于频繁，请稍后再试")
-        raw = json.dumps({"ip": ip, "ua": ua}, ensure_ascii=False)
-        conn.execute(
-            "INSERT INTO store_orders (user_id, sku, purchase_token, kind, status, created_at, raw)"
-            " VALUES (?,?,?,?,?,?,?)",
-            (uid, sku_key, token[:500], sku["kind"], "granted", now, raw))
+    source = (req.source or "").strip().lower()[:20]
+    if source not in ("native", "pwa"):
+        source = "unknown"
+    duplicate = False
+    with closing(get_conn()) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            # 幂等：客户端网络失败/进程中断后会用同一 token 重试补记，
+            # 同一用户同一凭证已入账就只返回当前额度，绝不重复发放。
+            dup = conn.execute(
+                "SELECT 1 FROM store_orders WHERE user_id=? AND purchase_token=?"
+                " AND status='granted' LIMIT 1",
+                (uid, token)).fetchone()
+            if dup:
+                conn.rollback()
+                duplicate = True
+            else:
+                if not _store_grant_rate_ok(conn, uid, sku_key):
+                    conn.rollback()
+                    raise HTTPException(429, "购买到账过于频繁，请稍后再试")
+                raw = json.dumps({"ip": ip, "ua": ua, "source": source},
+                                 ensure_ascii=False)
+                conn.execute(
+                    "INSERT INTO store_orders (user_id, sku, purchase_token, kind, status, created_at, raw)"
+                    " VALUES (?,?,?,?,?,?,?)",
+                    (uid, sku_key, token[:500], sku["kind"], "granted", now, raw))
+                conn.commit()
+        except HTTPException:
+            conn.rollback()
+            raise
+        except Exception:
+            conn.rollback()
+            raise
+    if duplicate:
+        return {"ok": True, "store_mode": True, "quota": quota_snapshot(uid),
+                "already_granted": True}
     if sku["kind"] == "subscription":
         quota_set_plan(uid, sku["plan"], int(sku.get("days", 31)))
     else:
@@ -8932,16 +9556,19 @@ def store_purchase(req: StorePurchaseReq, request: Request):
 @app.post("/api/store/sync")
 def store_sync(req: StoreSyncReq, request: Request):
     """
-    客户端启动时把 listPurchases 的结果同步过来。
+    客户端启动时把 listPurchases / GetUserCollectionAsync 的结果同步过来。
     只恢复订阅，且只接受本账号历史上确实有过购买流水的 SKU——避免
-    伪造 listPurchases 返回值直接给自己开会员；加量包不在这里重复加。
+    伪造查询结果直接给自己开会员；加量包不在这里重复加。
+    原生壳传入的 source=native 仅作审计标记，不放松上面的历史流水校验。
     """
     if not quota_enforced():
         raise HTTPException(404, "额度功能未启用")
     uid = current_uid()
     seen: set = set()
     with closing(get_conn()) as conn:
-        u = conn.execute("SELECT username FROM users WHERE id=?", (uid,)).fetchone()
+        u = conn.execute("SELECT username, is_guest FROM users WHERE id=?", (uid,)).fetchone()
+        if u and _row_is_guest(u):
+            raise HTTPException(403, "体验账号请先绑定手机号或邮箱后再同步购买记录")
         username = u["username"] if u else ""
         for item in (req.items or []):
             if not isinstance(item, dict):
@@ -9077,6 +9704,30 @@ def download_store_msixbundle():
         STORE_MSIXBUNDLE_PATH,
         media_type="application/octet-stream",
         filename="MyAIErrorNotebook-1.0.2.msixbundle",
+        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/download/MyAIErrorNotebook-1.1.0.msixbundle", include_in_schema=False)
+def download_store_native_bundle():
+    """原生 Windows 客户端（StoreContext 原生支付）MSIX 包。"""
+    if not os.path.exists(STORE_NATIVE_BUNDLE_PATH):
+        raise HTTPException(404, "原生 Store 安装包还没生成")
+    return FileResponse(
+        STORE_NATIVE_BUNDLE_PATH,
+        media_type="application/octet-stream",
+        filename="MyAIErrorNotebook-1.1.0.msixbundle",
+        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/download/MyAIErrorNotebook-1.1.1.msixbundle", include_in_schema=False)
+def download_store_native_bundle_111():
+    """原生 Windows 客户端 1.1.1：已拥有订阅主动识别并同步权益。"""
+    if not os.path.exists(STORE_NATIVE_BUNDLE_111_PATH):
+        raise HTTPException(404, "原生 Store 安装包还没生成")
+    return FileResponse(
+        STORE_NATIVE_BUNDLE_111_PATH,
+        media_type="application/octet-stream",
+        filename="MyAIErrorNotebook-1.1.1.msixbundle",
         headers={"Cache-Control": "no-cache"})
 
 
@@ -11849,6 +12500,26 @@ def maintenance_cleanup() -> None:
     """日常维护：清过期回收站 + 删除无主媒体文件（不动最近 1 小时的文件）。"""
     init_db()
     purged = _purge_expired_trash(force=True)
+    # 清理长期不活跃的体验账号（超过 GUEST_RETENTION_DAYS 天没有任何学习痕迹）
+    try:
+        cutoff = (datetime.now() - timedelta(days=GUEST_RETENTION_DAYS)).strftime("%Y-%m-%d %H:%M:%S")
+        with closing(get_conn()) as conn:
+            guests = conn.execute(
+                "SELECT u.id, u.username FROM users u WHERE u.is_guest=1"
+                " AND COALESCE(NULLIF(u.last_login_at,''), u.created_at) < ?"
+                " AND COALESCE((SELECT MAX(created_at) FROM mistakes WHERE user_id=u.id),'') < ?"
+                " AND COALESCE((SELECT MAX(created_at) FROM chats WHERE user_id=u.id),'') < ?"
+                " LIMIT 50", (cutoff, cutoff, cutoff)).fetchall()
+        for g in guests:
+            try:
+                _delete_own_account(int(g["id"]), g["username"])
+                with closing(get_conn()) as conn, conn:
+                    conn.execute("DELETE FROM signups WHERE username=?",
+                                 (_bind_pending_key(int(g["id"])),))
+            except Exception:
+                continue
+    except Exception:
+        pass
     # AI 质量流水保留 180 天，够做回归分析即可，避免无限增长。
     try:
         cutoff = (datetime.now() - timedelta(days=180)).strftime("%Y-%m-%d %H:%M:%S")

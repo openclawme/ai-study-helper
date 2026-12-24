@@ -1169,6 +1169,24 @@
   .learning-strip b { color: var(--primary); font-size: 13px; font-weight: 800; }
   .learning-strip .ls-weak { color: var(--ink); font-weight: 650; }
   .learning-strip .ls-sep { opacity: .45; }
+  .guest-banner {
+    display: flex; align-items: center; gap: 8px; padding: 7px 12px;
+    background: #fff7ed; color: #9a3412; border-bottom: 1px solid #fed7aa;
+    font-size: 11.5px; line-height: 1.5;
+  }
+  .guest-badge {
+    flex: none; padding: 2px 7px; border-radius: 999px; background: #ffedd5;
+    color: #c2410c; font-size: 10px; font-weight: 800;
+  }
+  .guest-banner button {
+    flex: none; border: 0; border-radius: 8px; padding: 5px 10px;
+    background: #ea580c; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .guest-banner button:hover { background: #c2410c; }
+  .guest-tag {
+    display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 999px;
+    background: #ffedd5; color: #c2410c; font-size: 9px; font-weight: 800; vertical-align: 1px;
+  }
   .conf-chip {
     border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px;
     background: var(--surface); color: var(--muted); font-size: 10.5px; font-weight: 650;
@@ -1956,7 +1974,7 @@
           <div v-if="showAccountMenu"
                class="desk-menu scale-pop absolute right-0 top-full mt-2 w-64 z-50 overflow-hidden">
             <div class="px-4 py-3 theme-bg border-b theme-line">
-              <p class="text-[11px] theme-muted">当前账号</p>
+              <p class="text-[11px] theme-muted">当前账号<span v-if="isGuest" class="guest-tag">体验</span></p>
               <p class="font-bold text-sm truncate theme-ink">{{ me }}</p>
               <p class="text-[11px] theme-muted mt-1">
                 共 {{ stats.total || items.length }} 道 · 今日复习 {{ dueCount }} 道
@@ -1974,16 +1992,21 @@
               离线待上传 {{ offlineQueueCount }} 张{{ online ? '，正在自动补传…' : '，联网后自动上传' }}
             </p>
             <button v-if="storeMode" class="menu-item"
-                    @click="showAccountMenu = false; openPaywall('')" :title="quotaText">
+                    @click="showAccountMenu = false; (isGuest ? openGuestQuota() : openPaywall(''))" :title="quotaText">
               <svg aria-hidden="true"><use href="#i-sparkle"/></svg>
-              <span class="flex-1">额度</span>
+              <span class="flex-1">{{ isGuest ? '体验额度' : '额度' }}</span>
               <span class="text-[11px] theme-muted">{{ quotaText }}</span>
             </button>
-            <button class="menu-item" @click="showAccountMenu = false; openPhone()">
+            <button v-if="isGuest" class="menu-item" @click="openGuestBind()">
+              <svg aria-hidden="true"><use href="#i-lock"/></svg>
+              <span class="flex-1">绑定手机号 / 邮箱</span>
+              <span class="text-[11px] theme-muted">永久保存</span>
+            </button>
+            <button v-if="!isGuest" class="menu-item" @click="showAccountMenu = false; openPhone()">
               <svg aria-hidden="true"><use href="#i-phone"/></svg> 绑定手机号
             </button>
-            <button class="menu-item" @click="showAccountMenu = false; openPw()">
-              <svg aria-hidden="true"><use href="#i-lock"/></svg> 修改密码
+            <button v-if="!isGuest" class="menu-item" @click="showAccountMenu = false; openPw()">
+              <svg aria-hidden="true"><use href="#i-lock"/></svg> {{ hasPassword ? '修改密码' : '设置密码' }}
             </button>
             <button class="menu-item" onclick="I18N.toggle()">
               <svg aria-hidden="true"><use href="#i-globe"/></svg>
@@ -2032,6 +2055,13 @@
   <div v-if="aiReady === false" class="bg-amber-50 border-b border-amber-200 text-amber-800 text-xs px-4 py-2 text-center">
     <svg class="w-4 h-4 inline -mt-0.5" aria-hidden="true"><use href="#i-alert"/></svg> 后端未配置 <code class="bg-amber-100 px-1 rounded">DEEPSEEK_API_KEY</code>：
     原图与去红笔图可正常保存，但「考点识别 / 纯净题干 / 变式题 / 解析」不会生成。配置后重启即可。
+  </div>
+
+  <!-- 体验账号提示：温和提示 + 随时绑定 -->
+  <div v-if="isGuest" class="guest-banner" role="status">
+    <span class="guest-badge">体验账号</span>
+    <span class="flex-1 min-w-0">当前是体验账号（题目/讲解额度有限）；绑定手机号/邮箱后永久保存并支持多端同步，已有题目和对话都会保留。</span>
+    <button type="button" @click="openGuestBind()">绑定 / 保存</button>
   </div>
 
       <!-- 桌面端：main 撑满 header 以下的剩余高度（md:flex-1 + min-h-0 才能让子项滚动），
@@ -2966,14 +2996,30 @@
           <button class="btn btn-primary w-full mt-4 text-xs py-2"
                   :disabled="payBusy || !storeAvailable"
                   @click="buySku(p.sku)">
-            {{ payBusy ? '处理中…' : (p.sku === 'gcl_boost' ? '购买加量包' : '开通 ' + p.name) }}
+            {{ payBusy ? '处理中…' : (storeNative && storeOwned.includes(p.sku) ? '已拥有 · 同步权益' : (p.sku === 'gcl_boost' ? '购买加量包' : '开通 ' + p.name)) }}
           </button>
         </div>
       </div>
+      <div v-if="pendingStoreCount" class="mx-5 mb-3 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800 flex items-center gap-2">
+        <span class="flex-1">{{ pendingStoreNotice }}</span>
+        <button type="button" class="btn btn-ghost text-[11px] py-1 px-2 shrink-0"
+                @click="flushPendingStorePurchases(true)">重试同步</button>
+      </div>
       <div v-if="storeMsg" class="mx-5 mb-3 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
         {{ storeMsg }}
-        <a :href="storeLink" target="_blank" rel="noopener"
-           class="block mt-2 font-semibold text-indigo-600 hover:underline">打开 Microsoft Store 页面 →</a>
+        <div class="flex items-center gap-3 mt-2 flex-wrap">
+          <button type="button" @click="loadStoreProducts()"
+                  class="font-semibold text-indigo-600 hover:underline">重新检查</button>
+          <a :href="storeLink" target="_blank" rel="noopener"
+             class="font-semibold text-indigo-600 hover:underline">打开 Microsoft Store 页面 →</a>
+        </div>
+      </div>
+      <div class="px-5 pb-3 flex items-center justify-between gap-3">
+        <button type="button" class="btn btn-ghost text-[11px] py-1 px-2"
+                :disabled="storeRestoring" @click="syncStorePurchases(true)">
+          {{ storeRestoring ? '正在恢复…' : '恢复购买' }}
+        </button>
+        <span class="text-[11px] text-slate-400">由 Microsoft Store 安全支付，支持随时取消订阅</span>
       </div>
       <p class="px-5 pb-5 text-[11px] leading-relaxed text-slate-400">
         订阅由 Microsoft Store 管理，可随时在 Store 账户里取消；加量包不随会员到期清零。
@@ -2987,7 +3033,7 @@
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm">
       <div class="flex items-center gap-2 px-5 py-3.5 border-b border-slate-100">
         <svg class="w-4 h-4 text-slate-500" aria-hidden="true"><use href="#i-lock"/></svg>
-        <h3 class="font-bold text-slate-800 flex-1">修改密码</h3>
+        <h3 class="font-bold text-slate-800 flex-1">{{ hasPassword ? '修改密码' : '设置密码' }}</h3>
         <!-- 被管理员重置过口令时不给关：必须先把临时口令换掉 -->
         <button v-if="!mustChangePw" @click="showPw = false"
                 class="text-slate-400 p-1 hover:text-slate-600" aria-label="关闭">
@@ -3000,11 +3046,14 @@
                     bg-amber-50 border border-amber-200 text-amber-800">
           老师（管理员）把你的密码重置成了临时密码。请先在这里换成你自己的 —— 换好之前，其它功能都还不能用。
         </div>
-        <div>
+        <div v-if="hasPassword">
           <label class="block text-xs font-semibold text-slate-500 mb-1.5">当前密码</label>
           <input v-model="pwOld" type="password" autocomplete="current-password"
                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none">
         </div>
+        <p v-else class="text-xs text-slate-500 leading-relaxed">
+          这个账号是通过手机号/邮箱验证码创建的，还没有密码。设置后可以用用户名 + 密码登录；用户名在账号菜单顶部可以看到。
+        </p>
         <div>
           <label class="block text-xs font-semibold text-slate-500 mb-1.5">新密码（至少 6 位）</label>
           <input v-model="pwNew" type="password" autocomplete="new-password"
@@ -3012,10 +3061,10 @@
                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none">
         </div>
         <button class="btn btn-primary w-full py-2.5 text-sm"
-                :disabled="pwBusy || !pwOld || !pwNew" @click="changePw">
-          <span v-if="pwBusy" class="spin">⏳</span><span>确定修改</span>
+                :disabled="pwBusy || !pwNew || (hasPassword && !pwOld)" @click="changePw">
+          <span v-if="pwBusy" class="spin">⏳</span><span>{{ hasPassword ? '确定修改' : '设置密码' }}</span>
         </button>
-        <p class="text-[11px] text-slate-400 text-center">改完当前登录不会掉，其它设备要重新登录。</p>
+        <p class="text-[11px] text-slate-400 text-center">{{ hasPassword ? '改完当前登录不会掉，其它设备要重新登录。' : '设置后可以使用用户名 + 密码登录，也可以继续用验证码登录。' }}</p>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-center gap-3 text-[11.5px]">
           <a href="/privacy" target="_blank" rel="noopener"
              class="text-slate-400 hover:text-indigo-600">隐私政策</a>
@@ -3023,6 +3072,78 @@
           <button v-if="!mustChangePw" type="button" @click="openDelete"
                   class="text-rose-500 hover:text-rose-600 font-semibold">注销账号</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 体验账号绑定手机号/邮箱 ==================== -->
+  <div v-if="showGuestBind"
+       class="fixed inset-0 z-[75] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
+       @click.self="!guestBindBusy && (showGuestBind = false)">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm" role="dialog" aria-modal="true"
+         aria-labelledby="guest-bind-title">
+      <div class="flex items-center gap-2 px-5 py-3.5 border-b border-slate-100">
+        <svg class="w-4 h-4 text-orange-500" aria-hidden="true"><use href="#i-sparkle"/></svg>
+        <h3 id="guest-bind-title" class="font-bold text-slate-800 flex-1">绑定账号，永久保存</h3>
+        <button v-if="!guestBindBusy" type="button" @click="showGuestBind = false"
+                class="text-slate-400 p-1 hover:text-slate-600" aria-label="关闭">
+          <svg class="w-5 h-5" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs text-slate-500 leading-relaxed">
+          当前是体验账号。绑定手机号或邮箱后，题目、对话、复习记录都会保留，并可跨设备登录继续使用。
+        </p>
+        <p v-if="guestBindInfo" class="text-xs text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 leading-relaxed" role="status">{{ guestBindInfo }}</p>
+        <p v-if="guestBindErr" class="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 leading-relaxed" role="alert">{{ guestBindErr }}</p>
+        <p v-if="guestBindOk" class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 leading-relaxed" role="status">{{ guestBindOk }}</p>
+        <div>
+          <label for="guest-bind-account" class="block text-xs font-semibold text-slate-500 mb-1.5">手机号 / 邮箱</label>
+          <input id="guest-bind-account" v-model="guestBindAccount" type="text" autocomplete="username"
+                 :disabled="guestBindSent || guestBindBusy"
+                 placeholder="手机号（海外请带国家码）或邮箱"
+                 class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none disabled:opacity-60">
+        </div>
+        <template v-if="guestBindSent">
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            验证码已发送到 <b>{{ guestBindTarget }}</b>，{{ guestBindTtl }} 分钟内有效。
+          </p>
+          <div>
+            <label for="guest-bind-code" class="block text-xs font-semibold text-slate-500 mb-1.5">验证码</label>
+            <input id="guest-bind-code" v-model="guestBindCode" type="text" inputmode="numeric"
+                   autocomplete="one-time-code" maxlength="6" placeholder="6 位数字"
+                   @keydown.enter="verifyGuestBind"
+                   class="w-full px-3 py-2 text-base tracking-[.3em] text-center rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none">
+          </div>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-ghost text-xs py-2 px-3 flex-1"
+                    :disabled="guestBindBusy || guestBindWait > 0" @click="requestGuestBind">
+              {{ guestBindWait > 0 ? ('重新发送（' + guestBindWait + 's）') : '重新发送验证码' }}
+            </button>
+            <button type="button" class="btn btn-primary text-xs py-2 px-3 flex-1"
+                    :disabled="guestBindBusy || guestBindOk || guestBindCode.trim().length !== 6"
+                    @click="verifyGuestBind">
+              <span v-if="guestBindBusy" class="spin">⏳</span>
+              {{ guestBindBusy ? '绑定中…' : '确认绑定并保存' }}
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            如果这个手机号/邮箱已经有正式账号，验证后会把体验数据合并到原账号并登录原账号。
+          </p>
+        </template>
+        <template v-else>
+          <button type="button" class="btn btn-primary w-full py-2.5 text-sm"
+                  :disabled="guestBindBusy || !guestBindAccount.trim()" @click="requestGuestBind">
+            <span v-if="guestBindBusy" class="spin">⏳</span>
+            {{ guestBindBusy ? '发送中…' : '发送验证码' }}
+          </button>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            如果该手机号/邮箱尚未注册，会直接升级当前体验账号，所有题目和对话都保留。
+          </p>
+        </template>
+        <button v-if="!guestBindOk" type="button"
+                class="w-full text-[11px] text-slate-400 hover:text-slate-600 py-1"
+                :disabled="guestBindBusy" @click="showGuestBind = false">先继续体验</button>
       </div>
     </div>
   </div>
@@ -4375,6 +4496,10 @@ const app = createApp({
       storeAvailable: false,
       storeMsg: '',
       storePrices: {},
+      storeNative: false,
+      storeRestoring: false,
+      pendingStoreCount: 0,
+      storeOwned: [],
       exporting: false,
       /* 归档科目由 AI 从图片识别（后端看 tag 前缀），认得不对可以在详情页改。
          上传前不再需要用户手选，所以这里只有一份可选列表给「改科目」用。 */
@@ -4394,6 +4519,10 @@ const app = createApp({
       celebrating: false,
       confettiBits: [],
       me: '',            // 当前登录的用户名，顶栏显示用
+      isGuest: false, hasPassword: true,
+      showGuestBind: false, guestBindAccount: '', guestBindCode: '', guestBindBusy: false,
+      guestBindSent: false, guestBindTarget: '', guestBindTtl: 5, guestBindWait: 0,
+      guestBindErr: '', guestBindOk: '', guestBindInfo: '',
       showPw: false, pwOld: '', pwNew: '', pwBusy: false, mustChangePw: false,
       showDelete: false, delUser: '', delPw: '', delBusy: false, delErr: '',
       showPhone: false, bindPhone: '', bindCode: '', bindBusy: false, bindSent: false,
@@ -4651,6 +4780,9 @@ const app = createApp({
         : '部分额度已用完，仍可继续使用；建议充值';
     },
     storeLink() { return 'https://apps.microsoft.com/detail/9P41XLJWDL44'; },
+    pendingStoreNotice() {
+      return `有 ${this.pendingStoreCount} 笔购买等待同步到账号（已保存凭证，不会丢失）。`;
+    },
     payPlans() {
       return [
         { sku: 'gcl_pro_monthly', name: 'Pro', fallback: '¥29.9/月',
@@ -4763,6 +4895,10 @@ const app = createApp({
         }
         if (this.cropper.open) {
           if (!this.cropper.busy) this.cancelCrop();
+          return;
+        }
+        if (this.showGuestBind) {
+          if (!this.guestBindBusy) this.showGuestBind = false;
           return;
         }
         if (this.showDelete) {
@@ -4967,43 +5103,203 @@ const app = createApp({
         const d = await r.json();
         this.storeMode = !!d.store_mode;
         this.quota = d.store_mode ? (d.quota || null) : null;
-        // 首屏同步一次已购订阅；listPurchases 只返回有效订阅，不会重复加加量包。
-        if (this.storeMode && !this._storeSynced) {
+        this.refreshPendingStoreCount();
+        if (this.me && this.pendingStoreCount) this.flushPendingStorePurchases();
+        // 首屏同步一次已购订阅；只恢复订阅，不会重复加加量包。
+        if (this.storeMode && !this._storeSynced && !this.isGuest) {
           this._storeSynced = true;
           this.syncStorePurchases();
         }
       } catch (e) { /* 未登录/离线：忽略 */ }
     },
 
-    async syncStorePurchases() {
+    readPendingStore() {
       try {
-        if (!('getDigitalGoodsService' in window)) return;
-        const dg = await window.getDigitalGoodsService('https://store.microsoft.com/billing');
-        const purchases = await dg.listPurchases();
-        const items = (purchases || []).map(p => ({
-          itemId: p.itemId, purchaseToken: p.purchaseToken || ''
-        }));
-        if (!items.length) return;
-        const r = await fetch('/api/store/sync', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ items })
-        });
-        if (r.ok) {
-          const d = await r.json();
-          if (d.quota) this.quota = d.quota;
+        const raw = localStorage.getItem('gcl_pending_store_purchases_v1');
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.filter(x => x && x.sku && x.token) : [];
+      } catch (e) { return []; }
+    },
+
+    writePendingStore(list) {
+      try { localStorage.setItem('gcl_pending_store_purchases_v1', JSON.stringify(list || [])); }
+      catch (e) { /* 隐私模式等：忽略，至少当前页面会话内仍可重试 */ }
+      this.refreshPendingStoreCount();
+    },
+
+    refreshPendingStoreCount() {
+      const owner = this.me || '';
+      this.pendingStoreCount = this.readPendingStore()
+        .filter(x => owner ? (!x.owner || x.owner === owner) : !x.owner).length;
+    },
+
+    queuePendingStore(entry) {
+      const list = this.readPendingStore();
+      if (!list.some(x => x.token === entry.token)) {
+        entry.owner = entry.owner || this.me || '';
+        list.push(entry);
+      }
+      this.writePendingStore(list);
+    },
+
+    removePendingStore(token) {
+      this.writePendingStore(this.readPendingStore().filter(x => x.token !== token));
+    },
+
+    markPendingStoreError(token, err) {
+      const list = this.readPendingStore();
+      const it = list.find(x => x.token === token);
+      if (it) {
+        it.last_try = Date.now();
+        it.last_error = String(err || '').slice(0, 200);
+      }
+      this.writePendingStore(list);
+    },
+
+    /* 付款成功但网络/服务端抖动时，把凭证留在本地并自动或手动补记，
+       避免「钱扣了、会员没到」；后端按 token 幂等，重复提交不会重复加额度。 */
+    async flushPendingStorePurchases(manual = false) {
+      if (this._pendingStoreFlushing || !this.me) return;
+      this._pendingStoreFlushing = true;
+      this.refreshPendingStoreCount();
+      try {
+        const list = this.readPendingStore().filter(x => !x.owner || x.owner === this.me);
+        let okAny = 0;
+        for (const entry of list) {
+          if (!manual && entry.last_try && Date.now() - entry.last_try < 60000) continue;
+          try {
+            const r = await fetch('/api/store/purchase', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                sku: entry.sku, token: entry.token, source: entry.source || 'native'
+              })
+            });
+            let d = null; try { d = await r.json(); } catch (e) {}
+            if (r.status === 401) break;
+            if (!r.ok) {
+              const msg = (d && d.detail) || ('HTTP ' + r.status);
+              this.markPendingStoreError(entry.token, msg);
+              if (manual) this.notify('同步未完成：' + msg, 'error');
+              break;
+            }
+            this.removePendingStore(entry.token);
+            okAny++;
+            if (d && d.quota) this.quota = d.quota;
+          } catch (e) {
+            this.markPendingStoreError(entry.token, netErrMsg(e));
+            if (manual) this.notify('同步失败：' + netErrMsg(e), 'error');
+            break;
+          }
         }
-      } catch (e) { /* 非 Store 环境：忽略 */ }
+        if (okAny) {
+          this.notify(okAny > 1 ? `已同步 ${okAny} 笔待入账购买` : '已同步之前未到账的购买，权益已生效');
+          try { await this.loadList(); } catch (e) {}
+        }
+      } finally {
+        this._pendingStoreFlushing = false;
+        this.refreshPendingStoreCount();
+      }
+    },
+
+    async syncStorePurchases(manual = false, silent = false) {
+      if (this.storeRestoring) return { ok: false, busy: true };
+      const native = window.__gclNativeStore;
+      const hasNative = !!(native && typeof native.restore === 'function');
+      if (!hasNative && !('getDigitalGoodsService' in window)) {
+        if (manual && !silent) this.notify('当前环境不支持恢复购买，请在 Microsoft Store 安装版中操作', 'error');
+        return { ok: false, unsupported: true };
+      }
+      this.storeRestoring = true;
+      try {
+        await this.flushPendingStorePurchases(manual && !silent);
+        let items = [];
+        if (hasNative) {
+          const res = await native.restore();
+          if (!res || res.ok === false) {
+            throw new Error((res && res.error) || 'Microsoft Store 不可用');
+          }
+          items = (res.items || []).map(p => ({
+            itemId: p.itemId, purchaseToken: p.purchaseToken || ''
+          }));
+        } else {
+          const dg = await window.getDigitalGoodsService('https://store.microsoft.com/billing');
+          const purchases = await dg.listPurchases();
+          items = (purchases || []).map(p => ({
+            itemId: p.itemId, purchaseToken: p.purchaseToken || ''
+          }));
+        }
+        if (items.length) {
+          const r = await fetch('/api/store/sync', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items, source: hasNative ? 'native' : 'pwa' })
+          });
+          let d = null; try { d = await r.json(); } catch (e) {}
+          if (!r.ok) throw new Error((d && d.detail) || ('同步失败 HTTP ' + r.status));
+          if (d && d.quota) this.quota = d.quota;
+        }
+        const active = this.quota && this.quota.plan &&
+          this.quota.plan !== 'free' && this.quota.plan !== 'guest';
+        if (manual && !silent) {
+          this.notify(active ? '购买记录已同步，会员权益已生效'
+            : (items.length ? '已同步购买记录' : '没有找到可恢复的订阅'));
+        }
+        return { ok: true, items: items.length, active: !!active };
+      } catch (e) {
+        if (manual && !silent) this.notify('恢复购买失败：' + (e.message || e), 'error');
+        return { ok: false, error: (e && e.message) || String(e) };
+      } finally {
+        this.storeRestoring = false;
+      }
+    },
+
+    async syncAlreadyOwnedSubscription(sku) {
+      const sr = await this.syncStorePurchases(true, true);
+      if (sku === 'gcl_boost') {
+        this.notify('商店显示该加量包已拥有；如未到账请点「恢复购买」或联系客服', 'error');
+        return false;
+      }
+      const want = sku === 'gcl_pro_max_monthly' ? 'pro_max'
+        : (sku === 'gcl_pro_monthly' ? 'pro' : '');
+      const active = this.quota && this.quota.plan;
+      if (sr && sr.ok && (active === want || (want === 'pro' && active === 'pro_max'))) {
+        this.notify(active === want ? '您已拥有该会员，权益已生效' : '您已拥有 Pro Max，权益已生效');
+        this.payOpen = false;
+        return true;
+      }
+      if (sr && sr.ok && active === 'pro' && want === 'pro_max') {
+        this.notify('当前 Microsoft 账户已拥有 Pro 订阅；如需升级 Pro Max，请先在 Microsoft Store 管理订阅');
+        return true;
+      }
+      if (sr && sr.ok) {
+        this.notify('商店显示该订阅已拥有，但权益同步未完成；请确认使用同一 Microsoft 账号并点「恢复购买」', 'error');
+      } else {
+        this.notify('商店显示该订阅已拥有；同步权益失败，请点「恢复购买」重试', 'error');
+      }
+      return false;
     },
 
     quotaGuard(kind) {
-      // 额度用完不拦截：继续用，账号菜单里的 quotaNotice 会提示充值。
+      if (this.isGuest && this.quota && this.quota.total &&
+          this.quota.total[kind] !== undefined && Number(this.quota.total[kind]) <= 0) {
+        this.openGuestBind('体验额度已用完，绑定手机号/邮箱后继续使用');
+        return false;
+      }
+      // 正式账号额度用完不拦截：继续用，账号菜单里的 quotaNotice 会提示充值。
       return true;
     },
 
     openPaywall(kind) {
+      if (this.isGuest) {
+        const t = this.quota && this.quota.total;
+        if (!kind || !t || Number(t[kind]) > 0) { this.openGuestQuota(); return; }
+        this.openGuestBind('体验额度已用完，绑定手机号/邮箱后继续使用');
+        return;
+      }
       this.payKind = kind || '';
       this.payOpen = true;
+      this.refreshPendingStoreCount();
       this.loadStoreProducts();
+      if (this.pendingStoreCount) this.flushPendingStorePurchases(true);
     },
 
     storeEnvInfo() {
@@ -5014,11 +5310,13 @@ const app = createApp({
         standalone = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
           || window.navigator.standalone === true;
       } catch (e) {}
+      const native = !!(window.__gclNativeStore && typeof window.__gclNativeStore.purchase === 'function');
       return {
         standalone,
         edge: m ? m[1] : '',
         hasDG: ('getDigitalGoodsService' in window),
-        hasPay: !!window.PaymentRequest
+        hasPay: !!window.PaymentRequest,
+        native
       };
     },
 
@@ -5113,6 +5411,37 @@ const app = createApp({
     async loadStoreProducts() {
       this.storeAvailable = false;
       this.storeMsg = '';
+      this.storeNative = false;
+      this.storePrices = {};
+      this.storeOwned = [];
+      this._dg = null;
+      // 原生 Windows 壳：直接走 Windows.Services.Store.StoreContext，
+      // 不再依赖 Edge 的 Digital Goods API / PaymentRequest。
+      const native = window.__gclNativeStore;
+      if (native && typeof native.purchase === 'function') {
+        this.storeNative = true;
+        try {
+          const res = await native.isAvailable();
+          if (!res || res.ok === false) {
+            throw new Error((res && res.error) || 'Microsoft Store 不可用');
+          }
+          const map = {};
+          const prices = res.prices || {};
+          Object.keys(prices).forEach(sku => {
+            if (prices[sku]) map[sku] = { itemId: sku, formatted: String(prices[sku]) };
+          });
+          this.storePrices = map;
+          this.storeOwned = Array.isArray(res.owned) ? res.owned : [];
+          this.storeAvailable = Object.keys(map).length > 0;
+          if (!this.storeAvailable) {
+            this.storeMsg = '没有查到已上架的商店商品：请确认已登录 Microsoft Store，且商品在当前地区可用。';
+          }
+        } catch (e) {
+          this.storeMsg = '无法连接 Microsoft Store 原生支付：' + (e.message || e) +
+            '。请确认已登录 Microsoft Store 后重新检查。';
+        }
+        return;
+      }
       const env = this.storeEnvInfo();
       if (!env.hasDG || !env.hasPay) {
         if (env.standalone) {
@@ -5149,6 +5478,7 @@ const app = createApp({
 
     priceFor(plan) {
       const d = this.storePrices[plan.sku];
+      if (d && d.formatted) return d.formatted;
       if (d && d.price && d.price.currency) {
         try {
           return new Intl.NumberFormat(undefined, {
@@ -5161,7 +5491,9 @@ const app = createApp({
 
     async buySku(sku) {
       if (this.payBusy) return;
-      if (!this.storeAvailable || !this._dg) { this.loadStoreProducts(); return; }
+      if (!this.storeAvailable) { this.loadStoreProducts(); return; }
+      if (this.storeNative) { await this.buyNativeSku(sku); return; }
+      if (!this._dg) { this.loadStoreProducts(); return; }
       this.payBusy = true;
       try {
         const request = new PaymentRequest([{
@@ -5174,7 +5506,7 @@ const app = createApp({
         if (!token) throw new Error('没有拿到商店购买凭证');
         const r = await fetch('/api/store/purchase', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sku, token })
+          body: JSON.stringify({ sku, token, source: 'pwa' })
         });
         let d = null; try { d = await r.json(); } catch (e) {}
         if (!r.ok) throw new Error((d && d.detail) || ('入账失败 HTTP ' + r.status));
@@ -5185,6 +5517,89 @@ const app = createApp({
         if (d.quota) this.quota = d.quota;
         this.payOpen = false;
         this.notify(sku === 'gcl_boost' ? '加量包已到账' : '会员已开通');
+        await this.loadList();
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        this.notify('购买未完成：' + (e.message || e), 'error');
+      } finally {
+        this.payBusy = false;
+      }
+    },
+
+    async buyNativeSku(sku) {
+      const native = window.__gclNativeStore;
+      if (!native || typeof native.purchase !== 'function') {
+        this.notify('当前环境不支持原生支付，请重新打开 Microsoft Store 安装版', 'error');
+        return;
+      }
+      this.payBusy = true;
+      try {
+        if (this.storeOwned.includes(sku)) {
+          this.notify('该订阅已在当前 Microsoft 账户中拥有，正在同步权益…');
+          await this.syncAlreadyOwnedSubscription(sku);
+          return;
+        }
+        let res;
+        try {
+          res = await native.purchase(sku);
+        } catch (e) {
+          const em = (e && e.message) || String(e || '');
+          if (/UserAlreadyOwnsContent|PUR-UserAlreadyOwns|already owns|已拥有/i.test(em)) {
+            this.notify('该订阅已在当前 Microsoft 账户中拥有，正在同步权益…');
+            await this.syncAlreadyOwnedSubscription(sku);
+            return;
+          }
+          throw new Error('无法打开 Microsoft Store 支付窗口：' + em);
+        }
+        if (!res || !res.ok) {
+          if (res && res.canceled) { this.notify('已取消购买'); return; }
+          const errText = (res && res.error) || '';
+          if ((res && res.alreadyOwned) ||
+              /UserAlreadyOwnsContent|PUR-UserAlreadyOwns|already owns|已拥有/i.test(errText)) {
+            this.notify('该订阅已在当前 Microsoft 账户中拥有，正在同步权益…');
+            await this.syncAlreadyOwnedSubscription(sku);
+            return;
+          }
+          throw new Error(errText || 'Microsoft Store 未完成购买');
+        }
+        const token = String(res.token || '').trim();
+        if (!token) throw new Error('没有拿到商店购买凭证');
+        // 先落本地凭证，再向后端入账：即使网络断了/应用被关，也能稍后补记。
+        this.queuePendingStore({
+          sku, token, source: 'native', owner: this.me || '',
+          created_at: Date.now(), last_try: 0, last_error: ''
+        });
+        let r = null, d = null;
+        try {
+          r = await fetch('/api/store/purchase', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sku, token, source: 'native' })
+          });
+          try { d = await r.json(); } catch (e) {}
+        } catch (e) {
+          this.markPendingStoreError(token, '网络异常');
+          this.payOpen = false;
+          this.notify('付款已完成，但网络异常导致权益暂未到账；凭证已保存，恢复网络后会自动重试同步', 'error');
+          return;
+        }
+        if (!r.ok) {
+          const msg = (d && d.detail) || ('HTTP ' + r.status);
+          this.markPendingStoreError(token, msg);
+          if (r.status >= 400 && r.status < 500 && r.status !== 401 && r.status !== 429) {
+            this.notify('付款已完成，但权益入账失败：' + msg + '。凭证已保存，请点「重试同步」或联系客服', 'error');
+          } else {
+            this.notify('付款已完成，权益同步暂时失败（' + msg + '），凭证已保存并会自动重试', 'error');
+          }
+          return;
+        }
+        this.removePendingStore(token);
+        if (d && d.quota) this.quota = d.quota;
+        this.payOpen = false;
+        if (res.fulfilled === false) {
+          this.notify((sku === 'gcl_boost' ? '加量包已到账' : '会员已开通') + '（商店确认稍有延迟，不影响使用）');
+        } else {
+          this.notify(sku === 'gcl_boost' ? '加量包已到账' : '会员已开通');
+        }
         await this.loadList();
       } catch (e) {
         if (e && e.name === 'AbortError') return;
@@ -5264,27 +5679,114 @@ const app = createApp({
     },
 
     async changePw() {
-      if (this.pwBusy || !this.pwOld || !this.pwNew) return;
+      if (this.pwBusy || !this.pwNew || (this.hasPassword && !this.pwOld)) return;
       this.pwBusy = true;
       try {
         const r = this.guard(await fetch('/api/password', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ old: this.pwOld, new: this.pwNew })
+          body: JSON.stringify({ old: this.hasPassword ? this.pwOld : '', new: this.pwNew })
         }));
         let d = null; try { d = await r.json(); } catch (e) {}
         if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        const wasPassword = this.hasPassword;
         this.showPw = false;
+        this.hasPassword = true;
+        this.pwOld = '';
         if (this.mustChangePw) {
           // 临时口令换掉了，拦截随之解除 —— 把列表补上，刚才被 403 挡住了
           this.mustChangePw = false;
           this.loadList(); this.loadStats(); this.loadChat(GENERAL_ID);
           this.notify('密码已改成你自己的了，现在都能用了');
         } else {
-          this.notify('密码已修改');
+          this.notify(wasPassword ? '密码已修改' : '密码已设置');
         }
       } catch (e) {
         this.notify('修改失败：' + netErrMsg(e), 'error');
       } finally { this.pwBusy = false; }
+    },
+
+    /* ---------------- 体验账号绑定手机号 / 邮箱 ---------------- */
+    openGuestBind(reason = '', info = '') {
+      this.showAccountMenu = false;
+      this.showGuestBind = true;
+      if (!this.guestBindSent) {
+        this.guestBindAccount = '';
+        this.guestBindCode = '';
+        this.guestBindErr = '';
+        this.guestBindOk = '';
+        this.guestBindInfo = '';
+        this.guestBindWait = 0;
+        if (this._guestBindTimer) { clearInterval(this._guestBindTimer); this._guestBindTimer = null; }
+      }
+      this.guestBindInfo = info || '';
+      if (reason) this.guestBindErr = reason;
+    },
+
+    openGuestQuota() {
+      const t = this.quota && this.quota.total;
+      const info = t
+        ? `当前体验额度剩余：题目 ${t.q} · 讲解 ${t.chat} · 动画 ${t.anim}。绑定手机号/邮箱后永久保存并支持多端同步。`
+        : '绑定手机号/邮箱后可永久保存并继续使用。';
+      this.openGuestBind('', info);
+    },
+
+    startGuestBindCountdown(sec) {
+      if (this._guestBindTimer) clearInterval(this._guestBindTimer);
+      this.guestBindWait = sec;
+      this._guestBindTimer = setInterval(() => {
+        this.guestBindWait--;
+        if (this.guestBindWait <= 0) {
+          clearInterval(this._guestBindTimer); this._guestBindTimer = null; this.guestBindWait = 0;
+        }
+      }, 1000);
+    },
+
+    async requestGuestBind() {
+      if (this.guestBindBusy || this.guestBindWait > 0) return;
+      const account = (this.guestBindAccount || '').trim();
+      if (!account) { this.guestBindErr = '请输入手机号或邮箱'; return; }
+      this.guestBindBusy = true; this.guestBindErr = ''; this.guestBindOk = '';
+      try {
+        const r = await this.guard(await fetch('/api/guest/bind/request', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ account })
+        }));
+        let d = null; try { d = await r.json(); } catch (e) {}
+        if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        this.guestBindSent = true;
+        this.guestBindTarget = d.target || account;
+        this.guestBindTtl = d.ttl_min || 5;
+        this.guestBindCode = '';
+        this.startGuestBindCountdown(d.resend_after || 60);
+      } catch (e) {
+        this.guestBindErr = netErrMsg(e);
+      } finally {
+        this.guestBindBusy = false;
+      }
+    },
+
+    async verifyGuestBind() {
+      if (this.guestBindBusy) return;
+      const account = (this.guestBindAccount || '').trim();
+      const code = (this.guestBindCode || '').trim();
+      if (code.length !== 6) { this.guestBindErr = '请输入 6 位验证码'; return; }
+      this.guestBindBusy = true; this.guestBindErr = ''; this.guestBindOk = '';
+      try {
+        const r = await this.guard(await fetch('/api/guest/bind/verify', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ account, code })
+        }));
+        let d = null; try { d = await r.json(); } catch (e) {}
+        if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        try { localStorage.removeItem('gcl_guest_resume_v1'); } catch (e) {}
+        this.guestBindOk = d.merged ? '已合并到原账号，正在重新进入…' : '绑定成功，正在保存…';
+        this.notify(d.merged ? '体验数据已合并到原账号' : '绑定成功，数据已永久保存');
+        setTimeout(() => { location.href = '/'; }, 700);
+      } catch (e) {
+        this.guestBindErr = netErrMsg(e);
+      } finally {
+        this.guestBindBusy = false;
+      }
     },
 
     /* ---------------- 绑定手机号 ---------------- */
@@ -5361,7 +5863,14 @@ const app = createApp({
         if (r2.ok) {
           const d2 = await r2.json();
           this.me = d2.username || '';
+          this.isGuest = !!d2.is_guest;
+          this.hasPassword = d2.has_password !== false;
           this.mustChangePw = !!d2.must_change_pw;
+          if (d2.is_guest && d2.guest_token) {
+            try { localStorage.setItem('gcl_guest_resume_v1', d2.guest_token); } catch (e) {}
+          }
+          this.refreshPendingStoreCount();
+          if (this.pendingStoreCount) this.flushPendingStorePurchases();
           // 被重置过口令：直接把改密码框顶出来，且不给关（见弹窗里的 v-if）
           if (this.mustChangePw) this.openPw();
         }
@@ -7469,6 +7978,8 @@ const app = createApp({
     clearInterval(this._autoThemeTimer);
     clearInterval(this._exportTimer);
     clearInterval(this._explainTimer);
+    if (this._guestBindTimer) clearInterval(this._guestBindTimer);
+    if (this._bindTimer) clearInterval(this._bindTimer);
     document.removeEventListener('touchstart', this._armExit, true);
     if (this._glowHandler) document.removeEventListener('pointermove', this._glowHandler);
     if (this._pasteHandler) document.removeEventListener('paste', this._pasteHandler);

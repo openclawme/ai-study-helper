@@ -1,6 +1,6 @@
 # 上架 Microsoft Store（PWA / MSIX）清单
 
-> 目标：商店里安装的是 PWA 外壳；日常改网页只部署服务器，**不需要重新提交审核**。
+> 目标：1.1.0 起商店安装的是原生 WinForms + WebView2 外壳（旧版为 PWA 外壳）；日常改网页只部署服务器，**不需要重新提交审核**。
 
 ## 已完成（2026-11-17）
 
@@ -50,6 +50,8 @@ Windows 包已用上述身份生成：
   `https://goodgoodstudy.cc/download/MyAIErrorNotebook-1.0.2.msixbundle`
 - **旧设备兼容包**：
   `https://goodgoodstudy.cc/download/MyAIErrorNotebook-1.0.2.classic.appxbundle`
+- **原生 Windows 安装包（1.1.0，x64，Windows 10 2004+）**：
+  `https://goodgoodstudy.cc/download/MyAIErrorNotebook-1.1.0.msixbundle`
 - 完整测试包（zip，只给人下载，不要传到 Partner Center）：
   `https://goodgoodstudy.cc/download/windows-package.zip`
 
@@ -80,7 +82,24 @@ Windows 包已用上述身份生成：
 
 - 题目额度按“上传页”扣：一张照片/一页文档 = 1 次，一页多题不额外扣。
 - 会员额度每月重置；加量包不随会员到期清零。
-- 付费墙使用 Digital Goods API + Payment Request，只在 Microsoft Store 安装版里可用。
+- **原生支付（2026-12-23 起）**：新 Windows 安装版是 WinForms + WebView2 原生壳，
+  付费墙通过 `window.__gclNativeStore` 调用 `Windows.Services.Store.StoreContext`：
+  `RequestPurchaseAsync` 拉起 Windows 原生商店收银台，`GetUserCollectionAsync` 恢复购买，
+  加量包用 `ReportConsumableFulfillmentAsync` 完成易耗品履单。旧版 Edge PWA 包仍保留
+  Digital Goods API + Payment Request 作为兼容回退。
+  - 原生前端/后端支持：付款成功后若入账网络失败，凭证保存在本地并自动/手动补记；
+    后端 `/api/store/purchase` 按 `(user_id, purchase_token)` 幂等，重试不会重复发放额度。
+  - 原生壳源码：`winapp/MyAIErrorNotebook/`；清单：`winapp/AppxManifest.xml`；
+    构建产物：`~/boardtool/win_native_pkg/out/MyAIErrorNotebook-1.1.0.msixbundle`
+    （Version `1.1.0.0`，x64，FullTrust，Windows 10 2004+）。
+  - 依赖系统已安装的 Microsoft Edge WebView2 Runtime（Windows 11 自带；Windows 10 随新版 Edge 安装）。
+  - 2026-12-23 已提交 1.1.0 审核：Submission ID `1152921505702813155`，
+    `targetPublishMode=Immediate`（审核通过后立刻发布），现已 `Published`。
+  - 2026-12-24 已上线网页端「已拥有订阅」识别与权益同步修复；1.1.1 包
+    （主动读取 Store 许可证，已拥有时不再拉起商店收银台）已提交审核：
+    Submission ID `1152921505702817891`，`targetPublishMode=Immediate`，
+    提交成功进入 `PreProcessing`（无阻塞错误），等待审核通过后自动发布；
+    下载：`https://goodgoodstudy.cc/download/MyAIErrorNotebook-1.1.1.msixbundle`。
 
 Partner Center 的 `InAppOfferToken` 必须与代码里的 SKU 一致：
 
@@ -118,6 +137,13 @@ Partner Center 的 `InAppOfferToken` 必须与代码里的 SKU 一致：
 - 彻底修复需要 Microsoft Store 服务端授权校验（Collections/publisherQuery +
   Entra + User Store ID，通常需要原生 Windows 客户端或 Xbox/GDK 身份链），
   或改为自有网页支付渠道；在完成之前不要把 Store 内购当作强付费校验。
+- **CSP 与 PaymentRequest（2026-12-23）**：`_CSP_MAIN` 的 `connect-src` 必须包含
+  `https://store.microsoft.com`（以及其可能的重定向域名 `https://www.microsoftstore.com`、
+  `https://www.microsoft.com`、`https://*.microsoft.com`），否则 Store 版会报
+  `Failed to construct 'PaymentRequest': https://store.microsoft.com/billing payment method identifier violates Content Security Policy`。
+  另外 Chromium 对支付方式清单的跨站重定向有限制；如果 CSP 放行后仍出现
+  `Cross-site redirect ... not allowed for payment manifests`，说明是微软支付清单的
+  服务端重定向问题，需要确认 Microsoft Store 内购商品已发布并从 Store 版 PWA 重试。
 - ⚠️ 还需在 Partner Center 确认三个内购商品已经 **提交并发布**（草稿状态不会出现在
   `getDetails()` / `listPurchases()`）。Store 安装版报“没有拿到支付接口”时，先确认
   Edge 已更新到 134+ 且应用确实是从 Microsoft Store 安装并打开的。

@@ -500,7 +500,7 @@
         "请填 11 位手机号": "Enter an 11-digit phone number.",
         "请填写用户名和密码": "Enter your username and password.",
         "请求超时（提交较慢，可稍后在列表中查看）": "Request timed out (it may finish later; check the list).",
-        "请输入 6 位验证码": "Enter the 6-digit code.",
+        "请输入 6 位验证码": "Enter the 6-digit code",
         "购买未完成：": "Purchase not completed: ",
         "这些没传上去 ——": "These could not be uploaded — ",
         "这份文件里没有识别到题目": "No questions were found in this file.",
@@ -543,7 +543,7 @@
         "海外短信服务未配置，暂时无法重置密码。请改用邮箱。": "Overseas SMS is not configured; reset your password by email instead.",
         "海外短信服务未配置": "Overseas SMS is not configured.",
         "注册需要手机或邮箱验证": "Sign-up requires phone or email verification",
-        "手机号（海外请带国家码）或邮箱，用于接收验证码": "Phone (include country code if overseas) or email for verification",
+        "手机号（海外请带国家码）或邮箱，用于接收验证码": "Phone (include country code outside mainland China) or email for verification",
         "批改": "Grade",
         "退出批改": "Exit grading",
         "批改模式": "Grading mode",
@@ -807,7 +807,92 @@
         "离线待上传": "Offline waiting:",
         "网络已恢复": "Back online",
         "离线照片": "Offline photo",
-        "保存错因失败：": "Failed to save error causes: "
+        "保存错因失败：": "Failed to save error causes: ",
+        "先体验，不用注册": "Try it now — no sign-up",
+        "直接拍照使用；绑定手机号/邮箱后永久保存并同步 →": "Start using it right away; bind a phone/email later to save permanently and sync →",
+        "或使用账号": "Or use an account",
+        "用手机号 / 邮箱验证码登录": "Sign in with phone / email code",
+        "用用户名和密码登录": "Sign in with username & password",
+        "输入手机号或邮箱，验证后自动创建账号，无需填写用户名和密码": "Enter your phone or email, verify the code, and your account is created automatically — no username or password needed",
+        "输入注册时用的手机号或邮箱，我们会发登录验证码": "Enter the phone or email you registered with; we'll send a login code",
+        "输入收到的验证码，直接登录": "Enter the code to sign in",
+        "发送登录验证码": "Send login code",
+        "验证并登录": "Verify & sign in",
+        "正在进入体验…": "Starting trial…",
+        "进入失败，请稍后再试": "Could not start trial. Please try again.",
+        "如果这个账号已注册，验证码已经发出去了": "If this account exists, a code has been sent",
+        "服务器还没有配置短信或邮件服务，暂时无法注册。<br>已有账号仍可登录，也可以先点「先体验」。": "SMS/email is not configured yet, so registration is unavailable.<br>Existing accounts can still sign in, or you can try it now.",
+        "每个账号只看到自己的题目、照片和对话。<br>还没有账号？点上面的「注册」，或先点「先体验」。": "Each account sees only its own questions, photos and chats.<br>No account yet? Tap “Sign up” above, or try it without signing up.",
+        "验证通过后会自动生成用户名并登录；也可以稍后在账号菜单里设置密码。<br>已有账号请直接登录。": "After verification, a username is generated and you're signed in. You can set a password later in the account menu.<br>Already have an account? Sign in instead.",
+        "用手机号或邮箱接收登录验证码；也可以切回密码登录。": "Get a login code by phone or email, or switch back to password sign-in.",
+        "验证码 5 分钟内有效；收不到可以重新发送。": "The code is valid for 5 minutes; resend if you don't receive it.",
+        "手机号（海外请带国家码）或邮箱": "Phone (include country code outside mainland China) or email",
+        "手机号或邮箱": "Phone or email",
+        "注册时用的手机号或邮箱": "Phone or email used at registration",
+        "体验账号": "Trial account",
+        "当前是体验账号（题目/讲解额度有限）；绑定手机号/邮箱后永久保存并支持多端同步，已有题目和对话都会保留。": "You're using a trial account with limited question/AI quotas. Bind a phone or email to save permanently and sync across devices; your questions and chats will be kept.",
+        "绑定 / 保存": "Bind / Save",
+        "体验": "Trial",
+        "绑定手机号 / 邮箱": "Bind phone / email",
+        "设置密码": "Set password",
+        "体验额度": "Trial quota",
+        "体验额度已用完，绑定手机号/邮箱后继续使用": "Trial quota used up. Bind a phone or email to continue.",
+        "这个账号是通过手机号/邮箱验证码创建的，还没有密码。设置后可以用用户名 + 密码登录；用户名在账号菜单顶部可以看到。": "This account was created by phone/email code and has no password yet. Set one to sign in with username + password; your username is shown at the top of the account menu.",
+        "设置后可以使用用户名 + 密码登录，也可以继续用验证码登录。": "After setting it, you can sign in with username + password or keep using verification codes.",
+        "密码已设置": "Password set",
+        "请输入手机号或邮箱": "Enter your phone or email",
+        "绑定账号，永久保存": "Bind account to save permanently",
+        "当前是体验账号。绑定手机号或邮箱后，题目、对话、复习记录都会保留，并可跨设备登录继续使用。": "You're using a trial account. Bind a phone or email and your questions, chats and review history stay saved, available across devices.",
+        "确认绑定并保存": "Bind & save",
+        "绑定中…": "Binding…",
+        "如果这个手机号/邮箱已经有正式账号，验证后会把体验数据合并到原账号并登录原账号。": "If this phone/email already has a full account, your trial data will be merged into it and you'll be signed in there.",
+        "如果该手机号/邮箱尚未注册，会直接升级当前体验账号，所有题目和对话都保留。": "If it isn't registered yet, this trial account is upgraded in place and all questions and chats are kept.",
+        "先继续体验": "Keep trying first",
+        "已合并到原账号，正在重新进入…": "Merged into your existing account. Signing in…",
+        "绑定成功，正在保存…": "Bound successfully. Saving…",
+        "体验数据已合并到原账号": "Trial data merged into your existing account",
+        "绑定成功，数据已永久保存": "Bound. Your data is now saved permanently",
+        "如果这个手机号/邮箱已经有正式账号": "If this phone/email already has an account",
+        "手机号/邮箱": "Phone/email",
+        "这个手机号/邮箱已有账号时，验证后会把体验数据合并到原账号并登录原账号。": "If this phone/email already belongs to an account, your trial data will be merged into it after verification.",
+        "先体验中；绑定手机号/邮箱后永久保存并同步，题目和对话都会保留。": "You're in trial mode. Bind a phone/email to save permanently and sync; questions and chats are kept.",
+        "绑定手机号/邮箱后可永久保存并继续使用。": "Bind a phone number or email to save permanently and keep using.",
+        "重试同步": "Retry sync",
+        "重新检查": "Check again",
+        "正在恢复…": "Restoring…",
+        "恢复购买": "Restore purchases",
+        "由 Microsoft Store 安全支付，支持随时取消订阅": "Secure payment by Microsoft Store; cancel your subscription anytime",
+        "已同步之前未到账的购买，权益已生效": "Previous purchase synced; your benefits are now active.",
+        "当前环境不支持恢复购买，请在 Microsoft Store 安装版中操作": "Restoring purchases is not supported here. Please use the Microsoft Store version.",
+        "购买记录已同步，会员权益已生效": "Purchase restored; membership benefits are active.",
+        "已同步购买记录": "Purchase record synced.",
+        "没有找到可恢复的订阅": "No restorable subscription found.",
+        "恢复购买失败：": "Restore failed: ",
+        "没有查到已上架的商店商品：请确认已登录 Microsoft Store，且商品在当前地区可用。": "No available Store products found. Make sure you are signed in to Microsoft Store and the products are available in your region.",
+        "已取消购买": "Purchase canceled.",
+        "该订阅已在当前 Microsoft 账户中拥有，正在同步权益…": "This subscription is already owned by your Microsoft account; syncing benefits…",
+        "Microsoft Store 未完成购买": "Microsoft Store did not complete the purchase.",
+        "付款已完成，但网络异常导致权益暂未到账；凭证已保存，恢复网络后会自动重试同步": "Payment completed, but a network issue delayed activation. Your proof is saved and will retry automatically when online.",
+        "当前环境不支持原生支付，请重新打开 Microsoft Store 安装版": "Native payment is not available here. Please reopen the Microsoft Store version.",
+        "（商店确认稍有延迟，不影响使用）": " (Store confirmation may be slightly delayed; this does not affect use)",
+        "无法连接 Microsoft Store 原生支付：": "Could not connect to native Microsoft Store payment: ",
+        "。请确认已登录 Microsoft Store 后重新检查。": ". Make sure you are signed in to Microsoft Store, then check again.",
+        "无法打开 Microsoft Store 支付窗口：": "Could not open the Microsoft Store payment window: ",
+        "同步未完成：": "Sync not completed: ",
+        "同步失败：": "Sync failed: ",
+        "体验记录已升级或不存在，请直接登录或重新开始": "Trial record was upgraded or does not exist. Please sign in or start a new trial.",
+        "体验记录已失效，可以重新开始体验": "Trial record expired. You can start a new trial.",
+        "体验记录已失效，请重新开始体验": "Trial record expired. Please start a new trial.",
+        "体验账号已过期，请重新开始体验": "Trial account expired. Please start a new trial.",
+        "体验账号已升级或不存在，请直接登录或重新开始": "Trial account was upgraded or does not exist. Please sign in or start a new trial.",
+        "Microsoft Store 不可用": "Microsoft Store is unavailable.",
+        "已拥有 · 同步权益": "Owned · Sync benefits",
+        "您已拥有该会员，权益已生效": "You already own this membership; your benefits are active.",
+        "您已拥有 Pro Max，权益已生效": "You already own Pro Max; your benefits are active.",
+        "当前 Microsoft 账户已拥有 Pro 订阅；如需升级 Pro Max，请先在 Microsoft Store 管理订阅": "This Microsoft account already owns a Pro subscription. To upgrade to Pro Max, please manage your subscription in Microsoft Store first.",
+        "商店显示该订阅已拥有，但权益同步未完成；请确认使用同一 Microsoft 账号并点「恢复购买」": "Microsoft Store shows this subscription is already owned, but benefits could not be synced yet. Make sure you are using the same Microsoft account and click \"Restore purchases\".",
+        "商店显示该订阅已拥有；同步权益失败，请点「恢复购买」重试": "Microsoft Store shows this subscription is already owned, but syncing failed. Click \"Restore purchases\" to retry.",
+        "商店显示该加量包已拥有；如未到账请点「恢复购买」或联系客服": "Microsoft Store shows this add-on pack is already owned. If it did not arrive, click \"Restore purchases\" or contact support."
     },
     "patterns": [
         {
@@ -1093,6 +1178,54 @@
         {
             "re": "^已补传 (\\d+) 张离线照片，后台处理中$",
             "to": "Uploaded {1} offline photos; processing in background"
+        },
+        {
+            "re": "^当前体验额度剩余：题目 (\\d+) · 讲解 (\\d+) · 动画 (\\d+)。绑定手机号/邮箱后永久保存并支持多端同步。$",
+            "to": "Trial quota remaining: questions {1} · explanations {2} · animations {3}. Bind a phone/email to save permanently and sync across devices."
+        },
+        {
+            "re": "^有 (\\d+) 笔购买等待同步到账号（已保存凭证，不会丢失）。$",
+            "to": "{1} purchase(s) waiting to sync to your account (proof saved; nothing will be lost)."
+        },
+        {
+            "re": "^已同步 (\\d+) 笔待入账购买$",
+            "to": "Synced {1} pending purchase(s)."
+        },
+        {
+            "re": "^付款已完成，但权益入账失败：(.*)。凭证已保存，请点「重试同步」或联系客服$",
+            "to": "Payment completed, but activation failed: {1}. Your proof is saved; click \"Retry sync\" or contact support."
+        },
+        {
+            "re": "^付款已完成，权益同步暂时失败（(.*)），凭证已保存并会自动重试$",
+            "to": "Payment completed, but syncing failed temporarily ({1}). Your proof is saved and will retry automatically."
+        },
+        {
+            "re": "^该订阅已在当前 Microsoft 账户中拥有，正在同步权益…$",
+            "to": "This subscription is already owned by your Microsoft account; syncing benefits…"
+        },
+        {
+            "re": "^无法连接 Microsoft Store 原生支付：(.*)。请确认已登录 Microsoft Store 后重新检查。$",
+            "to": "Could not connect to native Microsoft Store payment: {1}. Make sure you are signed in to Microsoft Store, then check again."
+        },
+        {
+            "re": "^无法打开 Microsoft Store 支付窗口：(.*)$",
+            "to": "Could not open the Microsoft Store payment window: {1}"
+        },
+        {
+            "re": "^恢复购买失败：(.*)$",
+            "to": "Restore failed: {1}"
+        },
+        {
+            "re": "^同步未完成：(.*)$",
+            "to": "Sync not completed: {1}"
+        },
+        {
+            "re": "^同步失败：(.*)$",
+            "to": "Sync failed: {1}"
+        },
+        {
+            "re": "^购买未完成：(.*)$",
+            "to": "Purchase not completed: {1}"
         }
     ]
 }
