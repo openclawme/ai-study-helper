@@ -172,3 +172,16 @@ CHROME_PATH=/path/to/chrome node native_store_ui_test.js
 
 用 mock 的 `window.__gclNativeStore` 覆盖原生商品加载、购买入账、入账失败后本地凭证补记、
 恢复购买；不会调用真实 Microsoft Store。
+
+## 10. 无头浏览器深度回归（真实交互链路）
+
+```bash
+python3 tests/seed_ui_user.py
+cd tests
+CHROME_PATH=/path/to/chrome node deep_ui_test.js
+```
+
+覆盖真实登录表单、搜索/科目/题型/排序/今日复习、浏览器上传→列表→详情→AI 对话、
+导出弹窗、回收站恢复/彻底删除、账号菜单/改密弹窗/退出登录、移动端 320/390 原生付费墙、
+管理后台登录退出、可见控件无障碍名称/标签/重复 id 扫描与全流程控制台错误检查。
+报告写入 `tests/.artifacts/deep-report.json`，截图在 `tests/.artifacts/deep/`。

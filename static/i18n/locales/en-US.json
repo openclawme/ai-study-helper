@@ -892,7 +892,11 @@
         "当前 Microsoft 账户已拥有 Pro 订阅；如需升级 Pro Max，请先在 Microsoft Store 管理订阅": "This Microsoft account already owns a Pro subscription. To upgrade to Pro Max, please manage your subscription in Microsoft Store first.",
         "商店显示该订阅已拥有，但权益同步未完成；请确认使用同一 Microsoft 账号并点「恢复购买」": "Microsoft Store shows this subscription is already owned, but benefits could not be synced yet. Make sure you are using the same Microsoft account and click \"Restore purchases\".",
         "商店显示该订阅已拥有；同步权益失败，请点「恢复购买」重试": "Microsoft Store shows this subscription is already owned, but syncing failed. Click \"Restore purchases\" to retry.",
-        "商店显示该加量包已拥有；如未到账请点「恢复购买」或联系客服": "Microsoft Store shows this add-on pack is already owned. If it did not arrive, click \"Restore purchases\" or contact support."
+        "商店显示该加量包已拥有；如未到账请点「恢复购买」或联系客服": "Microsoft Store shows this add-on pack is already owned. If it did not arrive, click \"Restore purchases\" or contact support.",
+        "排序方式": "Sort order",
+        "题型": "Question type",
+        "科目": "Subject",
+        "导出顺序": "Export order"
     },
     "patterns": [
         {

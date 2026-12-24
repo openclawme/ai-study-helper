@@ -2134,7 +2134,7 @@
         </div>
 
         <div class="flex gap-2">
-          <select v-model="order" @change="loadList"
+          <select v-model="order" @change="loadList" aria-label="排序方式"
                   class="desk-select flex-1 min-h-[40px] text-xs px-3 py-2 outline-none">
             <option value="time_desc">最新优先</option>
             <option value="time_asc">最早优先</option>
@@ -2355,13 +2355,13 @@
                   </button>
                 </template>
                 <template v-else>
-                  <select :value="current.kind" @change="changeKind(current, $event.target.value)"
+                  <select :value="current.kind" @change="changeKind(current, $event.target.value)" aria-label="题型"
                           title="AI 判错了可以改：这道题是错题还是经典好题"
                           class="text-xs font-bold px-2 py-0.5 rounded border-0 outline-none cursor-pointer"
                           :class="kindMeta(current.kind).badge">
                     <option v-for="(m, k) in kindMetaMap" :key="k" :value="k">{{ m.label }}</option>
                   </select>
-                  <select :value="current.subject" @change="changeSubject(current, $event.target.value)"
+                  <select :value="current.subject" @change="changeSubject(current, $event.target.value)" aria-label="科目"
                           title="AI 识别有误时可以改"
                           class="text-xs font-bold px-2 py-0.5 rounded border-0 outline-none cursor-pointer"
                           :class="subjMeta(current.subject).cls">
@@ -3796,7 +3796,7 @@
           <div>
             <p class="text-xs font-bold text-slate-500 mb-2">⑤ 排序与标题</p>
             <div class="flex gap-2">
-              <select v-model="exportOpts.order"
+              <select v-model="exportOpts.order" aria-label="导出顺序"
                       class="flex-1 text-sm px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 outline-none">
                 <option value="time_asc">按时间（旧 → 新）</option>
                 <option value="time_desc">按时间（新 → 旧）</option>
