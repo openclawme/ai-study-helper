@@ -1181,7 +1181,7 @@ def row_to_item(row: sqlite3.Row) -> Dict[str, Any]:
     fig = parse_figure_json(d.get("figure_json"))
     raw_fig = d.pop("figure_json", "")
     if fig:
-        fig_rev = hashlib.md5(str(raw_fig).encode("utf-8", "ignore")).hexdigest()[:8]
+        fig_rev = hashlib.md5((str(raw_fig) + "|" + FIGURE_CROP_VERSION).encode("utf-8", "ignore")).hexdigest()[:8]
         for i, f in enumerate(fig.get("figures") or []):
             if not isinstance(f, dict):
                 continue
@@ -3390,6 +3390,8 @@ FIGURE_HINT_RE = re.compile(
     r"如图|下图|上图|图中|图形|示意图|所示|电路图|受力|光路|图\s*[0-9一二三四五六]")
 FIGURE_MAX_BYTES = 200 * 1024        # 单张 SVG 上限，防止模型跑飞
 FIGURE_MAX_COUNT = 6
+# 原图裁剪算法升级时改这个版本号，让已缓存的老 crop_url 自动失效
+FIGURE_CROP_VERSION = "photo-v2"
 
 
 def text_has_figure_hint(text: Optional[str]) -> bool:
@@ -3469,43 +3471,76 @@ def _figure_image_path(row: Any, prefer: str = "clean") -> str:
 
 def _enhance_figure_crop_pil(im: Image.Image) -> Image.Image:
     """
-    插图裁剪专用清洗：去红笔 → 去纸张阴影/光照不均 → 白底；印刷图若含明显彩色则保留彩色。
-    和整页 clean 图不同，这里尽量保留细线和灰度层次，只把背景洗白、红笔抹掉。
+    插图 AI 识别底图：只做温和的去阴影/提白，不抹红、不二值化。
+    之前的 Otsu 二值和全图去红会把细线、浅色印刷和印刷彩色（红/蓝曲线）一起毁掉，
+    画出来反而更难重画；这里保留原始 RGB、印刷体颜色和灰度层次，手写/红笔交给模型按提示忽略。
     """
     im = im.convert("RGB")
     w, h = im.size
-    if max(w, h) < 700:
-        scale = min(2.5, 900.0 / max(w, h, 1))
+    if max(w, h) < 1100:
+        scale = min(3.0, 1200.0 / max(w, h, 1))
         if scale > 1.0:
             im = im.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.LANCZOS)
     bgr = cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR)
-    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
-    red = (cv2.inRange(hsv, np.array([0, 35, 40]), np.array([15, 255, 255]))
-           | cv2.inRange(hsv, np.array([155, 35, 40]), np.array([180, 255, 255])))
-    if np.any(red):
-        red = cv2.dilate(red, np.ones((5, 5), np.uint8), iterations=2)
-        bgr = cv2.inpaint(bgr, red, 3, cv2.INPAINT_TELEA)
     bh, bw = bgr.shape[:2]
-    k = max(15, int(min(bw, bh) // 15))
+    k = max(21, int(min(bw, bh) // 10))
     if k % 2 == 0:
         k += 1
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
     bg = cv2.morphologyEx(bgr, cv2.MORPH_CLOSE, kernel)
-    bg = cv2.GaussianBlur(bg, (0, 0), max(5.0, k / 3.0))
+    bg = cv2.GaussianBlur(bg, (0, 0), max(7.0, k / 3.0))
     norm = cv2.divide(bgr, np.maximum(bg, 1), scale=255)
-    hsv2 = cv2.cvtColor(norm, cv2.COLOR_BGR2HSV)
-    colored = ((hsv2[:, :, 1] > 70) & (hsv2[:, :, 2] > 50)).mean()
-    if colored > 0.02:
-        out = norm
-    else:
-        gray = cv2.cvtColor(norm, cv2.COLOR_BGR2GRAY)
-        _, out = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    # 轻微提对比，把纸面归一化后的浅灰压到白，同时保留抗锯齿边缘
+    out = np.clip((norm.astype(np.float32) - 8.0) * (255.0 / 235.0), 0, 255).astype(np.uint8)
     return Image.fromarray(cv2.cvtColor(out, cv2.COLOR_BGR2RGB))
+
+
+def _figure_photo_crop_bytes(row: Any, box: Any = None,
+                             region: Any = None) -> bytes:
+    """
+    “原图裁剪”展示图：保持原始照片的像素、颜色和自然观感，不漂白/不去红/不二值化。
+    有用户圈选 region 时按多边形抠图（选区外填白/纸色，支持擦除笔画），否则按 box 直接裁。
+    """
+    src = _figure_image_path(row, prefer="orig") or _figure_image_path(row, prefer="clean")
+    if not src:
+        return b""
+    try:
+        if isinstance(region, dict) and region.get("polygons"):
+            with open(src, "rb") as f:
+                raw_src = f.read()
+            return _recrop_region_to_jpeg(
+                raw_src, region.get("polygons") or [],
+                region.get("erase_strokes") or [],
+                region.get("bg") or "white")
+        b = _norm_box(box)
+        if not b:
+            return b""
+        with Image.open(src) as im:
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            W, H = im.size
+            pad = 0.004
+            x0 = max(0, int(round((b[0] - pad) * W)))
+            y0 = max(0, int(round((b[1] - pad) * H)))
+            x1 = min(W, int(round((b[2] + pad) * W)))
+            y1 = min(H, int(round((b[3] + pad) * H)))
+            if x1 - x0 < 4 or y1 - y0 < 4:
+                return b""
+            crop = im.crop((x0, y0, x1, y1))
+            if max(crop.size) < 900:
+                s = min(2.0, 1000.0 / max(max(crop.size), 1))
+                if s > 1.0:
+                    crop = crop.resize((max(1, int(crop.width * s)),
+                                        max(1, int(crop.height * s))), Image.LANCZOS)
+            buf = io.BytesIO()
+            crop.save(buf, "JPEG", quality=93, optimize=True)
+            return buf.getvalue()
+    except Exception:
+        return b""
 
 
 def _figure_clean_crop_bytes(row: Any, box: Any = None,
                              region: Any = None) -> bytes:
-    """按 box 或用户圈选多边形从原图裁出插图，并做去红笔/去阴影/漂白。"""
+    """给 AI 重画/复核用的裁剪底图：按 box/圈选区域裁出后温和去阴影提白（保留颜色和细线）。"""
     src = _figure_image_path(row, prefer="orig") or _figure_image_path(row, prefer="clean")
     if not src:
         return b""
@@ -3536,7 +3571,7 @@ def _figure_clean_crop_bytes(row: Any, box: Any = None,
                 crop = im.crop((x0, y0, x1, y1))
         out = _enhance_figure_crop_pil(crop)
         buf = io.BytesIO()
-        out.save(buf, "JPEG", quality=92, optimize=True)
+        out.save(buf, "JPEG", quality=93, optimize=True)
         return buf.getvalue()
     except Exception:
         return b""
@@ -3582,11 +3617,12 @@ FIGURE_SYSTEM_PROMPT = r"""你是试卷插图提取员。任务是：只提取�
     {"type":"point","id":"A","x":320,"y":60,"label":"A"}
     {"type":"segment","id":"AB","a":"A","b":"B","label":"5"}
     {"type":"polygon","id":"ABC","points":["A","B","C"]}
-    {"type":"circle","id":"c1","cx":320,"cy":200,"r":80}
+    {"type":"circle","id":"c1","center":"O","r":80} 或 {"type":"circle","id":"c1","cx":320,"cy":200,"r":80}
     {"type":"line","id":"l1","a":"A","b":"B"}
     {"type":"rect","id":"r1","x":100,"y":100,"w":200,"h":120}
     {"type":"arrow","id":"a1","a":"A","b":"B"}
-    {"type":"text","id":"t1","x":320,"y":40,"text":"A","label":"A"}
+    {"type":"text","id":"t1","x":320,"y":40,"text":"A","size":14,"anchor":"middle"}
+  - 虚线元素可加 "dash": true。
   - constraints 只支持：equal（segments）、right_angle（at + arms）、
     parallel（segments）、collinear（points）、concurrent（segments）。
     坐标必须让约束真实成立，不要为了好看硬凑；不确定的关系就别加约束。
@@ -3594,10 +3630,12 @@ FIGURE_SYSTEM_PROMPT = r"""你是试卷插图提取员。任务是：只提取�
     "domain":[-2,4]},"key_points":[{"x":1,"y":-4,"label":"顶点"}]}（也支持 linear / inverse），
     曲线由程序按函数式画。顶层 figures[].kind 仍然写 "math"。
 - 电路、受力分析、光路、实验装置、统计图、地图等非数学图：kind 用 "diagram"，填 svg。
+- 几何图里如果包含 spec 无法准确表达的曲线、圆弧、扇形、角度弧等形状，也改用 "diagram" + SVG，
+  不要硬用直线/点去凑 spec。
   SVG 规则：
-  - 必须有 viewBox，不要写 width/height；
-  - 线条和文字颜色用 currentColor（或必要的深色），线宽 2，字号 12~14；
-  - 图上保留原图的元件、导线、箭头、字母、数值标注；
+  - 必须有 viewBox，不要写 width/height；viewBox 宽高比要与原图一致；
+  - 线条和文字颜色用 currentColor（或必要的深色），线宽 2~3，字号 14~18，标签不重叠；
+  - 图上保留原图的元件、导线、箭头、虚线、字母、数值标注，位置按原图比例摆放；
   - 不要 <script>、<style>、<foreignObject>、外链图片、事件属性；
   - 只画印刷体内容，学生后加的线和标记不要画。
 - 如果某个图既画不出 spec 也画不出 SVG，只返回 box（kind 可写 "crop"），后续会用原图裁剪。
@@ -3629,18 +3667,41 @@ FIGURE_CROP_REDRAW_PROMPT = FIGURE_SYSTEM_PROMPT + r"""
 - 本次输入的图片已经是从原题中单独裁剪并按 box 放大的插图区域，不是整页试卷；只包含一张图。
 - 只输出这一张图；box 固定填 [0, 0, 1, 1]。
 - 即使看到空白边缘、阴影、手写或红笔痕迹，只要能看到印刷体图形就必须提取，不能返回 has_figure=false。
-- 保留印刷体原有的图线、点、字母、数字、单位、符号和相对比例；不要把学生手写/辅助线/红笔批改画进去。
-- 如果无法准确重画，figures 返回空数组即可，系统会自动退回原图裁剪。"""
+- 保留印刷体原有的图线、点、字母、数字、单位、符号、颜色含义和相对比例；不要把学生手写/辅助线/红笔批改画进去。
+- 如果无法准确重画，figures 返回空数组即可，系统会自动退回原图裁剪。
 
-FIGURE_VERIFY_RENDER_PROMPT = r"""你是严格的试卷插图复核员。图片左半部分是原图中的印刷体插图裁剪（已尽量去除红笔和阴影，仍可能有学生黑笔痕迹），右半部分是根据它重画出的候选图。请判断右图是否忠实还原了印刷体插图。
+【高精度重画要求（务必逐条执行）】
+1. 先读图再画：逐个清点印刷体的点、线段、圆、曲线、箭头、虚线、直角/等长标记、字母数字标签，
+   以及它们的相对位置和比例；不要漏掉小标签、角标、单位、虚线。
+2. 按裁剪图实际比例映射坐标：如果裁剪图像素约 W×H，几何 spec 的 viewBox 建议用
+   [0, 0, 640, round(640*H/W)]（函数图可用 [0,0,640,400]）；把原图元素按相对位置放进画布，
+   图形居中并占满画布主要区域，四周留约 20~40 单位边距。
+3. 数学几何/坐标函数优先用 spec：点、线段、多边形、圆（center 引用点，或 cx/cy 数值）、
+   矩形、箭头、文字；虚线加 "dash": true；只写确实成立的约束，不要为了好看硬凑。
+4. 电路、受力/光路、实验装置、统计图等非数学图，以及含弧线/曲线的几何图，直接用 SVG；
+   SVG 的 viewBox 比例与裁剪图一致，白底无外框，线条用 currentColor/深色并保持线宽一致，
+   文字大小一致、贴紧对应元素且不重叠，所有坐标按原图比例摆放。
+5. 输出前自查：把结果从左到右、从上到下与原图逐项对照一遍，确认没有漏元素、没有多画学生痕迹、
+   标签文字和位置正确、比例不跑偏；如果仍无法准确表达，返回空 figures 让系统退回原图裁剪。"""
+
+FIGURE_CROP_REDRAW_RETRY_PROMPT = FIGURE_CROP_REDRAW_PROMPT + r"""
+
+【本次是修正重试】
+- 输入的图片是左右对比图：左半部分是原图插图裁剪，右半部分是上一版重画渲染结果。
+- 请以左半原图为唯一依据重新重画，重点修正下面列出的复核问题；不要把右半的边框、分隔线、
+  上一版错误元素或留白当成原图内容画进去。
+- 如果问题来自元素漏画/位置比例不对/标签错误，请直接调整坐标或改用更合适的 SVG/spec。"""
+
+FIGURE_VERIFY_RENDER_PROMPT = r"""你是严格的试卷插图复核员。图片左半部分是原图中的印刷体插图裁剪（保留原始照片的颜色和细节，可能含学生黑笔/老师红笔痕迹），右半部分是根据它重画出的候选图。请判断右图是否忠实还原了印刷体插图。
 
 逐项检查：
-1. 右图是否完整保留左图的印刷体图形元素、线条、点、圆、箭头、电路/实验/光路/受力元件等，有没有漏画或凭空编造；
-2. 字母、数字、单位、上下标等标注是否与左图一致，位置是否基本正确；
-3. 数学图中点、线、圆、函数图像之间的相对位置、比例、几何关系是否与左图一致；
-4. 右图是否混入了学生手写、学生辅助线、红笔批改等本不该出现的痕迹；
-5. 左图边缘可能包含空白或手写，判断以印刷体插图本身为准；
-6. 如果右图空白、模糊、结构明显错误或你无法确认准确性，不要放行。
+1. 右图是否完整保留左图的印刷体图形元素、线条、点、圆、箭头、虚线、电路/实验/光路/受力元件等，有没有漏画或凭空编造；
+2. 字母、数字、单位、上下标等标注是否与左图印刷体一致，位置是否基本正确；
+3. 数学图中点、线、圆、曲线、函数图像之间的相对位置、比例、几何关系是否与左图一致；
+4. 右图是否混入了学生手写、学生辅助线、老师红笔批改等本不该出现的痕迹；
+5. 左图中的手写/红笔批注要忽略，判断以左图的印刷体插图本身为准；印刷体原有的颜色/虚实线要保留；
+6. 左图边缘可能包含空白或手写，不要因此误判；
+7. 如果右图空白、模糊、结构明显错误或你无法确认准确性，不要放行。
 
 必须保守：宁可判 fail 让系统退回原图裁剪，也不要放过不忠实于原图的重画。
 只输出 json（不要输出别的内容）：
@@ -3824,8 +3885,12 @@ def _figure_spec_errors(spec: Any) -> List[str]:
                   or any(p not in pts for p in ps)):
                 errors.append("多边形点不存在")
         elif typ == "circle":
-            if isinstance(el.get("center"), str) and el.get("center") not in pts:
+            has_point_center = isinstance(el.get("center"), str) and el.get("center") in pts
+            has_num_center = _fig_num(el.get("cx")) and _fig_num(el.get("cy"))
+            if isinstance(el.get("center"), str) and not has_point_center:
                 errors.append("圆心 " + str(el.get("center")) + " 不存在")
+            elif not has_point_center and not has_num_center:
+                errors.append("圆缺少圆心（center 点或 cx/cy 数值）")
             if not (_fig_num(el.get("r")) and float(el["r"]) > 0):
                 errors.append("圆半径不合法")
         elif typ == "rect":
@@ -4075,7 +4140,8 @@ def call_figure_verify(row: Any, figs: List[Dict[str, Any]],
 
 def _figure_locate_boxes(row: Any, clean_text: str, uid: int = 0) -> List[Dict[str, Any]]:
     """第一阶段：只定位题目里的印刷体插图区域，输出归一化 box 列表。"""
-    path = _figure_image_path(row, prefer="clean") or _figure_image_path(row, prefer="orig")
+    # 定位用原图：整页去红 clean 图经过二值化，细线/浅色图例容易丢失
+    path = _figure_image_path(row, prefer="orig") or _figure_image_path(row, prefer="clean")
     if not path:
         return []
     try:
@@ -4140,29 +4206,53 @@ def _figure_locate_boxes(row: Any, clean_text: str, uid: int = 0) -> List[Dict[s
 
 def _figure_redraw_from_crop(row: Any, crop_bytes: bytes, title: str,
                              clean_text: str, uid: int = 0,
-                             feedback: str = "") -> Optional[Dict[str, Any]]:
-    """第二阶段：只看高清裁剪图重画一张插图；校验不过返回 None。"""
+                             feedback: str = "", feedback_pair: bytes = b"",
+                             detail_out: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
+    """第二阶段：只看高清裁剪图重画一张插图；校验不过返回 None。
+
+    feedback_pair 非空时（视觉复核失败后的重试）传入左右对比图：
+    左半原图裁剪、右半上一版渲染结果，让模型看见自己的错误后再修正。
+    """
     if not crop_bytes:
         return None
+    size_hint = ""
     try:
-        data_uri = bytes_to_data_uri(crop_bytes, max_edge=1400)
+        with Image.open(io.BytesIO(crop_bytes)) as cim:
+            cw, ch = cim.size
+        vb_h = max(120, min(1200, int(round(640.0 * ch / max(cw, 1)))))
+        size_hint = (f"【裁剪图尺寸】{cw}×{ch} 像素（宽高比 {cw}:{ch}）。"
+                     f"若用几何 spec，建议 viewBox 取 [0,0,640,{vb_h}]，元素按这个画布比例摆放。")
+    except Exception:
+        size_hint = ""
+    try:
+        data_uri = bytes_to_data_uri(feedback_pair or crop_bytes,
+                                     max_edge=1600 if feedback_pair else 1400)
     except Exception:
         return None
-    user_text = (
-        "下面是一道题插图的单独高清裁剪图，请按系统要求把它重画成结构化插图。\n"
-        "【题目文字（供参考）】\n" + (clean_text[:2500] or "（无文字题干）") +
-        ("\n\n【上一版问题，请修正】\n" + feedback[:800] if feedback else "") +
-        "\n\n请只输出这一张图的 json。"
-    )
-    messages = [
-        {"role": "system", "content": FIGURE_CROP_REDRAW_PROMPT + _locale_instruction()},
-        {"role": "user", "content": [
-            {"type": "image_url", "image_url": {"url": data_uri, "detail": "high"}},
-            {"type": "text", "text": user_text},
-        ]},
-    ]
+    if feedback_pair:
+        intro = ("下面这张图片是左右对比图：左半部分是原图插图裁剪，右半部分是上一版重画渲染结果。"
+                 "请以左半原图为唯一依据重新重画，并修正下面列出的问题。\n" + size_hint)
+        sys_prompt = FIGURE_CROP_REDRAW_RETRY_PROMPT
+    else:
+        intro = ("下面是一道题插图的单独高清裁剪图，请按系统要求把它重画成结构化插图。\n"
+                 + size_hint)
+        sys_prompt = FIGURE_CROP_REDRAW_PROMPT
+    problem = ("\n\n【上一版问题，请逐条修正】\n" + feedback[:1000]) if feedback else ""
+    base_text = (intro + "\n【题目文字（供参考）】\n"
+                 + (clean_text[:2500] or "（无文字题干）") + problem)
+    tail = "\n\n请只输出这一张图的 json。"
     last_err = "未知错误"
     for attempt in range(1, 3):
+        user_text = base_text + (
+            ("\n\n【上一轮输出未通过，请避免】\n" + last_err[:500])
+            if attempt > 1 and last_err else "") + tail
+        messages = [
+            {"role": "system", "content": sys_prompt + _locale_instruction()},
+            {"role": "user", "content": [
+                {"type": "image_url", "image_url": {"url": data_uri, "detail": "high"}},
+                {"type": "text", "text": user_text},
+            ]},
+        ]
         try:
             kwargs: Dict[str, Any] = {}
             if attempt == 1:
@@ -4184,21 +4274,32 @@ def _figure_redraw_from_crop(row: Any, crop_bytes: bytes, title: str,
             elif isinstance(data, dict) and (data.get("spec") is not None or data.get("svg")):
                 p = data
             if not p:
-                last_err = "重画结果没有可用插图"
+                last_err = "重画结果没有可用插图（figures 为空）"
                 continue
             t = str(p.get("title") or title or "").strip()[:80]
             spec = _normalize_figure_spec(p.get("spec"))
-            if spec is not None and not _figure_spec_errors(spec):
-                return {"kind": "spec", "title": t, "spec": spec}
+            spec_err = ""
+            if spec is not None:
+                errs = _figure_spec_errors(spec)
+                if not errs:
+                    return {"kind": "spec", "title": t, "spec": spec}
+                spec_err = "spec 校验失败：" + "；".join(errs[:5])
             svg_raw = p.get("svg")
-            if isinstance(svg_raw, str):
+            if isinstance(svg_raw, str) and svg_raw.strip():
                 svg = sanitize_svg_for_output(svg_raw)
-                if svg and len(svg.encode("utf-8", "ignore")) <= FIGURE_MAX_BYTES:
+                if not svg:
+                    last_err = (spec_err + "；" if spec_err else "") + "SVG 无法解析或缺少 <svg>"
+                elif len(svg.encode("utf-8", "ignore")) > FIGURE_MAX_BYTES:
+                    last_err = (spec_err + "；" if spec_err else "") + "SVG 超过大小上限"
+                else:
                     return {"kind": "svg", "title": t, "svg": svg}
-            last_err = "重画结果没有通过格式/几何校验"
+            else:
+                last_err = spec_err or "重画结果没有通过格式/几何校验（缺少可渲染的 spec 或 SVG）"
         except Exception as e:
             last_err = f"{type(e).__name__}: {e}"
         time.sleep(1.0 * attempt)
+    if isinstance(detail_out, dict):
+        detail_out["error"] = str(last_err or "")[:700]
     return None
 
 
@@ -4372,30 +4473,8 @@ def _figure_crop_fallback(figs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 
 def _figure_raw_box_crop(row: Any, box: Any) -> bytes:
-    """兜底：直接按 box 从原图/干净图裁一块 JPEG（清洗函数失败时用）。"""
-    b = _norm_box(box)
-    if not b:
-        return b""
-    src = _figure_image_path(row, prefer="orig") or _figure_image_path(row, prefer="clean")
-    if not src:
-        return b""
-    try:
-        with Image.open(src) as im:
-            im = ImageOps.exif_transpose(im).convert("RGB")
-            W, H = im.size
-            x0 = max(0, int(round(b[0] * W))); y0 = max(0, int(round(b[1] * H)))
-            x1 = min(W, int(round(b[2] * W))); y1 = min(H, int(round(b[3] * H)))
-            if x1 - x0 < 8 or y1 - y0 < 8:
-                return b""
-            crop = im.crop((x0, y0, x1, y1))
-            if max(crop.size) < 700:
-                s = min(2.5, 900.0 / max(crop.size, 1))
-                crop = crop.resize((max(1, int(crop.width * s)), max(1, int(crop.height * s))), Image.LANCZOS)
-            buf = io.BytesIO()
-            crop.save(buf, "JPEG", quality=92)
-            return buf.getvalue()
-    except Exception:
-        return b""
+    """兜底/兼容入口：直接按 box 从原始照片裁一块自然观感的 JPEG。"""
+    return _figure_photo_crop_bytes(row, box=box)
 
 
 def call_extract_figure(row: Any) -> Dict[str, Any]:
@@ -4441,26 +4520,34 @@ def call_extract_figure(row: Any) -> Dict[str, Any]:
         title = str(b.get("title") or "").strip()[:80]
         crop = _figure_clean_crop_bytes(row, box=box)
         if not crop:
-            crop = _figure_raw_box_crop(row, box)
+            crop = _figure_photo_crop_bytes(row, box=box)
         if not crop:
             continue
         feedback = ""
+        retry_pair = b""
         candidate: Optional[Dict[str, Any]] = None
         last_issue = ""
         for attempt in range(1, 3):
+            detail: Dict[str, Any] = {}
             try:
-                proposal = _figure_redraw_from_crop(row, crop, title, clean_text, uid, feedback)
+                proposal = _figure_redraw_from_crop(
+                    row, crop, title, clean_text, uid, feedback,
+                    feedback_pair=retry_pair, detail_out=detail)
             except Exception as e:
                 proposal = None
                 last_issue = f"重画调用失败：{type(e).__name__}: {e}"
             if not proposal:
-                last_issue = last_issue or "重画结果未通过格式/几何校验"
-                feedback = ("上一版输出没有通过格式/几何校验。请严格输出合法的 spec（几何关系必须成立）"
-                            "或 SVG；如果无法准确重画，请返回空 figures 数组让系统退回原图裁剪。")
+                msg = str(detail.get("error") or "").strip()
+                last_issue = msg or last_issue or "重画结果未通过格式/几何校验"
+                retry_pair = b""
+                feedback = ("上一版输出未通过格式/几何校验：" + last_issue[:700] +
+                            "\n请严格输出合法的 spec（几何关系必须成立）或 SVG；"
+                            "如果无法准确重画，请返回空 figures 数组让系统退回原图裁剪。")
                 continue
             rendered = _render_figure_candidate_png(proposal)
             if not rendered:
                 last_issue = "重画结果渲染失败"
+                retry_pair = b""
                 feedback = ("上一版输出无法渲染成图，请检查 viewBox、spec 元素/约束或 SVG 语法后重新输出；"
                             "无法准确重画时返回空 figures。")
                 continue
@@ -4481,7 +4568,7 @@ def call_extract_figure(row: Any) -> Dict[str, Any]:
             _ai_quality_log("figure_verify", passed, qitem, uid,
                             detail=("通过" if passed else ("未通过：" + issue_txt)),
                             latency_ms=int((time.time() - vt0) * 1000),
-                            prompt_version="figure-v3-rendered")
+                            prompt_version="figure-v4-rendered-retry")
             if passed:
                 proposal["box"] = box
                 if not proposal.get("title"):
@@ -4490,8 +4577,12 @@ def call_extract_figure(row: Any) -> Dict[str, Any]:
                 candidate = proposal
                 break
             last_issue = issue_txt or str(v.get("reason") or "") or "重画未通过高置信度复核"
-            feedback = ("上一版渲染结果复核未通过，请按以下问题修改后重新重画：\n"
+            feedback = ("上一版渲染结果复核未通过，请对照左右对比图逐条修正以下问题：\n"
                         + issue_txt[:800])
+            try:
+                retry_pair = _compose_figure_verify_image(crop, rendered)
+            except Exception:
+                retry_pair = b""
         if candidate is not None:
             out_figs.append(candidate)
         else:
@@ -4550,7 +4641,8 @@ def save_figure_result(mid: int, result: Dict[str, Any], reset_files: bool = Tru
 
 def crop_figure_bytes(row: Any, fig: Dict[str, Any]) -> Tuple[bytes, str]:
     """
-    取一张插图的裁剪图：优先用手动擦除过的 clean_crop，其次按 box 从干净图/原图裁。
+    取一张插图的“原图裁剪”：优先用手动擦除过的 clean_crop（用户自己修过的），
+    其次直接从原始照片按 box/圈选区域裁出，保留自然照片观感（不漂白、不去红、不二值化）。
     返回 (bytes, media_type)；拿不到返回 ("", "")。
     """
     if not isinstance(fig, dict):
@@ -4570,12 +4662,13 @@ def crop_figure_bytes(row: Any, fig: Dict[str, Any]) -> Tuple[bytes, str]:
     has_region = isinstance(region, dict) and bool(region.get("polygons"))
     if not box and not has_region:
         return "", ""
-    clean = _figure_clean_crop_bytes(row, box=box, region=region if has_region else None)
-    if clean:
-        return clean, "image/jpeg"
+    raw = _figure_photo_crop_bytes(row, box=box, region=region if has_region else None)
+    if raw:
+        return raw, "image/jpeg"
     if not box:
         return "", ""
-    src = _figure_image_path(row, prefer="clean")
+    # 极端兜底：与历史逻辑一致，从干净图/原图直接裁
+    src = _figure_image_path(row, prefer="orig") or _figure_image_path(row, prefer="clean")
     if not src:
         return "", ""
     try:
@@ -4588,11 +4681,10 @@ def crop_figure_bytes(row: Any, fig: Dict[str, Any]) -> Tuple[bytes, str]:
             px1 = max(px0 + 1, min(W, int(round(x1 * W))))
             py1 = max(py0 + 1, min(H, int(round(y1 * H))))
             crop = im.crop((px0, py0, px1, py1))
-            # 太小的图放大一点，避免打印不清楚
             if max(crop.size) < 500:
-                s = min(2.0, 500.0 / max(crop.size))
-                crop = crop.resize((max(1, int(crop.width * s)),
-                                    max(1, int(crop.height * s))), Image.LANCZOS)
+                sc = min(2.0, 500.0 / max(crop.size))
+                crop = crop.resize((max(1, int(crop.width * sc)),
+                                    max(1, int(crop.height * sc))), Image.LANCZOS)
             buf = io.BytesIO()
             crop.save(buf, "JPEG", quality=92)
             return buf.getvalue(), "image/jpeg"
@@ -12338,7 +12430,7 @@ def update_figure_region(mid: int, idx: int, req: FigureRegionReq):
         raise HTTPException(404, "插图不存在")
     region = {"polygons": polygons, "erase_strokes": erases,
               "bg": req.bg, "version": 1}
-    crop = _figure_clean_crop_bytes(row, box=box, region=region)
+    crop = _figure_photo_crop_bytes(row, box=box, region=region)
     if not crop:
         raise HTTPException(400, "圈选区域为空，请重新圈选")
     old_rel = str(figs[idx].get("clean_crop") or "")

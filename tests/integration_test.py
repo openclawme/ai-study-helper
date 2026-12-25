@@ -776,10 +776,10 @@ def main():
     r_crop = user1.get(BASE + fig0["crop_url"], timeout=10)
     check("figure crop media accessible", r_crop.status_code == 200 and len(r_crop.content) > 500,
           r_crop.status_code)
-    crop_im = Image.open(io.BytesIO(r_crop.content)).convert("L")
-    import numpy as _np
-    check("figure crop is whitened", float((_np.array(crop_im) > 235).mean()) > 0.75,
-          float((_np.array(crop_im) > 235).mean()))
+    crop_im = Image.open(io.BytesIO(r_crop.content)).convert("RGB")
+    check("figure crop is natural jpeg crop",
+          "image/jpeg" in r_crop.headers.get("content-type", "") and min(crop_im.size) > 50,
+          (r_crop.headers.get("content-type"), crop_im.size))
     j = json_req(user1, "PATCH", f"/api/mistakes/{rmid}/figure", json={"mode": "crop"})
     check("figure mode switch to crop", j.get("item", {}).get("figure", {}).get("mode") == "crop", j)
     j = json_req(user1, "POST", f"/api/mistakes/{rmid}/figure/region/0", json={

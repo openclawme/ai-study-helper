@@ -225,7 +225,9 @@
         }
       } else if (el.type === 'circle') {
         var c = typeof el.center === 'string' ? pts[el.center] : null;
+        var hasNumCenter = isNum(el.cx) && isNum(el.cy);
         if (typeof el.center === 'string' && !c) errors.push('圆心 ' + el.center + ' 不存在');
+        else if (!c && !hasNumCenter) errors.push('圆缺少圆心（center 点或 cx/cy 数值）');
         if (!(isNum(el.r) && el.r > 0)) errors.push('圆半径不合法');
       } else if (el.type === 'rect') {
         if (![el.x, el.y, el.w, el.h].every(isNum) || el.w <= 0 || el.h <= 0) {
@@ -346,16 +348,19 @@
           '" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="2"/></g>');
       } else if (el.type === 'circle') {
         var c = typeof el.center === 'string' ? pts[el.center] : null;
+        if (!c && isNum(el.cx) && isNum(el.cy)) c = { x: el.cx, y: el.cy };
         if (c) {
+          var cDash = el.dash ? ' stroke-dasharray="7 5"' : '';
           out.push('<g data-el="' + esc(el.id || '') + '"><circle cx="' + round(c.x) + '" cy="' + round(c.y) +
-            '" r="' + round(el.r) + '" fill="none" stroke="currentColor" stroke-width="2"/>' +
+            '" r="' + round(el.r) + '" fill="none" stroke="currentColor" stroke-width="2"' + cDash + '/>' +
             (el.label ? '<text x="' + round(c.x) + '" y="' + round(c.y - el.r - 8) + '" ' + textAttrs(13, 'middle') + '>' + esc(el.label) + '</text>' : '') +
             '</g>');
         }
       } else if (el.type === 'rect') {
+        var rDash = el.dash ? ' stroke-dasharray="7 5"' : '';
         out.push('<g data-el="' + esc(el.id || '') + '"><rect x="' + round(el.x) + '" y="' + round(el.y) +
           '" width="' + round(el.w) + '" height="' + round(el.h) +
-          '" fill="none" stroke="currentColor" stroke-width="2"/>' +
+          '" fill="none" stroke="currentColor" stroke-width="2"' + rDash + '/>' +
           (el.label ? '<text x="' + round(el.x + el.w / 2) + '" y="' + round(el.y - 6) + '" ' + textAttrs(12, 'middle') + '>' + esc(el.label) + '</text>' : '') +
           '</g>');
       }

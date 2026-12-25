@@ -63,9 +63,11 @@ class FakeComp:
     def __init__(self, verify_verdict="pass", locate=True):
         self.verify_verdict = verify_verdict
         self.locate = locate
+        self.systems = []
 
     def create(self, **kw):
         system = kw["messages"][0]["content"]
+        self.systems.append(system)
         if "定位员" in system:
             if not self.locate:
                 return Resp(json.dumps({"has_figure": False, "figures": []}))
@@ -107,13 +109,41 @@ svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">'
 png2 = main._render_figure_candidate_png({"kind": "svg", "svg": svg})
 check("renderer renders svg png", len(png2) > 500, len(png2))
 
-# enhanced crop removes red pen and whitens background
+# AI 识别底图：只温和提白，保留原始颜色/印刷红线和细节
 crop = main._figure_clean_crop_bytes(row, box=[0.08, 0.12, 0.65, 0.65])
 check("enhanced crop generated", len(crop) > 500, len(crop))
 crop_im = Image.open(io.BytesIO(crop)).convert("RGB")
 import numpy as _np  # noqa: E402
 _arr = _np.array(crop_im)
-check("enhanced crop is whitened", float((_arr.min(axis=2) > 220).mean()) > 0.75)
+check("enhanced crop is whitened", float((_arr.min(axis=2) > 220).mean()) > 0.70)
+_red = ((_arr[:, :, 0] > 150) & (_arr[:, :, 1] < 130) & (_arr[:, :, 2] < 130))
+check("enhanced crop keeps printed color", int(_red.sum()) > 20, int(_red.sum()))
+
+# 原图裁剪展示：必须保持原照片观感（不能变成去红/漂白图）
+photo = main._figure_photo_crop_bytes(row, box=[0.08, 0.12, 0.65, 0.65])
+check("photo crop generated", len(photo) > 500, len(photo))
+_pim = Image.open(io.BytesIO(photo)).convert("RGB")
+_pa = _np.array(_pim)
+_pred = ((_pa[:, :, 0] > 150) & (_pa[:, :, 1] < 130) & (_pa[:, :, 2] < 130))
+check("photo crop preserves original red pixels", int(_pred.sum()) > 20, int(_pred.sum()))
+media_bytes, media_type = main.crop_figure_bytes(row, {"box": [0.08, 0.12, 0.65, 0.65]})
+_ma = _np.array(Image.open(io.BytesIO(media_bytes)).convert("RGB"))
+_mred = ((_ma[:, :, 0] > 150) & (_ma[:, :, 1] < 130) & (_ma[:, :, 2] < 130))
+check("crop_figure_bytes returns natural original crop",
+      media_type == "image/jpeg" and int(_mred.sum()) > 20, (media_type, int(_mred.sum())))
+
+# 圆支持数值圆心 cx/cy（修复之前提示写 cx/cy 但渲染器只认 center 点导致漏画）
+CIRCLE_SPEC = {
+    "kind": "geometry", "title": "圆", "viewBox": [0, 0, 400, 300],
+    "elements": [{"type": "circle", "id": "c1", "cx": 200, "cy": 150, "r": 80}],
+}
+check("validator accepts numeric circle center", not main._figure_spec_errors(CIRCLE_SPEC),
+      main._figure_spec_errors(CIRCLE_SPEC))
+check("validator rejects circle without center",
+      bool(main._figure_spec_errors({"kind": "geometry", "viewBox": [0, 0, 400, 300],
+                                     "elements": [{"type": "circle", "id": "c", "r": 30}]})), None)
+png_circle = main._render_figure_candidate_png({"kind": "spec", "spec": CIRCLE_SPEC})
+check("renderer draws numeric circle", len(png_circle) > 500, len(png_circle))
 
 # pass path
 use(FakeComp("pass"))
@@ -123,13 +153,16 @@ check("two-stage pass yields verified spec",
       res.get("has_figure") and fig.get("kind") == "spec" and fig.get("render_verified") is True
       and fig.get("box") == [0.08, 0.12, 0.65, 0.65], res)
 
-# verification failure falls back to enhanced crop
-use(FakeComp("fail"))
+# verification failure falls back to original crop, and retry sends visual comparison + issues
+fake_fail = FakeComp("fail")
+use(fake_fail)
 res2 = main.call_extract_figure(row)
 fig2 = (res2.get("figures") or [{}])[0]
 check("failed verification falls back to crop",
       res2.get("has_figure") and fig2.get("kind") == "crop" and res2.get("verify_fallback") is True
       and res2.get("mode") == "crop", res2)
+check("failed verification retries with visual comparison",
+      any("本次是修正重试" in x for x in fake_fail.systems), fake_fail.systems)
 
 # no figure
 use(FakeComp("pass", locate=False))
@@ -137,4 +170,4 @@ row_none = dict(row, clean_text="普通计算题")
 res3 = main.call_extract_figure(row_none)
 check("no figure returns none", res3.get("has_figure") is False, res3)
 
-print("PASS figure pipeline test (6 checks)")
+print("PASS figure pipeline test (15 checks)")
