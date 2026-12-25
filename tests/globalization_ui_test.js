@@ -34,10 +34,11 @@ async function waitFor(fn, timeout = 10000, interval = 150) {
   return false;
 }
 const CJK = /[\u3400-\u9fff]/;
-async function chineseLeftovers(page) {
-  return page.evaluate(() => {
+async function chineseLeftovers(page, rootSel) {
+  return page.evaluate((rootSel) => {
+    const root = (rootSel && document.querySelector(rootSel)) || document.body;
     const out = [], attrs = [];
-    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let n;
     while ((n = w.nextNode())) {
       const t = (n.nodeValue || '').trim();
@@ -47,14 +48,14 @@ async function chineseLeftovers(page) {
       if (p.closest('script,style,svg,.rich,.ai-content,.katex,[data-no-i18n],article.shell-card,.dash-continue,.i18n-toggle-label,textarea,select')) continue;
       out.push(t.slice(0, 120));
     }
-    document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
+    root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
       for (const a of ['placeholder', 'title', 'aria-label']) {
         const v = el.getAttribute(a);
         if (v && /[\u3400-\u9fff]/.test(v)) attrs.push(a + ':' + v.slice(0, 100));
       }
     });
     return { texts: [...new Set(out)].slice(0, 30), attrs: [...new Set(attrs)].slice(0, 20) };
-  });
+  }, rootSel || null);
 }
 async function loginCookie() {
   const r = await fetch(BASE + '/api/login', {
@@ -537,6 +538,36 @@ function readOutboxSince(mark) {
     });
     await sleep(160);
   }
+
+  // 圈选原题弹窗：英文界面不残留中文
+  await a.evaluate(() => {
+    const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
+    q.openDetail(q.items[0]);
+    q.$nextTick(() => {
+      q.zoom(q.current.orig_url || q.current.page_url);
+      q.openRecrop();
+    });
+  });
+  await sleep(900);
+  const recropInfo = await a.evaluate(() => {
+    const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
+    const modal = document.querySelector('.recrop-modal');
+    return {
+      open: q.showRecrop, hasModal: !!modal, w: q.recropW, buttons: modal ? [...modal.querySelectorAll('.recrop-tool, .recrop-actions button')].map(x => x.textContent.trim()) : []
+    };
+  });
+  leftovers = await chineseLeftovers(a, '.recrop-modal');
+  check('English recrop modal clean',
+        recropInfo.open && recropInfo.hasModal && recropInfo.w > 0
+        && recropInfo.buttons.some(x => /Lasso/.test(x))
+        && leftovers.texts.length === 0 && leftovers.attrs.length === 0,
+        { recropInfo, leftovers });
+  await a.evaluate(() => {
+    const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
+    q.closeRecrop();
+    q.current = null;
+  });
+  await sleep(200);
 
   // 国际手机号绑定：前端接受 +81 格式，后端返回中性本地化提示
   await a.evaluate(() => {

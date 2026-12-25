@@ -1154,7 +1154,54 @@
         "请以原图为准。": "Utilizza l'immagine originale come riferimento.",
         "关闭，回到 AI 自由问答": "Chiudi e torna alla chat libera con l'AI",
         "来自": "Da",
-        "照片": "Foto"
+        "照片": "Foto",
+        "圈选原题": "Seleziona domanda",
+        "沿题目边缘画一圈，松手自动闭合；可多次圈选合并，橡皮擦可擦掉多余部分": "Disegna attorno alla domanda; rilascia per chiudere il contorno. Puoi aggiungere più selezioni e cancellare le parti in eccesso.",
+        "套索": "Lazo",
+        "矩形": "Rettangolo",
+        "橡皮擦": "Gomma",
+        "调整顶点": "Modifica vertici",
+        "移动": "Sposta",
+        "自动吸附空白": "Aggancia automaticamente allo spazio vuoto",
+        "撤销": "Annulla",
+        "用圈选区域重新处理这道题": "Rielabora questa domanda dall'area selezionata",
+        "用圈选区域新建一道题": "Crea una nuova domanda dall'area selezionata",
+        "请先圈出题目区域": "Seleziona prima l'area della domanda.",
+        "圈选太小了，请重新圈出完整题目": "La selezione è troppo piccola. Seleziona di nuovo l'intera domanda.",
+        "正在处理圈选区域…": "Elaborazione dell'area selezionata…",
+        "正在重新识别题目…": "Riconoscimento della domanda in corso…",
+        "重新处理会重新识别题目，并清除已有的变式题、答案解析和插图，确定继续吗？": "La rielaborazione riconoscerà di nuovo la domanda e cancellerà la variante di esercizio, la spiegazione della risposta e le figure esistenti. Continuare?",
+        "圈选失败：": "Selezione non riuscita: ",
+        "已按圈选区域重新处理": "Domanda rielaborata dall'area selezionata.",
+        "已用圈选区域新建一道题": "Nuova domanda creata dall'area selezionata.",
+        "圈选处理失败": "Elaborazione della selezione non riuscita.",
+        "圈选处理超时，请重试": "Elaborazione della selezione scaduta. Riprova.",
+        "原图加载失败，请重试": "Impossibile caricare l'immagine originale. Riprova.",
+        "圈选区域不合法": "Area di selezione non valida.",
+        "圈选区域过多": "Troppe aree di selezione.",
+        "圈选区域为空，请重新圈选": "La selezione è vuota. Seleziona di nuovo la domanda.",
+        "圈选区域太小，请重新圈选": "La selezione è troppo piccola. Seleziona di nuovo la domanda.",
+        "笔刷大小不合法": "Dimensione del pennello non valida.",
+        "原图尺寸过小": "L'immagine originale è troppo piccola.",
+        "原图过大，无法圈选处理": "L'immagine originale è troppo grande per essere elaborata.",
+        "原图文件不存在": "File dell'immagine originale non trovato.",
+        "这道题没有可圈选的原图": "Questa domanda non ha un'immagine originale da selezionare.",
+        "不支持的圈选处理方式": "Modalità di elaborazione della selezione non supportata.",
+        "背景选项不合法": "Opzione di sfondo non valida.",
+        "这道题正在处理中，请稍候": "Questa domanda è già in elaborazione. Attendi.",
+        "AI 重新识别失败：": "Riconoscimento AI non riuscito: ",
+        "圈选修正插图": "Seleziona l'area dell'illustrazione",
+        "保存插图选区": "Salva la selezione dell'illustrazione",
+        "已保存插图选区": "Selezione dell'illustrazione salvata.",
+        "请先圈出插图区域": "Seleziona prima l'area dell'illustrazione.",
+        "重画未通过渲染对比复核，已使用原图裁剪": "Il ridisegno non ha superato la verifica del confronto di rendering; è stato utilizzato il ritaglio dell'immagine originale.",
+        "部分插图未通过渲染对比复核，已使用原图裁剪": "Alcune illustrazioni non hanno superato la verifica del confronto di rendering; per queste è stato utilizzato il ritaglio dell'immagine originale.",
+        "没有识别到插图": "Nessuna illustrazione rilevata.",
+        "重画复核不可用，已改用原图裁剪": "La verifica del ridisegno non è disponibile; è stato usato il ritaglio dell'immagine originale.",
+        "重画未通过独立复核，已改用原图裁剪": "Il ridisegno non ha superato la verifica indipendente; è stato usato il ritaglio dell'immagine originale.",
+        "重画未通过独立复核，已隐藏插图": "Il ridisegno non ha superato la verifica indipendente; l'illustrazione è stata nascosta.",
+        "重画复核未通过，已退回原图裁剪": "Il ridisegno non ha superato la verifica; è stato ripristinato il ritaglio dell'immagine originale.",
+        "二次提取失败，沿用上一版原图裁剪": "La seconda estrazione non è riuscita; è stato mantenuto il ritaglio dell'immagine originale precedente."
     },
     "patterns": [
         {
@@ -1286,20 +1333,12 @@
             "to": "Errore di rete: {1}"
         },
         {
-            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Inviato a {1}; valido per {2} minuti."
-        },
-        {
             "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
             "to": "Nuovo codice inviato a {1}; valido per {2} minuti."
         },
         {
             "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
             "to": "Codice inviato a {1}; valido per {2} minuti."
-        },
-        {
-            "re": "^(\\d+) 道$",
-            "to": "{1} domande"
         },
         {
             "re": "^全部 (\\d+)$",
@@ -1316,30 +1355,6 @@
         {
             "re": "^(.+) (\\d+)$",
             "to": "{1} {2}"
-        },
-        {
-            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Codice inviato a {1}; valido per {2} minuti."
-        },
-        {
-            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Nuovo codice inviato a {1}; valido per {2} minuti."
-        },
-        {
-            "re": "^重发失败（HTTP (\\d+)）$",
-            "to": "Invio non riuscito (HTTP {1})"
-        },
-        {
-            "re": "^失败（HTTP (\\d+)）$",
-            "to": "Richiesta non riuscita (HTTP {1})"
-        },
-        {
-            "re": "^网络错误：(.*)$",
-            "to": "Errore di rete: {1}"
-        },
-        {
-            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Inviato a {1}; valido per {2} minuti."
         },
         {
             "re": "^已删除，但有 (\\d+) 个文件没删掉$",
@@ -1388,14 +1403,6 @@
         {
             "re": "^已入库 (\\d+) 道$",
             "to": "{1} domande salvate"
-        },
-        {
-            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Codice inviato a {1}; valido per {2} minuti."
-        },
-        {
-            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Nuovo codice inviato a {1}; valido per {2} minuti."
         },
         {
             "re": "^共 (\\d+) 道 · 今日复习 (\\d+) 道$",
@@ -1940,6 +1947,10 @@
         {
             "re": "^error:推理占满 token 预算被截断（finish_reason=length，reasoning_tokens=(.*)，上限 (\\d+)）$",
             "to": "error: il ragionamento ha esaurito il budget di token ed è stato troncato (finish_reason=length, reasoning_tokens={1}, limite {2})"
+        },
+        {
+            "re": "^AI 重新识别失败：(.*)$",
+            "to": "Riconoscimento AI non riuscito: {1}"
         }
     ],
     "manifest": {

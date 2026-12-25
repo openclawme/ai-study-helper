@@ -1154,7 +1154,54 @@
         "请以原图为准。": "Proszę użyć oryginalnego obrazu jako odniesienia.",
         "关闭，回到 AI 自由问答": "Zamknij i wróć do swobodnego czatu AI",
         "来自": "Od",
-        "照片": "Zdjęcie"
+        "照片": "Zdjęcie",
+        "圈选原题": "Zaznacz pytanie",
+        "沿题目边缘画一圈，松手自动闭合；可多次圈选合并，橡皮擦可擦掉多余部分": "Obrysuj pytanie; po zwolnieniu pętla zamknie się automatycznie. Możesz dodać więcej pętli i wymazać zbędne części.",
+        "套索": "Lasso",
+        "矩形": "Prostokąt",
+        "橡皮擦": "Gumka",
+        "调整顶点": "Edytuj punkty",
+        "移动": "Przesuń",
+        "自动吸附空白": "Przyciągaj do pustego miejsca",
+        "撤销": "Cofnij",
+        "用圈选区域重新处理这道题": "Przetwórz to pytanie ponownie z zaznaczonego obszaru",
+        "用圈选区域新建一道题": "Utwórz nowe pytanie z zaznaczonego obszaru",
+        "请先圈出题目区域": "Najpierw zaznacz obszar pytania.",
+        "圈选太小了，请重新圈出完整题目": "Zaznaczenie jest zbyt małe. Zaznacz ponownie całe pytanie.",
+        "正在处理圈选区域…": "Przetwarzanie zaznaczonego obszaru…",
+        "正在重新识别题目…": "Ponowne rozpoznawanie pytania…",
+        "重新处理会重新识别题目，并清除已有的变式题、答案解析和插图，确定继续吗？": "Ponowne przetwarzanie rozpozna pytanie od nowa i usunie istniejące zadanie wariantowe, wyjaśnienie odpowiedzi oraz ilustracje. Kontynuować?",
+        "圈选失败：": "Zaznaczanie nie powiodło się: ",
+        "已按圈选区域重新处理": "Pytanie zostało ponownie przetworzone z zaznaczonego obszaru.",
+        "已用圈选区域新建一道题": "Utworzono nowe pytanie z zaznaczonego obszaru.",
+        "圈选处理失败": "Przetwarzanie zaznaczenia nie powiodło się.",
+        "圈选处理超时，请重试": "Przetwarzanie zaznaczenia przekroczyło limit czasu. Spróbuj ponownie.",
+        "原图加载失败，请重试": "Nie udało się wczytać oryginalnego obrazu. Spróbuj ponownie.",
+        "圈选区域不合法": "Nieprawidłowy obszar zaznaczenia.",
+        "圈选区域过多": "Zbyt wiele obszarów zaznaczenia.",
+        "圈选区域为空，请重新圈选": "Obszar zaznaczenia jest pusty. Zaznacz pytanie ponownie.",
+        "圈选区域太小，请重新圈选": "Obszar zaznaczenia jest zbyt mały. Zaznacz pytanie ponownie.",
+        "笔刷大小不合法": "Nieprawidłowy rozmiar pędzla.",
+        "原图尺寸过小": "Oryginalny obraz jest zbyt mały.",
+        "原图过大，无法圈选处理": "Oryginalny obraz jest zbyt duży, aby go przetworzyć.",
+        "原图文件不存在": "Nie znaleziono pliku oryginalnego obrazu.",
+        "这道题没有可圈选的原图": "To pytanie nie ma oryginalnego obrazu do zaznaczenia.",
+        "不支持的圈选处理方式": "Nieobsługiwany tryb przetwarzania zaznaczenia.",
+        "背景选项不合法": "Nieprawidłowa opcja tła.",
+        "这道题正在处理中，请稍候": "To pytanie jest już przetwarzane. Poczekaj chwilę.",
+        "AI 重新识别失败：": "Ponowne rozpoznawanie AI nie powiodło się: ",
+        "圈选修正插图": "Zaznacz obszar ilustracji do korekty",
+        "保存插图选区": "Zapisz zaznaczenie ilustracji",
+        "已保存插图选区": "Zapisano zaznaczenie ilustracji.",
+        "请先圈出插图区域": "Najpierw zaznacz obszar ilustracji.",
+        "重画未通过渲染对比复核，已使用原图裁剪": "Ponowne rysowanie nie przeszło weryfikacji porównania renderów; użyto przycięcia z oryginalnego obrazu.",
+        "部分插图未通过渲染对比复核，已使用原图裁剪": "Niektóre ilustracje nie przeszły weryfikacji porównania renderów; dla nich użyto przycięć z oryginalnego obrazu.",
+        "没有识别到插图": "Nie rozpoznano ilustracji.",
+        "重画复核不可用，已改用原图裁剪": "Weryfikacja ponownego rysowania jest niedostępna; zamiast tego użyto wycinka oryginalnego obrazu.",
+        "重画未通过独立复核，已改用原图裁剪": "Ponowne rysowanie nie przeszło niezależnej weryfikacji; zamiast tego użyto wycinka oryginalnego obrazu.",
+        "重画未通过独立复核，已隐藏插图": "Ponowne rysowanie nie przeszło niezależnej weryfikacji; ilustracja została ukryta.",
+        "重画复核未通过，已退回原图裁剪": "Ponowne rysowanie nie przeszło weryfikacji; powrócono do wycinka oryginalnego obrazu.",
+        "二次提取失败，沿用上一版原图裁剪": "Ponowne wyodrębnienie nie powiodło się; pozostawiono poprzedni wycinek oryginalnego obrazu."
     },
     "patterns": [
         {
@@ -1286,20 +1333,12 @@
             "to": "Błąd sieci: {1}"
         },
         {
-            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Wysłano na {1}; ważny przez {2} minut."
-        },
-        {
             "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
             "to": "Nowy kod wysłano na {1}; ważny przez {2} minut."
         },
         {
             "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
             "to": "Kod wysłano na {1}; ważny przez {2} minut."
-        },
-        {
-            "re": "^(\\d+) 道$",
-            "to": "{1} pytań"
         },
         {
             "re": "^全部 (\\d+)$",
@@ -1316,30 +1355,6 @@
         {
             "re": "^(.+) (\\d+)$",
             "to": "{1} {2}"
-        },
-        {
-            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Kod wysłano na {1}; ważny przez {2} minut."
-        },
-        {
-            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Nowy kod wysłano na {1}; ważny przez {2} minut."
-        },
-        {
-            "re": "^重发失败（HTTP (\\d+)）$",
-            "to": "Ponowne wysłanie nie powiodło się (HTTP {1})"
-        },
-        {
-            "re": "^失败（HTTP (\\d+)）$",
-            "to": "Żądanie nie powiodło się (HTTP {1})"
-        },
-        {
-            "re": "^网络错误：(.*)$",
-            "to": "Błąd sieci: {1}"
-        },
-        {
-            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Wysłano na {1}; ważny przez {2} minut."
         },
         {
             "re": "^已删除，但有 (\\d+) 个文件没删掉$",
@@ -1388,14 +1403,6 @@
         {
             "re": "^已入库 (\\d+) 道$",
             "to": "Zapisano {1} pytań"
-        },
-        {
-            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Kod wysłano na {1}; ważny przez {2} minut."
-        },
-        {
-            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Nowy kod wysłano na {1}; ważny przez {2} minut."
         },
         {
             "re": "^共 (\\d+) 道 · 今日复习 (\\d+) 道$",
@@ -1940,6 +1947,10 @@
         {
             "re": "^error:推理占满 token 预算被截断（finish_reason=length，reasoning_tokens=(.*)，上限 (\\d+)）$",
             "to": "error: rozumowanie wyczerpało budżet tokenów i zostało obcięte (finish_reason=length, reasoning_tokens={1}, limit {2})"
+        },
+        {
+            "re": "^AI 重新识别失败：(.*)$",
+            "to": "Ponowne rozpoznawanie AI nie powiodło się: {1}"
         }
     ],
     "manifest": {

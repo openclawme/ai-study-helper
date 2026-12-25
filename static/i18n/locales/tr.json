@@ -1154,7 +1154,54 @@
         "请以原图为准。": "Lütfen referans olarak orijinal görüntüyü kullanın.",
         "关闭，回到 AI 自由问答": "Kapat ve AI serbest soru-cevap bölümüne dön",
         "来自": "Gönderen",
-        "照片": "Fotoğraf"
+        "照片": "Fotoğraf",
+        "圈选原题": "Soru seç",
+        "沿题目边缘画一圈，松手自动闭合；可多次圈选合并，橡皮擦可擦掉多余部分": "Sorunun kenarları boyunca bir tur çizin; bıraktığınızda otomatik olarak kapanır. Birden fazla seçim ekleyip birleştirebilir, fazla kısımları silgiyle silebilirsiniz.",
+        "套索": "Kement",
+        "矩形": "Dikdörtgen",
+        "橡皮擦": "Silgi",
+        "调整顶点": "Noktaları düzenle",
+        "移动": "Kaydır",
+        "自动吸附空白": "Boşluğa otomatik yapıştır",
+        "撤销": "Geri al",
+        "用圈选区域重新处理这道题": "Seçilen alanla bu soruyu yeniden işle",
+        "用圈选区域新建一道题": "Seçilen alanla yeni bir soru oluştur",
+        "请先圈出题目区域": "Lütfen önce soru alanını çizin.",
+        "圈选太小了，请重新圈出完整题目": "Seçim çok küçük. Lütfen sorunun tamamını yeniden çizin.",
+        "正在处理圈选区域…": "Seçilen alan işleniyor…",
+        "正在重新识别题目…": "Soru yeniden tanınıyor…",
+        "重新处理会重新识别题目，并清除已有的变式题、答案解析和插图，确定继续吗？": "Yeniden işleme, soruyu yeniden tanıyacak ve mevcut varyasyon sorularını, cevap açıklamalarını ve görselleri silecektir. Devam etmek istiyor musunuz?",
+        "圈选失败：": "Seçim başarısız: ",
+        "已按圈选区域重新处理": "Soru seçilen alana göre yeniden işlendi.",
+        "已用圈选区域新建一道题": "Seçilen alanla yeni bir soru oluşturuldu.",
+        "圈选处理失败": "Seçim işleme başarısız.",
+        "圈选处理超时，请重试": "Seçim işleme zaman aşımına uğradı. Lütfen tekrar deneyin.",
+        "原图加载失败，请重试": "Orijinal görsel yüklenemedi. Lütfen tekrar deneyin.",
+        "圈选区域不合法": "Geçersiz seçim alanı.",
+        "圈选区域过多": "Çok fazla seçim alanı.",
+        "圈选区域为空，请重新圈选": "Seçim boş. Lütfen soruyu yeniden çizin.",
+        "圈选区域太小，请重新圈选": "Seçim çok küçük. Lütfen soruyu yeniden çizin.",
+        "笔刷大小不合法": "Geçersiz fırça boyutu.",
+        "原图尺寸过小": "Orijinal görsel çok küçük.",
+        "原图过大，无法圈选处理": "Orijinal görsel işlenemeyecek kadar büyük.",
+        "原图文件不存在": "Orijinal görsel dosyası bulunamadı.",
+        "这道题没有可圈选的原图": "Bu sorunun seçim yapılabilecek orijinal görseli yok.",
+        "不支持的圈选处理方式": "Desteklenmeyen seçim işleme modu.",
+        "背景选项不合法": "Geçersiz arka plan seçeneği.",
+        "这道题正在处理中，请稍候": "Bu soru zaten işleniyor. Lütfen bekleyin.",
+        "AI 重新识别失败：": "AI yeniden tanıma başarısız: ",
+        "圈选修正插图": "Düzeltilecek şekil alanını seçin",
+        "保存插图选区": "Şekil seçimini kaydet",
+        "已保存插图选区": "Şekil seçimi kaydedildi.",
+        "请先圈出插图区域": "Lütfen önce şekil alanını daire içine alın.",
+        "重画未通过渲染对比复核，已使用原图裁剪": "Yeniden çizim, işlenmiş görüntü karşılaştırma denetiminden geçemedi; bunun yerine orijinal görüntü kırpması kullanıldı.",
+        "部分插图未通过渲染对比复核，已使用原图裁剪": "Bazı şekiller işlenmiş görüntü karşılaştırma denetiminden geçemedi; bunlar için orijinal görüntü kırpmaları kullanıldı.",
+        "没有识别到插图": "Şekil tespit edilmedi.",
+        "重画复核不可用，已改用原图裁剪": "Yeniden çizim doğrulaması kullanılamıyor; bunun yerine orijinal görsel kırpması kullanıldı.",
+        "重画未通过独立复核，已改用原图裁剪": "Yeniden çizim bağımsız incelemeden geçemedi; bunun yerine orijinal görsel kırpması kullanıldı.",
+        "重画未通过独立复核，已隐藏插图": "Yeniden çizim bağımsız incelemeden geçemedi; şekil gizlendi.",
+        "重画复核未通过，已退回原图裁剪": "Yeniden çizim incelemeden geçemedi; orijinal görsel kırpmasına geri dönüldü.",
+        "二次提取失败，沿用上一版原图裁剪": "İkinci çıkarım başarısız oldu; önceki orijinal görsel kırpması korunuyor."
     },
     "patterns": [
         {
@@ -1286,20 +1333,12 @@
             "to": "Ağ hatası: {1}"
         },
         {
-            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "{1} adresine gönderildi; {2} dakika geçerli."
-        },
-        {
             "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
             "to": "{1} adresine yeni kod gönderildi; {2} dakika geçerli."
         },
         {
             "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
             "to": "{1} adresine kod gönderildi; {2} dakika geçerli."
-        },
-        {
-            "re": "^(\\d+) 道$",
-            "to": "{1} soru"
         },
         {
             "re": "^全部 (\\d+)$",
@@ -1316,30 +1355,6 @@
         {
             "re": "^(.+) (\\d+)$",
             "to": "{1} {2}"
-        },
-        {
-            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "{1} adresine kod gönderildi; {2} dakika geçerli."
-        },
-        {
-            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "{1} adresine yeni kod gönderildi; {2} dakika geçerli."
-        },
-        {
-            "re": "^重发失败（HTTP (\\d+)）$",
-            "to": "Yeniden gönderme başarısız (HTTP {1})"
-        },
-        {
-            "re": "^失败（HTTP (\\d+)）$",
-            "to": "İstek başarısız (HTTP {1})"
-        },
-        {
-            "re": "^网络错误：(.*)$",
-            "to": "Ağ hatası: {1}"
-        },
-        {
-            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "{1} adresine gönderildi; {2} dakika geçerli."
         },
         {
             "re": "^已删除，但有 (\\d+) 个文件没删掉$",
@@ -1388,14 +1403,6 @@
         {
             "re": "^已入库 (\\d+) 道$",
             "to": "{1} soru kaydedildi"
-        },
-        {
-            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "{1} adresine kod gönderildi; {2} dakika geçerli."
-        },
-        {
-            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "{1} adresine yeni kod gönderildi; {2} dakika geçerli."
         },
         {
             "re": "^共 (\\d+) 道 · 今日复习 (\\d+) 道$",
@@ -1940,6 +1947,10 @@
         {
             "re": "^error:推理占满 token 预算被截断（finish_reason=length，reasoning_tokens=(.*)，上限 (\\d+)）$",
             "to": "error: akıl yürütme token bütçesini tüketti ve kesildi (finish_reason=length, reasoning_tokens={1}, sınır {2})"
+        },
+        {
+            "re": "^AI 重新识别失败：(.*)$",
+            "to": "AI yeniden tanıma başarısız: {1}"
         }
     ],
     "manifest": {

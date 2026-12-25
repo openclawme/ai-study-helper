@@ -691,6 +691,113 @@ def main():
     rbad = user1.patch(BASE + f"/api/mistakes/{mid1}", json={"subject": "not-a-subject"}, timeout=10)
     check("invalid subject still rejected", rbad.status_code == 400, rbad.status_code)
 
+    # ---------- irregular recrop (polygon + erase + editable geometry) ----------
+    rec_item = next((x for x in items1 if x.get("orig_url")), items1[0])
+    rmid = rec_item["id"]
+    check("legacy page_url falls back to original", rec_item.get("page_url") == rec_item.get("orig_url"), rec_item)
+    before_page = Image.open(io.BytesIO(user1.get(BASE + rec_item["orig_url"]).content)).size
+
+    def wait_recrop(job_id, session=user1, timeout=25):
+        end = time.time() + timeout
+        while time.time() < end:
+            d = json_req(session, "GET", f"/api/recrop/jobs/{job_id}")
+            if d.get("status") in ("done", "error"):
+                return d
+            time.sleep(0.2)
+        raise AssertionError("recrop job timeout")
+
+    json_req(user1, "POST", f"/api/mistakes/{rmid}/recrop", expect=400,
+             json={"polygons": [], "mode": "crop_only"})
+    json_req(user1, "POST", f"/api/mistakes/{rmid}/recrop", expect=400,
+             json={"polygons": [[[0.0, 0.0], [0.1, 0.1]]], "mode": "crop_only"})
+    j = json_req(user1, "POST", f"/api/mistakes/{rmid}/recrop", json={
+        "polygons": [[[0.05, 0.03], [0.95, 0.03], [0.95, 0.45], [0.05, 0.45]],
+                     [[0.55, 0.48], [0.92, 0.48], [0.92, 0.88], [0.55, 0.88]]],
+        "erase_strokes": [{"points": [[0.8, 0.1], [0.8, 0.4]], "width": 0.05}],
+        "mode": "crop_only", "bg": "white",
+    })
+    check("recrop job starts", j.get("ok") and j.get("job_id"), j)
+    d = wait_recrop(j["job_id"])
+    check("recrop crop_only done", d.get("status") == "done" and d.get("item"), d)
+    rit = d["item"]
+    check("recrop bumps version and exposes page url",
+          rit.get("img_rev") == int(rec_item.get("img_rev") or 0) + 1
+          and "/media/page/" in (rit.get("page_url") or ""), rit)
+    page_size = Image.open(io.BytesIO(user1.get(BASE + rit["page_url"]).content)).size
+    new_size = Image.open(io.BytesIO(user1.get(BASE + rit["orig_url"]).content)).size
+    check("recrop keeps immutable full page", page_size == before_page, {"page": page_size, "before": before_page})
+    check("recrop output is cropped", new_size[1] < before_page[1], {"new": new_size, "before": before_page})
+    check("recrop clean media accessible",
+          user1.get(BASE + rit["clean_url"], timeout=10).status_code == 200)
+    u2r = login("apitest2", PASSWORD)
+    json_req(u2r, "GET", rit["page_url"].split("?")[0], expect=404)
+    json_req(u2r, "GET", f"/api/recrop/jobs/{j['job_id']}", expect=404)
+    json_req(u2r, "POST", f"/api/mistakes/{rmid}/recrop", expect=404,
+             json={"polygons": [[[0.1, 0.1], [0.9, 0.1], [0.9, 0.9]]], "mode": "crop_only"})
+
+    # reprocess: AI 重新识别，版本号继续递增
+    j = json_req(user1, "POST", f"/api/mistakes/{rmid}/recrop", json={
+        "polygons": [[[0.05, 0.03], [0.95, 0.03], [0.95, 0.45], [0.05, 0.45]]],
+        "erase_strokes": [{"points": [[0.5, 0.05], [0.5, 0.4]], "width": 0.04}],
+        "mode": "reprocess", "bg": "white",
+    })
+    d = wait_recrop(j["job_id"])
+    check("recrop reprocess done", d.get("status") == "done" and d.get("item"), d)
+    rit2 = d["item"]
+    check("recrop reprocess updates item",
+          rit2.get("img_rev") == int(rit.get("img_rev") or 0) + 1
+          and rit2.get("tag") == "数学-测试考点" and rit2.get("ai_ok") is True, rit2)
+
+    # new_item: 用同一选区另建一条，原记录不动
+    before_count = len(json_req(user1, "GET", "/api/mistakes")["items"])
+    j = json_req(user1, "POST", f"/api/mistakes/{rmid}/recrop", json={
+        "polygons": [[[0.05, 0.03], [0.95, 0.03], [0.95, 0.45], [0.05, 0.45]]],
+        "erase_strokes": [], "mode": "new_item", "bg": "white",
+    })
+    d = wait_recrop(j["job_id"])
+    check("recrop new_item done", d.get("status") == "done" and d.get("item"), d)
+    nit = d["item"]
+    check("recrop new item created with own page",
+          nit.get("id") != rmid and "/media/page/" in (nit.get("page_url") or "")
+          and len(json_req(user1, "GET", "/api/mistakes")["items"]) == before_count + 1, nit)
+    check("recrop original record unchanged after new_item",
+          json_req(user1, "GET", "/api/mistakes")["items"]
+          and any(x["id"] == rmid and x.get("img_rev") == rit2.get("img_rev")
+                  for x in json_req(user1, "GET", "/api/mistakes")["items"]), None)
+
+    # ---------- figure extraction, enhanced crop, and region correction ----------
+    with sqlite3.connect(DB) as c:
+        c.execute("UPDATE mistakes SET clean_text=? WHERE id=?",
+                  ("如图，在三角形中求面积。", rmid))
+    j = json_req(user1, "POST", f"/api/mistakes/{rmid}/figure/generate")
+    check("figure generate ok", j.get("ok") and j.get("item", {}).get("figure", {}).get("has_figure"), j)
+    fig0 = (j["item"].get("figure") or {}).get("figures", [{}])[0]
+    check("figure has enhanced crop url", bool(fig0.get("crop_url")), fig0)
+    r_crop = user1.get(BASE + fig0["crop_url"], timeout=10)
+    check("figure crop media accessible", r_crop.status_code == 200 and len(r_crop.content) > 500,
+          r_crop.status_code)
+    crop_im = Image.open(io.BytesIO(r_crop.content)).convert("L")
+    import numpy as _np
+    check("figure crop is whitened", float((_np.array(crop_im) > 235).mean()) > 0.75,
+          float((_np.array(crop_im) > 235).mean()))
+    j = json_req(user1, "PATCH", f"/api/mistakes/{rmid}/figure", json={"mode": "crop"})
+    check("figure mode switch to crop", j.get("item", {}).get("figure", {}).get("mode") == "crop", j)
+    j = json_req(user1, "POST", f"/api/mistakes/{rmid}/figure/region/0", json={
+        "polygons": [[[0.05, 0.05], [0.8, 0.05], [0.8, 0.55], [0.05, 0.55]]],
+        "erase_strokes": [{"points": [[0.4, 0.1], [0.4, 0.5]], "width": 0.04}],
+        "bg": "white",
+    })
+    check("figure region correction ok",
+          j.get("ok") and j.get("item", {}).get("figure", {}).get("mode") == "crop"
+          and (j["item"]["figure"]["figures"][0].get("box") or [])[:2] == [0.05, 0.05], j)
+    crop_url2 = j["item"]["figure"]["figures"][0].get("crop_url")
+    check("figure region crop accessible",
+          bool(crop_url2) and user1.get(BASE + crop_url2, timeout=10).status_code == 200, crop_url2)
+    json_req(user1, "POST", f"/api/mistakes/{rmid}/figure/region/0", expect=400,
+             json={"polygons": [], "bg": "white"})
+    json_req(u2r, "POST", f"/api/mistakes/{rmid}/figure/region/0", expect=404,
+             json={"polygons": [[[0.05, 0.05], [0.8, 0.05], [0.8, 0.55], [0.05, 0.55]]]})
+
     # ---------- result ----------
     passed = sum(1 for x in results if x["ok"])
     print(f"\nRESULT {passed}/{len(results)} passed")

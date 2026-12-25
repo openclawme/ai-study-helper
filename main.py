@@ -412,6 +412,12 @@ def get_conn() -> sqlite3.Connection:
         if "solution_json" not in cols:
             # 参考答案与解题过程（含一题多解）；空串 = 还没按需生成过
             conn.execute("ALTER TABLE mistakes ADD COLUMN solution_json TEXT NOT NULL DEFAULT ''")
+        if "page_path" not in cols:
+            # 不可变的整页原图；圈选重裁时从它派生新的 orig/clean，不破坏来源
+            conn.execute("ALTER TABLE mistakes ADD COLUMN page_path TEXT NOT NULL DEFAULT ''")
+        if "crop_json" not in cols:
+            # 圈选几何信息（归一化多边形与擦除笔画）
+            conn.execute("ALTER TABLE mistakes ADD COLUMN crop_json TEXT NOT NULL DEFAULT ''")
         conn.commit()
     # 回收站索引：老库刚在上面的 else 分支里补完 deleted_at，这里才建得出来
     conn.execute("CREATE INDEX IF NOT EXISTS idx_mistakes_active "
@@ -507,6 +513,8 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             title       TEXT    NOT NULL DEFAULT '',-- 卡片列表用的一句话摘要
             orig_path   TEXT    NOT NULL DEFAULT '',-- 版本A 原图（含手写+红笔）
             clean_path  TEXT    NOT NULL DEFAULT '',-- 版本B 去红笔图片
+            page_path   TEXT    NOT NULL DEFAULT '',-- 不可变的整页原图（圈选重裁的来源）
+            crop_json   TEXT    NOT NULL DEFAULT '',-- 圈选几何信息（多边形/橡皮擦/背景）
             clean_text  TEXT    NOT NULL DEFAULT '',-- 版本B 纯净印刷体题干（Markdown+LaTeX）
             variant_q   TEXT    NOT NULL DEFAULT '',-- 同考点变式练习题
             variant_a   TEXT    NOT NULL DEFAULT '',-- 变式题详细解析
@@ -1158,6 +1166,8 @@ def row_to_item(row: sqlite3.Row) -> Dict[str, Any]:
     v = f"?v={rev}" if rev else ""
     d["orig_url"] = f"/media/origin/{mid}{v}" if d.get("orig_path") else ""
     d["clean_url"] = f"/media/clean/{mid}{v}" if d.get("clean_path") else ""
+    # 圈选重裁时使用的来源整页图；旧数据没有独立页图就退回当前原图
+    d["page_url"] = (f"/media/page/{mid}{v}" if d.get("page_path") else d["orig_url"])
     # 列表卡片用缩略图，详情页仍用大图
     d["thumb_url"] = (f"/media/thumb/{mid}{v}"
                       if (d.get("clean_path") or d.get("orig_path")) else "")
@@ -2223,6 +2233,135 @@ def crop_page(page_jpeg: bytes, top: Any, bottom: Any) -> bytes:
         return page_jpeg
 
 
+def _validate_recrop_geometry(polygons: Any, erase_strokes: Any) -> Tuple[List[List[List[float]]], List[Dict[str, Any]]]:
+    """
+    校验并规范化前端传来的圈选几何。
+    坐标是相对整页原图的 0~1 归一化值；polygons 为多边形并集，
+    erase_strokes 为橡皮擦笔画（width 相对图像宽度）。
+    """
+    def _num(v: Any) -> Optional[float]:
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            return None
+        f = float(v)
+        return f if math.isfinite(f) else None
+
+    def _pts(raw: Any, limit: int) -> List[List[float]]:
+        if not isinstance(raw, (list, tuple)) or len(raw) < 1 or len(raw) > limit:
+            raise ValueError("圈选区域不合法")
+        out: List[List[float]] = []
+        for p in raw:
+            if not isinstance(p, (list, tuple)) or len(p) < 2:
+                raise ValueError("圈选区域不合法")
+            x, y = _num(p[0]), _num(p[1])
+            if x is None or y is None or x < -0.02 or x > 1.02 or y < -0.02 or y > 1.02:
+                raise ValueError("圈选区域不合法")
+            out.append([min(1.0, max(0.0, x)), min(1.0, max(0.0, y))])
+        return out
+
+    if not isinstance(polygons, (list, tuple)):
+        raise ValueError("圈选区域不合法")
+    if len(polygons) > 24:
+        raise ValueError("圈选区域过多")
+    clean_polys: List[List[List[float]]] = []
+    total = 0
+    for raw in polygons:
+        pts = _pts(raw, 1000)
+        if len(pts) < 3:
+            continue
+        area = 0.0
+        for i in range(len(pts)):
+            x1, y1 = pts[i]
+            x2, y2 = pts[(i + 1) % len(pts)]
+            area += x1 * y2 - x2 * y1
+        if abs(area) / 2.0 < 1e-5:
+            continue
+        total += len(pts)
+        if total > 5000:
+            raise ValueError("圈选区域过多")
+        clean_polys.append(pts)
+    if not clean_polys:
+        raise ValueError("请先圈出题目区域")
+
+    clean_erases: List[Dict[str, Any]] = []
+    if erase_strokes is not None:
+        if not isinstance(erase_strokes, (list, tuple)):
+            raise ValueError("圈选区域不合法")
+        if len(erase_strokes) > 100:
+            raise ValueError("圈选区域过多")
+        for st in erase_strokes:
+            if not isinstance(st, dict):
+                continue
+            pts = _pts(st.get("points"), 1000)
+            w = _num(st.get("width", st.get("r", 0.03)))
+            if w is None:
+                w = 0.03
+            if w < 0.001 or w > 0.5:
+                raise ValueError("笔刷大小不合法")
+            clean_erases.append({"points": pts, "width": round(w, 5)})
+    return clean_polys, clean_erases
+
+
+def _recrop_region_to_jpeg(page_bytes: bytes, polygons: List[List[List[float]]],
+                           erase_strokes: List[Dict[str, Any]], bg: str = "white") -> bytes:
+    """
+    把整页原图按不规则多边形并集抠出，再减去橡皮擦笔画，裁到外接框。
+    选区外填白（或纸张底色），多留约 0.3% 边缘避免切掉笔画。
+    """
+    with Image.open(io.BytesIO(page_bytes)) as src:
+        im = ImageOps.exif_transpose(src).convert("RGB")
+        W, H = im.size
+    if W < 8 or H < 8:
+        raise RuntimeError("原图尺寸过小")
+    if W * H > 50_000_000:
+        raise RuntimeError("原图过大，无法圈选处理")
+
+    mask = np.zeros((H, W), dtype=np.uint8)
+    for poly in polygons:
+        pts = np.array([[int(round(x * (W - 1))), int(round(y * (H - 1)))] for x, y in poly],
+                       dtype=np.int32)
+        cv2.fillPoly(mask, [pts], 255)
+    # 稍微外扩，避免手绘边缘切掉印刷体/图形笔画
+    margin = max(2, int(round(min(W, H) * 0.003)))
+    k = margin * 2 + 1
+    mask = cv2.dilate(mask, np.ones((k, k), np.uint8), iterations=1)
+
+    if erase_strokes:
+        emask = np.zeros_like(mask)
+        for st in erase_strokes:
+            pts = [(int(round(x * (W - 1))), int(round(y * (H - 1)))) for x, y in st["points"]]
+            thick = max(1, int(round(float(st["width"]) * W)))
+            if len(pts) == 1:
+                cv2.circle(emask, pts[0], max(1, thick // 2), 255, -1)
+            else:
+                for i in range(len(pts) - 1):
+                    cv2.line(emask, pts[i], pts[i + 1], 255, thick, lineType=cv2.LINE_8)
+                for p in (pts[0], pts[-1]):
+                    cv2.circle(emask, p, max(1, thick // 2), 255, -1)
+        mask = cv2.bitwise_and(mask, cv2.bitwise_not(emask))
+
+    nz = cv2.findNonZero(mask)
+    if nz is None:
+        raise ValueError("圈选区域为空，请重新圈选")
+    x, y, bw, bh = cv2.boundingRect(nz)
+    if bw < 12 or bh < 12:
+        raise ValueError("圈选区域太小，请重新圈选")
+    soft = cv2.GaussianBlur(mask, (3, 3), 0.7)
+    if bg == "paper":
+        small = np.array(im.resize((64, 64)))
+        med = np.median(small.reshape(-1, 3), axis=0)
+        bg_color = tuple(int(max(0, min(255, v))) for v in med)
+    else:
+        bg_color = (255, 255, 255)
+    bg_im = Image.new("RGB", (W, H), bg_color)
+    composed = Image.composite(im, bg_im, Image.fromarray(soft))
+    x0 = max(0, x - 2); y0 = max(0, y - 2)
+    x1 = min(W, x + bw + 2); y1 = min(H, y + bh + 2)
+    out = composed.crop((x0, y0, x1, y1))
+    buf = io.BytesIO()
+    out.save(buf, format="JPEG", quality=JPEG_QUALITY, optimize=True)
+    return buf.getvalue()
+
+
 def call_split_page(page: Dict[str, Any], prompt: Optional[str] = None) -> List[Dict[str, Any]]:
     """
     把一页拆成若干道题。返回 [{"kind","tag","analysis","clean_text","top","bottom"}, ...]。
@@ -2300,31 +2439,48 @@ def call_split_page(page: Dict[str, Any], prompt: Optional[str] = None) -> List[
 
 
 def _persist_item(*, raw_image: Optional[bytes], ai: Dict[str, Any],
-                  subject: str, source: str, graded: bool = False) -> Tuple[Dict[str, Any], bool]:
+                  subject: str, source: str, graded: bool = False,
+                  page_image: Optional[bytes] = None,
+                  crop_json: str = "") -> Tuple[Dict[str, Any], bool]:
     """
     落库一道题：占位行 -> 原图 -> 去红笔图 -> 回填 AI 字段。
     返回 (item, 去红笔是否真的成功)。
 
     raw_image 为 None 表示纯文本来源（没有原图），此时 orig/clean 都留空
     —— 前端本来就是 `v-if="orig_url"` 才渲染，缺图会自然降级，不会报错。
+    page_image 是可选的不可变整页原图，用于之后再次不规则圈选。
     """
     with closing(get_conn()) as conn, conn:
         cur = conn.execute(
             "INSERT INTO mistakes (subject, tag, title, orig_path, clean_path, clean_text,"
             " variant_q, variant_a, ai_status, kind, analysis, source, created_at, review_due_at,"
-            " user_id)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " crop_json, user_id)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (subject, "", "", "", "", "", "", "", "processing",
              ai.get("kind", "mistake"), "", source,
              datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
              # 刚录入的题先放一天，明天进复习队列
              (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d"),
-             current_uid()),
+             crop_json or "", current_uid()),
         )
         new_id = int(cur.lastrowid)
 
-    orig_rel, clean_rel = "", ""
+    orig_rel, clean_rel, page_rel = "", "", ""
     clean_ok = False
+    if page_image:
+        page_rel = f"origin/page_{new_id}.jpg"
+        page_abs = os.path.join(STATIC_DIR, page_rel)
+        try:
+            normalize_and_save(page_image, page_abs)
+        except Exception:
+            for rel in (page_rel,):
+                try:
+                    os.remove(os.path.join(STATIC_DIR, rel))
+                except OSError:
+                    pass
+            with closing(get_conn()) as conn, conn:
+                conn.execute("DELETE FROM mistakes WHERE id = ?", (new_id,))
+            raise
     if raw_image:
         orig_rel = f"origin/original_{new_id}.jpg"
         clean_rel = f"clean/clean_{new_id}.jpg"
@@ -2333,6 +2489,11 @@ def _persist_item(*, raw_image: Optional[bytes], ai: Dict[str, Any],
         try:
             normalize_and_save(raw_image, orig_abs)
         except Exception:
+            for rel in (page_rel, orig_rel):
+                try:
+                    os.remove(os.path.join(STATIC_DIR, rel))
+                except OSError:
+                    pass
             with closing(get_conn()) as conn, conn:
                 conn.execute("DELETE FROM mistakes WHERE id = ?", (new_id,))
             raise
@@ -2351,9 +2512,9 @@ def _persist_item(*, raw_image: Optional[bytes], ai: Dict[str, Any],
     with closing(get_conn()) as conn, conn:
         conn.execute(
             """UPDATE mistakes SET subject=?, tag=?, title=?, orig_path=?, clean_path=?,
-               clean_text=?, analysis=?, kind=?, graded=?, ai_status=? WHERE id=?""",
+               page_path=?, crop_json=?, clean_text=?, analysis=?, kind=?, graded=?, ai_status=? WHERE id=?""",
             (subject, ai["tag"], make_title(ai["clean_text"], ai["tag"], subject),
-             orig_rel, clean_rel, ai["clean_text"], ai["analysis"], ai["kind"],
+             orig_rel, clean_rel, page_rel, crop_json or "", ai["clean_text"], ai["analysis"], ai["kind"],
              1 if graded else 0, ai["_status"], new_id),
         )
         row = conn.execute("SELECT * FROM mistakes WHERE id = ?", (new_id,)).fetchone()
@@ -3306,6 +3467,81 @@ def _figure_image_path(row: Any, prefer: str = "clean") -> str:
     return ""
 
 
+def _enhance_figure_crop_pil(im: Image.Image) -> Image.Image:
+    """
+    插图裁剪专用清洗：去红笔 → 去纸张阴影/光照不均 → 白底；印刷图若含明显彩色则保留彩色。
+    和整页 clean 图不同，这里尽量保留细线和灰度层次，只把背景洗白、红笔抹掉。
+    """
+    im = im.convert("RGB")
+    w, h = im.size
+    if max(w, h) < 700:
+        scale = min(2.5, 900.0 / max(w, h, 1))
+        if scale > 1.0:
+            im = im.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.LANCZOS)
+    bgr = cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR)
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+    red = (cv2.inRange(hsv, np.array([0, 35, 40]), np.array([15, 255, 255]))
+           | cv2.inRange(hsv, np.array([155, 35, 40]), np.array([180, 255, 255])))
+    if np.any(red):
+        red = cv2.dilate(red, np.ones((5, 5), np.uint8), iterations=2)
+        bgr = cv2.inpaint(bgr, red, 3, cv2.INPAINT_TELEA)
+    bh, bw = bgr.shape[:2]
+    k = max(15, int(min(bw, bh) // 15))
+    if k % 2 == 0:
+        k += 1
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+    bg = cv2.morphologyEx(bgr, cv2.MORPH_CLOSE, kernel)
+    bg = cv2.GaussianBlur(bg, (0, 0), max(5.0, k / 3.0))
+    norm = cv2.divide(bgr, np.maximum(bg, 1), scale=255)
+    hsv2 = cv2.cvtColor(norm, cv2.COLOR_BGR2HSV)
+    colored = ((hsv2[:, :, 1] > 70) & (hsv2[:, :, 2] > 50)).mean()
+    if colored > 0.02:
+        out = norm
+    else:
+        gray = cv2.cvtColor(norm, cv2.COLOR_BGR2GRAY)
+        _, out = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    return Image.fromarray(cv2.cvtColor(out, cv2.COLOR_BGR2RGB))
+
+
+def _figure_clean_crop_bytes(row: Any, box: Any = None,
+                             region: Any = None) -> bytes:
+    """按 box 或用户圈选多边形从原图裁出插图，并做去红笔/去阴影/漂白。"""
+    src = _figure_image_path(row, prefer="orig") or _figure_image_path(row, prefer="clean")
+    if not src:
+        return b""
+    try:
+        if isinstance(region, dict) and region.get("polygons"):
+            with open(src, "rb") as f:
+                raw_src = f.read()
+            raw_crop = _recrop_region_to_jpeg(
+                raw_src, region.get("polygons") or [],
+                region.get("erase_strokes") or [],
+                region.get("bg") or "white")
+            with Image.open(io.BytesIO(raw_crop)) as im:
+                crop = im.convert("RGB")
+        else:
+            b = _norm_box(box)
+            if not b:
+                return b""
+            with Image.open(src) as im:
+                im = ImageOps.exif_transpose(im).convert("RGB")
+                W, H = im.size
+                pad = 0.004
+                x0 = max(0, int(round((b[0] - pad) * W)))
+                y0 = max(0, int(round((b[1] - pad) * H)))
+                x1 = min(W, int(round((b[2] + pad) * W)))
+                y1 = min(H, int(round((b[3] + pad) * H)))
+                if x1 - x0 < 4 or y1 - y0 < 4:
+                    return b""
+                crop = im.crop((x0, y0, x1, y1))
+        out = _enhance_figure_crop_pil(crop)
+        buf = io.BytesIO()
+        out.save(buf, "JPEG", quality=92, optimize=True)
+        return buf.getvalue()
+    except Exception:
+        return b""
+
+
 FIGURE_SYSTEM_PROMPT = r"""你是试卷插图提取员。任务是：只提取题目里的**印刷体插图**，用于把错题重新排版成一张干净的空白试卷。
 
 一、只看印刷体，忽略一切学生痕迹：
@@ -3367,6 +3603,55 @@ FIGURE_SYSTEM_PROMPT = r"""你是试卷插图提取员。任务是：只提取�
 - 如果某个图既画不出 spec 也画不出 SVG，只返回 box（kind 可写 "crop"），后续会用原图裁剪。
 - **输出前自查**：逐一核对点的字母/位置、线段端点、等长/直角/平行/共线/函数关键点是否真的成立；图上字母、数值、标注是否与原图印刷体一致；学生手写/红笔痕迹是否已全部删掉。发现疑似错误又无法确定时，宁可退回 box 用原图裁剪，也不要画一张错的图。
 - 最多返回 3 张图。"""
+
+FIGURE_LOCATE_PROMPT = r"""你是试卷插图定位员。给你一道题的题目文字和整页/整张照片，请只找出**属于这道题的印刷体插图**的位置。
+
+规则：
+- 忽略学生手写、草稿、红笔批改、老师评语；
+- 如果整张图里有多道题，只框属于当前题目的插图，不要框到别的题；
+- 框要完整包住插图，宁大勿小；一道题有多张独立插图（如图1、图2）时分别返回；
+- 通常只返回 1 张；最多返回 3 张；
+- 题目文字提到「如图 / 下图 / 图中 / 示意图」等，但画面里确实看不到图时，返回 has_figure=false；
+- 不要在这一步尝试重画。
+
+只输出 json（不要输出其他内容）：
+{
+  "has_figure": true,
+  "figures": [
+    {"title": "简短图注", "box": [x0, y0, x1, y1]}
+  ]
+}
+box 用 0~1 的归一化坐标 [左, 上, 右, 下]（相对整张输入图片）。"""
+
+FIGURE_CROP_REDRAW_PROMPT = FIGURE_SYSTEM_PROMPT + r"""
+
+【本次输入特别说明】
+- 本次输入的图片已经是从原题中单独裁剪并按 box 放大的插图区域，不是整页试卷；只包含一张图。
+- 只输出这一张图；box 固定填 [0, 0, 1, 1]。
+- 即使看到空白边缘、阴影、手写或红笔痕迹，只要能看到印刷体图形就必须提取，不能返回 has_figure=false。
+- 保留印刷体原有的图线、点、字母、数字、单位、符号和相对比例；不要把学生手写/辅助线/红笔批改画进去。
+- 如果无法准确重画，figures 返回空数组即可，系统会自动退回原图裁剪。"""
+
+FIGURE_VERIFY_RENDER_PROMPT = r"""你是严格的试卷插图复核员。图片左半部分是原图中的印刷体插图裁剪（已尽量去除红笔和阴影，仍可能有学生黑笔痕迹），右半部分是根据它重画出的候选图。请判断右图是否忠实还原了印刷体插图。
+
+逐项检查：
+1. 右图是否完整保留左图的印刷体图形元素、线条、点、圆、箭头、电路/实验/光路/受力元件等，有没有漏画或凭空编造；
+2. 字母、数字、单位、上下标等标注是否与左图一致，位置是否基本正确；
+3. 数学图中点、线、圆、函数图像之间的相对位置、比例、几何关系是否与左图一致；
+4. 右图是否混入了学生手写、学生辅助线、红笔批改等本不该出现的痕迹；
+5. 左图边缘可能包含空白或手写，判断以印刷体插图本身为准；
+6. 如果右图空白、模糊、结构明显错误或你无法确认准确性，不要放行。
+
+必须保守：宁可判 fail 让系统退回原图裁剪，也不要放过不忠实于原图的重画。
+只输出 json（不要输出别的内容）：
+{
+  "verdict": "pass 或 fail",
+  "figures_valid": true 或 false,
+  "confidence": "high / medium / low",
+  "issues": ["具体问题；pass 时必须为空数组"],
+  "reason": "一两句判断依据"
+}
+硬性规则：verdict=pass 必须同时满足 figures_valid=true、issues 为空、confidence 为 high；否则 verdict=fail。"""
 
 
 def _normalize_figure_spec(spec: Any) -> Optional[Dict[str, Any]]:
@@ -3788,6 +4073,295 @@ def call_figure_verify(row: Any, figs: List[Dict[str, Any]],
     raise RuntimeError(last_err)
 
 
+def _figure_locate_boxes(row: Any, clean_text: str, uid: int = 0) -> List[Dict[str, Any]]:
+    """第一阶段：只定位题目里的印刷体插图区域，输出归一化 box 列表。"""
+    path = _figure_image_path(row, prefer="clean") or _figure_image_path(row, prefer="orig")
+    if not path:
+        return []
+    try:
+        data_uri = image_to_data_uri(path)
+    except Exception as e:
+        raise RuntimeError(f"图片预处理失败：{e}")
+    user_text = (
+        "下面是一道题的题目文字和整页/整张照片。请按系统要求只定位属于这道题的印刷体插图位置。\n\n"
+        "【题目文字】\n" + (clean_text[:3500] or "（无文字题干）") +
+        "\n\n请只输出定位 json。"
+    )
+    feedback = ""
+    last_err = "未知错误"
+    for attempt in range(1, 3):
+        text = user_text + (("\n\n" + feedback) if feedback else "")
+        messages = [
+            {"role": "system", "content": FIGURE_LOCATE_PROMPT + _locale_instruction()},
+            {"role": "user", "content": [
+                {"type": "image_url", "image_url": {"url": data_uri, "detail": "high"}},
+                {"type": "text", "text": text},
+            ]},
+        ]
+        try:
+            kwargs: Dict[str, Any] = {}
+            if attempt == 1:
+                kwargs["response_format"] = {"type": "json_object"}
+            resp = _client().chat.completions.create(
+                model=MODEL_NAME, messages=messages,
+                temperature=0.0, max_tokens=4000,
+                timeout=AI_HTTP_TIMEOUT, **_think_kwargs(), **kwargs,
+            )
+            _llm_tick("figure", uid)
+            data = extract_json(resp.choices[0].message.content)
+            if data is None:
+                last_err = "定位模型没有返回合法 json"
+                continue
+            raw_figs = data.get("figures")
+            if not isinstance(raw_figs, list):
+                raw_figs = []
+            boxes: List[Dict[str, Any]] = []
+            for p in raw_figs[:3]:
+                if not isinstance(p, dict):
+                    continue
+                box = _norm_box(p.get("box"))
+                if not box:
+                    continue
+                title = str(p.get("title") or p.get("caption") or "").strip()[:80]
+                boxes.append({"box": box, "title": title})
+            if boxes:
+                return boxes
+            if text_has_figure_hint(clean_text) and attempt < 2:
+                feedback = ("上一轮没有找到插图，但题目文字提到了「如图/图中/示意图」等。"
+                            "请仔细查看画面，定位属于这道题的印刷体插图并返回 box；"
+                            "确实没有图时才返回 has_figure=false。")
+                continue
+            return []
+        except Exception as e:
+            last_err = f"{type(e).__name__}: {e}"
+        time.sleep(1.0 * attempt)
+    raise RuntimeError(last_err)
+
+
+def _figure_redraw_from_crop(row: Any, crop_bytes: bytes, title: str,
+                             clean_text: str, uid: int = 0,
+                             feedback: str = "") -> Optional[Dict[str, Any]]:
+    """第二阶段：只看高清裁剪图重画一张插图；校验不过返回 None。"""
+    if not crop_bytes:
+        return None
+    try:
+        data_uri = bytes_to_data_uri(crop_bytes, max_edge=1400)
+    except Exception:
+        return None
+    user_text = (
+        "下面是一道题插图的单独高清裁剪图，请按系统要求把它重画成结构化插图。\n"
+        "【题目文字（供参考）】\n" + (clean_text[:2500] or "（无文字题干）") +
+        ("\n\n【上一版问题，请修正】\n" + feedback[:800] if feedback else "") +
+        "\n\n请只输出这一张图的 json。"
+    )
+    messages = [
+        {"role": "system", "content": FIGURE_CROP_REDRAW_PROMPT + _locale_instruction()},
+        {"role": "user", "content": [
+            {"type": "image_url", "image_url": {"url": data_uri, "detail": "high"}},
+            {"type": "text", "text": user_text},
+        ]},
+    ]
+    last_err = "未知错误"
+    for attempt in range(1, 3):
+        try:
+            kwargs: Dict[str, Any] = {}
+            if attempt == 1:
+                kwargs["response_format"] = {"type": "json_object"}
+            resp = _client().chat.completions.create(
+                model=MODEL_NAME, messages=messages,
+                temperature=0.2, max_tokens=16000,
+                timeout=AI_HTTP_TIMEOUT, **_think_kwargs(), **kwargs,
+            )
+            _llm_tick("figure", uid)
+            data = extract_json(resp.choices[0].message.content)
+            if data is None:
+                last_err = "重画模型没有返回合法 json"
+                continue
+            raw_figs = data.get("figures")
+            p: Optional[Dict[str, Any]] = None
+            if isinstance(raw_figs, list) and raw_figs:
+                p = next((x for x in raw_figs if isinstance(x, dict)), None)
+            elif isinstance(data, dict) and (data.get("spec") is not None or data.get("svg")):
+                p = data
+            if not p:
+                last_err = "重画结果没有可用插图"
+                continue
+            t = str(p.get("title") or title or "").strip()[:80]
+            spec = _normalize_figure_spec(p.get("spec"))
+            if spec is not None and not _figure_spec_errors(spec):
+                return {"kind": "spec", "title": t, "spec": spec}
+            svg_raw = p.get("svg")
+            if isinstance(svg_raw, str):
+                svg = sanitize_svg_for_output(svg_raw)
+                if svg and len(svg.encode("utf-8", "ignore")) <= FIGURE_MAX_BYTES:
+                    return {"kind": "svg", "title": t, "svg": svg}
+            last_err = "重画结果没有通过格式/几何校验"
+        except Exception as e:
+            last_err = f"{type(e).__name__}: {e}"
+        time.sleep(1.0 * attempt)
+    return None
+
+
+def _render_figure_candidate_png(fig: Dict[str, Any]) -> bytes:
+    """用无头 Chromium 把候选 spec/SVG 真正渲染成 PNG，供视觉复核对比。"""
+    if not isinstance(fig, dict):
+        return b""
+    kind = str(fig.get("kind") or "")
+    if kind not in ("spec", "svg"):
+        return b""
+    chrome = find_chromium()
+    if not chrome:
+        return b""
+    if kind == "spec":
+        spec = fig.get("spec")
+        if not isinstance(spec, dict) or _figure_spec_errors(spec):
+            return b""
+        try:
+            renderer = open(os.path.join(STATIC_DIR, "figspec.js"), encoding="utf-8").read()
+        except OSError:
+            return b""
+        renderer = renderer.replace("</script", "<\\/script")
+        spec_json = json.dumps(spec, ensure_ascii=False).replace("</", "<\\/")
+        body = (
+            '<div id="h"></div><script>' + renderer + '</script>'
+            '<script>try{var r=window.FigureSpec.render(' + spec_json + ');'
+            'document.getElementById("h").innerHTML=(r&&r.html)?r.html:"";}'
+            'catch(e){document.getElementById("h").textContent="RENDER_ERROR";}</script>'
+        )
+    else:
+        svg = sanitize_svg_for_output(fig.get("svg"))
+        if not svg:
+            return b""
+        body = '<div id="h">' + svg + '</div>'
+    html_doc = (
+        '<!doctype html><html><head><meta charset="utf-8"><style>'
+        'html,body{margin:0;background:#fff;color:#111;font-family:sans-serif}'
+        '#h{width:900px;height:640px;padding:18px;box-sizing:border-box;overflow:hidden}'
+        '#h>figure{margin:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center}'
+        '#h svg{width:100%;height:100%;display:block}'
+        '#h .fig-badge,#h figcaption{display:none!important}'
+        '</style></head><body>' + body + '</body></html>'
+    )
+    try:
+        with tempfile.TemporaryDirectory(prefix="gcl_fig_render_") as td:
+            html_path = os.path.join(td, "fig.html")
+            png_path = os.path.join(td, "fig.png")
+            with open(html_path, "w", encoding="utf-8") as f:
+                f.write(html_doc)
+            cmd = [
+                chrome, "--headless", "--no-sandbox", "--disable-gpu",
+                "--disable-dev-shm-usage", "--allow-file-access-from-files",
+                "--hide-scrollbars", "--force-device-scale-factor=1",
+                "--window-size=940,680", "--virtual-time-budget=3000",
+                "--screenshot=" + png_path,
+                "file://" + quote(os.path.abspath(html_path)),
+            ]
+            with _PDF_CHROME_LOCK:
+                try:
+                    subprocess.run(cmd, capture_output=True, timeout=35)
+                except subprocess.TimeoutExpired:
+                    return b""
+            if not os.path.exists(png_path) or os.path.getsize(png_path) < 1200:
+                return b""
+            with open(png_path, "rb") as f:
+                raw = f.read()
+        with Image.open(io.BytesIO(raw)) as im:
+            im = im.convert("RGB")
+            arr = np.array(im)
+            dark = (arr < 248).any(axis=2)
+            ys, xs = np.where(dark)
+            if len(xs) == 0 or len(ys) == 0:
+                return b""
+            x0 = max(0, int(xs.min()) - 16); y0 = max(0, int(ys.min()) - 16)
+            x1 = min(im.width, int(xs.max()) + 17); y1 = min(im.height, int(ys.max()) + 17)
+            cropped = im.crop((x0, y0, x1, y1))
+            buf = io.BytesIO()
+            cropped.save(buf, "PNG")
+            return buf.getvalue()
+    except Exception:
+        return b""
+
+
+def _compose_figure_verify_image(orig_crop: bytes, rendered_png: bytes) -> bytes:
+    """把原图裁剪（左）和重画渲染结果（右）拼成一张对比图。"""
+    with Image.open(io.BytesIO(orig_crop)) as a, Image.open(io.BytesIO(rendered_png)) as b:
+        a = a.convert("RGB"); b = b.convert("RGB")
+        def fit(im: Image.Image) -> Image.Image:
+            im = im.copy()
+            im.thumbnail((760, 500), Image.LANCZOS)
+            return im
+        a = fit(a); b = fit(b)
+        gap = 24; pad = 14
+        W = pad + a.width + gap + b.width + pad
+        H = pad + max(a.height, b.height) + pad
+        canvas = Image.new("RGB", (max(1, W), max(1, H)), (255, 255, 255))
+        ya = pad + (max(a.height, b.height) - a.height) // 2
+        yb = pad + (max(a.height, b.height) - b.height) // 2
+        canvas.paste(a, (pad, ya))
+        canvas.paste(b, (pad + a.width + gap, yb))
+        draw = ImageDraw.Draw(canvas)
+        draw.line([(pad + a.width + gap // 2, pad),
+                   (pad + a.width + gap // 2, H - pad)], fill=(203, 213, 225), width=2)
+        buf = io.BytesIO()
+        canvas.save(buf, "JPEG", quality=92)
+        return buf.getvalue()
+
+
+def call_figure_verify_rendered(row: Any, fig: Dict[str, Any],
+                                orig_crop: bytes, rendered_png: bytes,
+                                uid: Optional[int] = None) -> Dict[str, Any]:
+    """视觉复核：直接对比“原图裁剪”和“渲染出的重画图”，而不是只看 JSON。"""
+    if not api_key_ready():
+        raise RuntimeError("后端未配置 DEEPSEEK_API_KEY")
+    pair = _compose_figure_verify_image(orig_crop, rendered_png)
+    try:
+        data_uri = bytes_to_data_uri(pair, max_edge=1600)
+    except Exception as e:
+        raise RuntimeError(f"复核图片预处理失败：{e}")
+    clean_text = ""
+    try:
+        clean_text = str(row["clean_text"] or "")
+    except Exception:
+        clean_text = ""
+    user_text = (
+        "这张图片左半部分是原题插图的裁剪（印刷体），右半部分是按它重画的结果。\n"
+        "请严格对照左图判断右图是否忠实还原印刷体插图；题目文字仅供理解图意。\n\n"
+        "【题目文字】\n" + (clean_text[:2000] or "（无文字题干）") +
+        "\n\n请只输出复核 json。"
+    )
+    messages = [
+        {"role": "system", "content": FIGURE_VERIFY_RENDER_PROMPT + _locale_instruction()},
+        {"role": "user", "content": [
+            {"type": "image_url", "image_url": {"url": data_uri, "detail": "high"}},
+            {"type": "text", "text": user_text},
+        ]},
+    ]
+    last_err = "未知错误"
+    for attempt in range(1, 3):
+        try:
+            resp = _client().chat.completions.create(
+                model=MODEL_NAME, messages=messages,
+                temperature=0.0, max_tokens=4000,
+                timeout=FIGURE_VERIFY_TIMEOUT,
+                response_format={"type": "json_object"} if attempt == 1 else None,
+                **_think_kwargs("chat"),
+            )
+            _llm_tick("figure_verify", uid)
+            v = _parse_figure_verify_json(resp.choices[0].message.content)
+            if v:
+                return v
+            last_err = "复核模型没有返回符合格式的结论"
+        except Exception as e:
+            last_err = f"{type(e).__name__}: {e}"
+        time.sleep(1.0 * attempt)
+    raise RuntimeError(last_err)
+
+
+def _figure_render_verification_passed(v: Any) -> bool:
+    """渲染对比复核：只有高置信度通过才允许展示 AI 重画。"""
+    return _figure_verification_passed(v) and v.get("confidence") == "high"
+
+
 def _figure_crop_fallback(figs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     for f in figs:
@@ -3797,23 +4371,46 @@ def _figure_crop_fallback(figs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return out
 
 
+def _figure_raw_box_crop(row: Any, box: Any) -> bytes:
+    """兜底：直接按 box 从原图/干净图裁一块 JPEG（清洗函数失败时用）。"""
+    b = _norm_box(box)
+    if not b:
+        return b""
+    src = _figure_image_path(row, prefer="orig") or _figure_image_path(row, prefer="clean")
+    if not src:
+        return b""
+    try:
+        with Image.open(src) as im:
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            W, H = im.size
+            x0 = max(0, int(round(b[0] * W))); y0 = max(0, int(round(b[1] * H)))
+            x1 = min(W, int(round(b[2] * W))); y1 = min(H, int(round(b[3] * H)))
+            if x1 - x0 < 8 or y1 - y0 < 8:
+                return b""
+            crop = im.crop((x0, y0, x1, y1))
+            if max(crop.size) < 700:
+                s = min(2.5, 900.0 / max(crop.size, 1))
+                crop = crop.resize((max(1, int(crop.width * s)), max(1, int(crop.height * s))), Image.LANCZOS)
+            buf = io.BytesIO()
+            crop.save(buf, "JPEG", quality=92)
+            return buf.getvalue()
+    except Exception:
+        return b""
+
+
 def call_extract_figure(row: Any) -> Dict[str, Any]:
     """
-    调模型提取一道题的印刷体插图。返回可直接存 figure_json 的字典：
-      {"status": "ok"|"none", "has_figure": bool, "figures": [...], "note": ""}
-    流程：提取 → 服务端 FigureSpec 校验 → 视觉二次复核（若为 spec/SVG）
-          → 复核不通过则反馈重试一次 → 仍不通过则退回原图裁剪。
-    模型失败会抛异常，由调用方决定回滚额度/保留旧数据。
+    两阶段提取插图：
+      1) 先定位当前题目的插图 box；
+      2) 只把每个 box 高清裁剪并清洗后交给模型重画；
+      3) 用无头 Chromium 渲染候选图，与原图裁剪拼在一起做视觉对比复核；
+      4) 只有高置信度通过才展示 AI 重画，否则退回清洗后的原图裁剪。
     """
-    path = _figure_image_path(row, prefer="clean")
+    path = _figure_image_path(row, prefer="clean") or _figure_image_path(row, prefer="orig")
     if not path:
         return {"status": "none", "has_figure": False, "figures": [], "note": "无原图"}
     if not api_key_ready():
         raise RuntimeError("后端未配置 DEEPSEEK_API_KEY，无法提取插图")
-    try:
-        data_uri = image_to_data_uri(path)
-    except Exception as e:
-        raise RuntimeError(f"图片预处理失败：{e}")
 
     clean_text = ""
     try:
@@ -3831,121 +4428,97 @@ def call_extract_figure(row: Any) -> Dict[str, Any]:
     except Exception:
         pass
     qitem = {"id": mid}
-    base_user_text = (
-        "下面是一道初三年级的题目。请从原图中只提取属于这道题的**印刷体插图**"
-        "（忽略学生手写、红笔批改和辅助线）。\n\n"
-        "【题目文字（用于判断哪张图属于这道题）】\n"
-        + (clean_text[:4000] or "（无文字题干）")
-        + "\n\n请严格按系统要求输出 json。"
-    )
-    verify_hint = ""
-    pending_fallback: List[Dict[str, Any]] = []
-    last_err = "未知错误"
-    for attempt in range(1, 3):
-        try:
-            user_text = base_user_text + ("\n\n" + verify_hint if verify_hint else "")
-            messages = [
-                {"role": "system", "content": FIGURE_SYSTEM_PROMPT + _locale_instruction()},
-                {"role": "user", "content": [
-                    {"type": "image_url", "image_url": {"url": data_uri, "detail": "high"}},
-                    {"type": "text", "text": user_text},
-                ]},
-            ]
-            kwargs: Dict[str, Any] = {}
-            if attempt == 1:
-                kwargs["response_format"] = {"type": "json_object"}
-            resp = _client().chat.completions.create(
-                model=MODEL_NAME, messages=messages,
-                temperature=0.2, max_tokens=16000,
-                timeout=AI_HTTP_TIMEOUT,
-                **_think_kwargs(), **kwargs,
-            )
-            _llm_tick("figure", uid)
-            data = extract_json(resp.choices[0].message.content)
-            if data is None:
-                last_err = "模型没有返回合法 json"
+
+    boxes = _figure_locate_boxes(row, clean_text, uid)
+    if not boxes:
+        return {"status": "none", "has_figure": False, "figures": [],
+                "note": "没有识别到插图"}
+
+    out_figs: List[Dict[str, Any]] = []
+    fallback_count = 0
+    for b in boxes[:3]:
+        box = b["box"]
+        title = str(b.get("title") or "").strip()[:80]
+        crop = _figure_clean_crop_bytes(row, box=box)
+        if not crop:
+            crop = _figure_raw_box_crop(row, box)
+        if not crop:
+            continue
+        feedback = ""
+        candidate: Optional[Dict[str, Any]] = None
+        last_issue = ""
+        for attempt in range(1, 3):
+            try:
+                proposal = _figure_redraw_from_crop(row, crop, title, clean_text, uid, feedback)
+            except Exception as e:
+                proposal = None
+                last_issue = f"重画调用失败：{type(e).__name__}: {e}"
+            if not proposal:
+                last_issue = last_issue or "重画结果未通过格式/几何校验"
+                feedback = ("上一版输出没有通过格式/几何校验。请严格输出合法的 spec（几何关系必须成立）"
+                            "或 SVG；如果无法准确重画，请返回空 figures 数组让系统退回原图裁剪。")
                 continue
-            raw_figs = data.get("figures")
-            if not isinstance(raw_figs, list):
-                raw_figs = []
-            figs: List[Dict[str, Any]] = []
-            for p in raw_figs[:FIGURE_MAX_COUNT]:
-                if not isinstance(p, dict):
-                    continue
-                box = _norm_box(p.get("box"))
-                title = str(p.get("title") or p.get("caption") or "").strip()[:80]
-                spec = _normalize_figure_spec(p.get("spec"))
-                spec_ok = spec is not None and not _figure_spec_errors(spec)
-                svg_raw = p.get("svg")
-                if spec_ok:
-                    figs.append({"kind": "spec", "title": title, "spec": spec, "box": box})
-                    continue
-                if isinstance(svg_raw, str):
-                    svg = sanitize_svg_for_output(svg_raw)
-                    if svg and len(svg.encode("utf-8", "ignore")) <= FIGURE_MAX_BYTES:
-                        figs.append({"kind": "svg", "title": title, "svg": svg, "box": box})
-                        continue
-                if box:
-                    figs.append({"kind": "crop", "title": title, "box": box})
-            if not figs:
-                # 题干明显提到图，模型却说没有：多半是这一次判断失误，再试一次
-                if text_has_figure_hint(clean_text) and attempt < 2:
-                    last_err = "模型这次没有返回插图，重试"
-                    time.sleep(0.8)
-                    continue
-                if pending_fallback:
-                    return {"status": "ok", "has_figure": True, "figures": pending_fallback,
-                            "note": "二次提取失败，沿用上一版原图裁剪", "verify_fallback": True}
-                return {"status": "none", "has_figure": False, "figures": [],
-                        "note": "没有识别到插图"}
-
-            # 只有纯裁剪（没有重画）时无需视觉复核；有 spec/SVG 时必须复核
-            has_redraw = any(f.get("kind") in ("spec", "svg") for f in figs)
-            if FIGURE_VERIFY_ENABLED and has_redraw:
+            rendered = _render_figure_candidate_png(proposal)
+            if not rendered:
+                last_issue = "重画结果渲染失败"
+                feedback = ("上一版输出无法渲染成图，请检查 viewBox、spec 元素/约束或 SVG 语法后重新输出；"
+                            "无法准确重画时返回空 figures。")
+                continue
+            if not FIGURE_VERIFY_ENABLED:
+                proposal["box"] = box
+                if not proposal.get("title"):
+                    proposal["title"] = title
+                candidate = proposal
+                break
+            try:
                 vt0 = time.time()
-                try:
-                    v = call_figure_verify(row, figs, uid)
-                except Exception as e:
-                    _ai_quality_log("figure_verify", False, qitem, uid,
-                                    detail=f"复核调用失败: {type(e).__name__}: {e}",
-                                    latency_ms=int((time.time() - vt0) * 1000))
-                    fallback = _figure_crop_fallback(figs)
-                    if fallback:
-                        return {"status": "ok", "has_figure": True, "figures": fallback,
-                                "note": "重画复核不可用，已改用原图裁剪", "verify_fallback": True}
-                    raise RuntimeError(f"插图复核失败：{e}")
-                passed = _figure_verification_passed(v)
-                issue_txt = "；".join(str(x) for x in (v.get("issues") or [])) or str(v.get("reason") or "")
-                _ai_quality_log("figure_verify", passed, qitem, uid,
-                                detail=("通过" if passed else ("未通过：" + issue_txt)),
-                                latency_ms=int((time.time() - vt0) * 1000),
-                                prompt_version="figure-v2-verify")
-                if passed:
-                    return {"status": "ok", "has_figure": True, "figures": figs, "note": ""}
-                if attempt < 2:
-                    pending_fallback = _figure_crop_fallback(figs)
-                    verify_hint = (
-                        "【上一版插图复核未通过，请按以下问题修正后重新提取；"
-                        "若无法确认几何关系/标注准确，请只返回准确的裁剪框 box】\n"
-                        + issue_txt[:800]
-                    )
-                    last_err = issue_txt or "插图复核未通过"
-                    continue
-                fallback = _figure_crop_fallback(figs)
-                if fallback:
-                    return {"status": "ok", "has_figure": True, "figures": fallback,
-                            "note": "重画未通过独立复核，已改用原图裁剪", "verify_fallback": True}
-                return {"status": "none", "has_figure": False, "figures": [],
-                        "note": "重画未通过独立复核，已隐藏插图"}
-            return {"status": "ok", "has_figure": True, "figures": figs, "note": ""}
-        except Exception as e:
-            last_err = f"{type(e).__name__}: {e}"
-        time.sleep(1.2 * attempt)
-    if pending_fallback:
-        return {"status": "ok", "has_figure": True, "figures": pending_fallback,
-                "note": "重画复核未通过，已退回原图裁剪", "verify_fallback": True}
-    raise RuntimeError(last_err)
+                v = call_figure_verify_rendered(row, proposal, crop, rendered, uid)
+            except Exception as e:
+                last_issue = f"渲染对比复核调用失败：{type(e).__name__}: {e}"
+                break
+            passed = _figure_render_verification_passed(v)
+            issue_txt = "；".join(str(x) for x in (v.get("issues") or [])) or str(v.get("reason") or "")
+            _ai_quality_log("figure_verify", passed, qitem, uid,
+                            detail=("通过" if passed else ("未通过：" + issue_txt)),
+                            latency_ms=int((time.time() - vt0) * 1000),
+                            prompt_version="figure-v3-rendered")
+            if passed:
+                proposal["box"] = box
+                if not proposal.get("title"):
+                    proposal["title"] = title
+                proposal["render_verified"] = True
+                candidate = proposal
+                break
+            last_issue = issue_txt or str(v.get("reason") or "") or "重画未通过高置信度复核"
+            feedback = ("上一版渲染结果复核未通过，请按以下问题修改后重新重画：\n"
+                        + issue_txt[:800])
+        if candidate is not None:
+            out_figs.append(candidate)
+        else:
+            fallback_count += 1
+            out_figs.append({
+                "kind": "crop", "title": title, "box": box,
+                "verify_fallback": True,
+                "fallback_reason": str(last_issue or "")[:160],
+            })
 
+    if not out_figs:
+        return {"status": "none", "has_figure": False, "figures": [],
+                "note": "没有识别到插图"}
+    note = ""
+    if fallback_count:
+        if fallback_count == len(out_figs):
+            note = "重画未通过渲染对比复核，已使用原图裁剪"
+        else:
+            note = "部分插图未通过渲染对比复核，已使用原图裁剪"
+    res: Dict[str, Any] = {
+        "status": "ok", "has_figure": True, "figures": out_figs, "note": note,
+    }
+    if fallback_count:
+        res["verify_fallback"] = True
+        if fallback_count == len(out_figs):
+            res["mode"] = "crop"
+    return res
 
 def _remove_figure_files(mid: int) -> None:
     """清掉某道题手动擦除产生的插图文件（figure_{mid}_*.png）。"""
@@ -3993,6 +4566,13 @@ def crop_figure_bytes(row: Any, fig: Dict[str, Any]) -> Tuple[bytes, str]:
             except OSError:
                 pass
     box = _norm_box(fig.get("box"))
+    region = fig.get("region")
+    has_region = isinstance(region, dict) and bool(region.get("polygons"))
+    if not box and not has_region:
+        return "", ""
+    clean = _figure_clean_crop_bytes(row, box=box, region=region if has_region else None)
+    if clean:
+        return clean, "image/jpeg"
     if not box:
         return "", ""
     src = _figure_image_path(row, prefer="clean")
@@ -11272,13 +11852,13 @@ def admin_delete_user(uid: int, req: AdminDeleteReq, request: Request):
 
         # ── ① 先收集全部文件路径（此刻 mistakes 行还在）────────────────────
         mrows = conn.execute(
-            "SELECT id, orig_path, clean_path FROM mistakes WHERE user_id=?",
+            "SELECT id, orig_path, clean_path, page_path FROM mistakes WHERE user_id=?",
             (uid,)).fetchall()
         mids = [int(r["id"]) for r in mrows]
 
         paths: List[str] = []
         for r in mrows:
-            for rel in (r["orig_path"], r["clean_path"]):
+            for rel in (r["orig_path"], r["clean_path"], r["page_path"]):
                 p = _safe_static_path(rel)
                 if p:
                     paths.append(p)
@@ -11626,16 +12206,21 @@ def serve_media(kind: str, mid: int):
     现在改成先查这道题属不属于当前用户，不属于一律 404（不是 403：
     403 等于确认「这个 id 存在，只是不给你看」，那也是信息泄露）。
     """
-    if kind not in ("origin", "clean"):
+    if kind not in ("origin", "clean", "page"):
         raise HTTPException(404, "不存在")
     with closing(get_conn()) as conn:
         row = conn.execute(
-            "SELECT orig_path, clean_path FROM mistakes"
+            "SELECT orig_path, clean_path, page_path FROM mistakes"
             " WHERE id=? AND user_id=? AND deleted_at=''",
             (mid, current_uid())).fetchone()
     if not row:
         raise HTTPException(404, "不存在")
-    rel = row["orig_path"] if kind == "origin" else row["clean_path"]
+    if kind == "origin":
+        rel = row["orig_path"]
+    elif kind == "clean":
+        rel = row["clean_path"]
+    else:
+        rel = row["page_path"] or row["orig_path"]
     if not rel:
         raise HTTPException(404, "这道题没有这张图")
     path = os.path.join(STATIC_DIR, rel)
@@ -11718,6 +12303,64 @@ def update_figure_mode(mid: int, req: FigureModeReq):
         conn.execute("UPDATE mistakes SET figure_json=? WHERE id=?",
                      (json.dumps(fig_data, ensure_ascii=False), mid))
         fresh = conn.execute("SELECT * FROM mistakes WHERE id=?", (mid,)).fetchone()
+    return {"ok": True, "item": row_to_item(fresh)}
+
+
+class FigureRegionReq(BaseModel):
+    polygons: List[Any] = Field(default_factory=list)
+    erase_strokes: List[Any] = Field(default_factory=list)
+    bg: str = "white"
+
+
+@app.post("/api/mistakes/{mid}/figure/region/{idx}")
+def update_figure_region(mid: int, idx: int, req: FigureRegionReq):
+    """用户不规则圈选修正插图区域：更新 box/region，并切到原图裁剪模式。"""
+    if req.bg not in ("white", "paper"):
+        raise HTTPException(400, "背景选项不合法")
+    try:
+        polygons, erases = _validate_recrop_geometry(req.polygons, req.erase_strokes)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    xs = [pt[0] for poly in polygons for pt in poly]
+    ys = [pt[1] for poly in polygons for pt in poly]
+    box = [round(min(xs), 4), round(min(ys), 4), round(max(xs), 4), round(max(ys), 4)]
+    if box[2] - box[0] < 0.005 or box[3] - box[1] < 0.005:
+        raise HTTPException(400, "圈选区域太小，请重新圈选")
+    with closing(get_conn()) as conn:
+        row = owned_mistake(conn, mid)
+    if not row:
+        raise HTTPException(404, "错题不存在")
+    fig_data = parse_figure_json(row["figure_json"])
+    if not fig_data:
+        raise HTTPException(404, "这道题还没有提取插图")
+    figs = fig_data.get("figures") or []
+    if idx < 0 or idx >= len(figs) or not isinstance(figs[idx], dict):
+        raise HTTPException(404, "插图不存在")
+    region = {"polygons": polygons, "erase_strokes": erases,
+              "bg": req.bg, "version": 1}
+    crop = _figure_clean_crop_bytes(row, box=box, region=region)
+    if not crop:
+        raise HTTPException(400, "圈选区域为空，请重新圈选")
+    old_rel = str(figs[idx].get("clean_crop") or "")
+    figs[idx].pop("clean_crop", None)
+    figs[idx]["box"] = box
+    figs[idx]["region"] = region
+    figs[idx].pop("verify_fallback", None)
+    fig_data["figures"] = figs
+    fig_data["mode"] = "crop"
+    fig_data["note"] = ""
+    fig_data.pop("verify_fallback", None)
+    with closing(get_conn()) as conn, conn:
+        conn.execute("UPDATE mistakes SET figure_json=? WHERE id=?",
+                     (json.dumps(fig_data, ensure_ascii=False), mid))
+        fresh = conn.execute("SELECT * FROM mistakes WHERE id=?", (mid,)).fetchone()
+    if old_rel:
+        old_abs = _safe_static_path(old_rel)
+        if old_abs and old_abs.startswith(os.path.realpath(FIGURE_DIR) + os.sep):
+            try:
+                os.remove(old_abs)
+            except OSError:
+                pass
     return {"ok": True, "item": row_to_item(fresh)}
 
 
@@ -12098,7 +12741,9 @@ async def upload_doc(request: Request, file: UploadFile = File(...),
                             ai={"_status": "ok", "kind": forced_kind, "tag": tag,
                                 "analysis": p["analysis"], "clean_text": p["clean_text"]},
                             subject=subj, source=label,
-                            graded=(upload_mode == "grade"))
+                            graded=(upload_mode == "grade"),
+                            page_image=(page["raw"] if page.get("kind") == "image"
+                                        and img is not page.get("raw") else None))
                     except Exception as e:
                         failed.append({"page": pi, "reason": f"入库失败：{e}"})
                         continue
@@ -12324,17 +12969,23 @@ def rotate_mistake(mid: int, req: RotateReq):
         raise HTTPException(400, "degrees 只能是 90 / -90 / 180")
     with closing(get_conn()) as conn, conn:
         row = conn.execute(
-            "SELECT orig_path, clean_path FROM mistakes"
+            "SELECT orig_path, clean_path, page_path FROM mistakes"
             " WHERE id=? AND user_id=? AND deleted_at=''",
             (mid, current_uid())).fetchone()
         if not row:
             raise HTTPException(404, "错题不存在")
         rotated = 0
         errors = []
-        for col, label in (("orig_path", "原图"), ("clean_path", "去红笔图")):
+        seen_paths = set()
+        targets = [("orig_path", "原图"), ("clean_path", "去红笔图")]
+        # 独立的源页图也要跟着转，否则再次圈选时坐标/方向会与当前题图不一致
+        if row["page_path"] and row["page_path"] not in (row["orig_path"], row["clean_path"]):
+            targets.append(("page_path", "原始页图"))
+        for col, label in targets:
             rel = row[col]
-            if not rel:
+            if not rel or rel in seen_paths:
                 continue
+            seen_paths.add(rel)
             path = os.path.join(STATIC_DIR, rel)
             if not os.path.exists(path):
                 errors.append(label + "文件不存在")
@@ -12350,12 +13001,274 @@ def rotate_mistake(mid: int, req: RotateReq):
         if not rotated:
             raise HTTPException(400, "这道题没有可旋转的图片")
         # 图片转完，插图裁剪框坐标也失效了；清掉让用户重新提取
-        conn.execute("UPDATE mistakes SET img_rev=img_rev+1, figure_json='' WHERE id=?", (mid,))
+        conn.execute("UPDATE mistakes SET img_rev=img_rev+1, figure_json='', crop_json='' WHERE id=?", (mid,))
         drop_thumb(mid)
         fresh = conn.execute("SELECT * FROM mistakes WHERE id=?", (mid,)).fetchone()
     _remove_figure_files(mid)
     return {"ok": True, "item": row_to_item(fresh),
             "rotated": rotated, "file_errors": errors}
+
+
+# ---------------------------- 圈选原题：不规则区域二次处理 ---------------------
+RECROP_JOBS: Dict[str, Dict[str, Any]] = {}
+_RECROP_JOBS_LOCK = threading.Lock()
+_RECROP_ACTIVE_MIDS: set = set()
+_RECROP_ACTIVE_LOCK = threading.Lock()
+RECROP_JOB_TTL = 3600
+
+
+class RecropReq(BaseModel):
+    polygons: List[Any] = Field(default_factory=list)
+    erase_strokes: List[Any] = Field(default_factory=list)
+    # reprocess = 重新识别当前题；new_item = 用选区新建一道题；crop_only = 只换图不重识别
+    mode: str = "reprocess"
+    bg: str = "white"
+
+
+def _prune_recrop_jobs(now: Optional[float] = None) -> None:
+    now = time.time() if now is None else now
+    with _RECROP_JOBS_LOCK:
+        for jid, job in list(RECROP_JOBS.items()):
+            if (job.get("status") in ("done", "error")
+                    and now - float(job.get("created_at") or now) > RECROP_JOB_TTL):
+                RECROP_JOBS.pop(jid, None)
+
+
+def _recrop_job_update(job_id: str, **kw: Any) -> None:
+    with _RECROP_JOBS_LOCK:
+        job = RECROP_JOBS.get(job_id)
+        if job:
+            job.update(kw)
+
+
+def _process_recrop_job(job_id: str, mid: int, uid: int,
+                        polygons: List[List[List[float]]],
+                        erase_strokes: List[Dict[str, Any]],
+                        mode: str, bg: str,
+                        quota_receipt: Optional[Dict[str, Any]] = None) -> None:
+    tmp_orig = ""
+    tmp_clean = ""
+    try:
+        _recrop_job_update(job_id, status="processing",
+                           message="正在处理圈选区域…")
+        with closing(get_conn()) as conn:
+            row = conn.execute(
+                "SELECT * FROM mistakes WHERE id=? AND user_id=? AND deleted_at=''",
+                (mid, uid)).fetchone()
+        if not row:
+            raise RuntimeError("错题不存在")
+        row_keys = set(row.keys()) if hasattr(row, "keys") else set()
+        page_rel = row["page_path"] if "page_path" in row_keys else ""
+        if not page_rel:
+            page_rel = row["orig_path"]
+        page_abs = _safe_static_path(page_rel)
+        if not page_abs or not os.path.exists(page_abs):
+            raise RuntimeError("原图文件不存在")
+        with open(page_abs, "rb") as f:
+            page_bytes = f.read()
+        cropped = _recrop_region_to_jpeg(page_bytes, polygons, erase_strokes, bg)
+        crop_json = json.dumps({
+            "polygons": polygons, "erase_strokes": erase_strokes,
+            "bg": bg, "version": 1,
+        }, ensure_ascii=False)
+
+        ts = secrets.token_hex(4)
+        tmp_orig = os.path.join(ORIGIN_DIR, f".recrop_orig_{mid}_{ts}.jpg")
+        with open(tmp_orig, "wb") as f:
+            f.write(cropped)
+
+        if mode == "new_item":
+            subject = _resolve_subject(row["subject"] or "数学", "") or "数学"
+            is_grade = bool(row["graded"]) if "graded" in row_keys else False
+            prompt = GRADE_SYSTEM_PROMPT if is_grade else SYSTEM_PROMPT
+            hint = _GRADE_JSON_HINT if is_grade else None
+            ai = call_deepseek(tmp_orig, subject, prompt=prompt, json_hint=hint)
+            if ai.get("_status") != "ok":
+                raise RuntimeError("AI 重新识别失败：" + str(ai.get("_status") or ""))
+            final_subject = _subject_from_tag(ai.get("tag") or "") or subject
+            source = row["source"] or "照片"
+            item, _ = _persist_item(
+                raw_image=cropped, ai=ai, subject=final_subject, source=source,
+                graded=is_grade, page_image=page_bytes, crop_json=crop_json)
+            _recrop_job_update(job_id, status="done", message="完成", item=item)
+            return
+
+        tmp_clean = os.path.join(CLEAN_DIR, f".recrop_clean_{mid}_{ts}.jpg")
+        clean_ok, _ = make_clean_image(tmp_orig, tmp_clean)
+        if not clean_ok:
+            shutil.copyfile(tmp_orig, tmp_clean)
+
+        orig_rel = f"origin/original_{mid}.jpg"
+        clean_rel = f"clean/clean_{mid}.jpg"
+        orig_abs = os.path.join(STATIC_DIR, orig_rel)
+        clean_abs = os.path.join(STATIC_DIR, clean_rel)
+        page_path_new = row["page_path"] if "page_path" in row_keys else ""
+
+        if mode == "crop_only":
+            # 只换图，保留已有 AI 文字；插图与裁剪框坐标已失效，清掉
+            if not page_path_new:
+                page_path_new = f"origin/page_{mid}.jpg"
+                page_dst = os.path.join(STATIC_DIR, page_path_new)
+                tmp_page = os.path.join(ORIGIN_DIR, f".recrop_page_{mid}_{ts}.jpg")
+                with open(tmp_page, "wb") as f:
+                    f.write(page_bytes)
+                os.replace(tmp_page, page_dst)
+            os.replace(tmp_orig, orig_abs)
+            os.replace(tmp_clean, clean_abs)
+            with closing(get_conn()) as conn, conn:
+                conn.execute(
+                    "UPDATE mistakes SET orig_path=?, clean_path=?, page_path=?, crop_json=?,"
+                    " img_rev=img_rev+1, figure_json='' WHERE id=? AND user_id=?",
+                    (orig_rel, clean_rel, page_path_new, crop_json, mid, uid))
+                fresh = conn.execute("SELECT * FROM mistakes WHERE id=?", (mid,)).fetchone()
+            drop_thumb(mid)
+            _remove_figure_files(mid)
+            _recrop_job_update(job_id, status="done", message="完成",
+                               item=row_to_item(fresh))
+            return
+
+        if mode != "reprocess":
+            raise RuntimeError("不支持的圈选处理方式")
+
+        subject = _resolve_subject(row["subject"] or "数学", "") or "数学"
+        is_grade = bool(row["graded"]) if "graded" in row_keys else False
+        if is_grade:
+            prompt = GRADE_SYSTEM_PROMPT
+            hint = _GRADE_JSON_HINT
+        else:
+            base_kind = norm_kind(row["kind"]) if "kind" in row_keys else "mistake"
+            prompt = _with_forced_kind(SYSTEM_PROMPT, base_kind)
+            hint = None
+        _recrop_job_update(job_id, message="正在重新识别题目…")
+        ai = call_deepseek(tmp_orig, subject, prompt=prompt, json_hint=hint)
+        if ai.get("_status") != "ok":
+            raise RuntimeError("AI 重新识别失败：" + str(ai.get("_status") or ""))
+        final_subject = _subject_from_tag(ai.get("tag") or "") or subject
+        title = make_title(ai["clean_text"], ai["tag"], final_subject)
+
+        if not page_path_new:
+            page_path_new = f"origin/page_{mid}.jpg"
+            page_dst = os.path.join(STATIC_DIR, page_path_new)
+            tmp_page = os.path.join(ORIGIN_DIR, f".recrop_page_{mid}_{ts}.jpg")
+            with open(tmp_page, "wb") as f:
+                f.write(page_bytes)
+            os.replace(tmp_page, page_dst)
+        os.replace(tmp_orig, orig_abs)
+        os.replace(tmp_clean, clean_abs)
+        with closing(get_conn()) as conn, conn:
+            conn.execute(
+                "UPDATE mistakes SET subject=?, tag=?, title=?, clean_text=?, analysis=?,"
+                " kind=?, ai_status='ok', orig_path=?, clean_path=?, page_path=?, crop_json=?,"
+                " img_rev=img_rev+1, variant_q='', variant_a='', variant_verified=0,"
+                " variant_result='', variant_done_at='', solution_json='', figure_json='',"
+                " error_tags='' WHERE id=? AND user_id=?",
+                (final_subject, ai["tag"], title, ai["clean_text"], ai["analysis"],
+                 ai["kind"], orig_rel, clean_rel, page_path_new, crop_json, mid, uid))
+            fresh = conn.execute("SELECT * FROM mistakes WHERE id=?", (mid,)).fetchone()
+        drop_thumb(mid)
+        _remove_figure_files(mid)
+        if api_key_ready() and text_has_figure_hint(ai.get("clean_text") or ""):
+            try:
+                _spawn_figure_extraction(mid)
+            except Exception:
+                pass
+        _recrop_job_update(job_id, status="done", message="完成",
+                           item=row_to_item(fresh))
+    except Exception as e:
+        msg = str(e).strip() or type(e).__name__
+        _recrop_job_update(job_id, status="error", error=_translate_text(msg))
+    finally:
+        for p in (tmp_orig, tmp_clean):
+            if p:
+                try:
+                    if os.path.exists(p):
+                        os.remove(p)
+                except OSError:
+                    pass
+        with _RECROP_ACTIVE_LOCK:
+            _RECROP_ACTIVE_MIDS.discard(mid)
+        if quota_receipt:
+            with _RECROP_JOBS_LOCK:
+                job = RECROP_JOBS.get(job_id) or {}
+                ok = job.get("status") == "done"
+            if not ok:
+                try:
+                    quota_refund(uid, quota_receipt)
+                except Exception:
+                    pass
+
+
+@app.post("/api/mistakes/{mid}/recrop")
+def start_recrop(mid: int, req: RecropReq):
+    """不规则圈出原题：支持多边形并集 + 橡皮擦，然后重新处理当前题或新建一道题。"""
+    if req.mode not in ("reprocess", "new_item", "crop_only"):
+        raise HTTPException(400, "不支持的圈选处理方式")
+    if req.bg not in ("white", "paper"):
+        raise HTTPException(400, "背景选项不合法")
+    try:
+        polygons, erases = _validate_recrop_geometry(req.polygons, req.erase_strokes)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    uid = int(current_uid())
+    with closing(get_conn()) as conn:
+        row = conn.execute(
+            "SELECT id, orig_path, page_path FROM mistakes"
+            " WHERE id=? AND user_id=? AND deleted_at=''",
+            (mid, uid)).fetchone()
+    if not row:
+        raise HTTPException(404, "错题不存在")
+    if not (row["orig_path"] or row["page_path"]):
+        raise HTTPException(400, "这道题没有可圈选的原图")
+    with _RECROP_ACTIVE_LOCK:
+        if mid in _RECROP_ACTIVE_MIDS:
+            raise HTTPException(409, "这道题正在处理中，请稍候")
+        _RECROP_ACTIVE_MIDS.add(mid)
+    receipt = None
+    if req.mode == "new_item" and quota_enforced():
+        receipt = quota_take(uid, "q")
+        if not receipt:
+            with _RECROP_ACTIVE_LOCK:
+                _RECROP_ACTIVE_MIDS.discard(mid)
+            return JSONResponse(
+                {"detail": "题目额度已用完，请升级 Pro / Pro Max 或购买加量包",
+                 "quota_exhausted": "q"}, status_code=402)
+    _prune_recrop_jobs()
+    job_id = secrets.token_hex(8)
+    with _RECROP_JOBS_LOCK:
+        RECROP_JOBS[job_id] = {
+            "id": job_id, "uid": uid, "mid": mid, "status": "processing",
+            "message": "正在处理圈选区域…", "created_at": time.time(),
+            "item": None, "error": "",
+        }
+    ctx = contextvars.copy_context()
+    try:
+        threading.Thread(target=ctx.run,
+                         args=(_process_recrop_job, job_id, mid, uid,
+                               polygons, erases, req.mode, req.bg, receipt),
+                         daemon=True, name="recrop").start()
+    except Exception as e:
+        with _RECROP_JOBS_LOCK:
+            RECROP_JOBS.pop(job_id, None)
+        with _RECROP_ACTIVE_LOCK:
+            _RECROP_ACTIVE_MIDS.discard(mid)
+        if receipt:
+            quota_refund(uid, receipt)
+        raise HTTPException(500, f"启动圈选任务失败：{e}")
+    return {"ok": True, "job_id": job_id, "status": "processing"}
+
+
+@app.get("/api/recrop/jobs/{job_id}", include_in_schema=False)
+def recrop_job_status(job_id: str):
+    _prune_recrop_jobs()
+    with _RECROP_JOBS_LOCK:
+        job = RECROP_JOBS.get(job_id)
+        if not job or job.get("uid") != current_uid():
+            raise HTTPException(404, "任务不存在")
+        snap = dict(job)
+    return {
+        "status": snap.get("status"), "message": snap.get("message"),
+        "item": snap.get("item"), "error": snap.get("error", ""),
+    }
 
 
 # ---------------------------- 路由：删除 / 回收站 -----------------------------
@@ -12645,7 +13558,8 @@ def _purge_mistake(conn, row) -> List[str]:
     """
     mid = int(row["id"])
     failed: List[str] = []
-    for rel in (row["orig_path"], row["clean_path"]):
+    page_rel = row["page_path"] if "page_path" in row.keys() else ""
+    for rel in (row["orig_path"], row["clean_path"], page_rel):
         p = _safe_static_path(rel)
         if p and os.path.exists(p):
             try:

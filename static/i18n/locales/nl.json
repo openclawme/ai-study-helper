@@ -1154,7 +1154,54 @@
         "请以原图为准。": "Gebruik de originele afbeelding als referentie.",
         "关闭，回到 AI 自由问答": "Sluiten en terug naar vrije AI-vragen",
         "来自": "Van",
-        "照片": "Foto"
+        "照片": "Foto",
+        "圈选原题": "Selecteer vraag",
+        "沿题目边缘画一圈，松手自动闭合；可多次圈选合并，橡皮擦可擦掉多余部分": "Teken rond de vraag; laat los om de lus automatisch te sluiten. Je kunt meerdere lussen toevoegen en overtollige delen wissen.",
+        "套索": "Lasso",
+        "矩形": "Rechthoek",
+        "橡皮擦": "Gum",
+        "调整顶点": "Punten aanpassen",
+        "移动": "Verplaatsen",
+        "自动吸附空白": "Automatisch aanpassen aan witruimte",
+        "撤销": "Ongedaan maken",
+        "用圈选区域重新处理这道题": "Deze vraag opnieuw verwerken vanuit selectie",
+        "用圈选区域新建一道题": "Nieuwe vraag maken vanuit selectie",
+        "请先圈出题目区域": "Omcirkel eerst het vraaggebied.",
+        "圈选太小了，请重新圈出完整题目": "De selectie is te klein. Omcirkel de volledige vraag opnieuw.",
+        "正在处理圈选区域…": "Selectie wordt verwerkt…",
+        "正在重新识别题目…": "Vraag wordt opnieuw herkend…",
+        "重新处理会重新识别题目，并清除已有的变式题、答案解析和插图，确定继续吗？": "Bij opnieuw verwerken wordt de vraag opnieuw herkend en worden bestaande variantvragen, antwoorduitleg en afbeeldingen gewist. Doorgaan?",
+        "圈选失败：": "Selectie mislukt: ",
+        "已按圈选区域重新处理": "Vraag opnieuw verwerkt vanuit selectie.",
+        "已用圈选区域新建一道题": "Nieuwe vraag gemaakt vanuit selectie.",
+        "圈选处理失败": "Verwerking van selectie mislukt.",
+        "圈选处理超时，请重试": "Verwerking van selectie is verlopen. Probeer het opnieuw.",
+        "原图加载失败，请重试": "Kan de originele afbeelding niet laden. Probeer het opnieuw.",
+        "圈选区域不合法": "Ongeldig selectiegebied.",
+        "圈选区域过多": "Te veel selectiegebieden.",
+        "圈选区域为空，请重新圈选": "De selectie is leeg. Omcirkel de vraag opnieuw.",
+        "圈选区域太小，请重新圈选": "De selectie is te klein. Omcirkel de vraag opnieuw.",
+        "笔刷大小不合法": "Ongeldige penseelgrootte.",
+        "原图尺寸过小": "De originele afbeelding is te klein.",
+        "原图过大，无法圈选处理": "De originele afbeelding is te groot om te verwerken.",
+        "原图文件不存在": "Origineel afbeeldingsbestand niet gevonden.",
+        "这道题没有可圈选的原图": "Deze vraag heeft geen originele afbeelding om uit te selecteren.",
+        "不支持的圈选处理方式": "Niet-ondersteunde selectieverwerkingsmodus.",
+        "背景选项不合法": "Ongeldige achtergrondoptie.",
+        "这道题正在处理中，请稍候": "Deze vraag wordt al verwerkt. Even geduld.",
+        "AI 重新识别失败：": "AI-herkenning opnieuw mislukt: ",
+        "圈选修正插图": "Selecteer figuurgebied ter correctie",
+        "保存插图选区": "Figuurselectie opslaan",
+        "已保存插图选区": "Figuurselectie opgeslagen.",
+        "请先圈出插图区域": "Omcirkel eerst het figuurgebied.",
+        "重画未通过渲染对比复核，已使用原图裁剪": "De hertekening is niet door de rendervergelijkingscontrole gekomen; in plaats daarvan is de uitsnede uit het originele beeld gebruikt.",
+        "部分插图未通过渲染对比复核，已使用原图裁剪": "Sommige figuren zijn niet door de rendervergelijkingscontrole gekomen; voor die figuren zijn uitsneden uit het originele beeld gebruikt.",
+        "没有识别到插图": "Geen illustraties gedetecteerd.",
+        "重画复核不可用，已改用原图裁剪": "Hertekeningscontrole niet beschikbaar; in plaats daarvan is de uitsnede uit de originele afbeelding gebruikt.",
+        "重画未通过独立复核，已改用原图裁剪": "De hertekening is niet door de onafhankelijke controle gekomen; in plaats daarvan is de uitsnede uit de originele afbeelding gebruikt.",
+        "重画未通过独立复核，已隐藏插图": "De hertekening is niet door de onafhankelijke controle gekomen; de illustratie is verborgen.",
+        "重画复核未通过，已退回原图裁剪": "De hertekeningscontrole is niet geslaagd; teruggevallen op de uitsnede uit de originele afbeelding.",
+        "二次提取失败，沿用上一版原图裁剪": "De tweede extractie is mislukt; de vorige uitsnede uit de originele afbeelding wordt behouden."
     },
     "patterns": [
         {
@@ -1286,20 +1333,12 @@
             "to": "Netwerkfout: {1}"
         },
         {
-            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Verzonden naar {1}; geldig voor {2} minuten."
-        },
-        {
             "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
             "to": "Nieuwe code verzonden naar {1}; geldig voor {2} minuten."
         },
         {
             "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
             "to": "Code verzonden naar {1}; geldig voor {2} minuten."
-        },
-        {
-            "re": "^(\\d+) 道$",
-            "to": "{1} vragen"
         },
         {
             "re": "^全部 (\\d+)$",
@@ -1316,30 +1355,6 @@
         {
             "re": "^(.+) (\\d+)$",
             "to": "{1} {2}"
-        },
-        {
-            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Code verzonden naar {1}; geldig voor {2} minuten."
-        },
-        {
-            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Nieuwe code verzonden naar {1}; geldig voor {2} minuten."
-        },
-        {
-            "re": "^重发失败（HTTP (\\d+)）$",
-            "to": "Opnieuw verzenden mislukt (HTTP {1})"
-        },
-        {
-            "re": "^失败（HTTP (\\d+)）$",
-            "to": "Verzoek mislukt (HTTP {1})"
-        },
-        {
-            "re": "^网络错误：(.*)$",
-            "to": "Netwerkfout: {1}"
-        },
-        {
-            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Verzonden naar {1}; geldig voor {2} minuten."
         },
         {
             "re": "^已删除，但有 (\\d+) 个文件没删掉$",
@@ -1388,14 +1403,6 @@
         {
             "re": "^已入库 (\\d+) 道$",
             "to": "{1} vragen opgeslagen"
-        },
-        {
-            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Code verzonden naar {1}; geldig voor {2} minuten."
-        },
-        {
-            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Nieuwe code verzonden naar {1}; geldig voor {2} minuten."
         },
         {
             "re": "^共 (\\d+) 道 · 今日复习 (\\d+) 道$",
@@ -1940,6 +1947,10 @@
         {
             "re": "^error:推理占满 token 预算被截断（finish_reason=length，reasoning_tokens=(.*)，上限 (\\d+)）$",
             "to": "error: redenering heeft het tokenbudget verbruikt en is afgekapt (finish_reason=length, reasoning_tokens={1}, limiet {2})"
+        },
+        {
+            "re": "^AI 重新识别失败：(.*)$",
+            "to": "AI-herkenning opnieuw mislukt: {1}"
         }
     ],
     "manifest": {

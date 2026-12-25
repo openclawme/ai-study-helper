@@ -1154,7 +1154,54 @@
         "请以原图为准。": "Vui lòng sử dụng hình ảnh gốc làm tài liệu tham khảo.",
         "关闭，回到 AI 自由问答": "Đóng và quay lại hỏi đáp tự do với AI",
         "来自": "Từ",
-        "照片": "Ảnh"
+        "照片": "Ảnh",
+        "圈选原题": "Chọn câu hỏi",
+        "沿题目边缘画一圈，松手自动闭合；可多次圈选合并，橡皮擦可擦掉多余部分": "Vẽ một vòng quanh câu hỏi, thả tay để tự động khép kín; có thể khoanh nhiều lần để gộp lại, tẩy có thể xóa phần thừa",
+        "套索": "Lasso",
+        "矩形": "Hình chữ nhật",
+        "橡皮擦": "Tẩy",
+        "调整顶点": "Điều chỉnh đỉnh",
+        "移动": "Di chuyển",
+        "自动吸附空白": "Tự động bám khoảng trắng",
+        "撤销": "Hoàn tác",
+        "用圈选区域重新处理这道题": "Xử lý lại câu hỏi này bằng vùng đã khoanh",
+        "用圈选区域新建一道题": "Tạo câu hỏi mới từ vùng đã khoanh",
+        "请先圈出题目区域": "Vui lòng khoanh vùng câu hỏi trước.",
+        "圈选太小了，请重新圈出完整题目": "Vùng khoanh quá nhỏ, vui lòng khoanh lại toàn bộ câu hỏi.",
+        "正在处理圈选区域…": "Đang xử lý vùng đã khoanh…",
+        "正在重新识别题目…": "Đang nhận dạng lại câu hỏi…",
+        "重新处理会重新识别题目，并清除已有的变式题、答案解析和插图，确定继续吗？": "Xử lý lại sẽ nhận dạng lại câu hỏi và xóa các câu biến thể, giải thích đáp án và hình minh họa hiện có. Bạn có chắc muốn tiếp tục không?",
+        "圈选失败：": "Khoanh vùng thất bại: ",
+        "已按圈选区域重新处理": "Đã xử lý lại câu hỏi theo vùng đã khoanh.",
+        "已用圈选区域新建一道题": "Đã tạo câu hỏi mới từ vùng đã khoanh.",
+        "圈选处理失败": "Xử lý vùng khoanh thất bại.",
+        "圈选处理超时，请重试": "Xử lý vùng khoanh quá thời gian, vui lòng thử lại.",
+        "原图加载失败，请重试": "Không thể tải ảnh gốc, vui lòng thử lại.",
+        "圈选区域不合法": "Vùng khoanh không hợp lệ.",
+        "圈选区域过多": "Quá nhiều vùng khoanh.",
+        "圈选区域为空，请重新圈选": "Vùng khoanh trống, vui lòng khoanh lại.",
+        "圈选区域太小，请重新圈选": "Vùng khoanh quá nhỏ, vui lòng khoanh lại.",
+        "笔刷大小不合法": "Kích thước cọ không hợp lệ.",
+        "原图尺寸过小": "Kích thước ảnh gốc quá nhỏ.",
+        "原图过大，无法圈选处理": "Ảnh gốc quá lớn, không thể xử lý khoanh vùng.",
+        "原图文件不存在": "Không tìm thấy tệp ảnh gốc.",
+        "这道题没有可圈选的原图": "Câu hỏi này không có ảnh gốc để khoanh vùng.",
+        "不支持的圈选处理方式": "Phương thức xử lý khoanh vùng không được hỗ trợ.",
+        "背景选项不合法": "Tùy chọn nền không hợp lệ.",
+        "这道题正在处理中，请稍候": "Câu hỏi này đang được xử lý, vui lòng chờ.",
+        "AI 重新识别失败：": "AI nhận dạng lại thất bại: ",
+        "圈选修正插图": "Chọn vùng hình minh họa để chỉnh sửa",
+        "保存插图选区": "Lưu vùng chọn hình minh họa",
+        "已保存插图选区": "Đã lưu vùng chọn hình minh họa.",
+        "请先圈出插图区域": "Vui lòng khoanh vùng hình minh họa trước.",
+        "重画未通过渲染对比复核，已使用原图裁剪": "Bản vẽ lại không vượt qua kiểm duyệt đối chiếu kết xuất, đã dùng ảnh gốc được cắt.",
+        "部分插图未通过渲染对比复核，已使用原图裁剪": "Một số hình minh họa không vượt qua kiểm duyệt đối chiếu kết xuất, đã dùng ảnh gốc được cắt cho những hình đó.",
+        "没有识别到插图": "Không nhận diện được hình minh họa.",
+        "重画复核不可用，已改用原图裁剪": "Không thể kiểm tra lại bản vẽ lại; đã chuyển sang dùng ảnh gốc được cắt.",
+        "重画未通过独立复核，已改用原图裁剪": "Bản vẽ lại không vượt qua kiểm tra độc lập; đã chuyển sang dùng ảnh gốc được cắt.",
+        "重画未通过独立复核，已隐藏插图": "Bản vẽ lại không vượt qua kiểm tra độc lập; đã ẩn hình minh họa.",
+        "重画复核未通过，已退回原图裁剪": "Bản vẽ lại không vượt qua kiểm tra; đã quay lại dùng ảnh gốc được cắt.",
+        "二次提取失败，沿用上一版原图裁剪": "Trích xuất lần hai thất bại; tiếp tục dùng ảnh gốc được cắt của phiên bản trước."
     },
     "patterns": [
         {
@@ -1286,20 +1333,12 @@
             "to": "Lỗi mạng: {1}"
         },
         {
-            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Đã gửi đến {1}; có hiệu lực trong {2} phút."
-        },
-        {
             "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
             "to": "Đã gửi mã mới đến {1}; có hiệu lực trong {2} phút."
         },
         {
             "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
             "to": "Đã gửi mã đến {1}; có hiệu lực trong {2} phút."
-        },
-        {
-            "re": "^(\\d+) 道$",
-            "to": "{1} câu hỏi"
         },
         {
             "re": "^全部 (\\d+)$",
@@ -1316,30 +1355,6 @@
         {
             "re": "^(.+) (\\d+)$",
             "to": "{1} {2}"
-        },
-        {
-            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Đã gửi mã đến {1}; có hiệu lực trong {2} phút."
-        },
-        {
-            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Đã gửi mã mới đến {1}; có hiệu lực trong {2} phút."
-        },
-        {
-            "re": "^重发失败（HTTP (\\d+)）$",
-            "to": "Gửi lại thất bại (HTTP {1})"
-        },
-        {
-            "re": "^失败（HTTP (\\d+)）$",
-            "to": "Yêu cầu thất bại (HTTP {1})"
-        },
-        {
-            "re": "^网络错误：(.*)$",
-            "to": "Lỗi mạng: {1}"
-        },
-        {
-            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Đã gửi đến {1}; có hiệu lực trong {2} phút."
         },
         {
             "re": "^已删除，但有 (\\d+) 个文件没删掉$",
@@ -1388,14 +1403,6 @@
         {
             "re": "^已入库 (\\d+) 道$",
             "to": "Đã lưu {1} câu hỏi"
-        },
-        {
-            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Đã gửi mã đến {1}; có hiệu lực trong {2} phút."
-        },
-        {
-            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Đã gửi mã mới đến {1}; có hiệu lực trong {2} phút."
         },
         {
             "re": "^共 (\\d+) 道 · 今日复习 (\\d+) 道$",
@@ -1940,6 +1947,10 @@
         {
             "re": "^error:推理占满 token 预算被截断（finish_reason=length，reasoning_tokens=(.*)，上限 (\\d+)）$",
             "to": "error: phần suy luận đã dùng hết ngân sách token và bị cắt ngắn (finish_reason=length, reasoning_tokens={1}, giới hạn {2})"
+        },
+        {
+            "re": "^AI 重新识别失败：(.*)$",
+            "to": "AI nhận dạng lại thất bại: {1}"
         }
     ],
     "manifest": {

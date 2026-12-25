@@ -1360,6 +1360,72 @@
     transform: translateX(-50%); color: rgba(255,255,255,.5); font-size: 10px;
     white-space: nowrap; pointer-events: none;
   }
+  .zoom-toolbar .zoom-recrop-btn { background: var(--primary); color: #fff; }
+  /* 圈选原题：不规则多边形 + 多圈合并 + 擦除笔 + 顶点调整 */
+  .recrop-modal {
+    position: fixed; inset: 0; z-index: 110; background: rgba(8,12,18,.97);
+    color: #fff; display: flex; flex-direction: column;
+  }
+  .recrop-head {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,.1);
+  }
+  .recrop-head-title { font-weight: 800; font-size: 13px; flex: 1; min-width: 110px; }
+  .recrop-top-btn {
+    border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06);
+    color: #fff; border-radius: 999px; height: 30px; padding: 0 9px;
+    font-size: 11px; font-weight: 700;
+  }
+  .recrop-top-btn:disabled { opacity: .35; cursor: wait; }
+  .recrop-zoom-pct { font-size: 11px; opacity: .75; min-width: 36px; text-align: center; }
+  .recrop-stage {
+    position: relative; flex: 1; min-height: 0; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    touch-action: none; cursor: crosshair;
+  }
+  .recrop-stage.tool-pan { cursor: grab; }
+  .recrop-stage.tool-pan:active { cursor: grabbing; }
+  .recrop-stage.tool-edit { cursor: pointer; }
+  .recrop-wrap {
+    position: relative; display: inline-block; transform-origin: center center;
+    will-change: transform;
+  }
+  .recrop-wrap img {
+    display: block; max-width: 94vw; max-height: calc(100vh - 260px); width: auto; height: auto;
+    user-select: none; -webkit-user-drag: none; border-radius: 6px; background: #fff;
+  }
+  .recrop-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .recrop-poly {
+    fill: rgba(99,102,241,.24); stroke: #a5b4fc; stroke-width: 2;
+    vector-effect: non-scaling-stroke; stroke-linejoin: round;
+  }
+  .recrop-live {
+    fill: rgba(250,204,21,.12); stroke: #facc15; stroke-width: 2;
+    vector-effect: non-scaling-stroke; stroke-dasharray: 6 4; stroke-linejoin: round;
+  }
+  polyline.recrop-live { fill: none; stroke-dasharray: none; }
+  .recrop-erase { fill: none; stroke: rgba(248,113,113,.55); stroke-linecap: round; stroke-linejoin: round; }
+  .recrop-erase-dot { fill: rgba(248,113,113,.55); }
+  .recrop-handle { fill: #fff; stroke: #4f46e5; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+  .recrop-panel {
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(15,23,42,.97); border-top: 1px solid rgba(255,255,255,.1);
+    display: flex; flex-direction: column; gap: 7px; max-height: 48vh; overflow-y: auto;
+  }
+  .recrop-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .recrop-tool {
+    border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.06);
+    color: #e2e8f0; border-radius: 999px; padding: 5px 10px; font-size: 11px;
+    font-weight: 700; min-height: 30px;
+  }
+  .recrop-tool.on { background: var(--primary); border-color: transparent; color: #fff; }
+  .recrop-tool:disabled { opacity: .35; cursor: not-allowed; }
+  .recrop-check { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #cbd5e1; }
+  .recrop-slider { accent-color: var(--primary); width: 82px; }
+  .recrop-hint { font-size: 11px; color: #94a3b8; line-height: 1.5; }
+  .recrop-status { font-size: 11px; color: #a5b4fc; }
+  .recrop-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .recrop-actions .btn { flex: 1 1 150px; justify-content: center; }
   /* AI 回答的排版：正文用次级墨色，强调用主题色，不再铺水彩笔底色 */
   .chat-bubble-ai .rich, .analysis-sheet .rich { color: var(--ink-soft); }
   .analysis-sheet .rich strong, .rich strong {
@@ -2523,6 +2589,19 @@
                     {{ figureBusy ? '提取中…' : (current.figure ? '重新提取/重画' : '提取/重画插图') }}
                   </button>
                 </div>
+                <div v-if="figureHasCrop"
+                     class="mt-2 inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px]">
+                  <button class="px-2.5 py-1 rounded-md disabled:opacity-40"
+                          :class="current.figure.mode === 'crop' ? 'text-slate-500' : 'bg-white text-indigo-600 font-semibold shadow-sm'"
+                          :disabled="figureBusy || !figureHasRedraw" @click="setFigureMode(current, 'redraw')">{{ askText('AI 重画') }}</button>
+                  <button class="px-2.5 py-1 rounded-md"
+                          :class="current.figure.mode === 'crop' ? 'bg-white text-indigo-600 font-semibold shadow-sm' : 'text-slate-500'"
+                          :disabled="figureBusy" @click="setFigureMode(current, 'crop')">{{ askText('原图裁剪') }}</button>
+                </div>
+                <p v-if="current.figure && current.figure.note"
+                   class="text-[11px] text-amber-600 mt-1.5 leading-relaxed">
+                  {{ askText(current.figure.note) }}
+                </p>
 
                 <template v-if="current.figure && current.figure.has_figure">
                   <div class="mt-3 space-y-3">
@@ -2532,20 +2611,24 @@
                         <span class="text-[11px] text-slate-500">插图 {{ fi + 1 }}
                           <template v-if="f.title">· {{ f.title }}</template></span>
                         <template v-if="f.crop_url">
-                          <button v-if="current.figure.mode === 'redraw'"
+                          <button v-if="current.figure.mode === 'redraw' && (f.kind === 'spec' || f.kind === 'svg')"
                                   class="text-[11px] text-indigo-600 hover:underline"
                                   @click="setFigureMode(current, 'crop')">用原图裁剪</button>
-                          <button v-else
+                          <button v-else-if="current.figure.mode === 'crop' && (f.kind === 'spec' || f.kind === 'svg')"
                                   class="text-[11px] text-indigo-600 hover:underline"
                                   @click="setFigureMode(current, 'redraw')">用回 AI 重画</button>
                         </template>
                       </div>
                       <div class="figure-preview" v-html="figurePreviewHtml(f)"></div>
-                      <div v-if="f.crop_url" class="mt-1.5 flex items-center gap-3">
-                        <a :href="f.crop_url" target="_blank" rel="noopener"
+                      <div v-if="f.crop_url || current.orig_url || current.clean_url"
+                           class="mt-1.5 flex items-center gap-3 flex-wrap">
+                        <a v-if="f.crop_url" :href="f.crop_url" target="_blank" rel="noopener"
                            class="text-[11px] text-slate-400 hover:text-slate-600">查看原图裁剪 ↗</a>
-                        <button class="text-[11px] text-slate-500 hover:text-indigo-600"
+                        <button v-if="f.crop_url" class="text-[11px] text-slate-500 hover:text-indigo-600"
                                 @click="openFigureEraser(current, fi)">擦除辅助线…</button>
+                        <button v-if="current.orig_url || current.clean_url"
+                                class="text-[11px] text-slate-500 hover:text-indigo-600"
+                                @click="openRecropFigure(current, fi)">{{ askText('圈选修正插图') }}</button>
                       </div>
                     </div>
                   </div>
@@ -3966,9 +4049,103 @@
       <span>{{ Math.round(zoomScale * 100) }}%</span>
       <button @click="zoomBy(0.5)" aria-label="放大">＋</button>
       <button @click="resetZoom">还原</button>
+      <button v-if="canRecropZoom" class="zoom-recrop-btn" @click="openRecrop">{{ askText('圈选原题') }}</button>
       <button @click="closeZoom">关闭</button>
     </div>
     <p class="zoom-hint">双指缩放 · 双击放大 · 拖拽移动</p>
+  </div>
+
+  <!-- 圈选原题：不规则圈出选区，重新处理当前题或新建一道题 -->
+  <div v-if="showRecrop" class="recrop-modal" role="dialog" aria-modal="true" :aria-label="recropFigureIdx >= 0 ? askText('圈选修正插图') : askText('圈选原题')">
+    <div class="recrop-head">
+      <span class="recrop-head-title">{{ recropFigureIdx >= 0 ? askText('圈选修正插图') : askText('圈选原题') }}</span>
+      <button class="recrop-top-btn" @click="recropZoomBy(-0.5)" :disabled="recropBusy" aria-label="缩小">−</button>
+      <span class="recrop-zoom-pct">{{ Math.round(recropScale * 100) }}%</span>
+      <button class="recrop-top-btn" @click="recropZoomBy(0.5)" :disabled="recropBusy" aria-label="放大">＋</button>
+      <button class="recrop-top-btn" @click="resetRecropView" :disabled="recropBusy">{{ askText('还原') }}</button>
+      <button class="recrop-top-btn" @click="closeRecrop" :disabled="recropBusy">{{ askText('关闭') }}</button>
+    </div>
+    <div class="recrop-stage" :class="'tool-' + recropTool"
+         @wheel.prevent="onRecropWheel"
+         @pointerdown="onRecropPointerDown"
+         @pointermove="onRecropPointerMove"
+         @pointerup="onRecropPointerUp"
+         @pointercancel="onRecropPointerCancel">
+      <div ref="recropWrap" class="recrop-wrap"
+           :style="{ transform: 'translate3d(' + recropX + 'px,' + recropY + 'px,0) scale(' + recropScale + ')' }">
+        <img ref="recropImg" :src="recropSource" alt="" draggable="false"
+             @load="onRecropImageLoad" @error="onRecropImageError">
+        <svg v-if="recropW && recropH" ref="recropSvg" class="recrop-svg"
+             preserveAspectRatio="none">
+          <polygon v-for="(poly, pi) in recropPolygons" :key="'rp' + pi"
+                   :points="recropSvgPoints(poly)" class="recrop-poly"></polygon>
+          <template v-if="recropCurrent && recropCurrent.tool === 'lasso'">
+            <polyline v-if="recropCurrent.points.length > 1"
+                      :points="recropSvgPoints(recropCurrent.points)" class="recrop-live"></polyline>
+          </template>
+          <template v-if="recropCurrent && recropCurrent.tool === 'rect'">
+            <polygon :points="recropSvgPoints(recropRectPolygon(recropCurrent))" class="recrop-live"></polygon>
+          </template>
+          <g v-for="(st, si) in recropErases" :key="'re' + si">
+            <polyline v-if="st.points.length > 1" :points="recropSvgPoints(st.points)"
+                      class="recrop-erase" :stroke-width="Math.max(1, st.width * recropW)"></polyline>
+            <circle v-else :cx="st.points[0][0] * recropW" :cy="st.points[0][1] * recropH"
+                    :r="Math.max(1, st.width * recropW / 2)" class="recrop-erase-dot"></circle>
+          </g>
+          <template v-if="recropCurrent && recropCurrent.tool === 'erase'">
+            <polyline v-if="recropCurrent.points.length > 1"
+                      :points="recropSvgPoints(recropCurrent.points)" class="recrop-erase"
+                      :stroke-width="Math.max(1, recropBrushWidth * recropW)"></polyline>
+            <circle v-else-if="recropCurrent.points.length === 1"
+                    :cx="recropCurrent.points[0][0] * recropW" :cy="recropCurrent.points[0][1] * recropH"
+                    :r="Math.max(1, recropBrushWidth * recropW / 2)" class="recrop-erase-dot"></circle>
+          </template>
+          <template v-if="recropTool === 'edit'">
+            <circle v-for="v in recropVertices" :key="v.key"
+                    :cx="v.x * recropW" :cy="v.y * recropH" :r="recropHandleR" class="recrop-handle"></circle>
+          </template>
+        </svg>
+      </div>
+    </div>
+    <div class="recrop-panel">
+      <div class="recrop-row">
+        <button class="recrop-tool" :class="{on: recropTool=='lasso'}" @click="setRecropTool('lasso')" :disabled="recropBusy">{{ askText('套索') }}</button>
+        <button class="recrop-tool" :class="{on: recropTool=='rect'}" @click="setRecropTool('rect')" :disabled="recropBusy">{{ askText('矩形') }}</button>
+        <button class="recrop-tool" :class="{on: recropTool=='erase'}" @click="setRecropTool('erase')" :disabled="recropBusy">{{ askText('橡皮擦') }}</button>
+        <button class="recrop-tool" :class="{on: recropTool=='edit'}" @click="setRecropTool('edit')" :disabled="recropBusy">{{ askText('调整顶点') }}</button>
+        <button class="recrop-tool" :class="{on: recropTool=='pan'}" @click="setRecropTool('pan')" :disabled="recropBusy">{{ askText('移动') }}</button>
+      </div>
+      <div class="recrop-row">
+        <label class="recrop-check"><input type="checkbox" v-model="recropSnap" :disabled="recropBusy"> {{ askText('自动吸附空白') }}</label>
+        <template v-if="recropTool === 'erase'">
+          <span class="recrop-check">{{ askText('笔刷大小') }}</span>
+          <input class="recrop-slider" type="range" min="0.01" max="0.1" step="0.005"
+                 v-model.number="recropBrushWidth" :disabled="recropBusy">
+        </template>
+        <span style="flex: 1"></span>
+        <button class="recrop-tool" @click="undoRecrop" :disabled="!recropHistory.length || recropBusy">{{ askText('撤销') }}</button>
+        <button class="recrop-tool" @click="clearRecrop" :disabled="(!recropPolygons.length && !recropErases.length) || recropBusy">{{ askText('清空') }}</button>
+      </div>
+      <div class="recrop-hint">{{ askText('沿题目边缘画一圈，松手自动闭合；可多次圈选合并，橡皮擦可擦掉多余部分') }}</div>
+      <div v-if="recropStatus" class="recrop-status" role="status">{{ recropStatus }}</div>
+      <div class="recrop-actions">
+        <template v-if="recropFigureIdx >= 0">
+          <button class="btn btn-primary" :disabled="recropBusy || !recropPolygons.length" @click="submitRecropFigure">
+            <span v-if="recropBusy" class="spin">⏳</span>
+            {{ askText('保存插图选区') }}
+          </button>
+        </template>
+        <template v-else>
+          <button class="btn btn-primary" :disabled="recropBusy || !recropPolygons.length" @click="submitRecrop('reprocess')">
+            <span v-if="recropBusy" class="spin">⏳</span>
+            {{ askText('用圈选区域重新处理这道题') }}
+          </button>
+          <button class="btn" style="background:#0f766e;color:#fff" :disabled="recropBusy || !recropPolygons.length" @click="submitRecrop('new_item')">
+            {{ askText('用圈选区域新建一道题') }}
+          </button>
+        </template>
+      </div>
+    </div>
   </div>
 
   <!-- 清空今日复习时的一小把纸屑：只庆祝一下，不打断操作 -->
@@ -4697,6 +4874,26 @@ const app = createApp({
       zoomDragging: false, zoomStartX: 0, zoomStartY: 0, zoomBaseX: 0, zoomBaseY: 0,
       zoomPointers: {},
       zoomPinchStart: 0, zoomPinchScale: 1, zoomLastTap: 0,
+      /* 圈选原题编辑器：多边形并集 + 擦除笔 + 顶点编辑 */
+      showRecrop: false,
+      recropSource: '',
+      recropW: 0, recropH: 0,
+      recropTool: 'lasso',
+      recropPolygons: [],
+      recropErases: [],
+      recropHistory: [],
+      recropCurrent: null,
+      recropDrag: null,
+      recropDragPointer: null,
+      recropDragBefore: '',
+      recropPan: null,
+      recropScale: 1, recropX: 0, recropY: 0,
+      recropBrushWidth: 0.03,
+      recropSnap: true,
+      recropBusy: false,
+      recropStatus: '',
+      recropInk: null,
+      recropFigureIdx: -1,
       compareMode: false, comparePos: 50,
       toast: '',
       toastType: 'ok',
@@ -4711,6 +4908,34 @@ const app = createApp({
   },
 
   computed: {
+    canRecropZoom() {
+      if (!this.current || !this.zoomed) return false;
+      const orig = this.current.orig_url || '';
+      const page = this.current.page_url || orig;
+      return this.zoomed === orig || this.zoomed === page;
+    },
+    figureHasCrop() {
+      const fig = this.current && this.current.figure;
+      return !!(fig && fig.has_figure && (fig.figures || []).some(f => f && f.crop_url));
+    },
+    figureHasRedraw() {
+      const fig = this.current && this.current.figure;
+      return !!(fig && fig.has_figure && (fig.figures || []).some(
+        f => f && (f.kind === 'spec' || f.kind === 'svg')));
+    },
+    recropVertices() {
+      const out = [];
+      (this.recropPolygons || []).forEach((poly, pi) => {
+        (poly || []).forEach((pt, vi) => {
+          out.push({ key: pi + '-' + vi, pi: pi, vi: vi, x: pt[0], y: pt[1] });
+        });
+      });
+      return out;
+    },
+    recropHandleR() {
+      const m = Math.max(this.recropW, this.recropH) || 1000;
+      return Math.max(6, m * 0.009);
+    },
     showCnResources() {
       void this.i18nTick;
       const loc = (window.I18N && window.I18N.locale) || 'zh-CN';
@@ -4987,6 +5212,10 @@ const app = createApp({
       const tag = (t.tagName || '').toLowerCase();
       const typing = tag === 'input' || tag === 'textarea' || t.isContentEditable;
       if (e.key === 'Escape') {
+        if (this.showRecrop) {
+          if (!this.recropBusy) this.closeRecrop();
+          return;
+        }
         if (this.zoomed) { this.closeZoom(); return; }
         if (this.eraser.open) {
           if (!this.eraser.busy) this.closeFigureEraser();
@@ -6759,7 +6988,7 @@ const app = createApp({
         const t = e.target || {};
         const tag = (t.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || t.isContentEditable) return;
-        if (this.zoomed || this.showPrefs || this.showThemes || this.showTrash ||
+        if (this.zoomed || this.showRecrop || this.showPrefs || this.showThemes || this.showTrash ||
             this.showExport || this.showExplainExport || this.showPhoneQR ||
             this.showDelete || this.showUploadHelp || this.cropper.open ||
             this.eraser.open || this.showAccountMenu) return;
@@ -8007,6 +8236,519 @@ const app = createApp({
         this.notify('旋转失败：' + netErrMsg(e), 'error');
       } finally {
         this.rotating = false;
+      }
+    },
+
+    /* ---------------- 圈选原题（不规则选区 + 二次处理） ---------------- */
+    openRecrop() {
+      if (!this.current || this.recropBusy) return;
+      const src = this.current.page_url || this.current.orig_url || '';
+      if (!src) {
+        this.notify('圈选失败：' + this.askText('原图文件不存在'), 'error');
+        return;
+      }
+      this.zoomed = null;
+      this.resetZoom();
+      this._resetRecropEditor();
+      this.recropSource = src;
+      this.showRecrop = true;
+      this.$nextTick(() => {
+        const img = this.$refs.recropImg;
+        if (img && img.complete && img.naturalWidth) this.onRecropImageLoad({ target: img });
+      });
+    },
+    openRecropFigure(it, fi) {
+      if (!it || this.recropBusy) return;
+      const figs = (it.figure && it.figure.figures) || [];
+      const fig = figs[fi];
+      if (!fig) return;
+      const src = it.orig_url || it.clean_url || '';
+      if (!src) {
+        this.notify('圈选失败：' + this.askText('原图文件不存在'), 'error');
+        return;
+      }
+      this.current = it;
+      this.zoomed = null;
+      this.resetZoom();
+      this._resetRecropEditor();
+      this.recropSource = src;
+      this.recropFigureIdx = fi;
+      if (Array.isArray(fig.box) && fig.box.length === 4) {
+        const b = fig.box;
+        this.recropPolygons = [[[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]];
+        this.recropTool = 'edit';
+      } else {
+        this.recropTool = 'rect';
+      }
+      this.showRecrop = true;
+      this.$nextTick(() => {
+        const img = this.$refs.recropImg;
+        if (img && img.complete && img.naturalWidth) this.onRecropImageLoad({ target: img });
+      });
+    },
+    _resetRecropEditor() {
+      this.recropSource = '';
+      this.recropW = 0; this.recropH = 0;
+      this.recropTool = 'lasso';
+      this.recropPolygons = [];
+      this.recropErases = [];
+      this.recropHistory = [];
+      this.recropCurrent = null;
+      this.recropDrag = null;
+      this.recropDragPointer = null;
+      this.recropDragBefore = '';
+      this.recropPan = null;
+      this.recropScale = 1; this.recropX = 0; this.recropY = 0;
+      this.recropBrushWidth = 0.03;
+      this.recropSnap = true;
+      this.recropStatus = '';
+      this.recropInk = null;
+      this.recropFigureIdx = -1;
+    },
+    closeRecrop() {
+      if (this.recropBusy) return;
+      this.showRecrop = false;
+      this._resetRecropEditor();
+    },
+    _syncRecropSvgViewBox() {
+      const svg = this.$refs.recropSvg;
+      if (!svg || !this.recropW || !this.recropH) return;
+      const vb = '0 0 ' + this.recropW + ' ' + this.recropH;
+      if (svg.getAttribute('viewBox') !== vb) svg.setAttribute('viewBox', vb);
+    },
+    onRecropImageLoad(e) {
+      const img = e && e.target;
+      if (!img || !img.naturalWidth) return;
+      this.recropW = img.naturalWidth;
+      this.recropH = img.naturalHeight;
+      this.recropInk = null;
+      this.$nextTick(() => this._syncRecropSvgViewBox());
+    },
+    onRecropImageError() {
+      this.notify('圈选失败：' + this.askText('原图加载失败，请重试'), 'error');
+      if (!this.recropBusy) {
+        this.showRecrop = false;
+        this._resetRecropEditor();
+      }
+    },
+    recropSvgPoints(points) {
+      const w = this.recropW || 1, h = this.recropH || 1;
+      return (points || []).map(p =>
+        (Math.max(0, Math.min(1, p[0])) * w).toFixed(1) + ',' +
+        (Math.max(0, Math.min(1, p[1])) * h).toFixed(1)
+      ).join(' ');
+    },
+    recropRectPolygon(cur) {
+      if (!cur || !cur.start || !cur.end) return [];
+      const x0 = Math.min(cur.start[0], cur.end[0]);
+      const x1 = Math.max(cur.start[0], cur.end[0]);
+      const y0 = Math.min(cur.start[1], cur.end[1]);
+      const y1 = Math.max(cur.start[1], cur.end[1]);
+      return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    },
+    recropNormFromEvent(e) {
+      const wrap = this.$refs.recropWrap;
+      if (!wrap) return null;
+      const r = wrap.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return null;
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      if (x < -0.03 || x > 1.03 || y < -0.03 || y > 1.03) return null;
+      return [Math.max(0, Math.min(1, x)), Math.max(0, Math.min(1, y))];
+    },
+    recropDistPx(a, b) {
+      const wrap = this.$refs.recropWrap;
+      if (!wrap || !a || !b) return 0;
+      const r = wrap.getBoundingClientRect();
+      return Math.hypot((a[0] - b[0]) * r.width, (a[1] - b[1]) * r.height);
+    },
+    recropSnapshot() {
+      return JSON.stringify({ p: this.recropPolygons, e: this.recropErases });
+    },
+    recropPushHistory(snap) {
+      this.recropHistory.push(snap !== undefined ? snap : this.recropSnapshot());
+      if (this.recropHistory.length > 30) this.recropHistory.shift();
+    },
+    undoRecrop() {
+      if (this.recropBusy || !this.recropHistory.length) return;
+      const snap = JSON.parse(this.recropHistory.pop());
+      this.recropPolygons = snap.p || [];
+      this.recropErases = snap.e || [];
+      this.recropCurrent = null;
+      this.recropDrag = null;
+      this.recropDragBefore = '';
+    },
+    clearRecrop() {
+      if (this.recropBusy) return;
+      if (!this.recropPolygons.length && !this.recropErases.length) return;
+      this.recropPushHistory();
+      this.recropPolygons = [];
+      this.recropErases = [];
+      this.recropCurrent = null;
+      this.recropDrag = null;
+      this.recropDragBefore = '';
+    },
+    setRecropTool(t) {
+      if (this.recropBusy) return;
+      this.recropTool = t;
+      this.recropCurrent = null;
+      this.recropDrag = null;
+      this.recropDragBefore = '';
+      this.recropDragPointer = null;
+      this.recropPan = null;
+    },
+    recropZoomBy(delta) {
+      if (this.recropBusy) return;
+      const next = this.clampZoom(this.recropScale + delta);
+      this.recropScale = next;
+      if (next === 1) { this.recropX = 0; this.recropY = 0; }
+    },
+    resetRecropView() {
+      this.recropScale = 1; this.recropX = 0; this.recropY = 0;
+    },
+    onRecropWheel(e) {
+      if (this.recropBusy) return;
+      this.recropZoomBy(e.deltaY > 0 ? -0.25 : 0.25);
+    },
+    recropNearestVertex(pt) {
+      const wrap = this.$refs.recropWrap;
+      if (!wrap || !pt) return null;
+      const r = wrap.getBoundingClientRect();
+      let best = null;
+      for (const v of this.recropVertices) {
+        const d = Math.hypot((v.x - pt[0]) * r.width, (v.y - pt[1]) * r.height);
+        if (d <= 20 && (!best || d < best.d)) best = { pi: v.pi, vi: v.vi, d: d };
+      }
+      return best;
+    },
+    onRecropPointerDown(e) {
+      if (this.recropBusy) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (this.recropTool === 'pan') {
+        this.recropPan = {
+          pid: e.pointerId, sx: e.clientX, sy: e.clientY,
+          bx: this.recropX, by: this.recropY
+        };
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+        return;
+      }
+      const pt = this.recropNormFromEvent(e);
+      if (!pt) return;
+      if (this.recropTool === 'edit') {
+        const hit = this.recropNearestVertex(pt);
+        if (hit) {
+          this.recropDrag = { pi: hit.pi, vi: hit.vi, pid: e.pointerId, moved: false };
+          this.recropDragBefore = this.recropSnapshot();
+          try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        return;
+      }
+      if (this.recropTool === 'lasso') {
+        this.recropCurrent = { tool: 'lasso', points: [pt] };
+      } else if (this.recropTool === 'rect') {
+        this.recropCurrent = { tool: 'rect', start: pt, end: pt };
+      } else if (this.recropTool === 'erase') {
+        this.recropCurrent = { tool: 'erase', points: [pt] };
+      } else {
+        return;
+      }
+      this.recropDragPointer = e.pointerId;
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    },
+    onRecropPointerMove(e) {
+      if (this.recropBusy) return;
+      if (this.recropPan && this.recropPan.pid === e.pointerId) {
+        this.recropX = this.recropPan.bx + (e.clientX - this.recropPan.sx);
+        this.recropY = this.recropPan.by + (e.clientY - this.recropPan.sy);
+        return;
+      }
+      if (this.recropDrag && this.recropDrag.pid === e.pointerId) {
+        const pt = this.recropNormFromEvent(e);
+        if (!pt) return;
+        const poly = this.recropPolygons[this.recropDrag.pi];
+        if (poly && poly[this.recropDrag.vi]) {
+          poly.splice(this.recropDrag.vi, 1, pt);
+          this.recropDrag.moved = true;
+        }
+        return;
+      }
+      if (!this.recropCurrent || this.recropDragPointer !== e.pointerId) return;
+      const pt = this.recropNormFromEvent(e);
+      if (!pt) return;
+      const cur = this.recropCurrent;
+      if (cur.tool === 'lasso') {
+        const last = cur.points[cur.points.length - 1];
+        if (!last || this.recropDistPx(last, pt) >= 2.5) {
+          if (cur.points.length < 900) cur.points.push(pt);
+        }
+      } else if (cur.tool === 'rect') {
+        cur.end = pt;
+      } else if (cur.tool === 'erase') {
+        const last = cur.points[cur.points.length - 1];
+        if (!last || this.recropDistPx(last, pt) >= 2) {
+          if (cur.points.length < 900) cur.points.push(pt);
+        }
+      }
+    },
+    onRecropPointerUp(e) {
+      if (this.recropPan && this.recropPan.pid === e.pointerId) {
+        this.recropPan = null;
+        return;
+      }
+      if (this.recropDrag && this.recropDrag.pid === e.pointerId) {
+        if (this.recropDrag.moved && this.recropDragBefore) {
+          this.recropPushHistory(this.recropDragBefore);
+        }
+        this.recropDrag = null;
+        this.recropDragBefore = '';
+        return;
+      }
+      if (this.recropDragPointer !== e.pointerId) return;
+      const cur = this.recropCurrent;
+      this.recropCurrent = null;
+      this.recropDragPointer = null;
+      if (!cur) return;
+      if (cur.tool === 'lasso') {
+        let pts = cur.points || [];
+        if (pts.length > 900) {
+          const step = Math.ceil(pts.length / 900);
+          pts = pts.filter((_, i) => i % step === 0);
+        }
+        let area = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const a = pts[i], b = pts[(i + 1) % pts.length];
+          area += a[0] * b[1] - b[0] * a[1];
+        }
+        if (pts.length < 3 || Math.abs(area) / 2 < 0.00005) {
+          this.notify(this.askText('圈选太小了，请重新圈出完整题目'), 'error');
+          return;
+        }
+        this.recropPushHistory();
+        this.recropPolygons.push(pts);
+      } else if (cur.tool === 'rect') {
+        let rect = {
+          x0: Math.min(cur.start[0], cur.end[0]),
+          x1: Math.max(cur.start[0], cur.end[0]),
+          y0: Math.min(cur.start[1], cur.end[1]),
+          y1: Math.max(cur.start[1], cur.end[1])
+        };
+        if (rect.x1 - rect.x0 < 0.01 || rect.y1 - rect.y0 < 0.01) {
+          this.notify(this.askText('圈选太小了，请重新圈出完整题目'), 'error');
+          return;
+        }
+        if (this.recropSnap) rect = this.snapRecropRect(rect);
+        this.recropPushHistory();
+        this.recropPolygons.push([
+          [rect.x0, rect.y0], [rect.x1, rect.y0],
+          [rect.x1, rect.y1], [rect.x0, rect.y1]
+        ]);
+      } else if (cur.tool === 'erase') {
+        const pts = cur.points || [];
+        if (!pts.length) return;
+        this.recropPushHistory();
+        this.recropErases.push({ points: pts.slice(), width: this.recropBrushWidth });
+      }
+    },
+    onRecropPointerCancel(e) {
+      if (this.recropPan && this.recropPan.pid === e.pointerId) this.recropPan = null;
+      if (this.recropDrag && this.recropDrag.pid === e.pointerId) {
+        this.recropDrag = null;
+        this.recropDragBefore = '';
+      }
+      if (this.recropDragPointer === e.pointerId) {
+        this.recropDragPointer = null;
+        this.recropCurrent = null;
+      }
+    },
+    _recropInkMap() {
+      if (this.recropInk !== null) return this.recropInk || null;
+      const img = this.$refs.recropImg;
+      if (!img || !img.naturalWidth || !img.naturalHeight) return null;
+      try {
+        const maxW = 340;
+        const scale = Math.min(1, maxW / img.naturalWidth);
+        const w = Math.max(8, Math.round(img.naturalWidth * scale));
+        const h = Math.max(8, Math.round(img.naturalHeight * scale));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        if (!ctx) { this.recropInk = false; return null; }
+        ctx.drawImage(img, 0, 0, w, h);
+        const data = ctx.getImageData(0, 0, w, h).data;
+        const pix = new Uint8Array(w * h);
+        for (let i = 0, j = 0; i < data.length; i += 4, j++) {
+          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          if (lum < 185) pix[j] = 1;
+        }
+        this.recropInk = { w: w, h: h, pix: pix };
+        return this.recropInk;
+      } catch (e) {
+        this.recropInk = false;
+        return null;
+      }
+    },
+    snapRecropRect(rect) {
+      const map = this._recropInkMap();
+      if (!map) return rect;
+      const aw = map.w, ah = map.h, pix = map.pix;
+      let ix0 = Math.max(0, Math.min(aw - 1, Math.round(rect.x0 * aw)));
+      let ix1 = Math.max(0, Math.min(aw - 1, Math.round(rect.x1 * aw) - 1));
+      let iy0 = Math.max(0, Math.min(ah - 1, Math.round(rect.y0 * ah)));
+      let iy1 = Math.max(0, Math.min(ah - 1, Math.round(rect.y1 * ah) - 1));
+      if (ix1 <= ix0 || iy1 <= iy0) return rect;
+      const colInk = (cx) => {
+        let n = 0;
+        for (let y = iy0; y <= iy1; y++) n += pix[y * aw + cx];
+        return n;
+      };
+      const rowInk = (ry) => {
+        let n = 0;
+        for (let x = ix0; x <= ix1; x++) n += pix[ry * aw + x];
+        return n;
+      };
+      const tCol = Math.max(1, Math.round((iy1 - iy0 + 1) * 0.012));
+      const tRow = Math.max(1, Math.round((ix1 - ix0 + 1) * 0.012));
+      const spanX = Math.max(2, Math.round(aw * 0.25));
+      const spanY = Math.max(2, Math.round(ah * 0.25));
+      if (colInk(ix0) > tCol) {
+        for (let i = ix0 - 1; i >= Math.max(0, ix0 - spanX); i--) {
+          if (colInk(i) <= tCol) { ix0 = i; break; }
+        }
+      }
+      if (colInk(ix1) > tCol) {
+        for (let i = ix1 + 1; i <= Math.min(aw - 1, ix1 + spanX); i++) {
+          if (colInk(i) <= tCol) { ix1 = i; break; }
+        }
+      }
+      if (rowInk(iy0) > tRow) {
+        for (let i = iy0 - 1; i >= Math.max(0, iy0 - spanY); i--) {
+          if (rowInk(i) <= tRow) { iy0 = i; break; }
+        }
+      }
+      if (rowInk(iy1) > tRow) {
+        for (let i = iy1 + 1; i <= Math.min(ah - 1, iy1 + spanY); i++) {
+          if (rowInk(i) <= tRow) { iy1 = i; break; }
+        }
+      }
+      return {
+        x0: Math.max(0, ix0 / aw),
+        x1: Math.min(1, (ix1 + 1) / aw),
+        y0: Math.max(0, iy0 / ah),
+        y1: Math.min(1, (iy1 + 1) / ah)
+      };
+    },
+    async submitRecrop(mode) {
+      if (!this.current || this.recropBusy) return;
+      if (!this.recropPolygons.length) {
+        this.notify(this.askText('请先圈出题目区域'), 'error');
+        return;
+      }
+      if (mode === 'reprocess') {
+        const hasDerived = !!(this.current.variant_q || this.current.solution ||
+          (this.current.figure && this.current.figure.has_figure));
+        if (hasDerived && !confirm(this.askText(
+          '重新处理会重新识别题目，并清除已有的变式题、答案解析和插图，确定继续吗？'))) return;
+      }
+      this.recropBusy = true;
+      this.recropStatus = this.askText(mode === 'reprocess' ? '正在重新识别题目…' : '正在处理圈选区域…');
+      try {
+        const polygons = this.recropPolygons.map(poly =>
+          poly.map(pt => [Number(pt[0]), Number(pt[1])]));
+        const erases = this.recropErases.map(st => ({
+          points: st.points.map(pt => [Number(pt[0]), Number(pt[1])]),
+          width: Number(st.width)
+        }));
+        const r = this.guard(await fetch('/api/mistakes/' + this.current.id + '/recrop', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ polygons: polygons, erase_strokes: erases, mode: mode, bg: 'white' })
+        }));
+        let d = null; try { d = await r.json(); } catch (e) {}
+        if (r.status === 402) {
+          this.showRecrop = false;
+          this._resetRecropEditor();
+          this.recropBusy = false;
+          await this.loadQuota();
+          this.openPaywall((d && d.quota_exhausted) || 'q');
+          return;
+        }
+        if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        const jobId = d.job_id;
+        const deadline = Date.now() + 240000;
+        let out = null;
+        while (Date.now() < deadline) {
+          await new Promise(res => setTimeout(res, 1200));
+          const pr = this.guard(await fetch('/api/recrop/jobs/' + jobId, { cache: 'no-store' }));
+          let pd = null; try { pd = await pr.json(); } catch (e) {}
+          if (!pr.ok) throw new Error((pd && pd.detail) || ('HTTP ' + pr.status));
+          if (pd.message) this.recropStatus = this.askText(pd.message);
+          if (pd.status === 'done') { out = pd.item; break; }
+          if (pd.status === 'error') throw new Error(pd.error || this.askText('圈选处理失败'));
+        }
+        if (!out) throw new Error(this.askText('圈选处理超时，请重试'));
+        if (mode === 'new_item') {
+          this.showRecrop = false;
+          this._resetRecropEditor();
+          this.recropBusy = false;
+          await this.loadList();
+          await this.loadStats();
+          this.notify('已用圈选区域新建一道题');
+          const found = this.items.find(x => x.id === out.id) || out;
+          this.openDetail(found);
+        } else {
+          const idx = this.items.findIndex(x => x.id === out.id);
+          if (idx >= 0) this.items.splice(idx, 1, out); else this.items.unshift(out);
+          this.current = out;
+          window.__figOrigUrl = out.orig_url || '';
+          this.showRecrop = false;
+          this._resetRecropEditor();
+          this.recropBusy = false;
+          await this.loadStats();
+          this.notify('已按圈选区域重新处理');
+        }
+        this.sound('done');
+      } catch (e) {
+        if (this.authExpired) return;
+        this.notify('圈选失败：' + netErrMsg(e), 'error');
+      } finally {
+        this.recropBusy = false;
+        this.recropStatus = '';
+      }
+    },
+
+    async submitRecropFigure() {
+      if (!this.current || this.recropBusy || this.recropFigureIdx < 0) return;
+      if (!this.recropPolygons.length) {
+        this.notify(this.askText('请先圈出插图区域'), 'error');
+        return;
+      }
+      this.recropBusy = true;
+      this.recropStatus = this.askText('正在处理圈选区域…');
+      try {
+        const polygons = this.recropPolygons.map(poly =>
+          poly.map(pt => [Number(pt[0]), Number(pt[1])]));
+        const erases = this.recropErases.map(st => ({
+          points: st.points.map(pt => [Number(pt[0]), Number(pt[1])]),
+          width: Number(st.width)
+        }));
+        const r = this.guard(await fetch(
+          '/api/mistakes/' + this.current.id + '/figure/region/' + this.recropFigureIdx, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ polygons: polygons, erase_strokes: erases, bg: 'white' })
+          }));
+        let d = null; try { d = await r.json(); } catch (e) {}
+        if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        this._applyItemFigure(this.current, d.item.figure);
+        this.showRecrop = false;
+        this._resetRecropEditor();
+        this.recropBusy = false;
+        this.notify('已保存插图选区');
+        this.sound('done');
+      } catch (e) {
+        if (this.authExpired) return;
+        this.notify('圈选失败：' + netErrMsg(e), 'error');
+      } finally {
+        this.recropBusy = false;
+        this.recropStatus = '';
       }
     },
 

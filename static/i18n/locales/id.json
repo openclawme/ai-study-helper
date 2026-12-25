@@ -1154,7 +1154,54 @@
         "请以原图为准。": "Silakan gunakan gambar asli sebagai referensi.",
         "关闭，回到 AI 自由问答": "Tutup, kembali ke tanya jawab bebas AI",
         "来自": "Dari",
-        "照片": "Foto"
+        "照片": "Foto",
+        "圈选原题": "Pilih soal",
+        "沿题目边缘画一圈，松手自动闭合；可多次圈选合并，橡皮擦可擦掉多余部分": "Gambar mengelilingi soal, lepaskan untuk menutup otomatis; dapat memilih beberapa kali untuk digabungkan, penghapus dapat menghapus bagian berlebih",
+        "套索": "Lasso",
+        "矩形": "Persegi panjang",
+        "橡皮擦": "Penghapus",
+        "调整顶点": "Sesuaikan titik sudut",
+        "移动": "Geser",
+        "自动吸附空白": "Tempel otomatis ke area kosong",
+        "撤销": "Urungkan",
+        "用圈选区域重新处理这道题": "Proses ulang soal ini dari area pilihan",
+        "用圈选区域新建一道题": "Buat soal baru dari area pilihan",
+        "请先圈出题目区域": "Silakan pilih area soal terlebih dahulu.",
+        "圈选太小了，请重新圈出完整题目": "Area pilihan terlalu kecil. Silakan pilih ulang seluruh soal.",
+        "正在处理圈选区域…": "Sedang memproses area pilihan…",
+        "正在重新识别题目…": "Sedang mengenali ulang soal…",
+        "重新处理会重新识别题目，并清除已有的变式题、答案解析和插图，确定继续吗？": "Memproses ulang akan mengenali ulang soal dan menghapus soal variasi, penjelasan jawaban, serta ilustrasi yang sudah ada. Lanjutkan?",
+        "圈选失败：": "Pemilihan gagal: ",
+        "已按圈选区域重新处理": "Soal telah diproses ulang dari area pilihan.",
+        "已用圈选区域新建一道题": "Soal baru telah dibuat dari area pilihan.",
+        "圈选处理失败": "Pemrosesan area pilihan gagal.",
+        "圈选处理超时，请重试": "Pemrosesan area pilihan habis waktu. Silakan coba lagi.",
+        "原图加载失败，请重试": "Gagal memuat gambar asli. Silakan coba lagi.",
+        "圈选区域不合法": "Area pilihan tidak valid.",
+        "圈选区域过多": "Terlalu banyak area pilihan.",
+        "圈选区域为空，请重新圈选": "Area pilihan kosong. Silakan pilih ulang.",
+        "圈选区域太小，请重新圈选": "Area pilihan terlalu kecil. Silakan pilih ulang.",
+        "笔刷大小不合法": "Ukuran kuas tidak valid.",
+        "原图尺寸过小": "Ukuran gambar asli terlalu kecil.",
+        "原图过大，无法圈选处理": "Gambar asli terlalu besar untuk diproses.",
+        "原图文件不存在": "File gambar asli tidak ditemukan.",
+        "这道题没有可圈选的原图": "Soal ini tidak memiliki gambar asli untuk dipilih.",
+        "不支持的圈选处理方式": "Mode pemrosesan area pilihan tidak didukung.",
+        "背景选项不合法": "Opsi latar belakang tidak valid.",
+        "这道题正在处理中，请稍候": "Soal ini sedang diproses. Mohon tunggu.",
+        "AI 重新识别失败：": "Pengenalan ulang AI gagal: ",
+        "圈选修正插图": "Pilih area gambar untuk diperbaiki",
+        "保存插图选区": "Simpan pilihan gambar",
+        "已保存插图选区": "Pilihan gambar telah disimpan.",
+        "请先圈出插图区域": "Silakan tandai area gambar terlebih dahulu.",
+        "重画未通过渲染对比复核，已使用原图裁剪": "Gambar ulang tidak lolos pemeriksaan perbandingan render; menggunakan potongan gambar asli.",
+        "部分插图未通过渲染对比复核，已使用原图裁剪": "Sebagian gambar tidak lolos pemeriksaan perbandingan render; menggunakan potongan gambar asli untuk gambar tersebut.",
+        "没有识别到插图": "Tidak ada ilustrasi yang terdeteksi.",
+        "重画复核不可用，已改用原图裁剪": "Verifikasi gambar ulang tidak tersedia; beralih ke potongan gambar asli.",
+        "重画未通过独立复核，已改用原图裁剪": "Gambar ulang tidak lolos verifikasi independen; beralih ke potongan gambar asli.",
+        "重画未通过独立复核，已隐藏插图": "Gambar ulang tidak lolos verifikasi independen; ilustrasi disembunyikan.",
+        "重画复核未通过，已退回原图裁剪": "Verifikasi gambar ulang tidak lolos; dikembalikan ke potongan gambar asli.",
+        "二次提取失败，沿用上一版原图裁剪": "Ekstraksi ulang gagal; tetap menggunakan potongan gambar asli versi sebelumnya."
     },
     "patterns": [
         {
@@ -1286,20 +1333,12 @@
             "to": "Kesalahan jaringan: {1}"
         },
         {
-            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Dikirim ke {1}; berlaku selama {2} menit."
-        },
-        {
             "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
             "to": "Kode baru dikirim ke {1}; berlaku selama {2} menit."
         },
         {
             "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
             "to": "Kode dikirim ke {1}; berlaku selama {2} menit."
-        },
-        {
-            "re": "^(\\d+) 道$",
-            "to": "{1} soal"
         },
         {
             "re": "^全部 (\\d+)$",
@@ -1316,30 +1355,6 @@
         {
             "re": "^(.+) (\\d+)$",
             "to": "{1} {2}"
-        },
-        {
-            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Kode dikirim ke {1}; berlaku selama {2} menit."
-        },
-        {
-            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Kode baru dikirim ke {1}; berlaku selama {2} menit."
-        },
-        {
-            "re": "^重发失败（HTTP (\\d+)）$",
-            "to": "Kirim ulang gagal (HTTP {1})"
-        },
-        {
-            "re": "^失败（HTTP (\\d+)）$",
-            "to": "Permintaan gagal (HTTP {1})"
-        },
-        {
-            "re": "^网络错误：(.*)$",
-            "to": "Kesalahan jaringan: {1}"
-        },
-        {
-            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Dikirim ke {1}; berlaku selama {2} menit."
         },
         {
             "re": "^已删除，但有 (\\d+) 个文件没删掉$",
@@ -1388,14 +1403,6 @@
         {
             "re": "^已入库 (\\d+) 道$",
             "to": "{1} soal disimpan"
-        },
-        {
-            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Kode dikirim ke {1}; berlaku selama {2} menit."
-        },
-        {
-            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Kode baru dikirim ke {1}; berlaku selama {2} menit."
         },
         {
             "re": "^共 (\\d+) 道 · 今日复习 (\\d+) 道$",
@@ -1940,6 +1947,10 @@
         {
             "re": "^error:推理占满 token 预算被截断（finish_reason=length，reasoning_tokens=(.*)，上限 (\\d+)）$",
             "to": "error: penalaran menghabiskan anggaran token dan terpotong (finish_reason=length, reasoning_tokens={1}, batas {2})"
+        },
+        {
+            "re": "^AI 重新识别失败：(.*)$",
+            "to": "Pengenalan ulang AI gagal: {1}"
         }
     ],
     "manifest": {

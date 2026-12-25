@@ -1154,7 +1154,54 @@
         "请以原图为准。": "Sila gunakan imej asal sebagai rujukan.",
         "关闭，回到 AI 自由问答": "Tutup dan kembali ke soal jawab bebas AI",
         "来自": "Daripada",
-        "照片": "Foto"
+        "照片": "Foto",
+        "圈选原题": "Pilih soalan",
+        "沿题目边缘画一圈，松手自动闭合；可多次圈选合并，橡皮擦可擦掉多余部分": "Lukis mengelilingi soalan; lepaskan untuk menutup gelung. Anda boleh menambah gelung dan memadam bahagian berlebihan.",
+        "套索": "Lasso",
+        "矩形": "Segi empat tepat",
+        "橡皮擦": "Pemadam",
+        "调整顶点": "Sunting titik",
+        "移动": "Alih",
+        "自动吸附空白": "Snap ke ruang kosong",
+        "撤销": "Buat asal",
+        "用圈选区域重新处理这道题": "Proses semula soalan ini daripada kawasan pilihan",
+        "用圈选区域新建一道题": "Cipta soalan baharu daripada kawasan pilihan",
+        "请先圈出题目区域": "Sila bulatkan kawasan soalan dahulu.",
+        "圈选太小了，请重新圈出完整题目": "Pilihan terlalu kecil. Sila bulatkan keseluruhan soalan semula.",
+        "正在处理圈选区域…": "Sedang memproses kawasan pilihan…",
+        "正在重新识别题目…": "Sedang mengenal pasti semula soalan…",
+        "重新处理会重新识别题目，并清除已有的变式题、答案解析和插图，确定继续吗？": "Memproses semula akan mengenal pasti semula soalan dan memadam variasi latihan, penjelasan jawapan serta rajah sedia ada. Teruskan?",
+        "圈选失败：": "Pemilihan gagal: ",
+        "已按圈选区域重新处理": "Soalan telah diproses semula daripada kawasan pilihan.",
+        "已用圈选区域新建一道题": "Soalan baharu telah dicipta daripada kawasan pilihan.",
+        "圈选处理失败": "Pemprosesan pilihan gagal.",
+        "圈选处理超时，请重试": "Pemprosesan pilihan tamat masa. Sila cuba lagi.",
+        "原图加载失败，请重试": "Gagal memuatkan imej asal. Sila cuba lagi.",
+        "圈选区域不合法": "Kawasan pilihan tidak sah.",
+        "圈选区域过多": "Terlalu banyak kawasan pilihan.",
+        "圈选区域为空，请重新圈选": "Kawasan pilihan kosong. Sila bulatkan soalan semula.",
+        "圈选区域太小，请重新圈选": "Kawasan pilihan terlalu kecil. Sila bulatkan soalan semula.",
+        "笔刷大小不合法": "Saiz berus tidak sah.",
+        "原图尺寸过小": "Saiz imej asal terlalu kecil.",
+        "原图过大，无法圈选处理": "Imej asal terlalu besar untuk diproses.",
+        "原图文件不存在": "Fail imej asal tidak ditemui.",
+        "这道题没有可圈选的原图": "Soalan ini tiada imej asal untuk dipilih.",
+        "不支持的圈选处理方式": "Mod pemprosesan pilihan tidak disokong.",
+        "背景选项不合法": "Pilihan latar belakang tidak sah.",
+        "这道题正在处理中，请稍候": "Soalan ini sedang diproses. Sila tunggu.",
+        "AI 重新识别失败：": "Pengecaman semula AI gagal: ",
+        "圈选修正插图": "Pilih kawasan rajah",
+        "保存插图选区": "Simpan pilihan rajah",
+        "已保存插图选区": "Pilihan rajah telah disimpan.",
+        "请先圈出插图区域": "Sila bulatkan kawasan rajah terlebih dahulu.",
+        "重画未通过渲染对比复核，已使用原图裁剪": "Lukisan semula tidak lulus semakan perbandingan render; menggunakan potongan imej asal.",
+        "部分插图未通过渲染对比复核，已使用原图裁剪": "Sebahagian rajah tidak lulus semakan perbandingan render; menggunakan potongan imej asal untuk rajah tersebut.",
+        "没有识别到插图": "Tiada ilustrasi dikesan.",
+        "重画复核不可用，已改用原图裁剪": "Semakan lukisan semula tidak tersedia; menggunakan potongan imej asal.",
+        "重画未通过独立复核，已改用原图裁剪": "Lukisan semula tidak lulus semakan bebas; menggunakan potongan imej asal.",
+        "重画未通过独立复核，已隐藏插图": "Lukisan semula tidak lulus semakan bebas; ilustrasi telah disembunyikan.",
+        "重画复核未通过，已退回原图裁剪": "Semakan lukisan semula tidak lulus; kembali kepada potongan imej asal.",
+        "二次提取失败，沿用上一版原图裁剪": "Pengekstrakan kedua gagal; mengekalkan potongan imej asal versi sebelumnya."
     },
     "patterns": [
         {
@@ -1286,20 +1333,12 @@
             "to": "Ralat rangkaian: {1}"
         },
         {
-            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Dihantar ke {1}; sah selama {2} minit."
-        },
-        {
             "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
             "to": "Kod baharu dihantar ke {1}; sah selama {2} minit."
         },
         {
             "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
             "to": "Kod dihantar ke {1}; sah selama {2} minit."
-        },
-        {
-            "re": "^(\\d+) 道$",
-            "to": "{1} soalan"
         },
         {
             "re": "^全部 (\\d+)$",
@@ -1316,30 +1355,6 @@
         {
             "re": "^(.+) (\\d+)$",
             "to": "{1} {2}"
-        },
-        {
-            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Kod dihantar ke {1}; sah selama {2} minit."
-        },
-        {
-            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Kod baharu dihantar ke {1}; sah selama {2} minit."
-        },
-        {
-            "re": "^重发失败（HTTP (\\d+)）$",
-            "to": "Penghantaran semula gagal (HTTP {1})"
-        },
-        {
-            "re": "^失败（HTTP (\\d+)）$",
-            "to": "Permintaan gagal (HTTP {1})"
-        },
-        {
-            "re": "^网络错误：(.*)$",
-            "to": "Ralat rangkaian: {1}"
-        },
-        {
-            "re": "^已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Dihantar ke {1}; sah selama {2} minit."
         },
         {
             "re": "^已删除，但有 (\\d+) 个文件没删掉$",
@@ -1388,14 +1403,6 @@
         {
             "re": "^已入库 (\\d+) 道$",
             "to": "{1} soalan disimpan"
-        },
-        {
-            "re": "^验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Kod dihantar ke {1}; sah selama {2} minit."
-        },
-        {
-            "re": "^新验证码已发送到 (.*)，(\\d+) 分钟内有效。$",
-            "to": "Kod baharu dihantar ke {1}; sah selama {2} minit."
         },
         {
             "re": "^共 (\\d+) 道 · 今日复习 (\\d+) 道$",
@@ -1940,6 +1947,10 @@
         {
             "re": "^error:推理占满 token 预算被截断（finish_reason=length，reasoning_tokens=(.*)，上限 (\\d+)）$",
             "to": "error: penaakulan telah menghabiskan bajet token dan dipotong (finish_reason=length, reasoning_tokens={1}, had {2})"
+        },
+        {
+            "re": "^AI 重新识别失败：(.*)$",
+            "to": "Pengecaman semula AI gagal: {1}"
         }
     ],
     "manifest": {
