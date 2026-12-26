@@ -1,0 +1,12 @@
+# 当前生产验证过的直接依赖版本（2026-12-26，Python 3.12）
+fastapi==0.141.1
+uvicorn[standard]==0.54.0
+python-multipart==0.0.32
+openai==3.19.2
+reportlab==5.0.1
+opencv-python-headless==5.0.0.93
+numpy==2.5.3
+pillow==12.3.0
+pypdfium2==5.13.0
+httpx2==2.13.1
+sympy==1.14.0

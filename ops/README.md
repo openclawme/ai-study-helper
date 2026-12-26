@@ -25,21 +25,23 @@ logrotate -d /etc/logrotate.d/cuoti
 ## 定时维护（清理孤儿文件）
 
 ```cron
-47 4 * * * root cd /opt/cuoti && /opt/cuoti/.venv/bin/python main.py --maintenance >> /var/log/cuoti.log 2>&1
+47 4 * * * cuoti cd /opt/cuoti && /opt/cuoti/.venv/bin/python main.py --maintenance >> /var/log/cuoti.log 2>&1
 ```
 
-## 非 root 运行（建议）
+## 非 root 运行（已落实，部署时必须保持）
 
-当前 `cuoti.service` 以 root 运行。建议迁移到独立系统账号 `cuoti`：
+生产 `cuoti.service` 必须使用独立系统账号 `cuoti`，禁止再以 root 运行：
 
-1. 新建用户：`useradd --system --home-dir /opt/cuoti --shell /usr/sbin/nologin cuoti`
-2. 复制应用到 `/opt/cuoti`，把原 `~/.cuoti.env` 复制为 `/opt/cuoti/.cuoti.env`（`chown cuoti:cuoti && chmod 600`）。
-3. 确保 Chromium 可在非 root 下执行（`CHROME_PATH=/usr/bin/chromium` 或可读的缓存路径）。
-4. 更新 `/usr/local/bin/cuoti-start` 和 systemd：`User=cuoti`、`WorkingDirectory=/opt/cuoti`、`ReadWritePaths=/opt/cuoti /opt/cuoti/static /opt/cuoti/backups`。
-5. 参考 `ops/cuoti.service.example` 更新 unit（含 `NoNewPrivileges`、`PrivateTmp`、`ProtectSystem=strict` 等加固项），确认 `/var/log/cuoti.log` 可由 `cuoti` 或 journald 写入。
-6. `systemctl daemon-reload && systemctl restart cuoti`，验证上传、PDF 导出、AI 接口和媒体访问。
-
-切换前请先在测试环境验证，避免线上停服。
+1. `User=cuoti`、`Group=cuoti`、`WorkingDirectory=/opt/cuoti`；
+2. `.cuoti.env`、`mistakes.db`、`.session_secret`、`.admin_pass` 使用 `chmod 600`；
+   `static/origin`、`static/clean`、`static/thumb`、`static/figure`、`static/anim`
+   使用 `chmod 700`；
+3. systemd 加固项：`NoNewPrivileges=true`、`PrivateTmp=true`、`ProtectSystem=strict`、
+   `ProtectHome=true`、`ReadWritePaths=/opt/cuoti`；
+4. `COOKIE_SECURE=1`、`BIND_HOST=127.0.0.1`，由 Caddy/Nginx 终止 HTTPS；
+5. 确保 Chromium 可在 `cuoti` 用户下执行（`CHROME_PATH` 指向可读二进制）；
+6. 修改 `ops/cuoti.service.example` 或生产 unit 后执行
+   `systemctl daemon-reload && systemctl restart cuoti`，验证上传、PDF 导出、AI 接口和媒体访问。
 
 ## 复习调度回测（FSRS 风格）
 

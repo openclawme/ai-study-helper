@@ -1203,7 +1203,14 @@
         "重画复核未通过，已退回原图裁剪": "Le redessin n'a pas passé la vérification ; retour au recadrage de l'image d'origine.",
         "二次提取失败，沿用上一版原图裁剪": "La seconde extraction a échoué ; le recadrage de l'image d'origine de la version précédente est conservé.",
         "商店内购暂时不可用，请稍后再试。": "Les achats intégrés sont temporairement indisponibles. Veuillez réessayer plus tard.",
-        "无法确认当前账号，请保持登录后再试": "Impossible de confirmer le compte actuel. Restez connecté et réessayez."
+        "无法确认当前账号，请保持登录后再试": "Impossible de confirmer le compte actuel. Restez connecté et réessayez.",
+        "新密码（至少 10 位）": "Nouveau mot de passe (10 caractères ou plus)",
+        "用户名注册后不能改。<br>密码至少 10 位；手机号只用于登录验证。": "Les noms d'utilisateur ne peuvent pas être modifiés après l'inscription.<br>Utilisez au moins 10 caractères ; le numéro de téléphone sert uniquement à la vérification de connexion.",
+        "密码至少 10 位": "Le mot de passe doit contenir au moins 10 caractères",
+        "密码至少 10 位；手机号只用于登录验证。": "Utilisez au moins 10 caractères ; le numéro de téléphone sert uniquement à la vérification de connexion.",
+        "密码至少 10 位; 手机号只用于登录验证.": "Utilisez au moins 10 caractères ; le numéro de téléphone sert uniquement à la vérification de connexion.",
+        "密码至少 10 位；手机号或邮箱只用于登录验证。": "Utilisez au moins 10 caractères ; le numéro de téléphone ou l'e-mail sert uniquement à la vérification de connexion.",
+        "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Le mot de passe est trop simple. Utilisez au moins 10 caractères avec deux types parmi lettres, chiffres ou symboles."
     },
     "patterns": [
         {

@@ -79,13 +79,14 @@
     <p>We share only the information needed for each function with the following service providers:</p>
     <table>
       <tr><th>Third party</th><th>Purpose</th><th>Information involved</th></tr>
-      <tr><td>DeepSeek API</td><td>Question recognition, question splitting, AI explanations and animation generation</td><td>Question photos, question text, your prompts and conversation context</td></tr>
+      <tr><td>DeepSeek API</td><td>Question recognition, question splitting, AI explanations, animation generation and web search (only when a question needs current external information)</td><td>Question photos, question text, your prompts, conversation context, and search keywords where needed</td></tr>
       <tr><td>Alibaba Cloud Phone Number Verification Service (PNVS)</td><td>SMS verification codes for mainland China (+86) phone numbers</td><td>Phone number and verification request records</td></tr>
       <tr><td>Tencent Cloud SMS</td><td>SMS verification codes for phone numbers in other countries and regions</td><td>Phone number and verification request records</td></tr>
       <tr><td>Email service provider</td><td>Email verification codes for legacy password recovery</td><td>Email address and verification request records</td></tr>
+      <tr><td>Tavily (optional fallback web search)</td><td>Fallback web search when DeepSeek search returns no usable sources</td><td>Search keywords and returned public page titles/links/snippets</td></tr>
       <tr><td>Microsoft Store</td><td>Subscriptions, add-on packs, payment, refunds and taxes</td><td>Microsoft account identifier and purchase/subscription status; payment details are handled by Microsoft</td></tr>
-      <tr><td>CDN (Tailwind CSS, jsDelivr)</td><td>Loading page styles and open-source libraries</td><td>IP address and browser information when loading static resources</td></tr>
-      <tr><td>Alibaba Cloud servers</td><td>Hosting the app and database</td><td>Account information, study content and technical logs described above</td></tr>
+      <tr><td>Store receipt verification service (if enabled)</td><td>Server-side verification of Microsoft Store purchase receipts</td><td>Site user ID, username, product SKU and purchase token</td></tr>
+            <tr><td>Alibaba Cloud servers</td><td>Hosting the app and database</td><td>Account information, study content and technical logs described above</td></tr>
     </table>
     <p>These providers have their own privacy policies. Where cross-border access is involved, data may be processed in mainland China and other regions. We require providers to protect data in accordance with applicable law.</p>
 
@@ -109,7 +110,7 @@
     <p>AI-generated analyses, answers, practice variants and animations may contain errors and are for study reference only. They do not replace teachers or textbooks. Please verify important conclusions independently.</p>
 
     <h2>10. Cookies and local storage</h2>
-    <p>We use necessary sign-in cookies to maintain your session and browser local storage to remember interface preferences. We do not use advertising tracking cookies. CDNs may record the IP address and browser information needed to serve static resources.</p>
+    <p>We use necessary sign-in cookies to maintain your session and browser local storage to remember interface preferences. We do not use advertising tracking cookies. Static resources are served directly from this site; no third-party CDN requests are made.</p>
 
     <h2>11. Changes and contact</h2>
     <p>We will update this page and its effective date when features or data practices change. Material changes will be announced in the app. For privacy questions, data access requests or deletion requests, contact:</p>

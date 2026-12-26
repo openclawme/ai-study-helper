@@ -1203,7 +1203,14 @@
         "重画复核未通过，已退回原图裁剪": "Il ridisegno non ha superato la verifica; è stato ripristinato il ritaglio dell'immagine originale.",
         "二次提取失败，沿用上一版原图裁剪": "La seconda estrazione non è riuscita; è stato mantenuto il ritaglio dell'immagine originale precedente.",
         "商店内购暂时不可用，请稍后再试。": "Gli acquisti in-app non sono temporaneamente disponibili. Riprova più tardi.",
-        "无法确认当前账号，请保持登录后再试": "Impossibile confermare l’account attuale. Rimani connesso e riprova."
+        "无法确认当前账号，请保持登录后再试": "Impossibile confermare l’account attuale. Rimani connesso e riprova.",
+        "新密码（至少 10 位）": "Nuova password (10+ caratteri)",
+        "用户名注册后不能改。<br>密码至少 10 位；手机号只用于登录验证。": "Il nome utente non può essere modificato dopo la registrazione.<br>Usa almeno 10 caratteri; il numero di telefono serve solo per la verifica di accesso.",
+        "密码至少 10 位": "La password deve contenere almeno 10 caratteri",
+        "密码至少 10 位；手机号只用于登录验证。": "Usa almeno 10 caratteri; il numero di telefono serve solo per la verifica di accesso.",
+        "密码至少 10 位; 手机号只用于登录验证.": "Usa almeno 10 caratteri; il numero di telefono serve solo per la verifica di accesso.",
+        "密码至少 10 位；手机号或邮箱只用于登录验证。": "Usa almeno 10 caratteri; il numero di telefono o l'email servono solo per la verifica di accesso.",
+        "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "La password è troppo semplice. Usa almeno 10 caratteri con due tra lettere, numeri o simboli."
     },
     "patterns": [
         {

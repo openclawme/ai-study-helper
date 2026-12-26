@@ -1203,7 +1203,14 @@
         "重画复核未通过，已退回原图裁剪": "Semakan lukisan semula tidak lulus; kembali kepada potongan imej asal.",
         "二次提取失败，沿用上一版原图裁剪": "Pengekstrakan kedua gagal; mengekalkan potongan imej asal versi sebelumnya.",
         "商店内购暂时不可用，请稍后再试。": "Pembelian dalam apl sementara tidak tersedia. Sila cuba lagi kemudian.",
-        "无法确认当前账号，请保持登录后再试": "Tidak dapat mengesahkan akaun semasa. Sila kekal log masuk dan cuba lagi."
+        "无法确认当前账号，请保持登录后再试": "Tidak dapat mengesahkan akaun semasa. Sila kekal log masuk dan cuba lagi.",
+        "新密码（至少 10 位）": "Kata laluan baharu (10+ aksara)",
+        "用户名注册后不能改。<br>密码至少 10 位；手机号只用于登录验证。": "Nama pengguna tidak boleh diubah selepas mendaftar.<br>Gunakan sekurang-kurangnya 10 aksara; nombor telefon hanya digunakan untuk pengesahan log masuk.",
+        "密码至少 10 位": "Kata laluan mesti sekurang-kurangnya 10 aksara",
+        "密码至少 10 位；手机号只用于登录验证。": "Gunakan sekurang-kurangnya 10 aksara; nombor telefon hanya digunakan untuk pengesahan log masuk.",
+        "密码至少 10 位; 手机号只用于登录验证.": "Gunakan sekurang-kurangnya 10 aksara; nombor telefon hanya digunakan untuk pengesahan log masuk.",
+        "密码至少 10 位；手机号或邮箱只用于登录验证。": "Gunakan sekurang-kurangnya 10 aksara; nombor telefon atau e-mel hanya digunakan untuk pengesahan log masuk.",
+        "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Kata laluan terlalu mudah. Gunakan sekurang-kurangnya 10 aksara dengan dua daripada: huruf, nombor atau simbol."
     },
     "patterns": [
         {

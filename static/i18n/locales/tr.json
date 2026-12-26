@@ -1203,7 +1203,14 @@
         "重画复核未通过，已退回原图裁剪": "Yeniden çizim incelemeden geçemedi; orijinal görsel kırpmasına geri dönüldü.",
         "二次提取失败，沿用上一版原图裁剪": "İkinci çıkarım başarısız oldu; önceki orijinal görsel kırpması korunuyor.",
         "商店内购暂时不可用，请稍后再试。": "Uygulama içi satın alımlar geçici olarak kullanılamıyor. Lütfen daha sonra tekrar deneyin.",
-        "无法确认当前账号，请保持登录后再试": "Mevcut hesap doğrulanamadı. Oturumunuzu açık tutup tekrar deneyin."
+        "无法确认当前账号，请保持登录后再试": "Mevcut hesap doğrulanamadı. Oturumunuzu açık tutup tekrar deneyin.",
+        "新密码（至少 10 位）": "Yeni şifre (10+ karakter)",
+        "用户名注册后不能改。<br>密码至少 10 位；手机号只用于登录验证。": "Kullanıcı adları kayıttan sonra değiştirilemez.<br>En az 10 karakter kullanın; telefon numarası yalnızca giriş doğrulaması için kullanılır.",
+        "密码至少 10 位": "Şifre en az 10 karakter olmalıdır",
+        "密码至少 10 位；手机号只用于登录验证。": "En az 10 karakter kullanın; telefon numarası yalnızca giriş doğrulaması için kullanılır.",
+        "密码至少 10 位; 手机号只用于登录验证.": "En az 10 karakter kullanın; telefon numarası yalnızca giriş doğrulaması için kullanılır.",
+        "密码至少 10 位；手机号或邮箱只用于登录验证。": "En az 10 karakter kullanın; telefon numarası veya e-posta yalnızca oturum açma doğrulaması için kullanılır.",
+        "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Parola çok basit. Harf, rakam veya simgeden en az iki tür içeren en az 10 karakter kullanın."
     },
     "patterns": [
         {

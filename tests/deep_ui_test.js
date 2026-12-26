@@ -428,7 +428,7 @@ async function loginCookie() {
           .every(x => menuText.includes(x)), menuText.slice(0, 240));
   await clickText(p, '.menu-item', '修改密码');
   const pwOpen = await waitFor(async () => await p.evaluate(() =>
-    document.body.innerText.includes('当前密码') && document.body.innerText.includes('新密码（至少 6 位）')), 3000);
+    document.body.innerText.includes('当前密码') && document.body.innerText.includes('新密码（至少 10 位）')), 3000);
   check('change password modal opens', pwOpen, null);
   await p.screenshot({ path: path.join(DEEP_OUT, 'desktop-password-modal.png') });
   await p.evaluate(() => {

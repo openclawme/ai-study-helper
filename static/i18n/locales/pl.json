@@ -1203,7 +1203,14 @@
         "重画复核未通过，已退回原图裁剪": "Ponowne rysowanie nie przeszło weryfikacji; powrócono do wycinka oryginalnego obrazu.",
         "二次提取失败，沿用上一版原图裁剪": "Ponowne wyodrębnienie nie powiodło się; pozostawiono poprzedni wycinek oryginalnego obrazu.",
         "商店内购暂时不可用，请稍后再试。": "Zakupy w aplikacji są tymczasowo niedostępne. Spróbuj ponownie później.",
-        "无法确认当前账号，请保持登录后再试": "Nie można potwierdzić bieżącego konta. Pozostań zalogowany i spróbuj ponownie."
+        "无法确认当前账号，请保持登录后再试": "Nie można potwierdzić bieżącego konta. Pozostań zalogowany i spróbuj ponownie.",
+        "新密码（至少 10 位）": "Nowe hasło (min. 10 znaków)",
+        "用户名注册后不能改。<br>密码至少 10 位；手机号只用于登录验证。": "Nazwy użytkownika nie można zmienić po rejestracji.<br>Użyj co najmniej 10 znaków; numer telefonu służy tylko do weryfikacji logowania.",
+        "密码至少 10 位": "Hasło musi mieć co najmniej 10 znaków",
+        "密码至少 10 位；手机号只用于登录验证。": "Użyj co najmniej 10 znaków; numer telefonu służy wyłącznie do weryfikacji przy logowaniu.",
+        "密码至少 10 位; 手机号只用于登录验证.": "Użyj co najmniej 10 znaków; numer telefonu służy wyłącznie do weryfikacji przy logowaniu.",
+        "密码至少 10 位；手机号或邮箱只用于登录验证。": "Użyj co najmniej 10 znaków; numer telefonu lub e-mail służy tylko do weryfikacji logowania.",
+        "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Hasło jest zbyt proste. Użyj co najmniej 10 znaków z dwóch kategorii: litery, cyfry lub symbole."
     },
     "patterns": [
         {

@@ -1203,7 +1203,14 @@
         "重画复核未通过，已退回原图裁剪": "De hertekeningscontrole is niet geslaagd; teruggevallen op de uitsnede uit de originele afbeelding.",
         "二次提取失败，沿用上一版原图裁剪": "De tweede extractie is mislukt; de vorige uitsnede uit de originele afbeelding wordt behouden.",
         "商店内购暂时不可用，请稍后再试。": "In-app-aankopen zijn tijdelijk niet beschikbaar. Probeer het later opnieuw.",
-        "无法确认当前账号，请保持登录后再试": "Kan het huidige account niet bevestigen. Blijf ingelogd en probeer het opnieuw."
+        "无法确认当前账号，请保持登录后再试": "Kan het huidige account niet bevestigen. Blijf ingelogd en probeer het opnieuw.",
+        "新密码（至少 10 位）": "Nieuw wachtwoord (10+ tekens)",
+        "用户名注册后不能改。<br>密码至少 10 位；手机号只用于登录验证。": "Gebruikersnamen kunnen na aanmelding niet worden gewijzigd.<br>Gebruik minstens 10 tekens; het telefoonnummer wordt alleen gebruikt voor inlogverificatie.",
+        "密码至少 10 位": "Wachtwoord moet minstens 10 tekens bevatten",
+        "密码至少 10 位；手机号只用于登录验证。": "Gebruik minstens 10 tekens; het telefoonnummer wordt alleen gebruikt voor verificatie bij aanmelden.",
+        "密码至少 10 位; 手机号只用于登录验证.": "Gebruik minstens 10 tekens; het telefoonnummer wordt alleen gebruikt voor verificatie bij aanmelden.",
+        "密码至少 10 位；手机号或邮箱只用于登录验证。": "Gebruik minstens 10 tekens; het telefoonnummer of e-mailadres wordt alleen gebruikt voor verificatie bij aanmelden.",
+        "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Het wachtwoord is te eenvoudig. Gebruik minstens 10 tekens met twee soorten uit letters, cijfers of symbolen."
     },
     "patterns": [
         {

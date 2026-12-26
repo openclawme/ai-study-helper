@@ -28,13 +28,21 @@ Ubuntu / Debian（阿里云默认镜像）:
 
 ```bash
 apt update
-apt install -y python3 python3-venv python3-pip fonts-noto-cjk
+apt install -y python3 python3-venv python3-pip fonts-noto-cjk fonts-noto-core \
+  libreoffice-writer
+# Chromium / Google Chrome 任选其一（PDF 导出和插图候选渲染依赖它）
+apt install -y chromium || apt install -y chromium-browser
 ```
 
-- `fonts-noto-cjk` 是**中文字体**。不装的话导出 PDF 会变空白或方块
-  （包里的 `fonts/NotoSansSC.ttf` 是兜底，两个都有更稳）
+- `fonts-noto-cjk` / `fonts-noto-core` 是多语言字体；不装的话导出 PDF 或重画插图
+  可能变空白或方块（包里的 `fonts/NotoSansSC.ttf` 是兜底）
+- LibreOffice（`soffice`）用于 Word/RTF/ODT 上传转换；缺装时只支持图片/PDF/文本
+- Chromium/Chrome 用于 PDF 导出与插图渲染；可通过 `CHROME_PATH` 指定可执行文件路径
+- 装完检查：`which soffice`、`find / -name 'chrome' -o -name 'chromium' 2>/dev/null | head`
 - 如果新机器要跑 `opencv`，**不要**装 `libgl1` —— requirements 里是
   `opencv-python-headless`，本来就不需要图形库
+- 生产服务必须以专用非 root 用户运行（如 `cuoti`），并设置 `COOKIE_SECURE=1`、
+  `BIND_HOST=127.0.0.1`，不要直接对公网暴露 8000 端口
 
 ---
 

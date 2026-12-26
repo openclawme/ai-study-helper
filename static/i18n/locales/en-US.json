@@ -1203,7 +1203,14 @@
         "重画复核未通过，已退回原图裁剪": "The redraw did not pass review; fell back to the original-image crop.",
         "二次提取失败，沿用上一版原图裁剪": "The retry failed; keeping the previous original-image crop.",
         "商店内购暂时不可用，请稍后再试。": "In-app purchases are temporarily unavailable. Please try again later.",
-        "无法确认当前账号，请保持登录后再试": "Unable to confirm the current account. Please stay signed in and try again."
+        "无法确认当前账号，请保持登录后再试": "Unable to confirm the current account. Please stay signed in and try again.",
+        "新密码（至少 10 位）": "New password (10+ characters)",
+        "用户名注册后不能改。<br>密码至少 10 位；手机号只用于登录验证。": "Usernames can't be changed after sign-up.<br>Use at least 10 characters; the phone number is only used for sign-in verification.",
+        "密码至少 10 位": "Password must be at least 10 characters",
+        "密码至少 10 位；手机号只用于登录验证。": "Use at least 10 characters; the phone number is only used for sign-in verification.",
+        "密码至少 10 位; 手机号只用于登录验证.": "Use at least 10 characters; the phone number is only used for sign-in verification.",
+        "密码至少 10 位；手机号或邮箱只用于登录验证。": "Use at least 10 characters; the phone number or email is only used for sign-in verification.",
+        "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Password is too simple. Use at least 10 characters with two of: letters, numbers, symbols."
     },
     "patterns": [
         {
