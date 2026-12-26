@@ -108,6 +108,24 @@ svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">'
        '<text x="100" y="100" fill="currentColor">R1</text></svg>')
 png2 = main._render_figure_candidate_png({"kind": "svg", "svg": svg})
 check("renderer renders svg png", len(png2) > 500, len(png2))
+css = main._figure_render_font_css()
+check("renderer embeds bundled CJK font",
+      "GclFigSC" in css and "NotoSansSC" in css, css[:160])
+svg_cn = ('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 400 200">'
+          '<text x="30" y="100" fill="currentColor" font-size="24">电源光屏</text></svg>')
+clean_cn = main.sanitize_svg_for_output(svg_cn)
+check("svg sanitizer strips root width/height",
+      "width=" not in clean_cn.split(">", 1)[0] and "height=" not in clean_cn.split(">", 1)[0]
+      and "viewBox" in clean_cn, clean_cn[:160])
+png_cn = main._render_figure_candidate_png({"kind": "svg", "svg": svg_cn})
+check("renderer draws chinese svg labels", len(png_cn) > 600, len(png_cn))
+gridded = main._figure_add_locate_grid(img_path.read_bytes())
+check("locator grid overlay generated", len(gridded) > 1000, len(gridded))
+vf = main._parse_figure_verify_json(json.dumps({
+    "verdict": "fail", "figures_valid": False, "confidence": "low",
+    "issues": ["漏了标签 B"], "fix_instructions": ["在 BC 右端补上 B"], "reason": "bad"}))
+check("verifier parses fix instructions",
+      vf and vf.get("fix_instructions") == ["在 BC 右端补上 B"], vf)
 
 # AI 识别底图：只温和提白，保留原始颜色/印刷红线和细节
 crop = main._figure_clean_crop_bytes(row, box=[0.08, 0.12, 0.65, 0.65])
@@ -170,4 +188,4 @@ row_none = dict(row, clean_text="普通计算题")
 res3 = main.call_extract_figure(row_none)
 check("no figure returns none", res3.get("has_figure") is False, res3)
 
-print("PASS figure pipeline test (15 checks)")
+print("PASS figure pipeline test (20 checks)")

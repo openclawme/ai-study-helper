@@ -3450,6 +3450,12 @@ def sanitize_svg_for_output(svg: Any) -> str:
                                           mm.group(1), re.I) else mm.group(0), s, flags=re.I)
     if not re.match(r"^<svg\b", s, re.I):
         return ""
+    # 根节点去掉固定 width/height，交给页面 CSS 按 viewBox 等比缩放
+    om = re.match(r"<svg\b[^>]*>", s, re.I)
+    if om:
+        tag = re.sub(r"\s+(?:width|height)\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)", "",
+                     om.group(0), flags=re.I)
+        s = tag + s[om.end():]
     if "viewBox" not in s[:400]:
         s = re.sub(r"^<svg\b", '<svg viewBox="0 0 640 400"', s, count=1, flags=re.I)
     return s
@@ -3518,7 +3524,7 @@ def _figure_photo_crop_bytes(row: Any, box: Any = None,
         with Image.open(src) as im:
             im = ImageOps.exif_transpose(im).convert("RGB")
             W, H = im.size
-            pad = 0.004
+            pad = 0.008
             x0 = max(0, int(round((b[0] - pad) * W)))
             y0 = max(0, int(round((b[1] - pad) * H)))
             x1 = min(W, int(round((b[2] + pad) * W)))
@@ -3561,7 +3567,7 @@ def _figure_clean_crop_bytes(row: Any, box: Any = None,
             with Image.open(src) as im:
                 im = ImageOps.exif_transpose(im).convert("RGB")
                 W, H = im.size
-                pad = 0.004
+                pad = 0.012
                 x0 = max(0, int(round((b[0] - pad) * W)))
                 y0 = max(0, int(round((b[1] - pad) * H)))
                 x1 = min(W, int(round((b[2] + pad) * W)))
@@ -3647,10 +3653,16 @@ FIGURE_LOCATE_PROMPT = r"""你是试卷插图定位员。给你一道题的题�
 规则：
 - 忽略学生手写、草稿、红笔批改、老师评语；
 - 如果整张图里有多道题，只框属于当前题目的插图，不要框到别的题；
-- 框要完整包住插图，宁大勿小；一道题有多张独立插图（如图1、图2）时分别返回；
+- 框要完整包住插图和它的印刷体标注，宁大勿小；一道题有多张独立插图（如图1、图2）时分别返回；
 - 通常只返回 1 张；最多返回 3 张；
 - 题目文字提到「如图 / 下图 / 图中 / 示意图」等，但画面里确实看不到图时，返回 has_figure=false；
 - 不要在这一步尝试重画。
+
+【坐标参考网格】
+- 输入图上叠加了浅蓝色 10% 网格线（横竖各 9 条），顶部和左侧有红色百分数刻度 10~90。
+- 这些网格线和刻度只是帮你读取坐标，不是题目内容，不要把它们框进插图或写进 title。
+- box 按原图归一化坐标 [左, 上, 右, 下] 读取：第一条竖线是 x=0.1，第二条是 x=0.2，以此类推；
+  横线同理。优先按图上刻度读数，不要凭感觉估。
 
 只输出 json（不要输出其他内容）：
 {
@@ -3669,6 +3681,11 @@ FIGURE_CROP_REDRAW_PROMPT = FIGURE_SYSTEM_PROMPT + r"""
 - 即使看到空白边缘、阴影、手写或红笔痕迹，只要能看到印刷体图形就必须提取，不能返回 has_figure=false。
 - 保留印刷体原有的图线、点、字母、数字、单位、符号、颜色含义和相对比例；不要把学生手写/辅助线/红笔批改画进去。
 - 如果无法准确重画，figures 返回空数组即可，系统会自动退回原图裁剪。
+- 为减少漏画和错位，输出 JSON 时必须在 figures 之前先写下面三个字段（再写 has_figure/figures）：
+  "figure_type": "geometry / function / circuit / optics / mechanics / chart / experiment / other",
+  "element_checklist": ["按从左到右、从上到下逐项列出图中所有印刷体元素（点、线段、圆、曲线、箭头、虚线、元件等）"],
+  "label_checklist": ["逐项列出所有印刷体文字、字母、数字、单位、上下标及其大致位置"]，
+  label_checklist 必须覆盖图上每一个印刷体标注，写完后对照原图确认没有漏项。
 
 【高精度重画要求（务必逐条执行）】
 1. 先读图再画：逐个清点印刷体的点、线段、圆、曲线、箭头、虚线、直角/等长标记、字母数字标签，
@@ -3703,13 +3720,21 @@ FIGURE_VERIFY_RENDER_PROMPT = r"""你是严格的试卷插图复核员。图片�
 6. 左图边缘可能包含空白或手写，不要因此误判；
 7. 如果右图空白、模糊、结构明显错误或你无法确认准确性，不要放行。
 
+判定尺度（避免误杀忠实重画）：
+- 线宽、字体、字号、颜色深浅、抗锯齿、轻微圆角/绘制风格差异不算错误；
+- 只有出现以下实质问题时才 fail：漏掉印刷体元素或标签、多画原图没有的元素、
+  标签文字/上下标/单位错误、相对位置或比例明显失真、几何/虚实/箭头关系错误、混入学生手写或红笔痕迹、右图空白。
+- 如果右图完整包含左图印刷体的全部关键元素和标签、相对位置和比例基本正确、没有混入学生痕迹，
+  即使绘制风格与印刷体略有不同，也应判 pass、figures_valid=true、confidence=high。
+
 必须保守：宁可判 fail 让系统退回原图裁剪，也不要放过不忠实于原图的重画。
 只输出 json（不要输出别的内容）：
 {
   "verdict": "pass 或 fail",
   "figures_valid": true 或 false,
   "confidence": "high / medium / low",
-  "issues": ["具体问题；pass 时必须为空数组"],
+  "issues": ["具体问题：缺了什么/多画什么/哪个标签或位置错了；pass 时必须为空数组"],
+  "fix_instructions": ["给重画模型的可执行修正指令；pass 时必须为空数组"],
   "reason": "一两句判断依据"
 }
 硬性规则：verdict=pass 必须同时满足 figures_valid=true、issues 为空、confidence 为 high；否则 verdict=fail。"""
@@ -4024,8 +4049,14 @@ FIGURE_VERIFY_PROMPT = r"""你是严格的试卷插图复核员。下面会给�
 }
 硬性规则：verdict=pass 必须同时满足 figures_valid=true、issues 为空、confidence 为 high 或 medium；否则 verdict=fail。"""
 
-FIGURE_VERIFY_TIMEOUT = float(os.getenv("AI_FIGURE_VERIFY_TIMEOUT", "90") or 90)
+FIGURE_VERIFY_TIMEOUT = float(os.getenv("AI_FIGURE_VERIFY_TIMEOUT", "120") or 120)
 FIGURE_VERIFY_ENABLED = os.getenv("AI_FIGURE_VERIFY", "1").strip().lower() not in ("0", "false", "no", "off")
+# 插图重画/复核需要空间规划和逐项核对，默认比普通问答多想一档，可用环境变量调回 low
+FIGURE_REASONING_EFFORT = os.getenv("AI_FIGURE_REASONING_EFFORT", "medium").strip()
+
+
+def _figure_think_kwargs() -> Dict[str, Any]:
+    return {"reasoning_effort": FIGURE_REASONING_EFFORT} if FIGURE_REASONING_EFFORT else {}
 
 
 def _parse_figure_verify_json(raw: Any) -> Optional[Dict[str, Any]]:
@@ -4048,11 +4079,18 @@ def _parse_figure_verify_json(raw: Any) -> Optional[Dict[str, Any]]:
         issues = [str(x).strip()[:300] for x in raw_issues if str(x).strip()][:8]
     elif isinstance(raw_issues, str) and raw_issues.strip():
         issues = [raw_issues.strip()[:300]]
+    raw_fix = data.get("fix_instructions")
+    fixes: List[str] = []
+    if isinstance(raw_fix, list):
+        fixes = [str(x).strip()[:300] for x in raw_fix if str(x).strip()][:8]
+    elif isinstance(raw_fix, str) and raw_fix.strip():
+        fixes = [raw_fix.strip()[:300]]
     return {
         "verdict": verdict,
         "figures_valid": _strict_bool(data.get("figures_valid")),
         "confidence": conf,
         "issues": issues,
+        "fix_instructions": fixes,
         "reason": str(data.get("reason") or "").strip()[:1000],
     }
 
@@ -4125,7 +4163,7 @@ def call_figure_verify(row: Any, figs: List[Dict[str, Any]],
                 temperature=0.0, max_tokens=16000,
                 timeout=FIGURE_VERIFY_TIMEOUT,
                 response_format={"type": "json_object"} if attempt == 1 else None,
-                **_think_kwargs("chat"),
+                **_figure_think_kwargs(),
             )
             _llm_tick("figure_verify", uid)
             v = _parse_figure_verify_json(resp.choices[0].message.content)
@@ -4138,6 +4176,40 @@ def call_figure_verify(row: Any, figs: List[Dict[str, Any]],
     raise RuntimeError(last_err)
 
 
+def _figure_add_locate_grid(raw: bytes) -> bytes:
+    """给定位原图叠一层 10% 浅蓝网格 + 边缘红色百分数刻度，减少模型估 box 的偏差。"""
+    try:
+        with Image.open(io.BytesIO(raw)) as im:
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            W, H = im.size
+            scale = min(1.0, 1600.0 / max(W, H, 1))
+            if scale < 1.0:
+                im = im.resize((max(1, int(W * scale)), max(1, int(H * scale))), Image.LANCZOS)
+        W, H = im.size
+        overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        od = ImageDraw.Draw(overlay)
+        line_w = max(1, int(round(max(W, H) / 900.0)))
+        for pct in range(10, 100, 10):
+            x = int(round(W * pct / 100.0)); y = int(round(H * pct / 100.0))
+            od.line([(x, 0), (x, H)], fill=(0, 110, 210, 72), width=line_w)
+            od.line([(0, y), (W, y)], fill=(0, 110, 210, 72), width=line_w)
+        out = Image.alpha_composite(im.convert("RGBA"), overlay)
+        d = ImageDraw.Draw(out)
+        font = _ruler_font(max(12, min(22, W // 50)))
+        for pct in range(10, 100, 10):
+            label = str(pct)
+            x = int(round(W * pct / 100.0)); y = int(round(H * pct / 100.0))
+            d.text((min(max(2, x + 3), W - 28), 3), label, font=font,
+                   fill=(200, 0, 0), stroke_width=2, stroke_fill=(255, 255, 255))
+            d.text((3, min(max(2, y + 2), H - 24)), label, font=font,
+                   fill=(200, 0, 0), stroke_width=2, stroke_fill=(255, 255, 255))
+        buf = io.BytesIO()
+        out.convert("RGB").save(buf, format="JPEG", quality=90, optimize=True)
+        return buf.getvalue()
+    except Exception:
+        return b""
+
+
 def _figure_locate_boxes(row: Any, clean_text: str, uid: int = 0) -> List[Dict[str, Any]]:
     """第一阶段：只定位题目里的印刷体插图区域，输出归一化 box 列表。"""
     # 定位用原图：整页去红 clean 图经过二值化，细线/浅色图例容易丢失
@@ -4145,11 +4217,18 @@ def _figure_locate_boxes(row: Any, clean_text: str, uid: int = 0) -> List[Dict[s
     if not path:
         return []
     try:
-        data_uri = image_to_data_uri(path)
+        with open(path, "rb") as f:
+            raw_page = f.read()
+        shot = _figure_add_locate_grid(raw_page)
+        if shot:
+            data_uri = bytes_to_data_uri(shot, max_edge=1600)
+        else:
+            data_uri = bytes_to_data_uri(raw_page)
     except Exception as e:
         raise RuntimeError(f"图片预处理失败：{e}")
     user_text = (
-        "下面是一道题的题目文字和整页/整张照片。请按系统要求只定位属于这道题的印刷体插图位置。\n\n"
+        "下面是一道题的题目文字和整页/整张照片（图上叠有 10% 坐标网格和边缘百分数刻度）。"
+        "请按系统要求只定位属于这道题的印刷体插图位置。\n\n"
         "【题目文字】\n" + (clean_text[:3500] or "（无文字题干）") +
         "\n\n请只输出定位 json。"
     )
@@ -4171,7 +4250,7 @@ def _figure_locate_boxes(row: Any, clean_text: str, uid: int = 0) -> List[Dict[s
             resp = _client().chat.completions.create(
                 model=MODEL_NAME, messages=messages,
                 temperature=0.0, max_tokens=4000,
-                timeout=AI_HTTP_TIMEOUT, **_think_kwargs(), **kwargs,
+                timeout=AI_HTTP_TIMEOUT, **_figure_think_kwargs(), **kwargs,
             )
             _llm_tick("figure", uid)
             data = extract_json(resp.choices[0].message.content)
@@ -4260,7 +4339,7 @@ def _figure_redraw_from_crop(row: Any, crop_bytes: bytes, title: str,
             resp = _client().chat.completions.create(
                 model=MODEL_NAME, messages=messages,
                 temperature=0.2, max_tokens=16000,
-                timeout=AI_HTTP_TIMEOUT, **_think_kwargs(), **kwargs,
+                timeout=AI_HTTP_TIMEOUT, **_figure_think_kwargs(), **kwargs,
             )
             _llm_tick("figure", uid)
             data = extract_json(resp.choices[0].message.content)
@@ -4286,13 +4365,17 @@ def _figure_redraw_from_crop(row: Any, crop_bytes: bytes, title: str,
                 spec_err = "spec 校验失败：" + "；".join(errs[:5])
             svg_raw = p.get("svg")
             if isinstance(svg_raw, str) and svg_raw.strip():
-                svg = sanitize_svg_for_output(svg_raw)
-                if not svg:
-                    last_err = (spec_err + "；" if spec_err else "") + "SVG 无法解析或缺少 <svg>"
-                elif len(svg.encode("utf-8", "ignore")) > FIGURE_MAX_BYTES:
-                    last_err = (spec_err + "；" if spec_err else "") + "SVG 超过大小上限"
+                if re.search(r"<\s*style\b", svg_raw, re.I):
+                    last_err = (spec_err + "；" if spec_err else "") + (
+                        "SVG 不允许 <style>，请把样式、线宽、字号全部写成 stroke/fill/font-size 属性")
                 else:
-                    return {"kind": "svg", "title": t, "svg": svg}
+                    svg = sanitize_svg_for_output(svg_raw)
+                    if not svg:
+                        last_err = (spec_err + "；" if spec_err else "") + "SVG 无法解析或缺少 <svg>"
+                    elif len(svg.encode("utf-8", "ignore")) > FIGURE_MAX_BYTES:
+                        last_err = (spec_err + "；" if spec_err else "") + "SVG 超过大小上限"
+                    else:
+                        return {"kind": "svg", "title": t, "svg": svg}
             else:
                 last_err = spec_err or "重画结果没有通过格式/几何校验（缺少可渲染的 spec 或 SVG）"
         except Exception as e:
@@ -4301,6 +4384,28 @@ def _figure_redraw_from_crop(row: Any, crop_bytes: bytes, title: str,
     if isinstance(detail_out, dict):
         detail_out["error"] = str(last_err or "")[:700]
     return None
+
+
+def _figure_render_font_css() -> str:
+    """给 Chromium 渲染候选图加载项目自带字体，避免中文/日韩/阿拉伯文标签渲染成方块。"""
+    fonts = [
+        ("GclFigSC", os.path.join(FONT_DIR, "NotoSansSC.ttf")),
+        ("GclFigKR", os.path.join(FONT_DIR, "NotoSansKR.ttf")),
+        ("GclFigAR", os.path.join(FONT_DIR, "NotoSansArabic.ttf")),
+        ("GclFigDev", os.path.join(FONT_DIR, "NotoSansDevanagari.ttf")),
+        ("GclFigTH", os.path.join(FONT_DIR, "NotoSansThai.ttf")),
+    ]
+    rules: List[str] = []
+    fams: List[str] = []
+    for fam, path in fonts:
+        if not os.path.exists(path):
+            continue
+        fams.append("'" + fam + "'")
+        uri = "file://" + quote(os.path.abspath(path))
+        rules.append("@font-face{font-family:'" + fam + "';src:url('" + uri + "') format('truetype');}")
+    family = ",".join(fams + ["sans-serif"])
+    rules.append("html,body,#h,#h svg,#h text{font-family:" + family + ";}")
+    return "".join(rules)
 
 
 def _render_figure_candidate_png(fig: Dict[str, Any]) -> bytes:
@@ -4336,7 +4441,8 @@ def _render_figure_candidate_png(fig: Dict[str, Any]) -> bytes:
         body = '<div id="h">' + svg + '</div>'
     html_doc = (
         '<!doctype html><html><head><meta charset="utf-8"><style>'
-        'html,body{margin:0;background:#fff;color:#111;font-family:sans-serif}'
+        + _figure_render_font_css() +
+        'html,body{margin:0;background:#fff;color:#111}'
         '#h{width:900px;height:640px;padding:18px;box-sizing:border-box;overflow:hidden}'
         '#h>figure{margin:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center}'
         '#h svg{width:100%;height:100%;display:block}'
@@ -4383,10 +4489,30 @@ def _render_figure_candidate_png(fig: Dict[str, Any]) -> bytes:
         return b""
 
 
+def _figure_trim_whitespace(im: Image.Image) -> Image.Image:
+    """裁掉四周空白边，方便复核模型把注意力集中在图形本身。"""
+    try:
+        im = im.convert("RGB")
+        arr = np.array(im)
+        mask = arr.min(axis=2) < 244
+        ys, xs = np.where(mask)
+        if len(xs) == 0 or len(ys) == 0:
+            return im
+        pad = max(6, int(max(im.width, im.height) * 0.015))
+        x0 = max(0, int(xs.min()) - pad); y0 = max(0, int(ys.min()) - pad)
+        x1 = min(im.width, int(xs.max()) + pad + 1); y1 = min(im.height, int(ys.max()) + pad + 1)
+        if (x1 - x0) < 8 or (y1 - y0) < 8:
+            return im
+        return im.crop((x0, y0, x1, y1))
+    except Exception:
+        return im
+
+
 def _compose_figure_verify_image(orig_crop: bytes, rendered_png: bytes) -> bytes:
     """把原图裁剪（左）和重画渲染结果（右）拼成一张对比图。"""
     with Image.open(io.BytesIO(orig_crop)) as a, Image.open(io.BytesIO(rendered_png)) as b:
-        a = a.convert("RGB"); b = b.convert("RGB")
+        a = _figure_trim_whitespace(a.convert("RGB"))
+        b = _figure_trim_whitespace(b.convert("RGB"))
         def fit(im: Image.Image) -> Image.Image:
             im = im.copy()
             im.thumbnail((760, 500), Image.LANCZOS)
@@ -4425,8 +4551,9 @@ def call_figure_verify_rendered(row: Any, fig: Dict[str, Any],
     except Exception:
         clean_text = ""
     user_text = (
-        "这张图片左半部分是原题插图的裁剪（印刷体），右半部分是按它重画的结果。\n"
-        "请严格对照左图判断右图是否忠实还原印刷体插图；题目文字仅供理解图意。\n\n"
+        "这张图片左半部分是原题插图的裁剪（印刷体，可能带手写/红笔痕迹），右半部分是按它重画的结果。\n"
+        "请严格对照左图判断右图是否忠实还原印刷体插图；线宽/字体等绘制风格差异不算错误，"
+        "重点看元素完整性、标签正确性和相对位置比例。题目文字仅供理解图意。\n\n"
         "【题目文字】\n" + (clean_text[:2000] or "（无文字题干）") +
         "\n\n请只输出复核 json。"
     )
@@ -4445,7 +4572,7 @@ def call_figure_verify_rendered(row: Any, fig: Dict[str, Any],
                 temperature=0.0, max_tokens=4000,
                 timeout=FIGURE_VERIFY_TIMEOUT,
                 response_format={"type": "json_object"} if attempt == 1 else None,
-                **_think_kwargs("chat"),
+                **_figure_think_kwargs(),
             )
             _llm_tick("figure_verify", uid)
             v = _parse_figure_verify_json(resp.choices[0].message.content)
@@ -4577,8 +4704,10 @@ def call_extract_figure(row: Any) -> Dict[str, Any]:
                 candidate = proposal
                 break
             last_issue = issue_txt or str(v.get("reason") or "") or "重画未通过高置信度复核"
+            fix_txt = "；".join(str(x) for x in (v.get("fix_instructions") or []) if str(x).strip())
             feedback = ("上一版渲染结果复核未通过，请对照左右对比图逐条修正以下问题：\n"
-                        + issue_txt[:800])
+                        + issue_txt[:800]
+                        + (("\n可执行修正建议：\n" + fix_txt[:600]) if fix_txt else ""))
             try:
                 retry_pair = _compose_figure_verify_image(crop, rendered)
             except Exception:
