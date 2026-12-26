@@ -1201,7 +1201,9 @@
         "重画未通过独立复核，已改用原图裁剪": "Gambar ulang tidak lolos verifikasi independen; beralih ke potongan gambar asli.",
         "重画未通过独立复核，已隐藏插图": "Gambar ulang tidak lolos verifikasi independen; ilustrasi disembunyikan.",
         "重画复核未通过，已退回原图裁剪": "Verifikasi gambar ulang tidak lolos; dikembalikan ke potongan gambar asli.",
-        "二次提取失败，沿用上一版原图裁剪": "Ekstraksi ulang gagal; tetap menggunakan potongan gambar asli versi sebelumnya."
+        "二次提取失败，沿用上一版原图裁剪": "Ekstraksi ulang gagal; tetap menggunakan potongan gambar asli versi sebelumnya.",
+        "商店内购暂时不可用，请稍后再试。": "Pembelian dalam aplikasi sementara tidak tersedia. Silakan coba lagi nanti.",
+        "无法确认当前账号，请保持登录后再试": "Tidak dapat memastikan akun saat ini. Silakan tetap masuk dan coba lagi."
     },
     "patterns": [
         {

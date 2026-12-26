@@ -1201,7 +1201,9 @@
         "重画未通过独立复核，已改用原图裁剪": "Bản vẽ lại không vượt qua kiểm tra độc lập; đã chuyển sang dùng ảnh gốc được cắt.",
         "重画未通过独立复核，已隐藏插图": "Bản vẽ lại không vượt qua kiểm tra độc lập; đã ẩn hình minh họa.",
         "重画复核未通过，已退回原图裁剪": "Bản vẽ lại không vượt qua kiểm tra; đã quay lại dùng ảnh gốc được cắt.",
-        "二次提取失败，沿用上一版原图裁剪": "Trích xuất lần hai thất bại; tiếp tục dùng ảnh gốc được cắt của phiên bản trước."
+        "二次提取失败，沿用上一版原图裁剪": "Trích xuất lần hai thất bại; tiếp tục dùng ảnh gốc được cắt của phiên bản trước.",
+        "商店内购暂时不可用，请稍后再试。": "Tính năng mua trong ứng dụng tạm thời không khả dụng. Vui lòng thử lại sau.",
+        "无法确认当前账号，请保持登录后再试": "Không thể xác nhận tài khoản hiện tại. Vui lòng giữ đăng nhập và thử lại."
     },
     "patterns": [
         {

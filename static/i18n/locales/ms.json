@@ -1201,7 +1201,9 @@
         "重画未通过独立复核，已改用原图裁剪": "Lukisan semula tidak lulus semakan bebas; menggunakan potongan imej asal.",
         "重画未通过独立复核，已隐藏插图": "Lukisan semula tidak lulus semakan bebas; ilustrasi telah disembunyikan.",
         "重画复核未通过，已退回原图裁剪": "Semakan lukisan semula tidak lulus; kembali kepada potongan imej asal.",
-        "二次提取失败，沿用上一版原图裁剪": "Pengekstrakan kedua gagal; mengekalkan potongan imej asal versi sebelumnya."
+        "二次提取失败，沿用上一版原图裁剪": "Pengekstrakan kedua gagal; mengekalkan potongan imej asal versi sebelumnya.",
+        "商店内购暂时不可用，请稍后再试。": "Pembelian dalam apl sementara tidak tersedia. Sila cuba lagi kemudian.",
+        "无法确认当前账号，请保持登录后再试": "Tidak dapat mengesahkan akaun semasa. Sila kekal log masuk dan cuba lagi."
     },
     "patterns": [
         {

@@ -3086,7 +3086,7 @@
         <div class="flex-1 min-w-0">
           <h3 class="text-lg font-bold text-slate-800">升级会员</h3>
           <p v-if="quota" class="text-xs text-slate-500 mt-1"><span>当前剩余：</span><span>{{ quotaText }}</span></p>
-          <p v-else class="text-xs text-slate-500 mt-1">额度用完后仍可继续使用；开通会员可获得更多额度。</p>
+          <p v-else class="text-xs text-slate-500 mt-1">额度已用完，请升级 Pro / Pro Max 或购买加量包</p>
         </div>
         <button class="btn btn-ghost text-xs px-3 py-1.5" @click="payOpen=false">关闭</button>
       </div>
@@ -3103,7 +3103,7 @@
             <li v-for="f in p.features" :key="f"><span aria-hidden="true">✓</span> <span>{{ f }}</span></li>
           </ul>
           <button class="btn btn-primary w-full mt-4 text-xs py-2"
-                  :disabled="payBusy || !storeAvailable"
+                  :disabled="payBusy || !storeAvailable || !storePurchaseEnabled"
                   @click="buySku(p.sku)">
             {{ payBusy ? '处理中…' : (storeNative && storeOwned.includes(p.sku) ? '已拥有 · 同步权益' : (p.sku === 'gcl_boost' ? '购买加量包' : '开通 ' + p.name)) }}
           </button>
@@ -3281,7 +3281,7 @@
                  :placeholder="me"
                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-rose-400 outline-none">
         </div>
-        <div>
+        <div v-if="hasPassword">
           <label class="block text-xs font-semibold text-slate-500 mb-1.5">当前密码</label>
           <input v-model="delPw" type="password" autocomplete="current-password"
                  @keydown.enter="deleteAccount"
@@ -3293,7 +3293,8 @@
         <div class="flex gap-2 pt-1">
           <button type="button" class="btn btn-ghost flex-1 py-2.5 text-sm" @click="showDelete=false">取消</button>
           <button type="button" class="btn btn-danger flex-1 py-2.5 text-sm"
-                  :disabled="delBusy || !delUser.trim() || !delPw" @click="deleteAccount">
+                  :disabled="delBusy || !delUser.trim() || (hasPassword && !delPw) || delUser.trim().toLowerCase() !== (me || '').toLowerCase()"
+                  @click="deleteAccount">
             {{ delBusy ? '正在删除…' : '永久删除' }}
           </button>
         </div>
@@ -4645,6 +4646,22 @@ const OfflineQueue = (function () {
     },
     count: function () {
       return withStore('readonly', function (store) { return requestVal(store.count()); });
+    },
+    allFor: function (ownerUid) {
+      var owner = Number(ownerUid || 0);
+      if (!owner) return Promise.resolve([]);
+      return this.all().then(function (items) {
+        return items.filter(function (x) { return Number(x && x.owner_uid || 0) === owner; });
+      });
+    },
+    countFor: function (ownerUid) {
+      return this.allFor(ownerUid).then(function (items) { return items.length; });
+    },
+    clearFor: function (ownerUid) {
+      var self = this;
+      return self.allFor(ownerUid).then(function (items) {
+        return Promise.all(items.map(function (x) { return self.remove(x.id); }));
+      });
     }
   };
 })();
@@ -4714,6 +4731,8 @@ const app = createApp({
       bgJobs: [],
       /* 离线待上传队列与自评把握 */
       offlineQueueCount: 0,
+      myUid: 0,
+      storePurchaseEnabled: true,
       offlineDraining: false,
       online: (typeof navigator !== 'undefined' ? navigator.onLine !== false : true),
       variantConfidence: 'high',
@@ -5071,15 +5090,13 @@ const app = createApp({
       const t = this.quota.total;
       return `题目 ${t.q} · 讲解 ${t.chat} · 动画 ${t.anim}`;
     },
-    /* 额度到上限不再拦截，只在账号菜单里提示充值。 */
+    /* 额度到上限会真正拦截：账号菜单里提示升级或购买加量包。 */
     quotaNotice() {
       if (!this.storeMode || !this.quota || !this.quota.total) return '';
       const t = this.quota.total;
       const zero = ['q', 'chat', 'anim'].filter(k => (t[k] || 0) <= 0);
       if (!zero.length) return '';
-      return zero.length === 3
-        ? '额度已用完，仍可继续使用；建议充值'
-        : '部分额度已用完，仍可继续使用；建议充值';
+      return '额度已用完，请升级 Pro / Pro Max 或购买加量包';
     },
     storeLink() { return 'https://apps.microsoft.com/detail/9P41XLJWDL44'; },
     pendingStoreNotice() {
@@ -5431,6 +5448,7 @@ const app = createApp({
         const d = await r.json();
         this.storeMode = !!d.store_mode;
         this.quota = d.store_mode ? (d.quota || null) : null;
+        this.storePurchaseEnabled = d.store_mode ? (d.purchase_enabled !== false) : false;
         this.refreshPendingStoreCount();
         if (this.me && this.pendingStoreCount) this.flushPendingStorePurchases();
         // 首屏同步一次已购订阅；只恢复订阅，不会重复加加量包。
@@ -5485,6 +5503,20 @@ const app = createApp({
       this.writePendingStore(list);
     },
 
+    /* 易耗品在服务端入账成功后才通知商店履约；失败时保留 pending，下次重试同一 token。 */
+    async fulfillNativePending(entry) {
+      if (!entry || entry.sku !== 'gcl_boost') return { ok: true };
+      const native = window.__gclNativeStore;
+      if (!native || typeof native.fulfill !== 'function') return { ok: true };
+      try {
+        const r = await native.fulfill(entry.token);
+        if (r && r.ok === false) return { ok: false, error: r.error || 'Microsoft Store fulfill failed' };
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: (e && e.message) || String(e || '') };
+      }
+    },
+
     /* 付款成功但网络/服务端抖动时，把凭证留在本地并自动或手动补记，
        避免「钱扣了、会员没到」；后端按 token 幂等，重复提交不会重复加额度。 */
     async flushPendingStorePurchases(manual = false) {
@@ -5509,6 +5541,13 @@ const app = createApp({
               const msg = (d && d.detail) || ('HTTP ' + r.status);
               this.markPendingStoreError(entry.token, msg);
               if (manual) this.notify('同步未完成：' + msg, 'error');
+              break;
+            }
+            const fr = await this.fulfillNativePending(entry);
+            if (!fr.ok) {
+              const em = '商店履约确认未完成：' + (fr.error || '');
+              this.markPendingStoreError(entry.token, em);
+              if (manual) this.notify(em, 'error');
               break;
             }
             this.removePendingStore(entry.token);
@@ -5608,12 +5647,15 @@ const app = createApp({
     },
 
     quotaGuard(kind) {
-      if (this.isGuest && this.quota && this.quota.total &&
+      if (this.quota && this.quota.total &&
           this.quota.total[kind] !== undefined && Number(this.quota.total[kind]) <= 0) {
-        this.openGuestBind('体验额度已用完，绑定手机号/邮箱后继续使用');
+        if (this.isGuest) {
+          this.openGuestBind('体验额度已用完，绑定手机号/邮箱后继续使用');
+        } else {
+          this.openPaywall(kind);
+        }
         return false;
       }
-      // 正式账号额度用完不拦截：继续用，账号菜单里的 quotaNotice 会提示充值。
       return true;
     },
 
@@ -5660,18 +5702,32 @@ const app = createApp({
       a.remove();
     },
 
+    offlineOwnerUid() {
+      if (this.myUid) return Number(this.myUid) || 0;
+      try {
+        const cached = JSON.parse(localStorage.getItem('gcl_owner_v1') || '{}');
+        return Number(cached && cached.uid) || 0;
+      } catch (e) { return 0; }
+    },
+
     async refreshOfflineQueue() {
-      try { this.offlineQueueCount = await OfflineQueue.count(); }
+      try { this.offlineQueueCount = await OfflineQueue.countFor(this.offlineOwnerUid()); }
       catch (e) { this.offlineQueueCount = 0; }
     },
 
     async queueOfflineUpload(blob, file, single = false) {
+      const owner = this.offlineOwnerUid();
+      if (!owner) {
+        this.notify('无法确认当前账号，请保持登录后再试');
+        return;
+      }
       await OfflineQueue.add({
         blob: blob,
         name: (file && file.name) || '离线照片.jpg',
         mode: this.uploadMode,
         subject: this.activeSubject === '全部' ? defaultSubjectKey() : this.activeSubject,
         single: !!single,
+        owner_uid: owner,
         created_at: Date.now()
       });
       await this.refreshOfflineQueue();
@@ -5679,8 +5735,10 @@ const app = createApp({
 
     async drainOfflineQueue() {
       if (this.offlineDraining || this.uploading || !navigator.onLine) return;
+      const owner = this.offlineOwnerUid();
+      if (!owner || !this.myUid || Number(this.myUid) !== Number(owner)) return;
       let items = [];
-      try { items = await OfflineQueue.all(); } catch (e) { return; }
+      try { items = await OfflineQueue.allFor(owner); } catch (e) { return; }
       if (!items.length) { this.offlineQueueCount = 0; return; }
       this.offlineDraining = true;
       let sent = 0;
@@ -5764,6 +5822,8 @@ const app = createApp({
           this.storeAvailable = Object.keys(map).length > 0;
           if (!this.storeAvailable) {
             this.storeMsg = '没有查到已上架的商店商品：请确认已登录 Microsoft Store，且商品在当前地区可用。';
+          } else if (!this.storePurchaseEnabled) {
+            this.storeMsg = '商店内购暂时不可用，请稍后再试。';
           }
         } catch (e) {
           this.storeMsg = '无法连接 Microsoft Store 原生支付：' + (e.message || e) +
@@ -5820,6 +5880,7 @@ const app = createApp({
 
     async buySku(sku) {
       if (this.payBusy) return;
+      if (!this.storePurchaseEnabled) { this.notify('商店内购暂时不可用，请稍后再试。', 'error'); return; }
       if (!this.storeAvailable) { this.loadStoreProducts(); return; }
       if (this.storeNative) { await this.buyNativeSku(sku); return; }
       if (!this._dg) { this.loadStoreProducts(); return; }
@@ -5861,6 +5922,7 @@ const app = createApp({
         this.notify('当前环境不支持原生支付，请重新打开 Microsoft Store 安装版', 'error');
         return;
       }
+      if (!this.storePurchaseEnabled) { this.notify('商店内购暂时不可用，请稍后再试。', 'error'); return; }
       this.payBusy = true;
       try {
         if (this.storeOwned.includes(sku)) {
@@ -5921,14 +5983,18 @@ const app = createApp({
           }
           return;
         }
-        this.removePendingStore(token);
         if (d && d.quota) this.quota = d.quota;
-        this.payOpen = false;
-        if (res.fulfilled === false) {
-          this.notify((sku === 'gcl_boost' ? '加量包已到账' : '会员已开通') + '（商店确认稍有延迟，不影响使用）');
-        } else {
-          this.notify(sku === 'gcl_boost' ? '加量包已到账' : '会员已开通');
+        const fr = await this.fulfillNativePending({ sku, token });
+        if (!fr.ok) {
+          const em = '付款已完成、权益已到账，但商店履约确认未完成：' + (fr.error || '');
+          this.markPendingStoreError(token, em);
+          this.payOpen = false;
+          this.notify(em + '；凭证已保存，下次打开会自动重试', 'error');
+          return;
         }
+        this.removePendingStore(token);
+        this.payOpen = false;
+        this.notify(sku === 'gcl_boost' ? '加量包已到账' : '会员已开通');
         await this.loadList();
       } catch (e) {
         if (e && e.name === 'AbortError') return;
@@ -5985,8 +6051,12 @@ const app = createApp({
 
     async deleteAccount() {
       if (this.delBusy) return;
-      if (!this.delUser.trim() || !this.delPw) {
-        this.delErr = '请填写用户名和密码';
+      if (!this.delUser.trim() || (this.hasPassword && !this.delPw)) {
+        this.delErr = this.hasPassword ? '请填写用户名和密码' : '输入你的用户名确认';
+        return;
+      }
+      if (this.delUser.trim().toLowerCase() !== (this.me || '').toLowerCase()) {
+        this.delErr = '输入的用户名不匹配';
         return;
       }
       this.delBusy = true;
@@ -5994,11 +6064,13 @@ const app = createApp({
       try {
         const r = await fetch('/api/account/delete', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username: this.delUser.trim(), password: this.delPw })
+          body: JSON.stringify({ username: this.delUser.trim(), password: this.delPw, confirm: true })
         });
         let d = null; try { d = await r.json(); } catch (e) {}
         if (r.status === 401) { this.authExpired = true; location.href = '/login'; return; }
         if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        try { await OfflineQueue.clearFor(this.offlineOwnerUid()); } catch (e) {}
+        try { localStorage.removeItem('gcl_owner_v1'); } catch (e) {}
         location.href = '/login?deleted=1';
       } catch (e) {
         this.delErr = e.message || '注销失败，请稍后再试';
@@ -6202,12 +6274,21 @@ const app = createApp({
         if (r2.ok) {
           const d2 = await r2.json();
           this.me = d2.username || '';
+          this.myUid = Number(d2.user_id || 0) || 0;
+          try {
+            localStorage.setItem('gcl_owner_v1', JSON.stringify({ uid: this.myUid, name: this.me }));
+          } catch (e) {}
           this.isGuest = !!d2.is_guest;
           this.hasPassword = d2.has_password !== false;
           this.mustChangePw = !!d2.must_change_pw;
           if (d2.is_guest && d2.guest_token) {
             try { localStorage.setItem('gcl_guest_resume_v1', d2.guest_token); } catch (e) {}
           }
+          this.refreshOfflineQueue().then(() => {
+            if (this.online && this.offlineQueueCount) {
+              try { this.drainOfflineQueue(); } catch (e) {}
+            }
+          });
           this.refreshPendingStoreCount();
           if (this.pendingStoreCount) this.flushPendingStorePurchases();
           // 被重置过口令：直接把改密码框顶出来，且不给关（见弹窗里的 v-if）

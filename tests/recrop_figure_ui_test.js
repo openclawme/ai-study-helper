@@ -34,11 +34,13 @@ const boxOf = p => p.evaluate(() => {
 });
 
 (async () => {
-  // 给第一题准备插图触发文字
-  execFileSync('python3', ['-c',
+  // 选固定种子题（最小 id）并准备插图触发文字，避免受其他测试新增题影响
+  const targetId = Number(execFileSync('python3', ['-c',
     "import sqlite3; c=sqlite3.connect(" + JSON.stringify(TEST_DB) + ");" +
-    "c.execute(\"UPDATE mistakes SET clean_text=? WHERE id=(SELECT min(id) FROM mistakes WHERE user_id=(SELECT id FROM users WHERE username='uitest'))\",('如图，在三角形 ABC 中，求面积。',)); c.commit()"
-  ], { cwd: path.resolve(__dirname, '..') });
+    "uid=c.execute(\"SELECT id FROM users WHERE username='uitest'\").fetchone()[0];" +
+    "mid=c.execute('SELECT min(id) FROM mistakes WHERE user_id=?',(uid,)).fetchone()[0];" +
+    "c.execute(\"UPDATE mistakes SET clean_text=? WHERE id=?\",('如图，在三角形 ABC 中，求面积。',mid)); c.commit(); print(mid)"
+  ], { cwd: path.resolve(__dirname, '..') }).toString().trim());
   const cookie = await loginCookie();
   const browser = await puppeteer.launch({
     executablePath: CHROME, args: ['--no-sandbox', '--disable-dev-shm-usage', '--accept-lang=zh-CN']
@@ -57,7 +59,7 @@ const boxOf = p => p.evaluate(() => {
     await sleep(400);
 
     // 1) 圈选原题：套索 / 矩形 / 擦除 / 顶点 / 撤销
-    await p.evaluate((PROXY) => eval(PROXY).openDetail(eval(PROXY).items[0]), PROXY);
+    await p.evaluate((PROXY, mid) => { const q = eval(PROXY); q.openDetail(q.items.find(x => x.id === mid) || q.items[0]); }, PROXY, targetId);
     await sleep(250);
     await p.evaluate((PROXY) => { const q = eval(PROXY); q.zoom(q.current.orig_url); }, PROXY);
     await sleep(200);
@@ -119,9 +121,9 @@ const boxOf = p => p.evaluate(() => {
     // 3) 插图提取 / 模式切换 / 圈选修正
     execFileSync('python3', ['-c',
       "import sqlite3; c=sqlite3.connect(" + JSON.stringify(TEST_DB) + ");" +
-      "c.execute(\"UPDATE mistakes SET clean_text=? WHERE id=(SELECT min(id) FROM mistakes WHERE user_id=(SELECT id FROM users WHERE username='uitest'))\",('如图，在三角形 ABC 中，求面积。',)); c.commit()"
+      "c.execute(\"UPDATE mistakes SET clean_text=? WHERE id=?\",('如图，在三角形 ABC 中，求面积。'," + targetId + ")); c.commit()"
     ], { cwd: path.resolve(__dirname, '..') });
-    await p.evaluate((PROXY) => eval(PROXY).openDetail(eval(PROXY).items[0]), PROXY);
+    await p.evaluate((PROXY, mid) => { const q = eval(PROXY); q.openDetail(q.items.find(x => x.id === mid) || q.items[0]); }, PROXY, targetId);
     await sleep(250);
     await p.evaluate((PROXY) => { eval(PROXY).view = 'cleantext'; }, PROXY);
     await sleep(200);
@@ -171,7 +173,7 @@ const boxOf = p => p.evaluate(() => {
     await m.setCookie({ name: cookie.name, value: cookie.value, domain: '127.0.0.1', path: '/' });
     await m.goto(BASE + '/?lang=zh-CN', { waitUntil: 'networkidle2' });
     await m.waitForSelector('article.shell-card', { timeout: 10000 }); await sleep(400);
-    await m.evaluate((PROXY) => eval(PROXY).openDetail(eval(PROXY).items[0]), PROXY);
+    await m.evaluate((PROXY, mid) => { const q = eval(PROXY); q.openDetail(q.items.find(x => x.id === mid) || q.items[0]); }, PROXY, targetId);
     await sleep(250);
     await m.evaluate((PROXY) => eval(PROXY).openRecrop(), PROXY);
     await sleep(650);
@@ -206,7 +208,7 @@ const boxOf = p => p.evaluate(() => {
     await e.setCookie({ name: cookie.name, value: cookie.value, domain: '127.0.0.1', path: '/' });
     await e.goto(BASE + '/?lang=en-US', { waitUntil: 'networkidle2' });
     await e.waitForSelector('article.shell-card', { timeout: 10000 }); await sleep(400);
-    await e.evaluate((PROXY) => eval(PROXY).openDetail(eval(PROXY).items[0]), PROXY);
+    await e.evaluate((PROXY, mid) => { const q = eval(PROXY); q.openDetail(q.items.find(x => x.id === mid) || q.items[0]); }, PROXY, targetId);
     await sleep(250);
     await e.evaluate((PROXY) => { eval(PROXY).view = 'cleantext'; }, PROXY);
     await sleep(250);

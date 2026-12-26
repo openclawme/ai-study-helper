@@ -1201,7 +1201,9 @@
         "重画未通过独立复核，已改用原图裁剪": "Le redessin n'a pas passé la vérification indépendante ; le recadrage de l'image d'origine a été utilisé à la place.",
         "重画未通过独立复核，已隐藏插图": "Le redessin n'a pas passé la vérification indépendante ; l'illustration a été masquée.",
         "重画复核未通过，已退回原图裁剪": "Le redessin n'a pas passé la vérification ; retour au recadrage de l'image d'origine.",
-        "二次提取失败，沿用上一版原图裁剪": "La seconde extraction a échoué ; le recadrage de l'image d'origine de la version précédente est conservé."
+        "二次提取失败，沿用上一版原图裁剪": "La seconde extraction a échoué ; le recadrage de l'image d'origine de la version précédente est conservé.",
+        "商店内购暂时不可用，请稍后再试。": "Les achats intégrés sont temporairement indisponibles. Veuillez réessayer plus tard.",
+        "无法确认当前账号，请保持登录后再试": "Impossible de confirmer le compte actuel. Restez connecté et réessayez."
     },
     "patterns": [
         {

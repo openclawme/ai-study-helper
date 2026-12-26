@@ -50,6 +50,7 @@ async function clickText(p, sel, text) {
     window.__nativeCalls = [];
     window.__mockOwned = false;
     window.__mockOwnedAsError = false;
+    window.__mockFulfillFail = false;
     window.__gclNativeStore = {
       version: 1,
       isAvailable: async () => {
@@ -66,13 +67,19 @@ async function clickText(p, sel, text) {
         if (window.__mockOwned && sku !== 'gcl_boost') {
           return { ok: false, status: 'AlreadyPurchased', alreadyOwned: true, error: '该商品已拥有' };
         }
-        return { ok: true, status: 'Succeeded', fulfilled: true,
-                 token: 'native-ui-' + sku + '-' + Date.now() };
+        return { ok: true, status: 'Succeeded', fulfilled: sku !== 'gcl_boost',
+                 needsFulfill: sku === 'gcl_boost',
+                 token: 'verified:native-ui-' + sku + '-' + Date.now() };
+      },
+      fulfill: async (token) => {
+        window.__nativeCalls.push('fulfill:' + token);
+        if (window.__mockFulfillFail) return { ok: false, error: 'mock fulfill fail' };
+        return { ok: true, fulfilled: true };
       },
       restore: async () => {
         window.__nativeCalls.push('restore');
         return { ok: true, items: window.__mockOwned
-          ? [{ itemId: 'gcl_pro_monthly', purchaseToken: 'native-license:gcl_pro_monthly' }]
+          ? [{ itemId: 'gcl_pro_monthly', purchaseToken: 'verified:native-license:gcl_pro_monthly' }]
           : [] };
       }
     };
@@ -165,11 +172,13 @@ async function clickText(p, sel, text) {
            ((q.quota.boost && q.quota.boost.q) || 0) >= before + 100;
   }, boostBefore), 10000);
   if (!flushed) throw new Error('queued purchase did not flush on reopen');
-  const boosts = await p.evaluate(() => {
+  const boostCallStats = await p.evaluate(() => {
     const calls = window.__nativeCalls || [];
-    return calls.filter(x => x === 'purchase:gcl_boost').length;
+    return { boosts: calls.filter(x => x === 'purchase:gcl_boost').length,
+             fulfills: calls.filter(x => x.startsWith('fulfill:')).length };
   });
-  if (boosts !== 1) throw new Error('boost purchased more than once: ' + boosts);
+  if (boostCallStats.boosts !== 1) throw new Error('boost purchased more than once: ' + JSON.stringify(boostCallStats));
+  if (boostCallStats.fulfills !== 1) throw new Error('boost fulfillment not called after backend grant: ' + JSON.stringify(boostCallStats));
   // 3) 恢复购买
   await clickText(p, 'button', '恢复购买');
   const restored = await waitFor(async () => await p.evaluate(() => {

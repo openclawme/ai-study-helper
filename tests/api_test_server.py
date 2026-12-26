@@ -143,6 +143,47 @@ main.call_variant = fake_variant
 main.call_tutor = fake_tutor
 main.call_tutor_stream = fake_tutor_stream
 
+# 本地假 Store 收据验证服务：只接受 verified: 前缀的 token。
+# 集成测试用它验证“有效凭证入账 / 伪造凭证拒绝 / 未配置验证 fail closed”。
+import threading as _threading  # noqa: E402
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
+
+TEST_VERIFY_PORT = int(os.environ.get("GCL_TEST_VERIFY_PORT", "8012"))
+TEST_VERIFY_URL = f"http://127.0.0.1:{TEST_VERIFY_PORT}/verify"
+
+
+class _StoreVerifyHandler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+            tok = str(body.get("purchase_token") or "")
+            ok = tok.startswith("verified:")
+            out = json.dumps({"valid": ok}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+        except Exception:
+            self.send_response(400)
+            self.end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
+_verify_srv = ThreadingHTTPServer(("127.0.0.1", TEST_VERIFY_PORT), _StoreVerifyHandler)
+_threading.Thread(target=_verify_srv.serve_forever, daemon=True, name="test-store-verify").start()
+main.STORE_VERIFY_URL = TEST_VERIFY_URL
+
+
+@main.app.post("/api/_test/store_verify_url")
+def _test_store_verify_url(url: str = ""):
+    main.STORE_VERIFY_URL = url
+    return {"ok": True}
+
+
 import uvicorn  # noqa: E402
 
 uvicorn.run(main.app, host="127.0.0.1", port=int(os.environ.get("GCL_TEST_PORT", "8011")), log_level="warning")

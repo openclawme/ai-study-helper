@@ -1201,7 +1201,9 @@
         "重画未通过独立复核，已改用原图裁剪": "Yeniden çizim bağımsız incelemeden geçemedi; bunun yerine orijinal görsel kırpması kullanıldı.",
         "重画未通过独立复核，已隐藏插图": "Yeniden çizim bağımsız incelemeden geçemedi; şekil gizlendi.",
         "重画复核未通过，已退回原图裁剪": "Yeniden çizim incelemeden geçemedi; orijinal görsel kırpmasına geri dönüldü.",
-        "二次提取失败，沿用上一版原图裁剪": "İkinci çıkarım başarısız oldu; önceki orijinal görsel kırpması korunuyor."
+        "二次提取失败，沿用上一版原图裁剪": "İkinci çıkarım başarısız oldu; önceki orijinal görsel kırpması korunuyor.",
+        "商店内购暂时不可用，请稍后再试。": "Uygulama içi satın alımlar geçici olarak kullanılamıyor. Lütfen daha sonra tekrar deneyin.",
+        "无法确认当前账号，请保持登录后再试": "Mevcut hesap doğrulanamadı. Oturumunuzu açık tutup tekrar deneyin."
     },
     "patterns": [
         {

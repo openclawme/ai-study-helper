@@ -1201,7 +1201,9 @@
         "重画未通过独立复核，已改用原图裁剪": "De hertekening is niet door de onafhankelijke controle gekomen; in plaats daarvan is de uitsnede uit de originele afbeelding gebruikt.",
         "重画未通过独立复核，已隐藏插图": "De hertekening is niet door de onafhankelijke controle gekomen; de illustratie is verborgen.",
         "重画复核未通过，已退回原图裁剪": "De hertekeningscontrole is niet geslaagd; teruggevallen op de uitsnede uit de originele afbeelding.",
-        "二次提取失败，沿用上一版原图裁剪": "De tweede extractie is mislukt; de vorige uitsnede uit de originele afbeelding wordt behouden."
+        "二次提取失败，沿用上一版原图裁剪": "De tweede extractie is mislukt; de vorige uitsnede uit de originele afbeelding wordt behouden.",
+        "商店内购暂时不可用，请稍后再试。": "In-app-aankopen zijn tijdelijk niet beschikbaar. Probeer het later opnieuw.",
+        "无法确认当前账号，请保持登录后再试": "Kan het huidige account niet bevestigen. Blijf ingelogd en probeer het opnieuw."
     },
     "patterns": [
         {

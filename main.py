@@ -78,6 +78,13 @@ from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas as pdfcanvas
 
+# 防 decompression bomb：单张图片超过 80MP 直接按解析失败处理
+MAX_IMAGE_PIXELS = int(os.getenv("MAX_IMAGE_PIXELS", "80000000") or 80000000)
+try:
+    Image.MAX_IMAGE_PIXELS = min(int(Image.MAX_IMAGE_PIXELS or MAX_IMAGE_PIXELS), MAX_IMAGE_PIXELS)
+except Exception:
+    Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
+
 # =============================================================================
 # 一、配置区（部署时只需要改这里）
 # =============================================================================
@@ -711,11 +718,18 @@ def _create_store_tables(conn) -> None:
           purchase_token TEXT    NOT NULL DEFAULT '',
           kind           TEXT    NOT NULL,          -- subscription / boost
           status         TEXT    NOT NULL DEFAULT 'granted',
+          verified       INTEGER NOT NULL DEFAULT 0, -- 1 = 已通过服务端收据验证
           created_at     TEXT    NOT NULL,
           raw            TEXT    NOT NULL DEFAULT ''
         )""")
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(store_orders)")}
+    if "verified" not in cols:
+        # 老流水无法追溯是否真实，一律视为未验证；Store 同步只认 verified=1
+        conn.execute("ALTER TABLE store_orders ADD COLUMN verified INTEGER NOT NULL DEFAULT 0")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_store_orders_u "
                  "ON store_orders(user_id, id DESC)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_store_orders_u_sku "
+                 "ON store_orders(user_id, sku, status, verified)")
 
 
 def init_db() -> None:
@@ -830,8 +844,8 @@ def quota_take(uid: int, kind: str) -> Optional[Dict[str, Any]]:
     """
     扣 1 次额度。顺序：免费额度 -> 当月会员额度 -> 加量包。
 
-    额度用完**不拦截**：返回 source="over" 的凭证，调用照常进行；
-    账号菜单根据 quota_snapshot 的 total 变成 0 来提示用户充值。
+    额度用完返回 None 并拦截调用（返回 402 / 引导升级），不再提供“继续用”的
+    over 凭证；调用失败/无产出时由 quota_refund 退回。
     返回 {"kind","source","period"} 作为退款凭证。
     """
     if kind not in ("q", "chat", "anim"):
@@ -866,8 +880,7 @@ def quota_take(uid: int, kind: str) -> Optional[Dict[str, Any]]:
                 conn.commit()
                 return {"kind": kind, "source": "boost", "period": ""}
             conn.rollback()
-            # 额度用完不拦截：不扣任何计数，返回 over 凭证，调用继续。
-            return {"kind": kind, "source": "over", "period": ""}
+            return None
         except Exception:
             conn.rollback()
             raise
@@ -1504,6 +1517,9 @@ def normalize_and_save(raw: bytes, dst_path: str, max_edge: int = MAX_STORED_EDG
     返回 (宽, 高)。
     """
     with Image.open(io.BytesIO(raw)) as im:
+        w0, h0 = im.size
+        if w0 * h0 > MAX_IMAGE_PIXELS:
+            raise ValueError("图片像素过大（>80MP），请压缩后再上传")
         im = ImageOps.exif_transpose(im)
         if im.mode not in ("RGB", "L"):
             im = im.convert("RGB")
@@ -2039,6 +2055,8 @@ DOC_TEXT_EXT = {".txt", ".md", ".markdown", ".text"}
 
 DOC_MAX_PAGES = 30                       # 一次最多处理多少页，防止有人传一本练习册
 DOC_MAX_BYTES = 40 * 1024 * 1024         # 单个文件上限
+DOC_UPLOAD_CONCURRENCY = max(1, int(os.getenv("DOC_UPLOAD_CONCURRENCY", "2") or 2))
+_DOC_SEM = threading.BoundedSemaphore(DOC_UPLOAD_CONCURRENCY)
 DOC_RENDER_LONG_EDGE = 1600              # 页面渲染后的长边像素（和照片上传同一量级）
 SPLIT_MAX_TOKENS = 16000                 # 拆题要一次吐出 N 道题，比单题费 token
 SPLIT_MAX_PROBLEMS = 12                  # 单页最多拆几道
@@ -2106,8 +2124,24 @@ def _soffice_convert(raw: bytes, ext: str, target: str, out_ext: str) -> bytes:
         cmd = ["soffice", f"-env:UserInstallation=file://{prof}",
                "--headless", "--norestore", "--nolockcheck", "--nodefault",
                "--convert-to", out_ext, "--outdir", td, src]
+        # 子进程资源上限 + 隔离 HOME/TMPDIR，降低恶意文档拖垮主进程的风险
+        def _limit_child():
+            try:
+                import resource
+                resource.setrlimit(resource.RLIMIT_CPU, (int(SOFFICE_TIMEOUT) + 5, int(SOFFICE_TIMEOUT) + 5))
+                resource.setrlimit(resource.RLIMIT_AS, (1024 * 1024 * 1024, 1024 * 1024 * 1024))
+                resource.setrlimit(resource.RLIMIT_FSIZE, (256 * 1024 * 1024, 256 * 1024 * 1024))
+            except Exception:
+                pass
+        child_env = {
+            "PATH": os.getenv("PATH", "/usr/local/bin:/usr/bin:/bin"),
+            "HOME": td, "TMPDIR": td, "LANG": "C.UTF-8",
+            "SAL_USE_VCLPLUGIN": "svp",
+        }
         try:
-            r = subprocess.run(cmd, capture_output=True, timeout=SOFFICE_TIMEOUT)
+            r = subprocess.run(cmd, capture_output=True, timeout=SOFFICE_TIMEOUT,
+                               cwd=td, env=child_env,
+                               preexec_fn=_limit_child if os.name == "posix" else None)
         except subprocess.TimeoutExpired:
             raise RuntimeError(f"转换超时（>{SOFFICE_TIMEOUT} 秒）")
         target_path = os.path.join(td, target)
@@ -3436,18 +3470,34 @@ def sanitize_svg_for_output(svg: Any) -> str:
         return ""
     s = m.group(0)
     for tag in ("script", "style", "foreignObject", "iframe", "object", "embed",
-                "animate", "animateTransform", "animateMotion", "set", "image", "use"):
+                "animate", "animateTransform", "animateMotion", "set", "image", "use", "a"):
         # 必须逐个标签配对删除：把所有标签名塞进同一个正则会把
         # <image .../> … <style>…</style> 这种跨标签的内容整段吞掉。
         s = re.sub(r"<\s*" + tag + r"\b[\s\S]*?<\s*/\s*" + tag + r"\s*>", "", s, flags=re.I)
         s = re.sub(r"<\s*" + tag + r"\b[^>]*?/?>", "", s, flags=re.I)
     s = re.sub(r"\s+on[a-zA-Z]+\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)", "", s)
-    s = re.sub(r"\s+(?:xlink:href|href)\s*=\s*(\"[^\"]*\"|'[^']*')",
-               lambda mm: mm.group(0) if mm.group(1).strip("\"'").startswith("#") else "",
-               s, flags=re.I)
-    s = re.sub(r"\s+style\s*=\s*(\"[^\"]*\"|'[^']*')",
-               lambda mm: "" if re.search(r"url\s*\(|javascript:|expression\s*\(",
-                                          mm.group(1), re.I) else mm.group(0), s, flags=re.I)
+    # 属性值可能是双引号/单引号/无引号；必须统一匹配，否则 <a href=javascript:...> 会漏过
+    def _unquote(v: str) -> str:
+        v = str(v or "").strip()
+        if len(v) >= 2 and v[0] == v[-1] and v[0] in ("\"", "'"):
+            return v[1:-1]
+        return v
+    def _safe_href_attr(mm):
+        val = _unquote(mm.group(1)).strip()
+        return mm.group(0) if val.startswith("#") and len(val) > 1 else ""
+    def _safe_style_attr(mm):
+        val = _unquote(mm.group(1))
+        if re.search(r"url\s*\(|javascript:|expression\s*\(|@import|behavior\s*:",
+                     val, re.I):
+            return ""
+        return mm.group(0)
+    s = re.sub(r"\s+(?:xlink:href|href)\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)",
+               _safe_href_attr, s, flags=re.I)
+    s = re.sub(r"\s+style\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)",
+               _safe_style_attr, s, flags=re.I)
+    # 其他可能触发外链/本地的属性一律去掉
+    s = re.sub(r"\s+(?:src|poster|action|formaction)\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)",
+               "", s, flags=re.I)
     if not re.match(r"^<svg\b", s, re.I):
         return ""
     # 根节点去掉固定 width/height，交给页面 CSS 按 viewBox 等比缩放
@@ -4440,7 +4490,11 @@ def _render_figure_candidate_png(fig: Dict[str, Any]) -> bytes:
             return b""
         body = '<div id="h">' + svg + '</div>'
     html_doc = (
-        '<!doctype html><html><head><meta charset="utf-8"><style>'
+        '<!doctype html><html><head><meta charset="utf-8">'
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
+        'script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; '
+        'font-src file:; img-src data:">'
+        '<style>'
         + _figure_render_font_css() +
         'html,body{margin:0;background:#fff;color:#111}'
         '#h{width:900px;height:640px;padding:18px;box-sizing:border-box;overflow:hidden}'
@@ -4458,6 +4512,8 @@ def _render_figure_candidate_png(fig: Dict[str, Any]) -> bytes:
             cmd = [
                 chrome, "--headless", "--no-sandbox", "--disable-gpu",
                 "--disable-dev-shm-usage", "--allow-file-access-from-files",
+                "--disable-background-networking", "--disable-extensions",
+                "--disable-sync", "--no-first-run",
                 "--hide-scrollbars", "--force-device-scale-factor=1",
                 "--window-size=940,680", "--virtual-time-budget=3000",
                 "--screenshot=" + png_path,
@@ -4821,9 +4877,19 @@ def crop_figure_bytes(row: Any, fig: Dict[str, Any]) -> Tuple[bytes, str]:
         return "", ""
 
 
+FIGURE_EXTRACT_CONCURRENCY = max(1, int(os.getenv("FIGURE_EXTRACT_CONCURRENCY", "2") or 2))
+_FIGURE_EXTRACT_SEM = threading.BoundedSemaphore(FIGURE_EXTRACT_CONCURRENCY)
+
+
 def _spawn_figure_extraction(mid: int) -> None:
-    """上传后如果题目像有图、且还没提取过，后台异步提取一次（失败不影响主流程）。"""
+    """上传后如果题目像有图、且还没提取过，后台异步提取一次（失败不影响主流程）。
+
+    全局最多同时跑 FIGURE_EXTRACT_CONCURRENCY 个；并发满时直接跳过自动提取
+    （用户之后仍可手动点「重新提取/重画」），避免一份 30 页文档瞬间炸出几百个线程。
+    """
     if not api_key_ready():
+        return
+    if not _FIGURE_EXTRACT_SEM.acquire(blocking=False):
         return
 
     def _work() -> None:
@@ -4843,10 +4909,23 @@ def _spawn_figure_extraction(mid: int) -> None:
                 save_figure_result(int(mid), res)
         except Exception as e:
             print(f"  ⚠️  插图提取失败 mid={mid}: {type(e).__name__}: {e}", flush=True)
+        finally:
+            try:
+                _FIGURE_EXTRACT_SEM.release()
+            except ValueError:
+                pass
 
     import contextvars as _contextvars
     worker_ctx = _contextvars.copy_context()
-    threading.Thread(target=lambda: worker_ctx.run(_work), daemon=True, name=f"fig-{mid}").start()
+    try:
+        threading.Thread(target=lambda: worker_ctx.run(_work), daemon=True,
+                         name=f"fig-{mid}").start()
+    except Exception:
+        try:
+            _FIGURE_EXTRACT_SEM.release()
+        except ValueError:
+            pass
+        raise
 
 
 # =============================================================================
@@ -5874,6 +5953,7 @@ def build_export_html(items: List[Dict[str, Any]], *,
     ui_dir = "rtl" if ui_loc == "ar" else "ltr"
     return (
         "<!doctype html>\n<html lang=\"" + html.escape(ui_loc) + "\" dir=\"" + ui_dir + "\"><head><meta charset=\"utf-8\">\n"
+        "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src file: 'unsafe-inline'; style-src file: 'unsafe-inline'; font-src file: data:; img-src data: file:; connect-src 'none'\">\n"
         "<title>" + html.escape((title or labels.get("export_default_title") or "错题导出")) + "</title>\n"
         "<link rel=\"stylesheet\" href=\"" + _file_uri(assets["katex_css"]) + "\">\n"
         "<style>" + css + "</style>\n"
@@ -6069,6 +6149,7 @@ def build_explain_html(data: Dict[str, Any], *, for_browser: bool = False,
     ui_dir = "rtl" if ui_loc == "ar" else "ltr"
     return (
         "<!doctype html>\n<html lang=\"" + html.escape(ui_loc) + "\" dir=\"" + ui_dir + "\"><head><meta charset=\"utf-8\">\n"
+        "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src file: 'unsafe-inline'; style-src file: 'unsafe-inline'; font-src file: data:; img-src data: file:; connect-src 'none'\">\n"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
         "<title>" + title_esc + "</title>\n"
         "<link rel=\"stylesheet\" href=\"" + katex_css + "\">\n"
@@ -9125,6 +9206,10 @@ async def lifespan(app: FastAPI):
     os.makedirs(ORIGIN_DIR, exist_ok=True)
     os.makedirs(CLEAN_DIR, exist_ok=True)
     os.makedirs(THUMB_DIR, exist_ok=True)
+    try:
+        _sweep_stale_temp_files(max_age=0)
+    except Exception:
+        pass
     init_db()
     # 启动时清一次过期回收站（之后每小时最多一次，挂在列表/回收站接口上）
     try:
@@ -10539,6 +10624,7 @@ def api_session():
 class DeleteAccountReq(BaseModel):
     username: str = ""
     password: str = ""
+    confirm: bool = False
 
 
 def _delete_own_account(uid: int, username: str) -> Dict[str, Any]:
@@ -10548,20 +10634,19 @@ def _delete_own_account(uid: int, username: str) -> Dict[str, Any]:
     用户主动注销时不能因为“这是最后一个账号”把他永远困住。
     """
     with closing(get_conn()) as conn:
-        row = conn.execute("SELECT id, username, phone FROM users WHERE id=?", (uid,)).fetchone()
+        row = conn.execute(
+            "SELECT id, username, phone, email FROM users WHERE id=?", (uid,)).fetchone()
         if not row:
             raise HTTPException(404, "账号不存在")
         mrows = conn.execute(
-            "SELECT id, orig_path, clean_path FROM mistakes WHERE user_id=?", (uid,)).fetchall()
+            "SELECT id, orig_path, clean_path, page_path, figure_json FROM mistakes"
+            " WHERE user_id=?", (uid,)).fetchall()
         mids = [int(r["id"]) for r in mrows]
 
         paths: List[str] = []
+        # 统一媒体清单：包含不可变整页原图 page_path、插图 clean_crop 和缩略图
         for r in mrows:
-            for rel in (r["orig_path"], r["clean_path"]):
-                p = _safe_static_path(rel)
-                if p:
-                    paths.append(p)
-            paths.append(thumb_path(int(r["id"])))
+            paths.extend(_collect_mistake_media_paths(r))
         try:
             anim_names = os.listdir(ANIM_DIR)
         except OSError:
@@ -10589,6 +10674,7 @@ def _delete_own_account(uid: int, username: str) -> Dict[str, Any]:
         n_chat = conn.execute("SELECT COUNT(*) FROM chats WHERE user_id=?",
                               (uid,)).fetchone()[0]
         phone = row["phone"] or ""
+        email = (row["email"] or "").strip().lower()
 
         with closing(get_conn()) as c2, c2:
             c2.execute("DELETE FROM chats WHERE user_id=?", (uid,))
@@ -10598,8 +10684,21 @@ def _delete_own_account(uid: int, username: str) -> Dict[str, Any]:
             c2.execute("DELETE FROM store_orders WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM mistakes WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM users WHERE id=?", (uid,))
-            c2.execute("DELETE FROM signups WHERE username=?", (username,))
+            # 清理与这个账号相关的未消费验证码/重置/绑定/换绑记录
+            signup_keys = {username, _bind_pending_key(uid)}
             if phone:
+                signup_keys.add(phone)
+                signup_keys.add("login:" + phone)
+            if email:
+                signup_keys.add(email)
+                signup_keys.add("login:" + email)
+            for key in list(signup_keys):
+                if key:
+                    c2.execute("DELETE FROM signups WHERE username=?", (key,))
+            if email:
+                c2.execute("DELETE FROM signups WHERE email=? AND email<>''", (email,))
+            if phone:
+                c2.execute("DELETE FROM signups WHERE phone=? AND phone<>''", (phone,))
                 c2.execute("DELETE FROM sms_codes WHERE phone=?", (phone,))
 
     freed = gone = 0
@@ -10621,20 +10720,27 @@ def _delete_own_account(uid: int, username: str) -> Dict[str, Any]:
 @app.post("/api/account/delete")
 def api_delete_account(req: DeleteAccountReq):
     """
-    用户自助注销。必须同时验证用户名和密码，防手滑。
+    用户自助注销。有密码账号必须验证用户名和密码；无密码的快速注册/体验账号
+    用「用户名 + 明确二次确认(confirm=true)」再确认，避免体验账号无法自助注销。
     注意：Microsoft Store 订阅是微软账户层面的，注销这里不会自动取消；
     前端会提示用户先去 account.microsoft.com 取消订阅。
     """
     uid = current_uid()
     with closing(get_conn()) as conn:
-        row = conn.execute("SELECT username, pw_hash FROM users WHERE id=?", (uid,)).fetchone()
+        row = conn.execute(
+            "SELECT username, pw_hash, is_guest FROM users WHERE id=?", (uid,)).fetchone()
     if not row:
         raise HTTPException(404, "账号不存在")
     if (req.username or "").strip().lower() != row["username"].lower():
         raise HTTPException(400, "输入的用户名不匹配")
-    if not verify_password(req.password or "", row["pw_hash"]):
-        time.sleep(0.4)
-        raise HTTPException(400, "密码不正确")
+    if row["pw_hash"]:
+        if not verify_password(req.password or "", row["pw_hash"]):
+            time.sleep(0.4)
+            raise HTTPException(400, "密码不正确")
+    else:
+        # 无密码账号（快速注册/体验）必须显式确认；体验账号本质上没有密码可验
+        if req.confirm is not True:
+            raise HTTPException(400, "请先勾选确认永久删除账号")
     result = _delete_own_account(uid, row["username"])
     resp = JSONResponse({"ok": True, "deleted": result,
                          "note": "Microsoft Store 订阅需在 account.microsoft.com 单独取消"})
@@ -10678,10 +10784,12 @@ def _account_export_zip(uid: int) -> Tuple[str, str]:
         except Exception:
             d["error_tags"] = []
         mistakes.append(d)
-        for rel in (row["orig_path"], row["clean_path"]):
+        for rel in _collect_mistake_static_rels(row):
             p = _safe_static_path(rel or "")
             if p and os.path.isfile(p):
-                arc = "media/" + os.path.relpath(p, STATIC_DIR).replace(os.sep, "/")
+                rel_arc = os.path.relpath(p, STATIC_DIR).replace(os.sep, "/")
+                arc = ("media/figure/" + os.path.basename(p)
+                       if rel_arc.startswith("figure/") else "media/" + rel_arc)
                 if arc not in seen_arc:
                     seen_arc.add(arc)
                     media.append((arc, p))
@@ -10774,8 +10882,9 @@ def api_quota(request: Request):
     """全局额度快照：网页版和 Store 版读同一份账号额度。"""
     uid = current_uid()
     if not quota_enforced():
-        return {"store_mode": False}
-    return {"store_mode": True, "quota": quota_snapshot(uid)}
+        return {"store_mode": False, "purchase_enabled": False}
+    return {"store_mode": True, "quota": quota_snapshot(uid),
+            "purchase_enabled": bool(STORE_VERIFY_URL)}
 
 
 STORE_GRANT_HOURLY_LIMIT = int(os.getenv("STORE_GRANT_HOURLY_LIMIT", "12") or 12)
@@ -10849,12 +10958,6 @@ def store_purchase(req: StorePurchaseReq, request: Request):
         u = conn.execute("SELECT username, is_guest FROM users WHERE id=?", (uid,)).fetchone()
     if u and _row_is_guest(u):
         raise HTTPException(403, "体验账号请先绑定手机号或邮箱后再购买")
-    verified = _verify_store_purchase_external(
-        uid, (u["username"] if u else ""), sku_key, str(sku.get("kind") or ""), req.token or "")
-    if verified is False:
-        raise HTTPException(403, "购买凭证未通过服务端验证")
-    if verified is True:
-        req.token = "external-verified:" + (req.token or "")[:80]
     token = (req.token or "").strip()
     if not token or len(token) > 500:
         raise HTTPException(400, "缺少 Store 购买凭证")
@@ -10869,10 +10972,10 @@ def store_purchase(req: StorePurchaseReq, request: Request):
         conn.execute("BEGIN IMMEDIATE")
         try:
             # 幂等：客户端网络失败/进程中断后会用同一 token 重试补记，
-            # 同一用户同一凭证已入账就只返回当前额度，绝不重复发放。
+            # 同一用户同一凭证且已通过验证就只返回当前额度，绝不重复发放。
             dup = conn.execute(
                 "SELECT 1 FROM store_orders WHERE user_id=? AND purchase_token=?"
-                " AND status='granted' LIMIT 1",
+                " AND status='granted' AND verified=1 LIMIT 1",
                 (uid, token)).fetchone()
             if dup:
                 conn.rollback()
@@ -10881,12 +10984,45 @@ def store_purchase(req: StorePurchaseReq, request: Request):
                 if not _store_grant_rate_ok(conn, uid, sku_key):
                     conn.rollback()
                     raise HTTPException(429, "购买到账过于频繁，请稍后再试")
-                raw = json.dumps({"ip": ip, "ua": ua, "source": source},
-                                 ensure_ascii=False)
+                conn.commit()
+        except HTTPException:
+            conn.rollback()
+            raise
+        except Exception:
+            conn.rollback()
+            raise
+    if duplicate:
+        return {"ok": True, "store_mode": True, "quota": quota_snapshot(uid),
+                "already_granted": True}
+    # P0：默认 fail closed。没有配置可靠的服务端收据验证端点时，绝不凭客户端
+    # 自造 token 入账；配置了但验证失败同样拒绝。
+    verified = _verify_store_purchase_external(
+        uid, (u["username"] if u else ""), sku_key, str(sku.get("kind") or ""), token)
+    if verified is None:
+        raise HTTPException(503, "商店内购暂时不可用，请稍后再试。")
+    if verified is False:
+        raise HTTPException(403, "购买凭证未通过服务端验证")
+    with closing(get_conn()) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            # 外部验证和落库之间再查一次，防并发重复入账
+            dup = conn.execute(
+                "SELECT 1 FROM store_orders WHERE user_id=? AND purchase_token=?"
+                " AND status='granted' AND verified=1 LIMIT 1",
+                (uid, token)).fetchone()
+            if dup:
+                conn.rollback()
+                duplicate = True
+            else:
+                if not _store_grant_rate_ok(conn, uid, sku_key):
+                    conn.rollback()
+                    raise HTTPException(429, "购买到账过于频繁，请稍后再试")
+                raw = json.dumps({"ip": ip, "ua": ua, "source": source,
+                                  "verified": "external"}, ensure_ascii=False)
                 conn.execute(
-                    "INSERT INTO store_orders (user_id, sku, purchase_token, kind, status, created_at, raw)"
-                    " VALUES (?,?,?,?,?,?,?)",
-                    (uid, sku_key, token[:500], sku["kind"], "granted", now, raw))
+                    "INSERT INTO store_orders (user_id, sku, purchase_token, kind, status, verified, created_at, raw)"
+                    " VALUES (?,?,?,?,?,?,?,?)",
+                    (uid, sku_key, token[:500], sku["kind"], "granted", 1, now, raw))
                 conn.commit()
         except HTTPException:
             conn.rollback()
@@ -10932,11 +11068,13 @@ def store_sync(req: StoreSyncReq, request: Request):
             seen.add(item_id)
             bought = conn.execute(
                 "SELECT 1 FROM store_orders WHERE user_id=? AND sku=?"
-                " AND kind='subscription' AND status='granted' LIMIT 1",
+                " AND kind='subscription' AND status='granted' AND verified=1 LIMIT 1",
                 (uid, item_id)).fetchone()
             if not bought:
                 continue
-            if _verify_store_purchase_external(uid, username, item_id, "subscription", token) is False:
+            v = _verify_store_purchase_external(uid, username, item_id, "subscription", token)
+            if v is not True:
+                # 未配置验证服务/验证失败都 fail closed，伪造 listPurchases 不再能恢复权益
                 continue
             quota_set_plan(uid, sku["plan"], int(sku.get("days", 31)), extend=False)
     return {"ok": True, "store_mode": True, "quota": quota_snapshot(uid)}
@@ -11701,10 +11839,12 @@ def _proc_stats() -> Dict[str, Any]:
 
 
 _NAME_PAT = {
-    "origin": re.compile(r"^original_(\d+)\.jpg$"),
-    "clean": re.compile(r"^clean_(\d+)\.jpg$"),
-    "thumb": re.compile(r"^thumb_(\d+)\.jpg$"),
-    "anim": re.compile(r"^anim_m(\d+)_\d+\.html$"),
+    "origin": [re.compile(r"^original_(\d+)\.jpg$"),
+               re.compile(r"^page_(\d+)\.jpg$"),
+               re.compile(r"^figure_(\d+)_")],
+    "clean": [re.compile(r"^clean_(\d+)\.jpg$")],
+    "thumb": [re.compile(r"^thumb_(\d+)\.jpg$")],
+    "anim": [re.compile(r"^anim_m(\d+)_\d+\.html$")],
 }
 
 
@@ -11723,14 +11863,14 @@ def _scan_static_by_owner(conn) -> Tuple[Dict[int, Dict[str, int]], Dict[str, An
                for r in conn.execute("SELECT id, user_id FROM mistakes")}
     per: Dict[int, Dict[str, int]] = {}
     orphans: Dict[str, Any] = {"files": 0, "bytes": 0, "samples": []}
-    for sub, pat in _NAME_PAT.items():
+    for sub, pats in _NAME_PAT.items():
         d = os.path.join(STATIC_DIR, sub)
         try:
             names = os.listdir(d)
         except OSError:
             continue
         for fn in names:
-            m = pat.match(fn)
+            m = next((p.match(fn) for p in pats if p.match(fn)), None)
             if not m:
                 continue
             try:
@@ -11765,6 +11905,64 @@ def _safe_static_path(rel: str) -> Optional[str]:
     root = os.path.realpath(STATIC_DIR)
     p = os.path.realpath(os.path.join(STATIC_DIR, rel))
     return p if p.startswith(root + os.sep) else None
+
+
+def _collect_mistake_static_rels(row: Any) -> List[str]:
+    """一道题在 static/ 下引用的全部媒体相对路径（单一清单，供删除/导出/维护复用）。"""
+    keys = set(row.keys()) if hasattr(row, "keys") else set()
+    out: List[str] = []
+    for k in ("orig_path", "clean_path", "page_path"):
+        rel = str(row[k] or "").strip() if k in keys else ""
+        if rel:
+            out.append(rel)
+    raw_fig = str(row["figure_json"] or "") if "figure_json" in keys else ""
+    fig_data = parse_figure_json(raw_fig) or {}
+    for f in (fig_data.get("figures") or []):
+        if not isinstance(f, dict):
+            continue
+        for k in ("clean_crop", "crop_path"):
+            rel = str(f.get(k) or "").strip()
+            if rel:
+                out.append(rel)
+    return list(dict.fromkeys(out))
+
+
+def _collect_mistake_media_paths(row: Any) -> List[str]:
+    """一道题需要随删除一并清理的真实磁盘路径（含缩略图）。"""
+    paths: List[str] = []
+    for rel in _collect_mistake_static_rels(row):
+        p = _safe_static_path(rel)
+        if p:
+            paths.append(p)
+    keys = set(row.keys()) if hasattr(row, "keys") else set()
+    if "id" in keys:
+        try:
+            paths.append(os.path.realpath(thumb_path(int(row["id"]))))
+        except Exception:
+            pass
+    return list(dict.fromkeys(paths))
+
+
+def _sweep_stale_temp_files(max_age: float = 3600.0) -> int:
+    """清理崩溃/中断遗留的上传临时图和导出 ZIP，避免 /tmp 无限增长。"""
+    removed = 0
+    now = time.time()
+    try:
+        names = os.listdir(tempfile.gettempdir())
+    except OSError:
+        return 0
+    for fn in names:
+        if not (fn.startswith("gcl_upload_") or fn.startswith("gcl-export-")):
+            continue
+        p = os.path.join(tempfile.gettempdir(), fn)
+        try:
+            if not os.path.isfile(p) or now - os.path.getmtime(p) < max_age:
+                continue
+            os.remove(p)
+            removed += 1
+        except OSError:
+            pass
+    return removed
 
 
 @app.post("/api/admin/login")
@@ -12490,16 +12688,26 @@ def generate_figure(mid: int):
         raise HTTPException(400, "这道题没有原图，无法提取插图")
     if not api_key_ready():
         raise HTTPException(503, "后端未配置 DEEPSEEK_API_KEY，无法提取插图")
+    if not _FIGURE_EXTRACT_SEM.acquire(blocking=False):
+        raise HTTPException(429, "插图提取任务繁忙，请稍后再试")
     receipt = None
-    if quota_enforced():
-        receipt = quota_take(uid, "chat")
-        if not receipt:
-            raise HTTPException(402, "AI 额度已用完，请升级 Pro / Pro Max 或购买加量包")
     try:
-        res = call_extract_figure(row)
-    except Exception as e:
-        quota_refund(uid, receipt)
-        raise HTTPException(502, f"插图提取失败：{e}")
+        if quota_enforced():
+            receipt = quota_take(uid, "chat")
+            if not receipt:
+                raise HTTPException(402, "AI 额度已用完，请升级 Pro / Pro Max 或购买加量包")
+        try:
+            res = call_extract_figure(row)
+        except HTTPException:
+            raise
+        except Exception as e:
+            quota_refund(uid, receipt)
+            raise HTTPException(502, f"插图提取失败：{e}")
+    finally:
+        try:
+            _FIGURE_EXTRACT_SEM.release()
+        except ValueError:
+            pass
     save_figure_result(mid, res, reset_files=True)
     with closing(get_conn()) as conn:
         fresh = conn.execute("SELECT * FROM mistakes WHERE id=?", (mid,)).fetchone()
@@ -12644,10 +12852,28 @@ async def upload_figure_clean(mid: int, idx: int, file: UploadFile = File(...)):
 # =============================================================================
 UPLOAD_JOBS: Dict[str, Dict[str, Any]] = {}
 _UPLOAD_JOBS_LOCK = threading.Lock()
-_UPLOAD_QUEUE: "queue.Queue" = queue.Queue()
+UPLOAD_QUEUE_MAX = max(1, int(os.getenv("UPLOAD_QUEUE_MAX", "32") or 32))
+UPLOAD_USER_PENDING_MAX = max(1, int(os.getenv("UPLOAD_USER_PENDING_MAX", "6") or 6))
+_UPLOAD_QUEUE: "queue.Queue" = queue.Queue(maxsize=UPLOAD_QUEUE_MAX)
 _UPLOAD_WORKER_LOCK = threading.Lock()
 _UPLOAD_WORKER_STARTED = False
 UPLOAD_JOB_TTL = 3600          # 完成/失败的任务在内存里保留 1 小时，供前端轮询
+MAX_UPLOAD_BYTES = 40 * 1024 * 1024
+
+
+async def _read_upload_limited(file: UploadFile, limit: int, too_big_msg: str) -> bytes:
+    """流式读取上传文件，累计超过上限立即中止，避免把任意大文件整个读进内存。"""
+    chunks: List[bytes] = []
+    total = 0
+    while True:
+        chunk = await file.read(1024 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > limit:
+            raise HTTPException(400, too_big_msg)
+        chunks.append(chunk)
+    return b"".join(chunks)
 
 
 def _prune_upload_jobs(now: Optional[float] = None) -> None:
@@ -12812,13 +13038,22 @@ async def upload(request: Request, file: UploadFile = File(...),
         labels = ", ".join(_subject_label(k) for k in _subject_catalog())
         raise HTTPException(400, f"科目必须是：{labels}")
     upload_mode = norm_upload_mode(mode)
-    raw = await file.read()
+    raw = await _read_upload_limited(
+        file, MAX_UPLOAD_BYTES, "图片过大（>40MB），请用手机默认相机压缩后再传")
     if not raw:
         raise HTTPException(400, "上传的文件为空")
-    if len(raw) > 40 * 1024 * 1024:
-        raise HTTPException(400, "图片过大（>40MB），请用手机默认相机压缩后再传")
 
     uid = current_uid()
+    _prune_upload_jobs()
+    with _UPLOAD_JOBS_LOCK:
+        pending_user = sum(
+            1 for j in UPLOAD_JOBS.values()
+            if int(j.get("uid") or 0) == int(uid)
+            and j.get("status") in ("queued", "processing"))
+    if pending_user >= UPLOAD_USER_PENDING_MAX:
+        raise HTTPException(429, "待处理的上传任务过多，请等待现有任务完成后再试")
+    if _UPLOAD_QUEUE.full():
+        raise HTTPException(429, "上传队列已满，请稍后再试")
     receipt = None
     if quota_enforced():
         receipt = quota_take(uid, "q")
@@ -12849,9 +13084,19 @@ async def upload(request: Request, file: UploadFile = File(...),
             "quota": receipt, "mode": upload_mode, "single": bool(single),
         }
     _ensure_upload_worker()
-    _prune_upload_jobs()
     ctx = contextvars.copy_context()
-    _UPLOAD_QUEUE.put((job_id, job_path, subject, upload_mode, ctx, bool(single)))
+    try:
+        _UPLOAD_QUEUE.put_nowait((job_id, job_path, subject, upload_mode, ctx, bool(single)))
+    except queue.Full:
+        with _UPLOAD_JOBS_LOCK:
+            UPLOAD_JOBS.pop(job_id, None)
+        try:
+            os.unlink(job_path)
+        except OSError:
+            pass
+        if receipt:
+            quota_refund(uid, receipt)
+        raise HTTPException(429, "上传队列已满，请稍后再试")
     return {"ok": True, "job_id": job_id, "status": "queued",
             "message": "已收到，后台处理中；好了会自动出现在列表"}
 
@@ -12876,13 +13121,14 @@ async def upload_doc(request: Request, file: UploadFile = File(...),
         cat = _subject_catalog()
         subject = "数学" if "数学" in cat else (cat[0] if cat else "数学")
     upload_mode = norm_upload_mode(mode)
-    raw = await file.read()
+    raw = await _read_upload_limited(
+        file, DOC_MAX_BYTES, f"文件过大（>{DOC_MAX_BYTES // 1024 // 1024}MB）")
     if not raw:
         raise HTTPException(400, "上传的文件为空")
-    if len(raw) > DOC_MAX_BYTES:
-        raise HTTPException(400, f"文件过大（>{DOC_MAX_BYTES // 1024 // 1024}MB）")
     if not api_key_ready():
         raise HTTPException(503, "后端未配置 DEEPSEEK_API_KEY，无法识别题目")
+    if not _DOC_SEM.acquire(blocking=False):
+        raise HTTPException(429, "文档处理任务繁忙，请稍后再试")
 
     fname = file.filename or "未命名"
     store_mode = quota_enforced()
@@ -12990,12 +13236,17 @@ async def upload_doc(request: Request, file: UploadFile = File(...),
         except Exception as e:
             yield ev({"type": "error", "message": f"{type(e).__name__}: {e}"})
 
-    return StreamingResponse(
-        gen(),
-        media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "Connection": "keep-alive",
-                 "X-Accel-Buffering": "no"},
-    )
+    try:
+        return StreamingResponse(
+            gen(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "Connection": "keep-alive",
+                     "X-Accel-Buffering": "no"},
+            background=BackgroundTask(_DOC_SEM.release),
+        )
+    except Exception:
+        _DOC_SEM.release()
+        raise
 
 
 # ---------------------------- 路由：按需生成变式题 ---------------------------
@@ -13235,6 +13486,8 @@ RECROP_JOBS: Dict[str, Dict[str, Any]] = {}
 _RECROP_JOBS_LOCK = threading.Lock()
 _RECROP_ACTIVE_MIDS: set = set()
 _RECROP_ACTIVE_LOCK = threading.Lock()
+RECROP_CONCURRENCY = max(1, int(os.getenv("RECROP_CONCURRENCY", "2") or 2))
+_RECROP_SEM = threading.BoundedSemaphore(RECROP_CONCURRENCY)
 RECROP_JOB_TTL = 3600
 
 
@@ -13408,6 +13661,10 @@ def _process_recrop_job(job_id: str, mid: int, uid: int,
                     pass
         with _RECROP_ACTIVE_LOCK:
             _RECROP_ACTIVE_MIDS.discard(mid)
+        try:
+            _RECROP_SEM.release()
+        except ValueError:
+            pass
         if quota_receipt:
             with _RECROP_JOBS_LOCK:
                 job = RECROP_JOBS.get(job_id) or {}
@@ -13440,8 +13697,14 @@ def start_recrop(mid: int, req: RecropReq):
         raise HTTPException(404, "错题不存在")
     if not (row["orig_path"] or row["page_path"]):
         raise HTTPException(400, "这道题没有可圈选的原图")
+    if not _RECROP_SEM.acquire(blocking=False):
+        raise HTTPException(429, "圈选处理任务繁忙，请稍后再试")
     with _RECROP_ACTIVE_LOCK:
         if mid in _RECROP_ACTIVE_MIDS:
+            try:
+                _RECROP_SEM.release()
+            except ValueError:
+                pass
             raise HTTPException(409, "这道题正在处理中，请稍候")
         _RECROP_ACTIVE_MIDS.add(mid)
     receipt = None
@@ -13450,6 +13713,10 @@ def start_recrop(mid: int, req: RecropReq):
         if not receipt:
             with _RECROP_ACTIVE_LOCK:
                 _RECROP_ACTIVE_MIDS.discard(mid)
+            try:
+                _RECROP_SEM.release()
+            except ValueError:
+                pass
             return JSONResponse(
                 {"detail": "题目额度已用完，请升级 Pro / Pro Max 或购买加量包",
                  "quota_exhausted": "q"}, status_code=402)
@@ -13472,6 +13739,10 @@ def start_recrop(mid: int, req: RecropReq):
             RECROP_JOBS.pop(job_id, None)
         with _RECROP_ACTIVE_LOCK:
             _RECROP_ACTIVE_MIDS.discard(mid)
+        try:
+            _RECROP_SEM.release()
+        except ValueError:
+            pass
         if receipt:
             quota_refund(uid, receipt)
         raise HTTPException(500, f"启动圈选任务失败：{e}")
@@ -14305,21 +14576,10 @@ def maintenance_cleanup() -> None:
     thumbs = set()
     for r in rows:
         mid = int(r["id"])
-        for k in ("orig_path", "clean_path"):
-            rel = (r[k] or "").strip()
-            if rel:
-                active_paths.add(os.path.realpath(os.path.join(STATIC_DIR, rel)))
+        # 统一清单：orig/clean/page 以及插图 clean_crop/crop_path 都不能被当孤儿删
+        for pth in _collect_mistake_media_paths(r):
+            active_paths.add(os.path.realpath(pth))
         thumbs.add(os.path.realpath(thumb_path(mid)))
-        fig_data = parse_figure_json(r["figure_json"]) or {}
-        for f in (fig_data.get("figures") or []):
-            if not isinstance(f, dict):
-                continue
-            for k in ("clean_crop", "crop_path"):
-                rel = str(f.get(k) or "").strip()
-                if rel:
-                    active_paths.add(os.path.realpath(os.path.join(STATIC_DIR, rel)))
-            box = f.get("box")
-            # 没有落盘文件，仅裁剪框，不涉及路径
     anim_paths = set()
     for c in chats:
         u = str(c["anim_url"] or "").strip()
@@ -14358,15 +14618,8 @@ def maintenance_cleanup() -> None:
     n_thumb = sweep(THUMB_DIR, thumbs)
     n_anim = sweep(ANIM_DIR, anim_paths)
     # figure/ 下的文件：保留 figure_json 里显式引用的；其余超过 1 小时清理
-    fig_keep = set()
-    for r in rows:
-        fd = parse_figure_json(r["figure_json"]) or {}
-        for f in (fd.get("figures") or []):
-            if isinstance(f, dict):
-                rel = str(f.get("clean_crop") or f.get("crop_path") or "").strip()
-                if rel:
-                    fig_keep.add(os.path.realpath(os.path.join(STATIC_DIR, rel)))
-    n_fig = sweep(FIGURE_DIR, fig_keep)
+    n_fig = sweep(FIGURE_DIR, active_paths)
+    _sweep_stale_temp_files()
     try:
         with closing(get_conn()) as conn:
             conn.execute("PRAGMA optimize")

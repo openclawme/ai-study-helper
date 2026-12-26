@@ -72,6 +72,7 @@ internal sealed class MainForm : Form
     version: 1,
     isAvailable: function () { return call('available', {}); },
     purchase: function (sku) { return call('purchase', { sku: sku }); },
+    fulfill: function (token) { return call('fulfill', { token: token }); },
     restore: function () { return call('restore', {}); }
   };
   try { window.dispatchEvent(new Event('gcl-native-store-ready')); } catch (e) {}
@@ -172,8 +173,7 @@ internal sealed class MainForm : Form
     private static bool IsAllowedHost(Uri u)
     {
         return u.Scheme == Uri.UriSchemeHttps &&
-               (u.Host.Equals("goodgoodstudy.cc", StringComparison.OrdinalIgnoreCase) ||
-                u.Host.EndsWith(".goodgoodstudy.cc", StringComparison.OrdinalIgnoreCase));
+               u.Host.Equals("goodgoodstudy.cc", StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool IsAllowedSource(string? source)
@@ -183,17 +183,26 @@ internal sealed class MainForm : Form
 
     private static bool IsInternalNavigation(string? raw)
     {
-        if (!Uri.TryCreate(raw ?? "", UriKind.Absolute, out var u)) return true;
-        if (u.Scheme != Uri.UriSchemeHttp && u.Scheme != Uri.UriSchemeHttps) return true;
-        return IsAllowedHost(u);
+        // 只允许精确主站的 HTTPS；无法解析或非 HTTP(S) 一律拒绝（不交给外部浏览器）
+        return Uri.TryCreate(raw ?? "", UriKind.Absolute, out var u) && IsAllowedHost(u);
+    }
+
+    private static bool IsSafeExternalHttp(string? raw)
+    {
+        return Uri.TryCreate(raw ?? "", UriKind.Absolute, out var u) &&
+               (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp) &&
+               u.Host.Length > 0 && !IsAllowedHost(u);
     }
 
     private void OnNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs e)
     {
         if (IsInternalNavigation(e.Uri)) return;
         e.Cancel = true;
-        try { Process.Start(new ProcessStartInfo(e.Uri) { UseShellExecute = true }); }
-        catch { }
+        if (IsSafeExternalHttp(e.Uri))
+        {
+            try { Process.Start(new ProcessStartInfo(e.Uri) { UseShellExecute = true }); }
+            catch { }
+        }
     }
 
     private void OnWebMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
@@ -206,6 +215,7 @@ internal sealed class MainForm : Form
         int id = 0;
         string action = "";
         string sku = "";
+        string rootPayloadToken = "";
         try
         {
             // 只信任 https://goodgoodstudy.cc 页面发来的消息，避免被导航到外部页面后调用原生商店接口。
@@ -217,9 +227,13 @@ internal sealed class MainForm : Form
             if (root.TryGetProperty("source", out var src) && src.GetString() != "gcl-web") return;
             if (root.TryGetProperty("id", out var idEl) && idEl.TryGetInt32(out var parsedId)) id = parsedId;
             if (root.TryGetProperty("action", out var actionEl)) action = actionEl.GetString() ?? "";
-            if (root.TryGetProperty("payload", out var payload) && payload.ValueKind == JsonValueKind.Object &&
-                payload.TryGetProperty("sku", out var skuEl))
-                sku = skuEl.GetString() ?? "";
+            if (root.TryGetProperty("payload", out var payload) && payload.ValueKind == JsonValueKind.Object)
+            {
+                if (payload.TryGetProperty("sku", out var skuEl))
+                    sku = skuEl.GetString() ?? "";
+                if (payload.TryGetProperty("token", out var tokenEl))
+                    rootPayloadToken = tokenEl.GetString() ?? "";
+            }
         }
         catch
         {
@@ -232,6 +246,8 @@ internal sealed class MainForm : Form
             {
                 "available" => await HandleAvailableAsync(),
                 "purchase" => await HandlePurchaseAsync(sku),
+                "fulfill" => await HandleFulfillAsync(
+                    (rootPayloadToken ?? "")),
                 "restore" => await HandleRestoreAsync(),
                 _ => throw new InvalidOperationException(NativeText.T(_locale, "unknown_action") + action),
             };
@@ -446,45 +462,20 @@ internal sealed class MainForm : Form
                 : "";
             if (res.Status == StorePurchaseStatus.Succeeded)
             {
-                var fulfilled = true;
-                string? fulfillErr = null;
-                if (string.Equals(sku, "gcl_boost", StringComparison.OrdinalIgnoreCase))
-                {
-                    var trackingId = Guid.NewGuid();
-                    fulfilled = false;
-                    for (var attempt = 0; attempt < 3 && !fulfilled; attempt++)
-                    {
-                        try
-                        {
-                            var fr = await ctx.ReportConsumableFulfillmentAsync(storeId, 1, trackingId);
-                            if (fr.ExtendedError == null && fr.Status == StoreConsumableStatus.Succeeded)
-                            {
-                                fulfilled = true;
-                                fulfillErr = null;
-                            }
-                            else
-                            {
-                                fulfillErr = fr.ExtendedError != null
-                                    ? fr.ExtendedError.Message
-                                    : ("StoreConsumableStatus=" + fr.Status);
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            fulfillErr = ex.Message;
-                        }
-                        if (!fulfilled) await Task.Delay(350);
-                    }
-                }
-                var token = "native-store:" + storeId + ":" + DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                return new { ok = true, status, token, fulfilled, error = fulfillErr };
+                // 易耗品不要在这里立刻履约：先交凭证给后端入账，入账成功后再由网页调用 fulfill。
+                // 订阅商品不需要 ReportConsumableFulfillment。
+                var isBoost = string.Equals(sku, "gcl_boost", StringComparison.OrdinalIgnoreCase);
+                var token = "native-store:" + storeId + ":" + Guid.NewGuid().ToString("N");
+                return new { ok = true, status, token, fulfilled = !isBoost,
+                             needsFulfill = isBoost, error = "" };
             }
             if (res.Status == StorePurchaseStatus.AlreadyPurchased || LooksAlreadyOwnedText(extText))
                 return new { ok = false, status = "AlreadyPurchased", alreadyOwned = true, error = NativeText.T(_locale, "product_owned") };
-            if (res.Status == StorePurchaseStatus.NotPurchased)
+            // 带 ExtendedError 的 NotPurchased 是商店服务端失败，不能伪装成“用户取消”
+            if (res.Status == StorePurchaseStatus.NotPurchased && ext == null)
                 return new { ok = false, status, canceled = true, error = NativeText.T(_locale, "purchase_canceled") };
             var err = extText.Length > 0 ? ("Microsoft Store " + status + " (" + extText + ")") : ("Microsoft Store " + status);
-            return new { ok = false, status, error = err };
+            return new { ok = false, status, error = err, hresult = ext != null ? "0x" + ((uint)ext.HResult).ToString("X8") : "" };
         }
         catch (Exception ex)
         {
@@ -492,6 +483,39 @@ internal sealed class MainForm : Form
                 return new { ok = false, status = "AlreadyPurchased", alreadyOwned = true, error = NativeText.T(_locale, "product_owned") };
             return new { ok = false, status = "Exception", error = ex.Message };
         }
+    }
+
+    private async Task<object> HandleFulfillAsync(string token)
+    {
+        // token 格式：native-store:{storeId}:{guid}，guid 同时作为幂等 trackingId
+        var parts = (token ?? "").Split(':');
+        if (parts.Length != 3 || parts[0] != "native-store" ||
+            !StoreIdBySku.ContainsValue(parts[1]) ||
+            string.IsNullOrWhiteSpace(parts[2]) || parts[1] != "9P8RSXV8TR0V")
+            return new { ok = false, error = NativeText.T(_locale, "unknown_product") };
+        if (!Guid.TryParseExact(parts[2], "N", out var trackingId))
+            return new { ok = false, error = NativeText.T(_locale, "native_op_failed") };
+        var ctx = GetStore();
+        if (ctx == null) return new { ok = false, error = _storeError ?? NativeText.T(_locale, "native_store_unavailable") };
+        string? fulfillErr = null;
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            try
+            {
+                var fr = await ctx.ReportConsumableFulfillmentAsync(parts[1], 1, trackingId);
+                if (fr.ExtendedError == null && fr.Status == StoreConsumableStatus.Succeeded)
+                    return new { ok = true, fulfilled = true, status = fr.Status.ToString() };
+                fulfillErr = fr.ExtendedError != null
+                    ? fr.ExtendedError.Message
+                    : ("StoreConsumableStatus=" + fr.Status);
+            }
+            catch (Exception ex)
+            {
+                fulfillErr = ex.Message;
+            }
+            await Task.Delay(350 * (attempt + 1));
+        }
+        return new { ok = false, fulfilled = false, error = fulfillErr ?? NativeText.T(_locale, "native_op_failed") };
     }
 
     private async Task<object> HandleRestoreAsync()
@@ -538,13 +562,13 @@ internal sealed class MainForm : Form
     {
         var uri = e.Uri ?? "";
         e.Handled = true;
-        if (Uri.TryCreate(uri, UriKind.Absolute, out var u) &&
-            (u.Host.Equals("goodgoodstudy.cc", StringComparison.OrdinalIgnoreCase) ||
-             u.Host.EndsWith(".goodgoodstudy.cc", StringComparison.OrdinalIgnoreCase)))
+        if (IsInternalNavigation(uri))
         {
             OpenInternalPopup(uri);
             return;
         }
+        // 只有普通 HTTP(S) 外链才交给系统浏览器；file:/ms-*/自定义协议一律忽略
+        if (!IsSafeExternalHttp(uri)) return;
         try
         {
             Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });

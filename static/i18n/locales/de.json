@@ -1201,7 +1201,9 @@
         "重画未通过独立复核，已改用原图裁剪": "Die Neuzeichnung hat die unabhängige Prüfung nicht bestanden; stattdessen wird der Ausschnitt aus dem Originalbild verwendet.",
         "重画未通过独立复核，已隐藏插图": "Die Neuzeichnung hat die unabhängige Prüfung nicht bestanden; die Abbildung wurde ausgeblendet.",
         "重画复核未通过，已退回原图裁剪": "Die Neuzeichnung hat die Prüfung nicht bestanden; es wurde auf den Ausschnitt aus dem Originalbild zurückgegriffen.",
-        "二次提取失败，沿用上一版原图裁剪": "Die erneute Extraktion ist fehlgeschlagen; der vorherige Ausschnitt aus dem Originalbild wird beibehalten."
+        "二次提取失败，沿用上一版原图裁剪": "Die erneute Extraktion ist fehlgeschlagen; der vorherige Ausschnitt aus dem Originalbild wird beibehalten.",
+        "商店内购暂时不可用，请稍后再试。": "In-App-Käufe sind vorübergehend nicht verfügbar. Bitte versuche es später erneut.",
+        "无法确认当前账号，请保持登录后再试": "Das aktuelle Konto konnte nicht bestätigt werden. Bitte bleib angemeldet und versuche es erneut."
     },
     "patterns": [
         {

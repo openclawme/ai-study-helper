@@ -582,16 +582,36 @@ def main():
     json_req(user2, "DELETE", f"/api/mistakes/{trash_mid}", expect=404)
     json_req(user2, "POST", f"/api/variant/{trash_mid}", expect=404)
 
-    # ---------- store ----------
+    # ---------- store (fail closed + external receipt verification) ----------
+    VERIFY_URL = "http://127.0.0.1:8012/verify"
+    json_req(user2, "POST", "/api/_test/store_verify_url", params={"url": VERIFY_URL})
     j = json_req(user2, "POST", "/api/store/purchase", expect=400, json={"sku": "nope", "token": "x"})
     j = json_req(user2, "POST", "/api/store/purchase", expect=400, json={"sku": "gcl_pro_monthly", "token": ""})
-    j = json_req(user2, "POST", "/api/store/purchase", json={
-        "sku": "gcl_pro_monthly", "token": "integration-token", "source": "native"
+    # 伪造 token：验证服务返回 false → 403，额度不变
+    j = json_req(user2, "POST", "/api/store/purchase", expect=403, json={
+        "sku": "gcl_pro_monthly", "token": "forged-token", "source": "native"
     })
-    check("store purchase grants plan", j.get("quota", {}).get("plan") == "pro", j)
+    check("forged store purchase rejected", True)
+    q = json_req(user2, "GET", "/api/quota")
+    check("forged store purchase keeps free plan", q["quota"]["plan"] == "free", q)
+    # 未配置服务端验证 URL：fail closed（503），不能凭任意 token 入账
+    json_req(user2, "POST", "/api/_test/store_verify_url", params={"url": ""})
+    json_req(user2, "POST", "/api/store/purchase", expect=503, json={
+        "sku": "gcl_pro_monthly", "token": "verified:failclosed", "source": "native"
+    })
+    q = json_req(user2, "GET", "/api/quota")
+    check("store purchase fails closed without verifier", q["quota"]["plan"] == "free", q)
+    json_req(user2, "POST", "/api/_test/store_verify_url", params={"url": VERIFY_URL})
+    q = json_req(user2, "GET", "/api/quota")
+    check("store purchase_enabled reflects verifier", q.get("purchase_enabled") is True, q)
+    # 已通过服务端验证的凭证：正常授予会员，重复回调幂等
+    j = json_req(user2, "POST", "/api/store/purchase", json={
+        "sku": "gcl_pro_monthly", "token": "verified:integration-token", "source": "native"
+    })
+    check("verified store purchase grants plan", j.get("quota", {}).get("plan") == "pro", j)
     exp1 = j.get("quota", {}).get("plan_expires_at")
     jdup = json_req(user2, "POST", "/api/store/purchase", json={
-        "sku": "gcl_pro_monthly", "token": "integration-token", "source": "native"
+        "sku": "gcl_pro_monthly", "token": "verified:integration-token", "source": "native"
     })
     check("store purchase idempotent",
           jdup.get("ok") is True and jdup.get("already_granted") is True
@@ -600,30 +620,39 @@ def main():
         "items": [{"itemId": "gcl_pro_max_monthly"}]
     })
     check("store sync", j.get("ok") and j.get("quota"), j)
-    # 伪造 listPurchases 返回值：没有历史购买流水时不能白拿会员
+    # 伪造 listPurchases 返回值：没有历史验证流水时不能白拿会员
     j = json_req(user3, "POST", "/api/store/sync", json={
-        "items": [{"itemId": "gcl_pro_max_monthly", "purchaseToken": "fake"}]
+        "items": [{"itemId": "gcl_pro_max_monthly", "purchaseToken": "verified:fake"}]
     })
     check("forged store sync ignored", j.get("quota", {}).get("plan") == "free", j)
     # 原生壳的 source=native 不能绕过历史流水校验，不能白拿订阅/加量包
     j = json_req(user3, "POST", "/api/store/sync", json={
         "source": "native",
         "items": [
-            {"itemId": "gcl_pro_max_monthly", "purchaseToken": "native-license:gcl_pro_max_monthly"},
-            {"itemId": "gcl_boost", "purchaseToken": "native-restore:9P8RSXV8TR0V"},
+            {"itemId": "gcl_pro_max_monthly", "purchaseToken": "verified:native-license:gcl_pro_max_monthly"},
+            {"itemId": "gcl_boost", "purchaseToken": "verified:native-restore:9P8RSXV8TR0V"},
         ],
     })
     check("forged native store sync ignored",
           j.get("quota", {}).get("plan") == "free"
           and (j.get("quota", {}).get("boost") or {}).get("q", 0) == 0, j)
-    # 已有订阅购买流水的账号，原生壳恢复购买可以确认会员状态
+    # 模拟本机会员态丢失：已存在 verified 订单，但验证失败/伪造凭证不能恢复权益
+    with sqlite3.connect(DB) as c:
+        c.execute("UPDATE users SET plan='free', plan_expires_at='' WHERE username='apitest2'")
+    j_bad = json_req(user2, "POST", "/api/store/sync", json={
+        "source": "native",
+        "items": [{"itemId": "gcl_pro_monthly", "purchaseToken": "forged-sync"}],
+    })
+    check("store sync fails closed on bad receipt",
+          j_bad.get("quota", {}).get("plan") == "free", j_bad)
+    # 已有已验证订阅流水的账号，原生壳携带有效凭证可以恢复会员状态
     j2 = json_req(user2, "POST", "/api/store/sync", json={
         "source": "native",
-        "items": [{"itemId": "gcl_pro_monthly", "purchaseToken": "native-license:gcl_pro_monthly"}],
+        "items": [{"itemId": "gcl_pro_monthly", "purchaseToken": "verified:native-license:gcl_pro_monthly"}],
     })
     check("native store sync with history",
           j2.get("ok") and j2.get("quota", {}).get("plan") == "pro"
-          and j2.get("quota", {}).get("plan_expires_at") == exp1, j2)
+          and bool(j2.get("quota", {}).get("plan_expires_at")), j2)
 
     # ---------- admin ----------
     admin = requests.Session()
@@ -660,12 +689,51 @@ def main():
     check("admin delete user", j.get("ok"), j)
     login("apitest4", PASSWORD, expect=401)
 
+    # 正式账号额度耗尽后服务端硬拦截
+    with sqlite3.connect(DB) as c:
+        c.execute("UPDATE users SET free_q_used=500, free_chat_used=20, free_anim_used=2"
+                  " WHERE username='apitest3'")
+    r_q = user3.post(BASE + "/api/upload",
+                     files={"file": ("test.jpg", tiny_upload_bytes(), "image/jpeg")},
+                     data={"subject": "数学", "mode": "mistake"}, timeout=30)
+    check("formal account quota hard-block upload",
+          r_q.status_code == 402 and r_q.json().get("quota_exhausted") == "q",
+          {"status": r_q.status_code, "body": r_q.text[:200]})
+    r_c = user3.post(BASE + "/api/chat", json={
+        "id": 0, "message": "hi", "mode": "full"
+    }, timeout=30)
+    check("formal account quota hard-block chat", r_c.status_code == 402, r_c.status_code)
+
     # self delete user3
     j = json_req(user3, "POST", "/api/account/delete", json={
         "username": "apitest3", "password": PASSWORD
     })
     check("self delete", j.get("ok"), j)
     login("apitest3", PASSWORD, expect=401)
+
+    # 体验账号（无密码）可凭用户名 + 明确确认自助注销
+    gdel = requests.Session()
+    jg = json_req(gdel, "POST", "/api/guest", json={})
+    gdel_name = jg.get("username")
+    json_req(gdel, "POST", "/api/account/delete", expect=400,
+             json={"username": gdel_name, "confirm": False})
+    j = json_req(gdel, "POST", "/api/account/delete",
+                 json={"username": gdel_name, "confirm": True})
+    check("guest self delete requires confirm", j.get("ok") and j.get("deleted"), j)
+    json_req(gdel, "GET", "/api/session", expect=401)
+
+    # 快速注册/无密码正式账号也能自助注销
+    qdel = requests.Session()
+    mark = mail_mark()
+    j = json_req(qdel, "POST", "/api/register", json={"email": "quickdel@example.com"})
+    qdel_name = j["username"]
+    code = mail_code("quickdel@example.com", mark)
+    json_req(qdel, "POST", "/api/register/verify", json={"username": qdel_name, "code": code})
+    json_req(qdel, "POST", "/api/account/delete", expect=400,
+             json={"username": qdel_name, "confirm": False})
+    j = json_req(qdel, "POST", "/api/account/delete",
+                 json={"username": qdel_name, "confirm": True})
+    check("passwordless self delete with confirm", j.get("ok") and j.get("deleted"), j)
 
     # ---------- locale / i18n ----------
     json_req(user1, "POST", "/api/locale", json={"locale": "en-US"})
@@ -764,6 +832,12 @@ def main():
           json_req(user1, "GET", "/api/mistakes")["items"]
           and any(x["id"] == rmid and x.get("img_rev") == rit2.get("img_rev")
                   for x in json_req(user1, "GET", "/api/mistakes")["items"]), None)
+    r_exp = user1.get(BASE + "/api/account/export", timeout=60)
+    _names = set(zipfile.ZipFile(io.BytesIO(r_exp.content)).namelist())
+    _page_arc = f"media/origin/page_{nit['id']}.jpg"
+    check("account export includes immutable page_path",
+          r_exp.status_code == 200 and _page_arc in _names,
+          {"want": _page_arc, "have": sorted(n for n in _names if "page_" in n)})
 
     # ---------- figure extraction, enhanced crop, and region correction ----------
     with sqlite3.connect(DB) as c:

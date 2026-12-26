@@ -1201,7 +1201,9 @@
         "重画未通过独立复核，已改用原图裁剪": "O redesenho não passou na revisão independente; foi usada a imagem original recortada.",
         "重画未通过独立复核，已隐藏插图": "O redesenho não passou na revisão independente; a ilustração foi ocultada.",
         "重画复核未通过，已退回原图裁剪": "O redesenho não passou na revisão; foi revertido para a imagem original recortada.",
-        "二次提取失败，沿用上一版原图裁剪": "A segunda extração falhou; mantida a versão anterior da imagem original recortada."
+        "二次提取失败，沿用上一版原图裁剪": "A segunda extração falhou; mantida a versão anterior da imagem original recortada.",
+        "商店内购暂时不可用，请稍后再试。": "As compras no aplicativo estão temporariamente indisponíveis. Tente novamente mais tarde.",
+        "无法确认当前账号，请保持登录后再试": "Não foi possível confirmar a conta atual. Mantenha a sessão iniciada e tente novamente."
     },
     "patterns": [
         {
