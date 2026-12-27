@@ -1213,7 +1213,12 @@
         "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Password is too simple. Use at least 10 characters with two of: letters, numbers, symbols.",
         "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "Your Microsoft Store app version is too old. Please update the app from Microsoft Store and try again.",
         "已补记之前未到账的加量包，并完成商店核销；如需再买请重新点击「购买加量包」": "The previously uncredited add-on pack has been added and confirmed in the Store. To buy another, click \"Buy add-on pack\" again.",
-        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "Add-on pack status synced; no unconfirmed orders were found. Please click \"Buy add-on pack\" again later."
+        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "Add-on pack status synced; no unconfirmed orders were found. Please click \"Buy add-on pack\" again later.",
+        "付款已完成": "Payment completed",
+        "付款已完成，正在确认到账…": "Payment completed; confirming your credit…",
+        "请勿重复付款，正在同步权益，成功后会自动到账。": "Please do not pay again. Benefits are syncing and will be credited automatically once confirmed.",
+        "付款已完成，权益已到账": "Payment completed; benefits added to your account",
+        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Payment completed; please do not pay again. The Store record is syncing; your proof is saved and will be credited automatically, or tap \"Retry sync\"."
     },
     "patterns": [
         {

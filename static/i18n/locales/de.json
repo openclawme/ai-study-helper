@@ -1213,7 +1213,12 @@
         "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Das Passwort ist zu einfach. Verwende mindestens 10 Zeichen mit zwei Arten aus Buchstaben, Zahlen oder Symbolen.",
         "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "Die Version der Microsoft Store-App ist zu alt. Bitte aktualisiere die App im Microsoft Store und versuche es erneut.",
         "已补记之前未到账的加量包，并完成商店核销；如需再买请重新点击「购买加量包」": "Das zuvor nicht gutgeschriebene Zusatzpaket wurde nachgetragen und im Store bestätigt. Klicke zum erneuten Kauf wieder auf „Zusatzpaket kaufen“.",
-        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "Der Status des Zusatzpakets wurde synchronisiert; keine offenen Bestellungen gefunden. Klicke später erneut auf „Zusatzpaket kaufen“."
+        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "Der Status des Zusatzpakets wurde synchronisiert; keine offenen Bestellungen gefunden. Klicke später erneut auf „Zusatzpaket kaufen“.",
+        "付款已完成": "Zahlung abgeschlossen",
+        "付款已完成，正在确认到账…": "Zahlung abgeschlossen, Gutschrift wird bestätigt…",
+        "请勿重复付款，正在同步权益，成功后会自动到账。": "Bitte nicht erneut bezahlen; die Berechtigung wird synchronisiert und bei Erfolg automatisch gutgeschrieben.",
+        "付款已完成，权益已到账": "Zahlung abgeschlossen, Berechtigung wurde gutgeschrieben",
+        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Zahlung abgeschlossen, bitte nicht erneut bezahlen. Der Store-Datensatz wird synchronisiert; der Nachweis wurde gespeichert und wird automatisch nachgetragen. Du kannst auch auf „Erneut synchronisieren“ tippen."
     },
     "patterns": [
         {

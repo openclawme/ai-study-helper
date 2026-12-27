@@ -1213,7 +1213,12 @@
         "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Le mot de passe est trop simple. Utilisez au moins 10 caractères avec deux types parmi lettres, chiffres ou symboles.",
         "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "La version de l’application Microsoft Store est trop ancienne. Mettez l’application à jour dans Microsoft Store, puis réessayez.",
         "已补记之前未到账的加量包，并完成商店核销；如需再买请重新点击「购买加量包」": "Le pack complémentaire non crédité a été ajouté et confirmé dans le Store. Pour en acheter un autre, cliquez à nouveau sur « Acheter un pack complémentaire ».",
-        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "État du pack complémentaire synchronisé ; aucune commande non confirmée trouvée. Cliquez à nouveau sur « Acheter un pack complémentaire » plus tard."
+        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "État du pack complémentaire synchronisé ; aucune commande non confirmée trouvée. Cliquez à nouveau sur « Acheter un pack complémentaire » plus tard.",
+        "付款已完成": "Paiement effectué",
+        "付款已完成，正在确认到账…": "Paiement effectué ; confirmation de l’ajout au compte…",
+        "请勿重复付款，正在同步权益，成功后会自动到账。": "Ne payez pas à nouveau. Les avantages sont en cours de synchronisation et seront ajoutés automatiquement une fois confirmés.",
+        "付款已完成，权益已到账": "Paiement effectué ; avantages ajoutés à votre compte",
+        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Paiement effectué ; ne payez pas à nouveau. Le relevé du Store se synchronise ; la preuve est enregistrée et sera ajoutée automatiquement, ou touchez « Réessayer la synchronisation »."
     },
     "patterns": [
         {

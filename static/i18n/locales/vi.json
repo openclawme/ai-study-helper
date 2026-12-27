@@ -1213,7 +1213,12 @@
         "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Mật khẩu quá đơn giản. Hãy dùng ít nhất 10 ký tự gồm hai trong số: chữ cái, chữ số hoặc ký hiệu.",
         "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "Phiên bản ứng dụng Microsoft Store quá cũ. Vui lòng cập nhật ứng dụng từ Microsoft Store rồi thử lại.",
         "已补记之前未到账的加量包，并完成商店核销；如需再买请重新点击「购买加量包」": "Gói bổ sung chưa được cộng trước đó đã được thêm và xác nhận trên Store. Để mua thêm, hãy nhấp lại \"Mua gói bổ sung\".",
-        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "Đã đồng bộ trạng thái gói bổ sung; không tìm thấy đơn hàng chưa xác nhận. Vui lòng nhấp lại \"Mua gói bổ sung\" sau."
+        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "Đã đồng bộ trạng thái gói bổ sung; không tìm thấy đơn hàng chưa xác nhận. Vui lòng nhấp lại \"Mua gói bổ sung\" sau.",
+        "付款已完成": "Thanh toán đã hoàn tất",
+        "付款已完成，正在确认到账…": "Thanh toán đã hoàn tất; đang xác nhận cộng quyền lợi…",
+        "请勿重复付款，正在同步权益，成功后会自动到账。": "Vui lòng không thanh toán lại. Quyền lợi đang được đồng bộ và sẽ tự động cộng khi xác nhận thành công.",
+        "付款已完成，权益已到账": "Thanh toán đã hoàn tất và quyền lợi đã được cộng vào tài khoản",
+        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Thanh toán đã hoàn tất; vui lòng không thanh toán lại. Hồ sơ Store đang đồng bộ; bằng chứng đã được lưu và sẽ tự động cộng, hoặc nhấn \"Thử đồng bộ lại\"."
     },
     "patterns": [
         {

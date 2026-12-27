@@ -272,6 +272,16 @@ try:
     check("collections boost duplicate is idempotent",
           r2.get("already_granted") is True and r2["quota"]["total"]["q"] == boost0
           and r2.get("fulfilled") is True, r2)
+    # 新下单流程（flow=buy）只认新的未入账交易，旧交易不能伪报成功
+    try:
+        main._store_purchase_collections(
+            cuid, "collections_user", "gcl_boost", "k" * 40,
+            "127.0.0.1", "test", "native",
+            purchased_at=int(datetime.now(_tz.utc).timestamp() * 1000), flow="buy")
+        check("collections buy flow rejects old granted transaction", False)
+    except HTTPException as ex:
+        check("collections buy flow rejects old granted transaction",
+              ex.status_code == 409, ex.detail)
     # consume API failure returns native fulfill_token fallback
     _consume_ok[0] = False
     recent = dict(new_item, transactionId="fallback-tx", itemId="fallback-item",
@@ -332,6 +342,9 @@ try:
           rs2.get("recovered_boosts") == 0 and rs2["quota"]["boost"]["q"] == 100, rs2)
     consumed_recover = [x for x in _consume_calls if x[0] == "recover-item"]
     check("collections sync consumes recovered boost", len(consumed_recover) >= 1, _consume_calls)
+    check("collections sync returns native cleanup token after server consume",
+          len(rs1.get("boost_fulfill_tokens") or []) >= 1
+          and rs1["boost_fulfill_tokens"][0].startswith("native-store:9P8RSXV8TR0V:"), rs1)
     # already-fulfilled Store item without local order must not be granted again
     done_item = dict(recover_item, transactionId="done-tx", itemId="done-item",
                      fulfillmentData=["consumed"])

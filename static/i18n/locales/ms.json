@@ -1213,7 +1213,12 @@
         "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Kata laluan terlalu mudah. Gunakan sekurang-kurangnya 10 aksara dengan dua daripada: huruf, nombor atau simbol.",
         "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "Versi apl Microsoft Store terlalu lama. Sila kemas kini apl daripada Microsoft Store dan cuba lagi.",
         "已补记之前未到账的加量包，并完成商店核销；如需再买请重新点击「购买加量包」": "Pek tambahan yang belum dikreditkan telah ditambah dan disahkan di Store. Untuk membeli lagi, klik \"Beli pek tambahan\" sekali lagi.",
-        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "Status pek tambahan telah disegerakkan; tiada pesanan belum disahkan ditemui. Sila klik \"Beli pek tambahan\" lagi kemudian."
+        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "Status pek tambahan telah disegerakkan; tiada pesanan belum disahkan ditemui. Sila klik \"Beli pek tambahan\" lagi kemudian.",
+        "付款已完成": "Pembayaran selesai",
+        "付款已完成，正在确认到账…": "Pembayaran selesai; sedang mengesahkan kredit…",
+        "请勿重复付款，正在同步权益，成功后会自动到账。": "Jangan bayar lagi. Manfaat sedang disegerakkan dan akan dikreditkan secara automatik selepas disahkan.",
+        "付款已完成，权益已到账": "Pembayaran selesai; manfaat telah ditambah ke akaun anda",
+        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Pembayaran selesai; jangan bayar lagi. Rekod Store sedang disegerakkan; bukti disimpan dan akan dikreditkan secara automatik, atau ketik \"Cuba segerak semula\"."
     },
     "patterns": [
         {

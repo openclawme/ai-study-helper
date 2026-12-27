@@ -1213,7 +1213,12 @@
         "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Het wachtwoord is te eenvoudig. Gebruik minstens 10 tekens met twee soorten uit letters, cijfers of symbolen.",
         "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "De versie van de Microsoft Store-app is te oud. Werk de app bij via Microsoft Store en probeer het opnieuw.",
         "已补记之前未到账的加量包，并完成商店核销；如需再买请重新点击「购买加量包」": "Het eerder niet bijgeschreven add-onpakket is toegevoegd en bevestigd in de Store. Klik opnieuw op 'Add-onpakket kopen' om er nog een te kopen.",
-        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "Status van het add-onpakket gesynchroniseerd; geen onbevestigde bestellingen gevonden. Klik later opnieuw op 'Add-onpakket kopen'."
+        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "Status van het add-onpakket gesynchroniseerd; geen onbevestigde bestellingen gevonden. Klik later opnieuw op 'Add-onpakket kopen'.",
+        "付款已完成": "Betaling voltooid",
+        "付款已完成，正在确认到账…": "Betaling voltooid; tegoed wordt bevestigd…",
+        "请勿重复付款，正在同步权益，成功后会自动到账。": "Betaal niet opnieuw. Voordelen worden gesynchroniseerd en worden automatisch toegevoegd zodra dit is bevestigd.",
+        "付款已完成，权益已到账": "Betaling voltooid; voordelen zijn aan je account toegevoegd",
+        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Betaling voltooid; betaal niet opnieuw. Het Store-record wordt gesynchroniseerd; je bewijs is opgeslagen en wordt automatisch toegevoegd, of tik op \"Opnieuw synchroniseren\"."
     },
     "patterns": [
         {

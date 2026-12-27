@@ -1213,7 +1213,12 @@
         "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Parola çok basit. Harf, rakam veya simgeden en az iki tür içeren en az 10 karakter kullanın.",
         "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "Microsoft Store uygulama sürümünüz çok eski. Lütfen uygulamayı Microsoft Store üzerinden güncelleyip tekrar deneyin.",
         "已补记之前未到账的加量包，并完成商店核销；如需再买请重新点击「购买加量包」": "Daha önce hesaba eklenmeyen ek paket eklendi ve Store'da onaylandı. Bir tane daha almak için yeniden \"Ek paket satın al\" seçeneğine tıklayın.",
-        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "Ek paket durumu eşitlendi; onaylanmamış sipariş bulunamadı. Lütfen daha sonra yeniden \"Ek paket satın al\" seçeneğine tıklayın."
+        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "Ek paket durumu eşitlendi; onaylanmamış sipariş bulunamadı. Lütfen daha sonra yeniden \"Ek paket satın al\" seçeneğine tıklayın.",
+        "付款已完成": "Ödeme tamamlandı",
+        "付款已完成，正在确认到账…": "Ödeme tamamlandı; hak tanımı onaylanıyor…",
+        "请勿重复付款，正在同步权益，成功后会自动到账。": "Lütfen tekrar ödemeyin. Haklar eşitleniyor ve onaylandığında otomatik olarak tanımlanacak.",
+        "付款已完成，权益已到账": "Ödeme tamamlandı; haklar hesabınıza eklendi",
+        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Ödeme tamamlandı; lütfen tekrar ödemeyin. Store kaydı eşitleniyor; kanıtınız kaydedildi ve otomatik olarak tanımlanacak, dilerseniz \"Senkronizasyonu yeniden dene\" seçeneğine dokunun."
     },
     "patterns": [
         {

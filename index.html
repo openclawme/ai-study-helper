@@ -3090,6 +3090,29 @@
         </div>
         <button class="btn btn-ghost text-xs px-3 py-1.5" @click="payOpen=false">关闭</button>
       </div>
+      <div v-if="payResult" role="status" aria-live="polite"
+           class="mx-5 mb-3 rounded-2xl px-4 py-3.5 border-2 flex items-start gap-3"
+           :class="payResult.kind === 'success'
+             ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+             : 'bg-amber-50 border-amber-300 text-amber-900'">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-white font-bold text-lg"
+             :class="payResult.kind === 'success' ? 'bg-emerald-500' : 'bg-amber-500'">
+          <span v-if="payResult.kind === 'success'" aria-hidden="true">✓</span>
+          <span v-else aria-hidden="true">…</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-bold">
+            {{ payResult.kind === 'success' ? '付款已完成，权益已到账' : '付款已完成，正在确认到账…' }}
+          </div>
+          <div class="text-xs mt-0.5 leading-relaxed">
+            <template v-if="payResult.kind === 'success'">{{ payResult.sku === 'gcl_boost' ? '加量包已到账' : '会员已开通' }}</template>
+            <template v-else>请勿重复付款，正在同步权益，成功后会自动到账。</template>
+          </div>
+          <button v-if="payResult.kind !== 'success'" type="button"
+                  class="btn btn-ghost text-[11px] py-1 px-2 mt-2 bg-white"
+                  @click="flushPendingStorePurchases(true)">重试同步</button>
+        </div>
+      </div>
       <div class="px-5 pb-4 grid sm:grid-cols-3 gap-3">
         <div v-for="p in payPlans" :key="p.sku"
              class="rounded-2xl border p-4 flex flex-col"
@@ -3109,8 +3132,8 @@
           </button>
         </div>
       </div>
-      <div v-if="pendingStoreCount" class="mx-5 mb-3 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800 flex items-center gap-2">
-        <span class="flex-1">{{ pendingStoreNotice }}</span>
+      <div v-if="pendingStoreCount" class="mx-5 mb-3 rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs text-amber-900 flex items-center gap-2">
+        <span class="flex-1"><b class="font-bold">付款已完成</b> · {{ pendingStoreNotice }}</span>
         <button type="button" class="btn btn-ghost text-[11px] py-1 px-2 shrink-0"
                 @click="flushPendingStorePurchases(true)">重试同步</button>
       </div>
@@ -4742,6 +4765,7 @@ const app = createApp({
       quota: null,
       payOpen: false,
       payBusy: false,
+      payResult: null,
       payKind: '',
       storeAvailable: false,
       storeMsg: '',
@@ -5508,16 +5532,20 @@ const app = createApp({
     /* 易耗品在服务端入账成功后才通知商店履约；失败时保留 pending，下次重试同一 token。 */
     async fulfillNativePending(entry, fulfillToken, serverFulfilled = false) {
       if (!entry || entry.sku !== 'gcl_boost') return { ok: true };
-      if (serverFulfilled) return { ok: true };
       const native = window.__gclNativeStore;
       if (!native || typeof native.fulfill !== 'function') return { ok: true };
       const tok = String(fulfillToken || entry.fulfill_token || entry.token || '').trim();
-      if (!tok) return { ok: false, error: '缺少商店履约凭证' };
+      if (!tok) return serverFulfilled ? { ok: true } : { ok: false, error: '缺少商店履约凭证' };
       try {
         const r = await native.fulfill(tok);
-        if (r && r.ok === false) return { ok: false, error: r.error || 'Microsoft Store fulfill failed' };
+        if (r && r.ok === false) {
+          // 服务端 Collections consume 已成功时，原生清理失败不影响权益与待入账移除
+          if (serverFulfilled) return { ok: true };
+          return { ok: false, error: r.error || 'Microsoft Store fulfill failed' };
+        }
         return { ok: true };
       } catch (e) {
+        if (serverFulfilled) return { ok: true };
         return { ok: false, error: (e && e.message) || String(e || '') };
       }
     },
@@ -5546,7 +5574,7 @@ const app = createApp({
       this.refreshPendingStoreCount();
       try {
         const list = this.readPendingStore().filter(x => !x.owner || x.owner === this.me);
-        let okAny = 0;
+        let okAny = 0, lastSku = '';
         for (const entry of list) {
           if (!manual && entry.last_try && Date.now() - entry.last_try < 60000) continue;
           try {
@@ -5563,7 +5591,8 @@ const app = createApp({
               method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 sku: entry.sku, token: postToken, source: entry.source || 'native',
-                purchased_at: Number(entry.purchased_at || entry.created_at || 0) || 0
+                purchased_at: Number(entry.purchased_at || entry.created_at || 0) || 0,
+                flow: 'flush'
               })
             });
             let d = null; try { d = await r.json(); } catch (e) {}
@@ -5583,6 +5612,7 @@ const app = createApp({
             }
             this.removePendingStore(entry.token);
             okAny++;
+            lastSku = entry.sku || lastSku;
             if (d && d.quota) this.quota = d.quota;
           } catch (e) {
             this.markPendingStoreError(entry.token, netErrMsg(e));
@@ -5591,7 +5621,8 @@ const app = createApp({
           }
         }
         if (okAny) {
-          this.notify(okAny > 1 ? `已同步 ${okAny} 笔待入账购买` : '已同步之前未到账的购买，权益已生效');
+          this.payResult = { kind: 'success', sku: lastSku };
+          this.notify(okAny > 1 ? `已同步 ${okAny} 笔待入账购买` : '已同步之前未到账的购买，权益已生效', 'ok', 5000);
           try { await this.loadList(); } catch (e) {}
         }
       } finally {
@@ -5625,8 +5656,10 @@ const app = createApp({
           items = Array.isArray(d && d.restored) ? d.restored : [];
           recoveredBoosts = Number(d && d.recovered_boosts) || 0;
           const boostTokens = Array.isArray(d && d.boost_fulfill_tokens) ? d.boost_fulfill_tokens : [];
-          for (const tok of boostTokens) {
-            try { await this.fulfillNativePending({ sku: 'gcl_boost', token: 'sync:' + tok }, tok, false); } catch (e) {}
+          if (this.pendingStoreCount === 0) {
+            for (const tok of boostTokens) {
+              try { await this.fulfillNativePending({ sku: 'gcl_boost', token: 'sync:' + tok }, tok, false); } catch (e) {}
+            }
           }
           if (recoveredBoosts > 0) {
             this.notify('已同步之前未到账的购买，权益已生效');
@@ -5680,7 +5713,8 @@ const app = createApp({
         const sr = await this.syncStorePurchases(true, true);
         if (sr && sr.ok) {
           if (sr.recoveredBoosts > 0) {
-            this.notify('已补记之前未到账的加量包，并完成商店核销；如需再买请重新点击「购买加量包」');
+            this.payResult = { kind: 'success', sku: 'gcl_boost' };
+            this.notify('已补记之前未到账的加量包，并完成商店核销；如需再买请重新点击「购买加量包」', 'ok', 5000);
           } else {
             this.notify('已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」');
           }
@@ -5738,6 +5772,7 @@ const app = createApp({
       }
       this.payKind = kind || '';
       this.payOpen = true;
+      if (!this.payBusy) this.payResult = null;
       this.refreshPendingStoreCount();
       this.loadStoreProducts();
       if (this.pendingStoreCount) this.flushPendingStorePurchases(true);
@@ -6001,8 +6036,9 @@ const app = createApp({
         return;
       }
       this.payBusy = true;
+      this.payResult = null;
       try {
-        // 先确认 Store 验证链可用再拉起付款窗口，避免验证服务/配置异常时先扣款再失败。
+        // 先确认 Store 验证链可用并清理本机 Store 遗留未核销状态，再拉起付款窗口。
         let key = '';
         try {
           key = await this.getNativeCollectionsKey();
@@ -6010,6 +6046,7 @@ const app = createApp({
           this.notify('商店内购暂时不可用，请稍后再试。' + ((e && e.message) || ''));
           return;
         }
+        try { await this.syncStorePurchases(false, true); } catch (e) {}
         let res;
         try {
           res = await native.purchase(sku);
@@ -6035,6 +6072,9 @@ const app = createApp({
           }
           throw new Error(errText || 'Microsoft Store 未完成购买');
         }
+        // Store 已确认付款：立刻给出明确、持久的「付款已完成」提示，避免用户重复付款。
+        this.payResult = { kind: 'pending', sku };
+        this.notify('付款已完成，正在确认到账…', 'ok', 6000);
         // 付款成功后立刻登记本地待入账，即使后续验证/网络失败，也不会丢失已付款的购买。
         const queueToken = 'collections-pending:' + sku + ':' + Date.now() + ':' +
           Math.random().toString(36).slice(2, 8);
@@ -6049,8 +6089,7 @@ const app = createApp({
           } catch (e) {
             const km = (e && e.message) || String(e || '');
             this.markPendingStoreError(queueToken, km);
-            this.payOpen = false;
-            this.notify('付款已完成，但权益暂未到账（' + km + '）；凭证已保存，可点「重试同步」或下次打开自动重试', 'error');
+            this.notify('付款已完成，但权益暂未到账（' + km + '）；请勿重复付款，凭证已保存并会自动重试', 'error', 6000);
             return;
           }
         }
@@ -6059,22 +6098,23 @@ const app = createApp({
           r = await fetch('/api/store/purchase', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ sku, token: key, source: 'native',
-            purchased_at: paidAt })
+            purchased_at: paidAt, flow: 'buy' })
           });
           try { d = await r.json(); } catch (e) {}
         } catch (e) {
           this.markPendingStoreError(queueToken, '网络异常');
-          this.payOpen = false;
-          this.notify('付款已完成，但网络异常导致权益暂未到账；凭证已保存，恢复网络后会自动重试同步', 'error');
+          this.notify('付款已完成，但网络异常导致权益暂未到账；凭证已保存，恢复网络后会自动重试同步', 'error', 6000);
           return;
         }
         if (!r.ok) {
           const msg = (d && d.detail) || ('HTTP ' + r.status);
           this.markPendingStoreError(queueToken, msg);
-          if (r.status >= 400 && r.status < 500 && r.status !== 401 && r.status !== 429) {
-            this.notify('付款已完成，但权益入账失败：' + msg + '。请点「重试同步」或联系客服', 'error');
+          if (r.status === 409) {
+            this.notify('付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。', 'error', 6500);
+          } else if (r.status >= 400 && r.status < 500 && r.status !== 401 && r.status !== 429) {
+            this.notify('付款已完成，但权益入账失败：' + msg + '。请点「重试同步」或联系客服', 'error', 6000);
           } else {
-            this.notify('付款已完成，权益同步暂时失败（' + msg + '），凭证已保存并会自动重试', 'error');
+            this.notify('付款已完成，权益同步暂时失败（' + msg + '），凭证已保存并会自动重试', 'error', 6000);
           }
           return;
         }
@@ -6084,13 +6124,12 @@ const app = createApp({
         if (!fr.ok) {
           const em = '付款已完成、权益已到账，但商店履约确认未完成：' + (fr.error || '');
           this.markPendingStoreError(queueToken, em);
-          this.payOpen = false;
-          this.notify(em + '；凭证已保存，下次打开会自动重试', 'error');
+          this.notify(em + '；凭证已保存，下次打开会自动重试', 'error', 6000);
           return;
         }
         this.removePendingStore(queueToken);
-        this.payOpen = false;
-        this.notify(sku === 'gcl_boost' ? '加量包已到账' : '会员已开通');
+        this.payResult = { kind: 'success', sku };
+        this.notify('付款已完成，权益已到账', 'ok', 6500);
         await this.loadList();
       } catch (e) {
         if (e && e.name === 'AbortError') return;
@@ -6210,7 +6249,7 @@ const app = createApp({
       this._celebrateTimer = setTimeout(() => { this.celebrating = false; }, 1900);
     },
 
-    notify(msg, type = 'ok') {
+    notify(msg, type = 'ok', ms = 0) {
       if (this.authExpired) return;          // 已跳登录页，不再弹错
       if (window.I18N && typeof window.I18N.t === 'function') {
         try { msg = window.I18N.t(String(msg)); } catch (e) {}
@@ -6220,7 +6259,7 @@ const app = createApp({
       this.sound(type === 'error' ? 'error' : 'done');
       this.haptic(type === 'error' ? 16 : 8);
       clearTimeout(this.toastTimer);
-      this.toastTimer = setTimeout(() => { this.toast = ''; }, type === 'error' ? 5200 : 2600);
+      this.toastTimer = setTimeout(() => { this.toast = ''; }, ms || (type === 'error' ? 5200 : 2600));
     },
 
     /* ---------------- 数据加载 ---------------- */
