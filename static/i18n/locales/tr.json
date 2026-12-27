@@ -1210,7 +1210,8 @@
         "密码至少 10 位；手机号只用于登录验证。": "En az 10 karakter kullanın; telefon numarası yalnızca giriş doğrulaması için kullanılır.",
         "密码至少 10 位; 手机号只用于登录验证.": "En az 10 karakter kullanın; telefon numarası yalnızca giriş doğrulaması için kullanılır.",
         "密码至少 10 位；手机号或邮箱只用于登录验证。": "En az 10 karakter kullanın; telefon numarası veya e-posta yalnızca oturum açma doğrulaması için kullanılır.",
-        "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Parola çok basit. Harf, rakam veya simgeden en az iki tür içeren en az 10 karakter kullanın."
+        "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Parola çok basit. Harf, rakam veya simgeden en az iki tür içeren en az 10 karakter kullanın.",
+        "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "Microsoft Store uygulama sürümünüz çok eski. Lütfen uygulamayı Microsoft Store üzerinden güncelleyip tekrar deneyin."
     },
     "patterns": [
         {

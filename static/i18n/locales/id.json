@@ -1210,7 +1210,8 @@
         "密码至少 10 位；手机号只用于登录验证。": "Gunakan minimal 10 karakter; nomor telepon hanya digunakan untuk verifikasi saat masuk.",
         "密码至少 10 位; 手机号只用于登录验证.": "Gunakan minimal 10 karakter; nomor telepon hanya digunakan untuk verifikasi saat masuk.",
         "密码至少 10 位；手机号或邮箱只用于登录验证。": "Gunakan minimal 10 karakter; nomor telepon atau email hanya digunakan untuk verifikasi saat masuk.",
-        "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Kata sandi terlalu sederhana. Gunakan minimal 10 karakter dengan dua dari: huruf, angka, atau simbol."
+        "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Kata sandi terlalu sederhana. Gunakan minimal 10 karakter dengan dua dari: huruf, angka, atau simbol.",
+        "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "Versi aplikasi Microsoft Store terlalu lama. Silakan perbarui aplikasi dari Microsoft Store lalu coba lagi."
     },
     "patterns": [
         {

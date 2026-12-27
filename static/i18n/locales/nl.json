@@ -1210,7 +1210,8 @@
         "密码至少 10 位；手机号只用于登录验证。": "Gebruik minstens 10 tekens; het telefoonnummer wordt alleen gebruikt voor verificatie bij aanmelden.",
         "密码至少 10 位; 手机号只用于登录验证.": "Gebruik minstens 10 tekens; het telefoonnummer wordt alleen gebruikt voor verificatie bij aanmelden.",
         "密码至少 10 位；手机号或邮箱只用于登录验证。": "Gebruik minstens 10 tekens; het telefoonnummer of e-mailadres wordt alleen gebruikt voor verificatie bij aanmelden.",
-        "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Het wachtwoord is te eenvoudig. Gebruik minstens 10 tekens met twee soorten uit letters, cijfers of symbolen."
+        "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Het wachtwoord is te eenvoudig. Gebruik minstens 10 tekens met twee soorten uit letters, cijfers of symbolen.",
+        "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "De versie van de Microsoft Store-app is te oud. Werk de app bij via Microsoft Store en probeer het opnieuw."
     },
     "patterns": [
         {

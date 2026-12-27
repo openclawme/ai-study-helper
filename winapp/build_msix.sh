@@ -27,15 +27,15 @@ if [ ! -f "$RESOURCES_PRI" ]; then
 fi
 cp "$RESOURCES_PRI" "$BUILD/resources.pri"
 cp "$ROOT/winapp/AppxManifest.xml" "$BUILD/AppxManifest.xml"
-"$MAKEMSIX" pack -d "$BUILD" -p "$OUT/MyAIErrorNotebook-1.1.3-x64.msix"
+"$MAKEMSIX" pack -d "$BUILD" -p "$OUT/MyAIErrorNotebook-1.1.4-x64.msix"
 
 python3 - "$OUT" <<'PY'
 import base64, hashlib, os, sys, zipfile
 out = sys.argv[1]
-appx = os.path.join(out, 'MyAIErrorNotebook-1.1.3-x64.msix')
-bundle = os.path.join(out, 'MyAIErrorNotebook-1.1.3.msixbundle')
+appx = os.path.join(out, 'MyAIErrorNotebook-1.1.4-x64.msix')
+bundle = os.path.join(out, 'MyAIErrorNotebook-1.1.4.msixbundle')
 inner_name = 'MyAIErrorNotebook.appx'
-version = '1.1.3.0'
+version = '1.1.4.0'
 appx_bytes = open(appx, 'rb').read()
 offset = 30 + len(inner_name.encode())
 manifest = f'''<?xml version="1.0" encoding="UTF-8" standalone="no"?>

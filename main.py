@@ -45,12 +45,14 @@ import threading
 import subprocess
 import tempfile
 import time
+import urllib.parse
 import urllib.request
+import uuid
 import zipfile
 from contextlib import asynccontextmanager, closing
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from email.header import Header
 from email.mime.text import MIMEText
 from email.utils import formatdate, make_msgid
@@ -219,6 +221,8 @@ STORE_NATIVE_BUNDLE_112_PATH = os.path.join(
     STATIC_DIR, "storepkg", "MyAIErrorNotebook-1.1.2.msixbundle")
 STORE_NATIVE_BUNDLE_113_PATH = os.path.join(
     STATIC_DIR, "storepkg", "MyAIErrorNotebook-1.1.3.msixbundle")
+STORE_NATIVE_BUNDLE_114_PATH = os.path.join(
+    STATIC_DIR, "storepkg", "MyAIErrorNotebook-1.1.4.msixbundle")
 # 隐私政策联系渠道；可用环境变量替换成邮箱（mailto:...）或支持页面
 PRIVACY_CONTACT = os.getenv("PRIVACY_CONTACT", "https://github.com/openclawme/ai-study-helper/issues").strip()
 PRIVACY_PAGE_FILE = os.path.join(STATIC_DIR, "privacy.html")
@@ -270,9 +274,12 @@ GUEST_CREATE_DAILY = _env_int("GUEST_CREATE_DAILY", 60, 1, 100000)
 STORE_PLAN_LABELS = {"free": "免费版", "pro": "Pro", "pro_max": "Pro Max"}
 # SKU 必须与 Partner Center 里 add-on 的 InAppOfferToken 完全一致。
 STORE_SKUS: Dict[str, Dict[str, Any]] = {
-    "gcl_pro_monthly":     {"kind": "subscription", "plan": "pro", "days": 31},
-    "gcl_pro_max_monthly": {"kind": "subscription", "plan": "pro_max", "days": 31},
-    "gcl_boost":           {"kind": "boost", "q": 100, "chat": 100, "anim": 5},
+    "gcl_pro_monthly":     {"kind": "subscription", "plan": "pro", "days": 31,
+                            "store_id": "9PK4GLJ88T9Q"},
+    "gcl_pro_max_monthly": {"kind": "subscription", "plan": "pro_max", "days": 31,
+                            "store_id": "9N3N2MNDT9J5"},
+    "gcl_boost":           {"kind": "boost", "q": 100, "chat": 100, "anim": 5,
+                            "store_id": "9P8RSXV8TR0V"},
 }
 
 # 启动即建目录（用户要求启动时 os.makedirs；此处提前建好，保证 mount 不报错）
@@ -9698,6 +9705,7 @@ PUBLIC_PATHS = {"/login", "/api/login", "/api/register", "/api/register/verify",
                 "/download/MyAIErrorNotebook-1.1.1.msixbundle",
                 "/download/MyAIErrorNotebook-1.1.2.msixbundle",
                 "/download/MyAIErrorNotebook-1.1.3.msixbundle",
+                "/download/MyAIErrorNotebook-1.1.4.msixbundle",
                 # 旧包名链接保留，统一跳到新包。
                 "/download/MyAIStudyHelper-1.0.1.msixbundle",
                 "/download/MyAIStudyHelper-1.0.1.classic.appxbundle",
@@ -11227,11 +11235,33 @@ class StorePurchaseReq(BaseModel):
     sku: str
     token: str = ""
     source: str = ""
+    purchased_at: int = 0  # 客户端付款完成时间（毫秒时间戳，用于匹配易耗品那笔交易）
 
 
 class StoreSyncReq(BaseModel):
     items: List[Dict[str, Any]] = Field(default_factory=list)
     source: str = ""
+    collections_key: str = ""
+
+
+@app.post("/api/store/collections-token")
+def store_collections_token():
+    """给已登录的原生客户端签发短期 collections key 创建 token（服务 token 永不外泄）。"""
+    if not quota_enforced():
+        raise HTTPException(404, "额度功能未启用")
+    if _store_verify_mode() != "collections":
+        raise HTTPException(503, "当前未启用 Microsoft Store 集合验证")
+    uid = current_uid()
+    with closing(get_conn()) as conn:
+        u = conn.execute("SELECT is_guest FROM users WHERE id=?", (uid,)).fetchone()
+    if u and _row_is_guest(u):
+        raise HTTPException(403, "体验账号请先绑定手机号或邮箱后再购买")
+    try:
+        tok, exp = _store_entra_token(STORE_COLLECTIONS_KEY_SCOPE)
+    except Exception as e:
+        print(f"  ⚠️ Store Collections token 获取失败：{type(e).__name__}", flush=True)
+        raise HTTPException(503, "Microsoft Store 验证服务暂时不可用")
+    return {"ok": True, "token": tok, "expires_in": max(30, int(exp))}
 
 
 @app.get("/api/quota")
@@ -11240,8 +11270,10 @@ def api_quota(request: Request):
     uid = current_uid()
     if not quota_enforced():
         return {"store_mode": False, "purchase_enabled": False}
+    mode = _store_verify_mode()
     return {"store_mode": True, "quota": quota_snapshot(uid),
-            "purchase_enabled": bool(STORE_VERIFY_URL)}
+            "purchase_enabled": mode != "disabled",
+            "store_verify_mode": mode}
 
 
 STORE_GRANT_HOURLY_LIMIT = int(os.getenv("STORE_GRANT_HOURLY_LIMIT", "12") or 12)
@@ -11275,6 +11307,350 @@ def _verify_store_purchase_external(uid: int, username: str, sku_key: str,
     except Exception as e:
         print(f"  ⚠️ Store 外部收据验证失败：{type(e).__name__}: {e}", flush=True)
         return False
+
+
+STORE_COLLECTIONS_CLIENT_ID = os.getenv(
+    "STORE_COLLECTIONS_CLIENT_ID", os.getenv("WINDOWS_STORE_CLIENT_ID", "")).strip()
+STORE_COLLECTIONS_CLIENT_SECRET = os.getenv(
+    "STORE_COLLECTIONS_CLIENT_SECRET", os.getenv("WINDOWS_STORE_CLIENT_SECRET", "")).strip()
+STORE_COLLECTIONS_TENANT_ID = os.getenv(
+    "STORE_COLLECTIONS_TENANT_ID", os.getenv("WINDOWS_STORE_TENANT_ID", "")).strip()
+STORE_OAUTH_BASE = os.getenv("STORE_OAUTH_BASE", "https://login.microsoftonline.com").rstrip("/")
+STORE_COLLECTIONS_API = os.getenv(
+    "STORE_COLLECTIONS_API", "https://collections.mp.microsoft.com/v6.0/collections/query")
+STORE_COLLECTIONS_KEY_SCOPE = "https://onestore.microsoft.com/b2b/keys/create/collections/.default"
+STORE_SERVICE_SCOPE = "https://onestore.microsoft.com/.default"
+_STORE_TOKEN_LOCK = threading.Lock()
+_STORE_TOKEN_CACHE: Dict[str, Tuple[str, float, Tuple[str, str, str]]] = {}
+
+
+def _store_collections_creds() -> Tuple[str, str, str]:
+    return (STORE_COLLECTIONS_TENANT_ID, STORE_COLLECTIONS_CLIENT_ID,
+            STORE_COLLECTIONS_CLIENT_SECRET)
+
+
+def _store_verify_mode() -> str:
+    if STORE_VERIFY_URL:
+        return "external"
+    tenant, cid, secret = _store_collections_creds()
+    if tenant and cid and secret:
+        return "collections"
+    return "disabled"
+
+
+def _store_entra_token(scope: str) -> Tuple[str, int]:
+    """获取并缓存 Microsoft Entra 客户端凭据令牌（service 或 collections key scope）。"""
+    tenant, cid, secret = _store_collections_creds()
+    if not (tenant and cid and secret):
+        raise RuntimeError("Store Collections Entra credentials not configured")
+    sig = (tenant, cid, secret)
+    now = time.time()
+    with _STORE_TOKEN_LOCK:
+        hit = _STORE_TOKEN_CACHE.get(scope)
+        if hit and hit[2] == sig and hit[1] > now + 30:
+            return hit[0], max(1, int(hit[1] - now))
+        try:
+            body = urllib.parse.urlencode({
+                "grant_type": "client_credentials",
+                "client_id": cid,
+                "client_secret": secret,
+                "scope": scope,
+            }).encode("utf-8")
+            url = f"{STORE_OAUTH_BASE}/{urllib.parse.quote(tenant)}/oauth2/v2.0/token"
+            req = urllib.request.Request(
+                url, data=body, method="POST",
+                headers={"Content-Type": "application/x-www-form-urlencoded"})
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                data = json.loads(resp.read(200000).decode("utf-8", "ignore") or "{}")
+            tok = str(data.get("access_token") or "").strip()
+            exp = int(data.get("expires_in") or 3600)
+            if not tok:
+                raise RuntimeError("empty access_token")
+            _STORE_TOKEN_CACHE[scope] = (tok, now + exp, sig)
+            return tok, exp
+        except Exception as e:
+            raise RuntimeError(f"Entra token request failed: {type(e).__name__}")
+
+
+def _store_collections_query(collection_key: str) -> List[Dict[str, Any]]:
+    """用服务端 Entra token + 客户端 UserCollectionsId key 查询用户拥有的商品。"""
+    token, _ = _store_entra_token(STORE_SERVICE_SCOPE)
+    req_host = urllib.parse.urlparse(STORE_COLLECTIONS_API).netloc
+    out: List[Dict[str, Any]] = []
+    continuation = ""
+    seen_tokens: set = set()
+    for _page in range(5):
+        payload: Dict[str, Any] = {
+            "maxPageSize": 100,
+            "beneficiaries": [{
+                "localTicketReference": "gcl-user",
+                "identityValue": str(collection_key or ""),
+                "identityType": "b2b",
+            }],
+            "productTypes": ["Durable", "UnmanagedConsumable"],
+            "validityType": "All",
+        }
+        if continuation:
+            payload["continuationToken"] = continuation
+        req = urllib.request.Request(
+            STORE_COLLECTIONS_API, data=json.dumps(payload).encode("utf-8"),
+            method="POST",
+            headers={"Authorization": "Bearer " + token,
+                     "Content-Type": "application/json",
+                     "Host": req_host})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                data = json.loads(resp.read(2_000_000).decode("utf-8", "ignore") or "{}")
+        except urllib.error.HTTPError as e:
+            raw = e.read(10000).decode("utf-8", "ignore")
+            code = ""
+            try:
+                j = json.loads(raw)
+                code = str((j.get("innererror") or {}).get("code") or j.get("code") or "")
+            except Exception:
+                pass
+            raise RuntimeError(f"collections HTTP {e.code} {code}".strip())
+        except Exception as e:
+            raise RuntimeError(f"collections request failed: {type(e).__name__}")
+        items = data.get("items") if isinstance(data, dict) else []
+        for x in (items or []):
+            if isinstance(x, dict):
+                out.append(x)
+        continuation = str((data.get("continuationToken") if isinstance(data, dict) else "") or "")
+        if not continuation or continuation in seen_tokens:
+            break
+        seen_tokens.add(continuation)
+    return out
+
+
+def _store_parse_dt(raw: Any) -> Optional[datetime]:
+    s = str(raw or "").strip()
+    if not s:
+        return None
+    s = s.replace("Z", "+00:00")
+    # .NET 时间字符串可能有 7 位小数，Python 只接受最多 6 位
+    m = re.match(r"^(.*?\.\d{6})\d*(.*)$", s)
+    if m:
+        s = m.group(1) + m.group(2)
+    try:
+        dt = datetime.fromisoformat(s)
+        if dt.tzinfo is not None:
+            dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
+        return dt
+    except Exception:
+        return None
+
+
+def _store_subscription_days(item: Dict[str, Any], default_days: int) -> int:
+    """按 Store 返回的订阅到期时间计算本次应授予天数，避免同步时凭空续期。"""
+    end = _store_parse_dt(item.get("endDate"))
+    if end is None:
+        return max(1, int(default_days or 31))
+    now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+    secs = (end - now_utc).total_seconds()
+    if secs <= 0:
+        return 0
+    days = int(math.ceil(secs / 86400.0))
+    return max(1, min(int(default_days or 31), days))
+
+
+def _store_match_items(items: List[Dict[str, Any]], sku_key: str) -> List[Dict[str, Any]]:
+    sku = STORE_SKUS[sku_key]
+    store_id = str(sku.get("store_id") or "")
+    kind = sku.get("kind")
+    now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+    out: List[Dict[str, Any]] = []
+    for it in items:
+        pid = str(it.get("productId") or "")
+        offer = str(it.get("inAppOfferToken") or "")
+        if not (pid == store_id or offer == sku_key):
+            continue
+        if str(it.get("status") or "").lower() != "active":
+            continue
+        ptype = str(it.get("productType") or "")
+        if kind == "subscription":
+            if ptype != "Durable":
+                continue
+            end = _store_parse_dt(it.get("endDate"))
+            if end is not None and end <= now_utc:
+                continue
+        elif kind == "boost":
+            if ptype != "UnmanagedConsumable":
+                continue
+            # 已履约的历史易耗品不再当作可入账购买
+            if it.get("fulfillmentData"):
+                continue
+        out.append(it)
+    def _sort_key(it: Dict[str, Any]):
+        return (str(it.get("modifiedDate") or ""), str(it.get("acquiredDate") or ""))
+    out.sort(key=_sort_key, reverse=True)
+    return out
+
+
+def _store_grant_token_for_item(sku_key: str, item: Dict[str, Any]) -> str:
+    ident = str(item.get("transactionId") or item.get("orderId") or
+                item.get("itemId") or "").strip()
+    if not ident:
+        ident = str(item.get("acquiredDate") or "") + ":" + str(item.get("itemId") or "")
+    return f"collections:{sku_key}:{ident[:180]}"
+
+
+def _store_fulfill_token_for(sku_key: str, grant_token: str) -> str:
+    store_id = str(STORE_SKUS[sku_key].get("store_id") or "")
+    guid = uuid.uuid5(uuid.NAMESPACE_URL, grant_token).hex
+    return f"native-store:{store_id}:{guid}"
+
+
+def _store_pick_boost_candidate(cands: List[Dict[str, Any]],
+                               purchased_at: int) -> Optional[Dict[str, Any]]:
+    """匹配本次易耗品购买：优先按付款时间邻近匹配，避免把历史未核销商品重复入账。
+    未提供可信时间时退回最新一项（重复请求由已入账 token 幂等返回）。"""
+    if not cands:
+        return None
+    now_ms = int(time.time() * 1000)
+    if 1577836800000 <= int(purchased_at or 0) <= now_ms + 86400000:
+        bought = datetime.fromtimestamp(int(purchased_at) / 1000.0, timezone.utc).replace(tzinfo=None)
+        lo = bought - timedelta(minutes=30)
+        hi = bought + timedelta(minutes=30)
+        timed: List[Tuple[float, Dict[str, Any]]] = []
+        for it in cands:
+            acq = _store_parse_dt(it.get("acquiredDate"))
+            if acq is not None and lo <= acq <= hi:
+                timed.append((abs((acq - bought).total_seconds()), it))
+        if timed:
+            timed.sort(key=lambda x: x[0])
+            return timed[0][1]
+        return None
+    return cands[0]
+
+
+def _store_purchase_collections(uid: int, username: str, sku_key: str,
+                                collection_key: str, ip: str, ua: str,
+                                source: str, purchased_at: int = 0) -> Dict[str, Any]:
+    sku = STORE_SKUS[sku_key]
+    collection_key = (collection_key or "").strip()
+    if not collection_key or len(collection_key) > 8000:
+        raise HTTPException(400, "缺少 Microsoft Store 购买凭证")
+    try:
+        items = _store_collections_query(collection_key)
+    except RuntimeError as e:
+        msg = str(e)
+        if any(k in msg for k in ("InconsistentClientId", "PartnerAadTicketRequired", "appid")):
+            print(f"  ⚠️ Store Collections 服务配置异常：{msg[:160]}", flush=True)
+            raise HTTPException(502, "Microsoft Store 购买验证服务配置异常，请稍后再试")
+        if "HTTP 401" in msg or "HTTP 403" in msg:
+            raise HTTPException(403, "Microsoft Store 购买凭证无效或已过期，请重新验证")
+        print(f"  ⚠️ Store Collections 验证失败：{msg[:160]}", flush=True)
+        raise HTTPException(502, "Microsoft Store 购买验证暂时不可用，请稍后再试")
+    candidates = _store_match_items(items, sku_key)
+    if not candidates:
+        raise HTTPException(403, "未在 Microsoft Store 查到该商品的有效购买")
+    if sku.get("kind") == "boost":
+        chosen = _store_pick_boost_candidate(candidates, purchased_at)
+        if chosen is None:
+            raise HTTPException(403, "未在 Microsoft Store 查到该笔购买，请稍后重试同步")
+    else:
+        chosen = candidates[0]
+    gtok = _store_grant_token_for_item(sku_key, chosen)
+    with closing(get_conn()) as conn:
+        row = conn.execute(
+            "SELECT 1 FROM store_orders WHERE user_id=? AND purchase_token=?"
+            " AND status='granted' AND verified=1 LIMIT 1", (uid, gtok)).fetchone()
+    if row:
+        resp = {"ok": True, "store_mode": True, "quota": quota_snapshot(uid),
+                "already_granted": True}
+        if sku.get("kind") == "boost":
+            resp["fulfill_token"] = _store_fulfill_token_for(sku_key, gtok)
+        return resp
+    now_s = _now_s()
+    with closing(get_conn()) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            dup = conn.execute(
+                "SELECT 1 FROM store_orders WHERE user_id=? AND purchase_token=?"
+                " AND status='granted' AND verified=1 LIMIT 1", (uid, gtok)).fetchone()
+            if dup:
+                conn.rollback()
+                resp = {"ok": True, "store_mode": True, "quota": quota_snapshot(uid),
+                        "already_granted": True}
+                if sku.get("kind") == "boost":
+                    resp["fulfill_token"] = _store_fulfill_token_for(sku_key, gtok)
+                return resp
+            if not _store_grant_rate_ok(conn, uid, sku_key):
+                conn.rollback()
+                raise HTTPException(429, "购买到账过于频繁，请稍后再试")
+            raw = json.dumps({
+                "ip": ip, "ua": ua, "source": source, "verify": "collections",
+                "productId": str(chosen.get("productId") or ""),
+                "itemId": str(chosen.get("itemId") or ""),
+                "transactionId": str(chosen.get("transactionId") or ""),
+                "orderId": str(chosen.get("orderId") or ""),
+                "acquiredDate": str(chosen.get("acquiredDate") or ""),
+                "endDate": str(chosen.get("endDate") or ""),
+            }, ensure_ascii=False)
+            conn.execute(
+                "INSERT INTO store_orders (user_id, sku, purchase_token, kind, status, verified, created_at, raw)"
+                " VALUES (?,?,?,?,?,?,?,?)",
+                (uid, sku_key, gtok[:500], sku["kind"], "granted", 1, now_s, raw))
+            conn.commit()
+        except HTTPException:
+            conn.rollback(); raise
+        except Exception:
+            conn.rollback(); raise
+    if sku["kind"] == "subscription":
+        days = _store_subscription_days(chosen, int(sku.get("days", 31)))
+        if days > 0:
+            quota_set_plan(uid, sku["plan"], days)
+    else:
+        quota_add_boost(uid, sku)
+    resp = {"ok": True, "store_mode": True, "quota": quota_snapshot(uid)}
+    if sku.get("kind") == "boost":
+        resp["fulfill_token"] = _store_fulfill_token_for(sku_key, gtok)
+    return resp
+
+
+def _store_sync_collections(uid: int, collection_key: str) -> Dict[str, Any]:
+    collection_key = (collection_key or "").strip()
+    if not collection_key or len(collection_key) > 8000:
+        return {"ok": True, "store_mode": True, "quota": quota_snapshot(uid), "restored": []}
+    try:
+        items = _store_collections_query(collection_key)
+    except RuntimeError as e:
+        msg = str(e)
+        if any(k in msg for k in ("InconsistentClientId", "PartnerAadTicketRequired", "appid")):
+            raise HTTPException(502, "Microsoft Store 购买验证服务配置异常，请稍后再试")
+        if "HTTP 401" in msg or "HTTP 403" in msg:
+            raise HTTPException(403, "Microsoft Store 购买凭证无效或已过期")
+        raise HTTPException(502, "Microsoft Store 购买验证暂时不可用")
+    restored: List[str] = []
+    now_s = _now_s()
+    for sku_key, sku in STORE_SKUS.items():
+        if sku.get("kind") != "subscription":
+            continue
+        cands = _store_match_items(items, sku_key)
+        if not cands:
+            continue
+        chosen = cands[0]
+        gtok = _store_grant_token_for_item(sku_key, chosen)
+        with closing(get_conn()) as conn, conn:
+            exists = conn.execute(
+                "SELECT 1 FROM store_orders WHERE user_id=? AND purchase_token=?"
+                " AND status='granted' AND verified=1 LIMIT 1", (uid, gtok)).fetchone()
+            if not exists:
+                conn.execute(
+                    "INSERT INTO store_orders (user_id, sku, purchase_token, kind, status, verified, created_at, raw)"
+                    " VALUES (?,?,?,?,?,?,?,?)",
+                    (uid, sku_key, gtok[:500], "subscription", "granted", 1, now_s,
+                     json.dumps({"verify": "collections-sync",
+                                 "productId": str(chosen.get("productId") or ""),
+                                 "transactionId": str(chosen.get("transactionId") or "")},
+                                ensure_ascii=False)))
+        days = _store_subscription_days(chosen, int(sku.get("days", 31)))
+        if days > 0:
+            quota_set_plan(uid, sku["plan"], days, extend=False)
+            restored.append(sku_key)
+    return {"ok": True, "store_mode": True, "quota": quota_snapshot(uid),
+            "restored": restored}
 
 
 def _store_grant_rate_ok(conn: sqlite3.Connection, uid: int, sku: str) -> bool:
@@ -11316,7 +11692,7 @@ def store_purchase(req: StorePurchaseReq, request: Request):
     if u and _row_is_guest(u):
         raise HTTPException(403, "体验账号请先绑定手机号或邮箱后再购买")
     token = (req.token or "").strip()
-    if not token or len(token) > 500:
+    if not token or len(token) > 8000:
         raise HTTPException(400, "缺少 Store 购买凭证")
     now = _now_s()
     ip = _client_ip(request)
@@ -11324,6 +11700,13 @@ def store_purchase(req: StorePurchaseReq, request: Request):
     source = (req.source or "").strip().lower()[:20]
     if source not in ("native", "pwa"):
         source = "unknown"
+    mode = _store_verify_mode()
+    if mode == "disabled":
+        raise HTTPException(503, "商店内购暂时不可用，请稍后再试。")
+    if mode == "collections":
+        return _store_purchase_collections(
+            uid, (u["username"] if u else ""), sku_key, token, ip, ua, source,
+            int(req.purchased_at or 0))
     duplicate = False
     with closing(get_conn()) as conn:
         conn.execute("BEGIN IMMEDIATE")
@@ -11351,8 +11734,7 @@ def store_purchase(req: StorePurchaseReq, request: Request):
     if duplicate:
         return {"ok": True, "store_mode": True, "quota": quota_snapshot(uid),
                 "already_granted": True}
-    # P0：默认 fail closed。没有配置可靠的服务端收据验证端点时，绝不凭客户端
-    # 自造 token 入账；配置了但验证失败同样拒绝。
+    # 外部收据验证：fail closed；配置但验证失败同样拒绝。
     verified = _verify_store_purchase_external(
         uid, (u["username"] if u else ""), sku_key, str(sku.get("kind") or ""), token)
     if verified is None:
@@ -11414,6 +11796,8 @@ def store_sync(req: StoreSyncReq, request: Request):
         if u and _row_is_guest(u):
             raise HTTPException(403, "体验账号请先绑定手机号或邮箱后再同步购买记录")
         username = u["username"] if u else ""
+        if req.collections_key and _store_verify_mode() == "collections":
+            return _store_sync_collections(uid, req.collections_key)
         for item in (req.items or []):
             if not isinstance(item, dict):
                 continue
@@ -11598,6 +11982,18 @@ def download_store_native_bundle_113():
         STORE_NATIVE_BUNDLE_113_PATH,
         media_type="application/octet-stream",
         filename="MyAIErrorNotebook-1.1.3.msixbundle",
+        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/download/MyAIErrorNotebook-1.1.4.msixbundle", include_in_schema=False)
+def download_store_native_bundle_114():
+    """原生 Windows 客户端 1.1.4：Store Collections 服务端购买验证与恢复购买修复。"""
+    if not os.path.exists(STORE_NATIVE_BUNDLE_114_PATH):
+        raise HTTPException(404, "原生 Store 安装包还没生成")
+    return FileResponse(
+        STORE_NATIVE_BUNDLE_114_PATH,
+        media_type="application/octet-stream",
+        filename="MyAIErrorNotebook-1.1.4.msixbundle",
         headers={"Cache-Control": "no-cache"})
 
 

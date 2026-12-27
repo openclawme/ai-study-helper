@@ -1210,7 +1210,8 @@
         "密码至少 10 位；手机号只用于登录验证。": "Usa al menos 10 caracteres; el número de teléfono solo se usa para la verificación de inicio de sesión.",
         "密码至少 10 位; 手机号只用于登录验证.": "Usa al menos 10 caracteres; el número de teléfono solo se usa para la verificación de inicio de sesión.",
         "密码至少 10 位；手机号或邮箱只用于登录验证。": "Usa al menos 10 caracteres; el número de teléfono o el correo electrónico solo se usa para la verificación de inicio de sesión.",
-        "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "La contraseña es demasiado simple. Usa al menos 10 caracteres con dos de: letras, números o símbolos."
+        "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "La contraseña es demasiado simple. Usa al menos 10 caracteres con dos de: letras, números o símbolos.",
+        "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "La versión de la aplicación de Microsoft Store es demasiado antigua. Actualízala en Microsoft Store e inténtalo de nuevo."
     },
     "patterns": [
         {

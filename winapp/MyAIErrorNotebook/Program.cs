@@ -18,7 +18,7 @@ namespace MyAIErrorNotebook;
 internal static class Program
 {
     public const string AppUrl = "https://goodgoodstudy.cc/";
-    public const string AppVersion = "1.1.3";
+    public const string AppVersion = "1.1.4";
 
     [STAThread]
     private static void Main()
@@ -73,6 +73,9 @@ internal sealed class MainForm : Form
     isAvailable: function () { return call('available', {}); },
     purchase: function (sku) { return call('purchase', { sku: sku }); },
     fulfill: function (token) { return call('fulfill', { token: token }); },
+    collectionsKey: function (serviceTicket, publisherUserId) {
+      return call('collectionsKey', { serviceTicket: serviceTicket, publisherUserId: publisherUserId });
+    },
     restore: function () { return call('restore', {}); }
   };
   try { window.dispatchEvent(new Event('gcl-native-store-ready')); } catch (e) {}
@@ -216,6 +219,8 @@ internal sealed class MainForm : Form
         string action = "";
         string sku = "";
         string rootPayloadToken = "";
+        string serviceTicket = "";
+        string publisherUserId = "";
         try
         {
             // 只信任 https://goodgoodstudy.cc 页面发来的消息，避免被导航到外部页面后调用原生商店接口。
@@ -233,6 +238,10 @@ internal sealed class MainForm : Form
                     sku = skuEl.GetString() ?? "";
                 if (payload.TryGetProperty("token", out var tokenEl))
                     rootPayloadToken = tokenEl.GetString() ?? "";
+                if (payload.TryGetProperty("serviceTicket", out var ticketEl))
+                    serviceTicket = ticketEl.GetString() ?? "";
+                if (payload.TryGetProperty("publisherUserId", out var pubUserEl))
+                    publisherUserId = pubUserEl.GetString() ?? "";
             }
         }
         catch
@@ -248,6 +257,7 @@ internal sealed class MainForm : Form
                 "purchase" => await HandlePurchaseAsync(sku),
                 "fulfill" => await HandleFulfillAsync(
                     (rootPayloadToken ?? "")),
+                "collectionsKey" => await HandleCollectionsKeyAsync(serviceTicket, publisherUserId),
                 "restore" => await HandleRestoreAsync(),
                 _ => throw new InvalidOperationException(NativeText.T(_locale, "unknown_action") + action),
             };
@@ -482,6 +492,26 @@ internal sealed class MainForm : Form
             if (LooksAlreadyOwnedText(ex.Message))
                 return new { ok = false, status = "AlreadyPurchased", alreadyOwned = true, error = NativeText.T(_locale, "product_owned") };
             return new { ok = false, status = "Exception", error = ex.Message };
+        }
+    }
+
+    private async Task<object> HandleCollectionsKeyAsync(string serviceTicket, string publisherUserId)
+    {
+        if (string.IsNullOrWhiteSpace(serviceTicket))
+            return new { ok = false, error = "Missing service ticket" };
+        var ctx = GetStore();
+        if (ctx == null) return new { ok = false, error = _storeError ?? NativeText.T(_locale, "native_store_unavailable") };
+        try
+        {
+            var key = await ctx.GetCustomerCollectionsIdAsync(
+                serviceTicket, string.IsNullOrWhiteSpace(publisherUserId) ? "gcl-user" : publisherUserId);
+            if (string.IsNullOrWhiteSpace(key))
+                return new { ok = false, error = "Microsoft Store returned an empty collections key. Ensure the app is signed in to Microsoft Store and linked to the Entra app." };
+            return new { ok = true, key };
+        }
+        catch (Exception ex)
+        {
+            return new { ok = false, error = ex.Message };
         }
     }
 

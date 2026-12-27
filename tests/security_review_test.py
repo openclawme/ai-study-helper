@@ -217,4 +217,70 @@ for bad in [
           "javascript:" not in out.lower() and "example.com" not in out.lower()
           and "<a" not in out.lower(), out)
 
+# Store Collections API verification path (mocked query; no network)
+_old_sv, _old_creds, _old_query = (main.STORE_VERIFY_URL, main._store_collections_creds,
+                                   main._store_collections_query)
+try:
+    main.STORE_VERIFY_URL = ""
+    main._store_collections_creds = lambda: ("tenant", "client", "secret")
+    check("store verify mode collections with creds", main._store_verify_mode() == "collections")
+    from fastapi import HTTPException
+    import uuid as _uuid
+    from datetime import datetime, timedelta, timezone as _tz
+    end = (datetime.now(_tz.utc) + timedelta(days=20)).isoformat()
+    old_item = {"productId": "9P8RSXV8TR0V", "inAppOfferToken": "gcl_boost",
+                "productType": "UnmanagedConsumable", "status": "Active",
+                "transactionId": "old-tx", "itemId": "old-item", "fulfillmentData": [],
+                "acquiredDate": "2026-12-01T00:00:00Z", "modifiedDate": "2026-12-01T00:00:00Z",
+                "endDate": "9999-12-31T23:59:59Z"}
+    new_item = dict(old_item, transactionId="new-tx", itemId="new-item",
+                    acquiredDate="2026-12-27T00:00:00Z", modifiedDate="2026-12-27T00:00:00Z")
+    sub_item = {"productId": "9PK4GLJ88T9Q", "inAppOfferToken": "gcl_pro_monthly",
+                "productType": "Durable", "status": "Active",
+                "transactionId": "sub-tx", "itemId": "sub-item", "endDate": end,
+                "acquiredDate": "2026-12-27T00:00:00Z", "modifiedDate": "2026-12-27T00:00:00Z"}
+    current = [old_item, new_item, sub_item]
+    main._store_collections_query = lambda key: current
+    with closing(main.get_conn()) as conn, conn:
+        cur = conn.execute(
+            "INSERT INTO users(username,pw_hash,email,phone,created_at,plan,quota_period,"
+            " free_q_used,free_chat_used,free_anim_used,boost_q,boost_chat,boost_anim)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            ("collections_user", "x", "collections@example.com", "+8613800002222", now,
+             "free", main._quota_period(), 0, 0, 0, 0, 0, 0))
+        cuid = int(cur.lastrowid)
+    r1 = main._store_purchase_collections(cuid, "collections_user", "gcl_boost", "k" * 40,
+                                          "127.0.0.1", "test", "native")
+    boost0 = r1["quota"]["total"]["q"] if "total" in r1["quota"] else 0
+    check("collections boost grants newest unfulfilled item",
+          r1.get("fulfill_token", "").startswith("native-store:9P8RSXV8TR0V:"), r1)
+    check("collections boost token uses new transaction",
+          main._store_grant_token_for_item("gcl_boost", new_item).endswith("new-tx"))
+    r2 = main._store_purchase_collections(cuid, "collections_user", "gcl_boost", "k" * 40,
+                                          "127.0.0.1", "test", "native")
+    check("collections boost duplicate is idempotent",
+          r2.get("already_granted") is True and r2["quota"]["total"]["q"] == boost0, r2)
+    r3 = main._store_purchase_collections(cuid, "collections_user", "gcl_pro_monthly", "k" * 40,
+                                          "127.0.0.1", "test", "native")
+    check("collections subscription grants active plan",
+          r3["quota"].get("plan") == "pro", r3)
+    synced = main._store_sync_collections(cuid, "k" * 40)
+    check("collections sync returns active subscriptions",
+          "gcl_pro_monthly" in synced.get("restored", []), synced)
+    # revoked/expired items must not block or grant
+    expired = dict(sub_item, endDate="2020-01-01T00:00:00Z")
+    check("collections ignores expired subscriptions",
+          main._store_match_items([expired], "gcl_pro_monthly") == [])
+    main._store_collections_query = lambda key: (_ for _ in ()).throw(
+        RuntimeError("collections HTTP 401 InconsistentClientId"))
+    try:
+        main._store_purchase_collections(cuid, "collections_user", "gcl_boost", "k" * 40,
+                                         "127.0.0.1", "test", "native")
+        check("collections config error raised", False)
+    except HTTPException as ex:
+        check("collections config error is 502", ex.status_code == 502, ex.detail)
+finally:
+    main.STORE_VERIFY_URL, main._store_collections_creds, main._store_collections_query = (
+        _old_sv, _old_creds, _old_query)
+
 print(f"PASS security review test ({checks} checks)")

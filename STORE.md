@@ -121,6 +121,28 @@ Windows 包已用上述身份生成：
       `submission_20261216/localized_1_1_3/upload.zip`
       （20 种语言 listing + 100 张本地化截图 + 1.1.3 包）。
     - 下载路由：`https://goodgoodstudy.cc/download/MyAIErrorNotebook-1.1.3.msixbundle`。
+  - 2026-12-27 1.1.4 购买验证修复版本已部署并提交 Store 审核：
+    - 原生包 `/home/admin/boardtool/win_native_pkg/out/MyAIErrorNotebook-1.1.4.msixbundle`
+      （SHA-256 `4fe035ed718447d676dc6121fa8e968c47578a4b6d0823bc5026b2b48d97d9dc`）。
+    - 原生壳新增 `collectionsKey` 桥接（`StoreContext.GetCustomerCollectionsIdAsync`）；
+      网页端在收到付款成功回调后先落本地待入账队列，再获取 Store 集合凭证，失败不丢单。
+    - 后端新增 Microsoft Store Collections API 服务端验证（Entra 客户端凭据 + key 创建
+      令牌 + `/api/store/collections-token` + 查询商品/订阅同步 + 易耗品按付款时间匹配），
+      生产 `/opt/cuoti/.cuoti.env` 已配置 `STORE_COLLECTIONS_*` 凭据并验证令牌可获取；
+      `/api/quota` 返回 `store_verify_mode=collections`、`purchase_enabled=true`。
+    - 生产已部署最新 `main.py`、`index.html`、20 种语言词典与 1.1.4 下载包；
+      生产冒烟 10/10 通过。
+    - Store 提交：Submission ID `1152921505702849563`，`targetPublishMode=Immediate`，
+      `isMandatoryUpdate=true`，已 Commit 并进入 `PreProcessing`（0 错误；1.1.4.0 包
+      Uploaded、20 种语言、20 个语言 listing 与 100 张本地化截图）。
+    - Store 提交载荷与上传包：
+      `submission_20261216/localized_1_1_4/payload.json`、
+      `submission_20261216/localized_1_1_4/upload.zip`。
+    - 下载路由：`https://goodgoodstudy.cc/download/MyAIErrorNotebook-1.1.4.msixbundle`。
+    - 前置检查：Partner Center → 应用 → Services → Product collections and purchases
+      需关联 Entra 应用的 Client ID（本地 `.windows_store.env` 的
+      `WINDOWS_STORE_CLIENT_ID`）；若未关联，Collections 查询会返回
+      `InconsistentClientId`（后端映射为 502）。
 
 Partner Center 的 `InAppOfferToken` 必须与代码里的 SKU 一致：
 
@@ -137,13 +159,19 @@ Partner Center 的 `InAppOfferToken` 必须与代码里的 SKU 一致：
 `getDetails()` / `listPurchases()` 里，也无法购买。必须逐个提交，设置价格、市场和
 可用性，发布后才能做内购测试。
 
-**安全说明（2026-12-23 更新）**：
+**安全说明（2026-12-27 更新）**：
 
-- Microsoft Store 的 Digital Goods API **不提供唯一交易号**：`purchaseToken` 实际是
-  商品 ID（InAppOfferToken），无法像 Google Play 那样把 token 交给后端验签；
-  Store 安装版 PWA 也拿不到 Collections API 需要的 `UserCollectionsId`。
-- 现状：`/api/store/purchase` 和 `/api/store/sync` 仍以客户端回调/查询结果入账，
-  **不能抵抗刻意伪造请求**。已加缓解：
+- 原生 1.1.4 起已接入 Microsoft Store Collections API 服务端验证：
+  - 后台用 Entra 客户端凭据（`STORE_COLLECTIONS_CLIENT_ID/SECRET/TENANT_ID`）获取
+    服务令牌与短期 key 创建令牌；客户端只会拿到 key 创建令牌，并通过原生
+    `StoreContext.GetCustomerCollectionsIdAsync` 换取 30 天用户集合 key；
+  - `/api/store/purchase` 用服务令牌 + 用户 key 查询 Collections API，按商品/状态/
+    订阅到期时间校验后才入账，`store_orders.verified=1`；
+  - `/api/store/sync` 用同一 key 恢复有效订阅；
+  - 未配置验证服务时 fail closed（`/api/quota` 返回 `purchase_enabled=false`，下单 503）。
+- 历史 2026-12-23 风险说明（PWA / 旧版 1.1.3 客户端）：Digital Goods API 的
+  `purchaseToken` 是商品 ID，无法服务端验签；目前旧客户端已被提示升级且不能使用
+  1.1.4 的 collectionsKey 流程。原先已加的缓解仍保留：
   - 购买回调按用户限流（默认每小时 12 次、加量包每天 20 次）；
   - 记录 IP/UA 审计信息到 `store_orders.raw`；
   - `/api/store/sync` 只恢复本账号历史确实有过购买流水的订阅 SKU，伪造
@@ -155,9 +183,8 @@ Partner Center 的 `InAppOfferToken` 必须与代码里的 SKU 一致：
     到该地址，只有返回 `{"valid": true}`（或 `{"ok": true}`）才入账；未配置/失败一律拒绝；
   - `/api/store/sync` 在恢复历史订阅前也会对每个 SKU 调用同一验证端点；
   - 端点异常按“不通过”处理（fail closed）。未配置该变量时行为与下文相同。
-- 彻底修复需要 Microsoft Store 服务端授权校验（Collections/publisherQuery +
-  Entra + User Store ID，通常需要原生 Windows 客户端或 Xbox/GDK 身份链），
-  或改为自有网页支付渠道；在完成之前不要把 Store 内购当作强付费校验。
+- Collections 验证已取代旧的客户端回调入账路径作为原生 1.1.4 的默认路径；
+  若 Entra 凭据未配置或 Partner Center 未关联 Client ID，会按 fail closed 拒绝下单。
 - **CSP 与 PaymentRequest（2026-12-23）**：`_CSP_MAIN` 的 `connect-src` 必须包含
   `https://store.microsoft.com`（以及其可能的重定向域名 `https://www.microsoftstore.com`、
   `https://www.microsoft.com`、`https://*.microsoft.com`），否则 Store 版会报

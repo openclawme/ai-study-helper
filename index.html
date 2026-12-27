@@ -4733,6 +4733,7 @@ const app = createApp({
       offlineQueueCount: 0,
       myUid: 0,
       storePurchaseEnabled: true,
+      storeVerifyMode: 'disabled',
       offlineDraining: false,
       online: (typeof navigator !== 'undefined' ? navigator.onLine !== false : true),
       variantConfidence: 'high',
@@ -5449,6 +5450,7 @@ const app = createApp({
         this.storeMode = !!d.store_mode;
         this.quota = d.store_mode ? (d.quota || null) : null;
         this.storePurchaseEnabled = d.store_mode ? (d.purchase_enabled !== false) : false;
+        this.storeVerifyMode = d.store_mode ? (d.store_verify_mode || (this.storePurchaseEnabled ? 'external' : 'disabled')) : 'disabled';
         this.refreshPendingStoreCount();
         if (this.me && this.pendingStoreCount) this.flushPendingStorePurchases();
         // 首屏同步一次已购订阅；只恢复订阅，不会重复加加量包。
@@ -5504,17 +5506,35 @@ const app = createApp({
     },
 
     /* 易耗品在服务端入账成功后才通知商店履约；失败时保留 pending，下次重试同一 token。 */
-    async fulfillNativePending(entry) {
+    async fulfillNativePending(entry, fulfillToken) {
       if (!entry || entry.sku !== 'gcl_boost') return { ok: true };
       const native = window.__gclNativeStore;
       if (!native || typeof native.fulfill !== 'function') return { ok: true };
+      const tok = String(fulfillToken || entry.fulfill_token || entry.token || '').trim();
+      if (!tok) return { ok: false, error: '缺少商店履约凭证' };
       try {
-        const r = await native.fulfill(entry.token);
+        const r = await native.fulfill(tok);
         if (r && r.ok === false) return { ok: false, error: r.error || 'Microsoft Store fulfill failed' };
         return { ok: true };
       } catch (e) {
         return { ok: false, error: (e && e.message) || String(e || '') };
       }
+    },
+
+    async getNativeCollectionsKey() {
+      const native = window.__gclNativeStore;
+      if (!native || typeof native.collectionsKey !== 'function') {
+        throw new Error('当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。');
+      }
+      const r = await fetch('/api/store/collections-token', { method: 'POST' });
+      let d = null; try { d = await r.json(); } catch (e) {}
+      if (r.status === 401) { this.authExpired = true; location.href = '/login'; throw new Error('登录已过期'); }
+      if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+      const res = await native.collectionsKey(String((d && d.token) || ''), 'gcl-user');
+      if (!res || res.ok === false || !res.key) {
+        throw new Error((res && res.error) || '无法获取 Microsoft Store 用户凭证');
+      }
+      return String(res.key);
     },
 
     /* 付款成功但网络/服务端抖动时，把凭证留在本地并自动或手动补记，
@@ -5529,10 +5549,20 @@ const app = createApp({
         for (const entry of list) {
           if (!manual && entry.last_try && Date.now() - entry.last_try < 60000) continue;
           try {
+            let postToken = entry.token;
+            if (this.storeVerifyMode === 'collections') {
+              try { postToken = await this.getNativeCollectionsKey(); }
+              catch (e) {
+                this.markPendingStoreError(entry.token, (e && e.message) || String(e));
+                if (manual) this.notify('同步失败：' + ((e && e.message) || e), 'error');
+                break;
+              }
+            }
             const r = await fetch('/api/store/purchase', {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                sku: entry.sku, token: entry.token, source: entry.source || 'native'
+                sku: entry.sku, token: postToken, source: entry.source || 'native',
+                purchased_at: Number(entry.purchased_at || entry.created_at || 0) || 0
               })
             });
             let d = null; try { d = await r.json(); } catch (e) {}
@@ -5543,7 +5573,7 @@ const app = createApp({
               if (manual) this.notify('同步未完成：' + msg, 'error');
               break;
             }
-            const fr = await this.fulfillNativePending(entry);
+            const fr = await this.fulfillNativePending(entry, d && d.fulfill_token);
             if (!fr.ok) {
               const em = '商店履约确认未完成：' + (fr.error || '');
               this.markPendingStoreError(entry.token, em);
@@ -5581,29 +5611,41 @@ const app = createApp({
       try {
         await this.flushPendingStorePurchases(manual && !silent);
         let items = [];
-        if (hasNative) {
-          const res = await native.restore();
-          if (!res || res.ok === false) {
-            throw new Error((res && res.error) || 'Microsoft Store 不可用');
-          }
-          items = (res.items || []).map(p => ({
-            itemId: p.itemId, purchaseToken: p.purchaseToken || ''
-          }));
-        } else {
-          const dg = await window.getDigitalGoodsService('https://store.microsoft.com/billing');
-          const purchases = await dg.listPurchases();
-          items = (purchases || []).map(p => ({
-            itemId: p.itemId, purchaseToken: p.purchaseToken || ''
-          }));
-        }
-        if (items.length) {
+        if (hasNative && this.storeVerifyMode === 'collections') {
+          const key = await this.getNativeCollectionsKey();
           const r = await fetch('/api/store/sync', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ items, source: hasNative ? 'native' : 'pwa' })
+            body: JSON.stringify({ collections_key: key, source: 'native' })
           });
           let d = null; try { d = await r.json(); } catch (e) {}
           if (!r.ok) throw new Error((d && d.detail) || ('同步失败：HTTP ' + r.status));
           if (d && d.quota) this.quota = d.quota;
+          items = Array.isArray(d && d.restored) ? d.restored : [];
+        } else {
+          if (hasNative) {
+            const res = await native.restore();
+            if (!res || res.ok === false) {
+              throw new Error((res && res.error) || 'Microsoft Store 不可用');
+            }
+            items = (res.items || []).map(p => ({
+              itemId: p.itemId, purchaseToken: p.purchaseToken || ''
+            }));
+          } else {
+            const dg = await window.getDigitalGoodsService('https://store.microsoft.com/billing');
+            const purchases = await dg.listPurchases();
+            items = (purchases || []).map(p => ({
+              itemId: p.itemId, purchaseToken: p.purchaseToken || ''
+            }));
+          }
+          if (items.length) {
+            const r = await fetch('/api/store/sync', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ items, source: hasNative ? 'native' : 'pwa' })
+            });
+            let d = null; try { d = await r.json(); } catch (e) {}
+            if (!r.ok) throw new Error((d && d.detail) || ('同步失败：HTTP ' + r.status));
+            if (d && d.quota) this.quota = d.quota;
+          }
         }
         const active = this.quota && this.quota.plan &&
           this.quota.plan !== 'free' && this.quota.plan !== 'guest';
@@ -5824,6 +5866,9 @@ const app = createApp({
             this.storeMsg = '没有查到已上架的商店商品：请确认已登录 Microsoft Store，且商品在当前地区可用。';
           } else if (!this.storePurchaseEnabled) {
             this.storeMsg = '商店内购暂时不可用，请稍后再试。';
+          } else if (this.storeVerifyMode === 'collections' && typeof native.collectionsKey !== 'function') {
+            this.storeMsg = '当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。';
+            this.storeAvailable = false;
           }
         } catch (e) {
           this.storeMsg = '无法连接 Microsoft Store 原生支付：' + (e.message || e) +
@@ -5916,6 +5961,106 @@ const app = createApp({
       }
     },
 
+    async buyNativeSkuCollections(sku) {
+      const native = window.__gclNativeStore;
+      if (!native || typeof native.purchase !== 'function') {
+        this.notify('当前环境不支持原生支付，请重新打开 Microsoft Store 安装版', 'error');
+        return;
+      }
+      if (this.storeOwned.includes(sku)) {
+        this.notify('该订阅已在当前 Microsoft 账户中拥有，正在同步权益…');
+        await this.syncAlreadyOwnedSubscription(sku);
+        return;
+      }
+      this.payBusy = true;
+      try {
+        let res;
+        try {
+          res = await native.purchase(sku);
+        } catch (e) {
+          const em = (e && e.message) || String(e || '');
+          if (/UserAlreadyOwnsContent|PUR-UserAlreadyOwns|already owns|已拥有/i.test(em)) {
+            this.notify('该订阅已在当前 Microsoft 账户中拥有，正在同步权益…');
+            await this.syncAlreadyOwnedSubscription(sku);
+            return;
+          }
+          throw new Error('无法打开 Microsoft Store 支付窗口：' + em);
+        }
+        if (!res || !res.ok) {
+          if (res && res.canceled) { this.notify('已取消购买'); return; }
+          const errText = (res && res.error) || '';
+          if ((res && res.alreadyOwned) ||
+              /UserAlreadyOwnsContent|PUR-UserAlreadyOwns|already owns|已拥有/i.test(errText)) {
+            this.notify('该订阅已在当前 Microsoft 账户中拥有，正在同步权益…');
+            await this.syncAlreadyOwnedSubscription(sku);
+            return;
+          }
+          throw new Error(errText || 'Microsoft Store 未完成购买');
+        }
+        // 付款成功后立刻登记本地待入账，再获取 Store 集合凭证：
+        // 即使取凭证或网络失败，也不会丢失已付款的购买。
+        const queueToken = 'collections-pending:' + sku + ':' + Date.now() + ':' +
+          Math.random().toString(36).slice(2, 8);
+        const paidAt = Date.now();
+        this.queuePendingStore({
+          sku, token: queueToken, source: 'native', owner: this.me || '',
+          purchased_at: paidAt, created_at: paidAt, last_try: 0, last_error: ''
+        });
+        let key = '';
+        try {
+          key = await this.getNativeCollectionsKey();
+        } catch (e) {
+          const km = (e && e.message) || String(e || '');
+          this.markPendingStoreError(queueToken, km);
+          this.payOpen = false;
+          this.notify('付款已完成，但权益暂未到账（' + km + '）；凭证已保存，可点「重试同步」或下次打开自动重试', 'error');
+          return;
+        }
+        let r = null, d = null;
+        try {
+          r = await fetch('/api/store/purchase', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sku, token: key, source: 'native',
+            purchased_at: paidAt })
+          });
+          try { d = await r.json(); } catch (e) {}
+        } catch (e) {
+          this.markPendingStoreError(queueToken, '网络异常');
+          this.payOpen = false;
+          this.notify('付款已完成，但网络异常导致权益暂未到账；凭证已保存，恢复网络后会自动重试同步', 'error');
+          return;
+        }
+        if (!r.ok) {
+          const msg = (d && d.detail) || ('HTTP ' + r.status);
+          this.markPendingStoreError(queueToken, msg);
+          if (r.status >= 400 && r.status < 500 && r.status !== 401 && r.status !== 429) {
+            this.notify('付款已完成，但权益入账失败：' + msg + '。请点「重试同步」或联系客服', 'error');
+          } else {
+            this.notify('付款已完成，权益同步暂时失败（' + msg + '），凭证已保存并会自动重试', 'error');
+          }
+          return;
+        }
+        if (d && d.quota) this.quota = d.quota;
+        const fr = await this.fulfillNativePending({ sku, token: queueToken }, d && d.fulfill_token);
+        if (!fr.ok) {
+          const em = '付款已完成、权益已到账，但商店履约确认未完成：' + (fr.error || '');
+          this.markPendingStoreError(queueToken, em);
+          this.payOpen = false;
+          this.notify(em + '；凭证已保存，下次打开会自动重试', 'error');
+          return;
+        }
+        this.removePendingStore(queueToken);
+        this.payOpen = false;
+        this.notify(sku === 'gcl_boost' ? '加量包已到账' : '会员已开通');
+        await this.loadList();
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        this.notify('购买未完成：' + (e.message || e), 'error');
+      } finally {
+        this.payBusy = false;
+      }
+    },
+
     async buyNativeSku(sku) {
       const native = window.__gclNativeStore;
       if (!native || typeof native.purchase !== 'function') {
@@ -5923,6 +6068,7 @@ const app = createApp({
         return;
       }
       if (!this.storePurchaseEnabled) { this.notify('商店内购暂时不可用，请稍后再试。', 'error'); return; }
+      if (this.storeVerifyMode === 'collections') { await this.buyNativeSkuCollections(sku); return; }
       this.payBusy = true;
       try {
         if (this.storeOwned.includes(sku)) {
