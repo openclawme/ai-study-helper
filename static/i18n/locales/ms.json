@@ -1211,7 +1211,9 @@
         "密码至少 10 位; 手机号只用于登录验证.": "Gunakan sekurang-kurangnya 10 aksara; nombor telefon hanya digunakan untuk pengesahan log masuk.",
         "密码至少 10 位；手机号或邮箱只用于登录验证。": "Gunakan sekurang-kurangnya 10 aksara; nombor telefon atau e-mel hanya digunakan untuk pengesahan log masuk.",
         "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Kata laluan terlalu mudah. Gunakan sekurang-kurangnya 10 aksara dengan dua daripada: huruf, nombor atau simbol.",
-        "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "Versi apl Microsoft Store terlalu lama. Sila kemas kini apl daripada Microsoft Store dan cuba lagi."
+        "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "Versi apl Microsoft Store terlalu lama. Sila kemas kini apl daripada Microsoft Store dan cuba lagi.",
+        "已补记之前未到账的加量包，并完成商店核销；如需再买请重新点击「购买加量包」": "Pek tambahan yang belum dikreditkan telah ditambah dan disahkan di Store. Untuk membeli lagi, klik \"Beli pek tambahan\" sekali lagi.",
+        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "Status pek tambahan telah disegerakkan; tiada pesanan belum disahkan ditemui. Sila klik \"Beli pek tambahan\" lagi kemudian."
     },
     "patterns": [
         {

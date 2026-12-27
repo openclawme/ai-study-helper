@@ -5506,8 +5506,9 @@ const app = createApp({
     },
 
     /* 易耗品在服务端入账成功后才通知商店履约；失败时保留 pending，下次重试同一 token。 */
-    async fulfillNativePending(entry, fulfillToken) {
+    async fulfillNativePending(entry, fulfillToken, serverFulfilled = false) {
       if (!entry || entry.sku !== 'gcl_boost') return { ok: true };
+      if (serverFulfilled) return { ok: true };
       const native = window.__gclNativeStore;
       if (!native || typeof native.fulfill !== 'function') return { ok: true };
       const tok = String(fulfillToken || entry.fulfill_token || entry.token || '').trim();
@@ -5573,7 +5574,7 @@ const app = createApp({
               if (manual) this.notify('同步未完成：' + msg, 'error');
               break;
             }
-            const fr = await this.fulfillNativePending(entry, d && d.fulfill_token);
+            const fr = await this.fulfillNativePending(entry, d && d.fulfill_token, !!(d && d.fulfilled));
             if (!fr.ok) {
               const em = '商店履约确认未完成：' + (fr.error || '');
               this.markPendingStoreError(entry.token, em);
@@ -5611,6 +5612,7 @@ const app = createApp({
       try {
         await this.flushPendingStorePurchases(manual && !silent);
         let items = [];
+        let recoveredBoosts = 0;
         if (hasNative && this.storeVerifyMode === 'collections') {
           const key = await this.getNativeCollectionsKey();
           const r = await fetch('/api/store/sync', {
@@ -5621,6 +5623,15 @@ const app = createApp({
           if (!r.ok) throw new Error((d && d.detail) || ('同步失败：HTTP ' + r.status));
           if (d && d.quota) this.quota = d.quota;
           items = Array.isArray(d && d.restored) ? d.restored : [];
+          recoveredBoosts = Number(d && d.recovered_boosts) || 0;
+          const boostTokens = Array.isArray(d && d.boost_fulfill_tokens) ? d.boost_fulfill_tokens : [];
+          for (const tok of boostTokens) {
+            try { await this.fulfillNativePending({ sku: 'gcl_boost', token: 'sync:' + tok }, tok, false); } catch (e) {}
+          }
+          if (recoveredBoosts > 0) {
+            this.notify('已同步之前未到账的购买，权益已生效');
+            try { await this.loadList(); } catch (e) {}
+          }
         } else {
           if (hasNative) {
             const res = await native.restore();
@@ -5649,11 +5660,12 @@ const app = createApp({
         }
         const active = this.quota && this.quota.plan &&
           this.quota.plan !== 'free' && this.quota.plan !== 'guest';
-        if (manual && !silent) {
+        if (manual && !silent && recoveredBoosts === 0) {
           this.notify(active ? '购买记录已同步，会员权益已生效'
             : (items.length ? '已同步购买记录' : '没有找到可恢复的订阅'));
         }
-        return { ok: true, items: items.length, active: !!active };
+        return { ok: true, items: items.length, active: !!active,
+                 recoveredBoosts };
       } catch (e) {
         if (manual && !silent) this.notify('恢复购买失败：' + (e.message || e), 'error');
         return { ok: false, error: (e && e.message) || String(e) };
@@ -5662,12 +5674,28 @@ const app = createApp({
       }
     },
 
-    async syncAlreadyOwnedSubscription(sku) {
-      const sr = await this.syncStorePurchases(true, true);
-      if (sku === 'gcl_boost') {
-        this.notify('商店显示该加量包已拥有；如未到账请点「恢复购买」或联系客服', 'error');
-        return false;
+    async recoverStoreBoost() {
+      try {
+        if (this.pendingStoreCount) await this.flushPendingStorePurchases(true);
+        const sr = await this.syncStorePurchases(true, true);
+        if (sr && sr.ok) {
+          if (sr.recoveredBoosts > 0) {
+            this.notify('已补记之前未到账的加量包，并完成商店核销；如需再买请重新点击「购买加量包」');
+          } else {
+            this.notify('已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」');
+          }
+          try { await this.loadList(); } catch (e) {}
+        } else {
+          this.notify('商店显示该加量包已拥有；同步状态失败：' + ((sr && sr.error) || ''), 'error');
+        }
+      } catch (e) {
+        this.notify('商店显示该加量包已拥有；同步状态失败：' + ((e && e.message) || e), 'error');
       }
+    },
+
+    async syncAlreadyOwnedSubscription(sku) {
+      if (sku === 'gcl_boost') { await this.recoverStoreBoost(); return false; }
+      const sr = await this.syncStorePurchases(true, true);
       const want = sku === 'gcl_pro_max_monthly' ? 'pro_max'
         : (sku === 'gcl_pro_monthly' ? 'pro' : '');
       const active = this.quota && this.quota.plan;
@@ -5974,12 +6002,21 @@ const app = createApp({
       }
       this.payBusy = true;
       try {
+        // 先确认 Store 验证链可用再拉起付款窗口，避免验证服务/配置异常时先扣款再失败。
+        let key = '';
+        try {
+          key = await this.getNativeCollectionsKey();
+        } catch (e) {
+          this.notify('商店内购暂时不可用，请稍后再试。' + ((e && e.message) || ''));
+          return;
+        }
         let res;
         try {
           res = await native.purchase(sku);
         } catch (e) {
           const em = (e && e.message) || String(e || '');
           if (/UserAlreadyOwnsContent|PUR-UserAlreadyOwns|already owns|已拥有/i.test(em)) {
+            if (sku === 'gcl_boost') { await this.recoverStoreBoost(); return; }
             this.notify('该订阅已在当前 Microsoft 账户中拥有，正在同步权益…');
             await this.syncAlreadyOwnedSubscription(sku);
             return;
@@ -5991,14 +6028,14 @@ const app = createApp({
           const errText = (res && res.error) || '';
           if ((res && res.alreadyOwned) ||
               /UserAlreadyOwnsContent|PUR-UserAlreadyOwns|already owns|已拥有/i.test(errText)) {
+            if (sku === 'gcl_boost') { await this.recoverStoreBoost(); return; }
             this.notify('该订阅已在当前 Microsoft 账户中拥有，正在同步权益…');
             await this.syncAlreadyOwnedSubscription(sku);
             return;
           }
           throw new Error(errText || 'Microsoft Store 未完成购买');
         }
-        // 付款成功后立刻登记本地待入账，再获取 Store 集合凭证：
-        // 即使取凭证或网络失败，也不会丢失已付款的购买。
+        // 付款成功后立刻登记本地待入账，即使后续验证/网络失败，也不会丢失已付款的购买。
         const queueToken = 'collections-pending:' + sku + ':' + Date.now() + ':' +
           Math.random().toString(36).slice(2, 8);
         const paidAt = Date.now();
@@ -6006,15 +6043,16 @@ const app = createApp({
           sku, token: queueToken, source: 'native', owner: this.me || '',
           purchased_at: paidAt, created_at: paidAt, last_try: 0, last_error: ''
         });
-        let key = '';
-        try {
-          key = await this.getNativeCollectionsKey();
-        } catch (e) {
-          const km = (e && e.message) || String(e || '');
-          this.markPendingStoreError(queueToken, km);
-          this.payOpen = false;
-          this.notify('付款已完成，但权益暂未到账（' + km + '）；凭证已保存，可点「重试同步」或下次打开自动重试', 'error');
-          return;
+        if (!key) {
+          try {
+            key = await this.getNativeCollectionsKey();
+          } catch (e) {
+            const km = (e && e.message) || String(e || '');
+            this.markPendingStoreError(queueToken, km);
+            this.payOpen = false;
+            this.notify('付款已完成，但权益暂未到账（' + km + '）；凭证已保存，可点「重试同步」或下次打开自动重试', 'error');
+            return;
+          }
         }
         let r = null, d = null;
         try {
@@ -6041,7 +6079,8 @@ const app = createApp({
           return;
         }
         if (d && d.quota) this.quota = d.quota;
-        const fr = await this.fulfillNativePending({ sku, token: queueToken }, d && d.fulfill_token);
+        const fr = await this.fulfillNativePending({ sku, token: queueToken },
+          d && d.fulfill_token, !!(d && d.fulfilled));
         if (!fr.ok) {
           const em = '付款已完成、权益已到账，但商店履约确认未完成：' + (fr.error || '');
           this.markPendingStoreError(queueToken, em);

@@ -143,6 +143,10 @@ Windows 包已用上述身份生成：
       需关联 Entra 应用的 Client ID（本地 `.windows_store.env` 的
       `WINDOWS_STORE_CLIENT_ID`）；若未关联，Collections 查询会返回
       `InconsistentClientId`（后端映射为 502）。
+    - 2026-12-27 热修（无需重发客户端）：加量包入账后由服务端调用 Collections
+      `consume` 完成履约，失败时回退原生 `ReportConsumableFulfillmentAsync`；
+      启动同步会自动补记未入账加量包并核销历史未履约订单；付款前先预检
+      `collectionsKey`，验证链不可用时不会拉起付款窗口。已部署生产，冒烟 10/10。
 
 Partner Center 的 `InAppOfferToken` 必须与代码里的 SKU 一致：
 

@@ -1211,7 +1211,9 @@
         "密码至少 10 位; 手机号只用于登录验证.": "Utilisez au moins 10 caractères ; le numéro de téléphone sert uniquement à la vérification de connexion.",
         "密码至少 10 位；手机号或邮箱只用于登录验证。": "Utilisez au moins 10 caractères ; le numéro de téléphone ou l'e-mail sert uniquement à la vérification de connexion.",
         "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Le mot de passe est trop simple. Utilisez au moins 10 caractères avec deux types parmi lettres, chiffres ou symboles.",
-        "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "La version de l’application Microsoft Store est trop ancienne. Mettez l’application à jour dans Microsoft Store, puis réessayez."
+        "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "La version de l’application Microsoft Store est trop ancienne. Mettez l’application à jour dans Microsoft Store, puis réessayez.",
+        "已补记之前未到账的加量包，并完成商店核销；如需再买请重新点击「购买加量包」": "Le pack complémentaire non crédité a été ajouté et confirmé dans le Store. Pour en acheter un autre, cliquez à nouveau sur « Acheter un pack complémentaire ».",
+        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "État du pack complémentaire synchronisé ; aucune commande non confirmée trouvée. Cliquez à nouveau sur « Acheter un pack complémentaire » plus tard."
     },
     "patterns": [
         {

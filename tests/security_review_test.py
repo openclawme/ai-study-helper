@@ -218,11 +218,18 @@ for bad in [
           and "<a" not in out.lower(), out)
 
 # Store Collections API verification path (mocked query; no network)
-_old_sv, _old_creds, _old_query = (main.STORE_VERIFY_URL, main._store_collections_creds,
-                                   main._store_collections_query)
+_old_sv, _old_creds, _old_query, _old_consume = (
+    main.STORE_VERIFY_URL, main._store_collections_creds,
+    main._store_collections_query, main._store_collections_consume)
+_consume_calls = []
+_consume_ok = [True]
+def _fake_consume(collection_key, item, grant_token):
+    _consume_calls.append((item.get("itemId"), grant_token))
+    return _consume_ok[0]
 try:
     main.STORE_VERIFY_URL = ""
     main._store_collections_creds = lambda: ("tenant", "client", "secret")
+    main._store_collections_consume = _fake_consume
     check("store verify mode collections with creds", main._store_verify_mode() == "collections")
     from fastapi import HTTPException
     import uuid as _uuid
@@ -253,13 +260,42 @@ try:
                                           "127.0.0.1", "test", "native")
     boost0 = r1["quota"]["total"]["q"] if "total" in r1["quota"] else 0
     check("collections boost grants newest unfulfilled item",
-          r1.get("fulfill_token", "").startswith("native-store:9P8RSXV8TR0V:"), r1)
+          r1.get("fulfill_token", "").startswith("native-store:9P8RSXV8TR0V:")
+          and r1.get("fulfilled") is True, r1)
     check("collections boost token uses new transaction",
           main._store_grant_token_for_item("gcl_boost", new_item).endswith("new-tx"))
+    check("collections server-side consume called with new item",
+          _consume_calls and _consume_calls[0][0] == "new-item"
+          and _consume_calls[0][1].endswith(":new-tx"), _consume_calls)
     r2 = main._store_purchase_collections(cuid, "collections_user", "gcl_boost", "k" * 40,
                                           "127.0.0.1", "test", "native")
     check("collections boost duplicate is idempotent",
-          r2.get("already_granted") is True and r2["quota"]["total"]["q"] == boost0, r2)
+          r2.get("already_granted") is True and r2["quota"]["total"]["q"] == boost0
+          and r2.get("fulfilled") is True, r2)
+    # consume API failure returns native fulfill_token fallback
+    _consume_ok[0] = False
+    recent = dict(new_item, transactionId="fallback-tx", itemId="fallback-item",
+                  acquiredDate=(datetime.now(_tz.utc) - timedelta(minutes=1)).isoformat())
+    current.append(recent)
+    rfb = main._store_purchase_collections(
+        cuid, "collections_user", "gcl_boost", "k" * 40,
+        "127.0.0.1", "test", "native",
+        purchased_at=int((datetime.now(_tz.utc) - timedelta(minutes=1)).timestamp() * 1000))
+    check("collections consume failure exposes native fulfill fallback",
+          rfb.get("fulfilled") is False
+          and rfb.get("fulfill_token", "").startswith("native-store:9P8RSXV8TR0V:")
+          and rfb["quota"]["total"]["q"] >= boost0 + 100, rfb)
+    _consume_ok[0] = True
+    # timestamp matching must not claim an old unfulfilled item for a new payment
+    picked = main._store_pick_boost_candidate(
+        [old_item, recent],
+        int((datetime.now(_tz.utc) - timedelta(seconds=30)).timestamp() * 1000))
+    check("collections boost timestamp matches nearest purchase",
+          picked is not None and picked.get("transactionId") == "fallback-tx", picked)
+    check("collections boost rejects out-of-window items",
+          main._store_pick_boost_candidate(
+              [old_item],
+              int(datetime.now(_tz.utc).timestamp() * 1000)) is None)
     r3 = main._store_purchase_collections(cuid, "collections_user", "gcl_pro_monthly", "k" * 40,
                                           "127.0.0.1", "test", "native")
     check("collections subscription grants active plan",
@@ -271,6 +307,63 @@ try:
     expired = dict(sub_item, endDate="2020-01-01T00:00:00Z")
     check("collections ignores expired subscriptions",
           main._store_match_items([expired], "gcl_pro_monthly") == [])
+    # sync recovers paid-but-uncredited unfulfilled boost and consumes it once
+    with closing(main.get_conn()) as conn, conn:
+        cur = conn.execute(
+            "INSERT INTO users(username,pw_hash,email,phone,created_at,plan,quota_period,"
+            " free_q_used,free_chat_used,free_anim_used,boost_q,boost_chat,boost_anim)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            ("recover_user", "x", "recover@example.com", "+8613800003333", now,
+             "free", main._quota_period(), 0, 0, 0, 0, 0, 0))
+        ruid = int(cur.lastrowid)
+    recover_item = {"productId": "9P8RSXV8TR0V", "inAppOfferToken": "gcl_boost",
+                    "productType": "UnmanagedConsumable", "status": "Active",
+                    "transactionId": "recover-tx", "itemId": "recover-item",
+                    "fulfillmentData": [],
+                    "acquiredDate": "2026-12-27T01:00:00Z",
+                    "modifiedDate": "2026-12-27T01:00:00Z",
+                    "endDate": "9999-12-31T23:59:59Z"}
+    main._store_collections_query = lambda key: [recover_item]
+    rs1 = main._store_sync_collections(ruid, "k" * 40)
+    check("collections sync recovers unfulfilled boost",
+          rs1.get("recovered_boosts") == 1 and rs1["quota"]["boost"]["q"] == 100, rs1)
+    rs2 = main._store_sync_collections(ruid, "k" * 40)
+    check("collections sync does not double-grant recovered boost",
+          rs2.get("recovered_boosts") == 0 and rs2["quota"]["boost"]["q"] == 100, rs2)
+    consumed_recover = [x for x in _consume_calls if x[0] == "recover-item"]
+    check("collections sync consumes recovered boost", len(consumed_recover) >= 1, _consume_calls)
+    # already-fulfilled Store item without local order must not be granted again
+    done_item = dict(recover_item, transactionId="done-tx", itemId="done-item",
+                     fulfillmentData=["consumed"])
+    main._store_collections_query = lambda key: [done_item]
+    try:
+        main._store_purchase_collections(ruid, "recover_user", "gcl_boost", "k" * 40,
+                                         "127.0.0.1", "test", "native")
+        check("collections fulfilled item rejected", False)
+    except HTTPException as ex:
+        check("collections fulfilled item rejected", ex.status_code == 403, ex.detail)
+    check("collections fulfilled item did not add quota",
+          main._store_sync_collections(ruid, "k" * 40)["quota"]["boost"]["q"] == 100)
+    # retry after consumed item disappears from Store collection uses local recent order
+    main._store_collections_query = lambda key: []
+    retry_ts = int((datetime.now(_tz.utc) + timedelta(seconds=1)).timestamp() * 1000)
+    # Use the acquiredDate of the recovered order (2026-12-27T01:00Z) via a near timestamp
+    acq_ts = int(datetime(2026, 12, 27, 1, 0, tzinfo=_tz.utc).timestamp() * 1000)
+    rr = main._store_purchase_collections(
+        ruid, "recover_user", "gcl_boost", "k" * 40,
+        "127.0.0.1", "test", "native", purchased_at=acq_ts)
+    check("collections retry finds local order when item consumed away",
+          rr.get("already_granted") is True and rr.get("fulfilled") is True
+          and rr["quota"]["boost"]["q"] == 100, rr)
+    # sync reports native fulfill fallback token when server consume fails
+    _consume_ok[0] = False
+    unfulfilled2 = dict(recover_item, transactionId="recover2-tx", itemId="recover2-item")
+    main._store_collections_query = lambda key: [unfulfilled2]
+    rs3 = main._store_sync_collections(ruid, "k" * 40)
+    check("collections sync returns native fulfill tokens on consume failure",
+          rs3.get("recovered_boosts") == 1 and len(rs3.get("boost_fulfill_tokens") or []) == 1
+          and rs3["boost_fulfill_tokens"][0].startswith("native-store:9P8RSXV8TR0V:"), rs3)
+    _consume_ok[0] = True
     main._store_collections_query = lambda key: (_ for _ in ()).throw(
         RuntimeError("collections HTTP 401 InconsistentClientId"))
     try:
@@ -280,7 +373,7 @@ try:
     except HTTPException as ex:
         check("collections config error is 502", ex.status_code == 502, ex.detail)
 finally:
-    main.STORE_VERIFY_URL, main._store_collections_creds, main._store_collections_query = (
-        _old_sv, _old_creds, _old_query)
+    (main.STORE_VERIFY_URL, main._store_collections_creds, main._store_collections_query,
+     main._store_collections_consume) = (_old_sv, _old_creds, _old_query, _old_consume)
 
 print(f"PASS security review test ({checks} checks)")

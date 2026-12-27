@@ -186,41 +186,66 @@ def _test_store_verify_url(url: str = ""):
 
 # 测试专用：切换到 Collections 验证模式并注入固定商品集合（不访问微软网络）
 _TEST_COLLECTIONS_ITEMS = []
+_TEST_COLLECTIONS_CONSUME_OK = [True]
 _orig_collections_creds = main._store_collections_creds
 _orig_entra_token = main._store_entra_token
 _orig_collections_query = main._store_collections_query
+_orig_collections_consume = main._store_collections_consume
+
+
+def _test_collections_consume(collection_key, item, grant_token):
+    return bool(_TEST_COLLECTIONS_CONSUME_OK[0])
+
+
+def _new_test_collections_item(product_id="9P8RSXV8TR0V", offer="gcl_boost", ptype="UnmanagedConsumable"):
+    import uuid as _uuid
+    from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+    dtnow = _dt.now(_tz.utc)
+    now = dtnow.isoformat()
+    it = {"productId": product_id, "inAppOfferToken": offer, "productType": ptype,
+          "status": "Active", "transactionId": "test-" + _uuid.uuid4().hex,
+          "itemId": "item-" + _uuid.uuid4().hex, "acquiredDate": now,
+          "modifiedDate": now, "startDate": now,
+          "endDate": (dtnow + _td(days=20)).isoformat() if offer != "gcl_boost"
+          else "9999-12-31T23:59:59.9999999+00:00"}
+    if offer == "gcl_boost":
+        it["fulfillmentData"] = []
+    return it
+
+
+@main.app.post("/api/_test/store_collections_add_boost")
+def _test_store_collections_add_boost():
+    it = _new_test_collections_item()
+    _TEST_COLLECTIONS_ITEMS.append(it)
+    return {"ok": True, "itemId": it["itemId"], "transactionId": it["transactionId"]}
+
+
+@main.app.post("/api/_test/store_collections_add_sub")
+def _test_store_collections_add_sub():
+    it = _new_test_collections_item(
+        product_id="9PK4GLJ88T9Q", offer="gcl_pro_monthly", ptype="Durable")
+    _TEST_COLLECTIONS_ITEMS.append(it)
+    return {"ok": True, "itemId": it["itemId"], "transactionId": it["transactionId"]}
 
 
 @main.app.post("/api/_test/store_collections")
-def _test_store_collections(on: bool = True):
+def _test_store_collections(on: bool = True, consume: int = 1):
     global _TEST_COLLECTIONS_ITEMS
     if not on:
         main.STORE_VERIFY_URL = TEST_VERIFY_URL
         main._store_collections_creds = _orig_collections_creds
         main._store_entra_token = _orig_entra_token
         main._store_collections_query = _orig_collections_query
+        main._store_collections_consume = _orig_collections_consume
         return {"ok": True, "mode": main._store_verify_mode()}
-    import uuid as _uuid
-    from datetime import datetime as _dt, timedelta as _td, timezone as _tz
-    dtnow = _dt.now(_tz.utc)
-    now = dtnow.isoformat()
-    _TEST_COLLECTIONS_ITEMS = [
-        {"productId": "9PK4GLJ88T9Q", "inAppOfferToken": "gcl_pro_monthly",
-         "productType": "Durable", "status": "Active", "transactionId": "test-sub-" + _uuid.uuid4().hex,
-         "itemId": "sub-" + _uuid.uuid4().hex, "acquiredDate": now, "modifiedDate": now,
-         "endDate": (dtnow + _td(days=20)).isoformat(), "startDate": now},
-        {"productId": "9P8RSXV8TR0V", "inAppOfferToken": "gcl_boost",
-         "productType": "UnmanagedConsumable", "status": "Active",
-         "transactionId": "test-boost-" + _uuid.uuid4().hex,
-         "itemId": "boost-" + _uuid.uuid4().hex, "fulfillmentData": [],
-         "acquiredDate": now, "modifiedDate": now,
-         "endDate": "9999-12-31T23:59:59.9999999+00:00", "startDate": now},
-    ]
+    _TEST_COLLECTIONS_ITEMS = []
+    _TEST_COLLECTIONS_CONSUME_OK[0] = bool(consume)
     main.STORE_VERIFY_URL = ""
     main._store_collections_creds = lambda: ("test-tenant", "test-client", "test-secret")
     main._store_entra_token = lambda scope: ("fake-collections-ticket", 3600)
-    main._store_collections_query = lambda key: _TEST_COLLECTIONS_ITEMS
-    return {"ok": True, "mode": main._store_verify_mode()}
+    main._store_collections_query = lambda key: list(_TEST_COLLECTIONS_ITEMS)
+    main._store_collections_consume = _test_collections_consume
+    return {"ok": True, "mode": main._store_verify_mode(), "consume": bool(consume)}
 
 
 import uvicorn  # noqa: E402

@@ -11318,6 +11318,9 @@ STORE_COLLECTIONS_TENANT_ID = os.getenv(
 STORE_OAUTH_BASE = os.getenv("STORE_OAUTH_BASE", "https://login.microsoftonline.com").rstrip("/")
 STORE_COLLECTIONS_API = os.getenv(
     "STORE_COLLECTIONS_API", "https://collections.mp.microsoft.com/v6.0/collections/query")
+STORE_COLLECTIONS_CONSUME_API = os.getenv(
+    "STORE_COLLECTIONS_CONSUME_API",
+    "https://collections.mp.microsoft.com/v6.0/collections/consume")
 STORE_COLLECTIONS_KEY_SCOPE = "https://onestore.microsoft.com/b2b/keys/create/collections/.default"
 STORE_SERVICE_SCOPE = "https://onestore.microsoft.com/.default"
 _STORE_TOKEN_LOCK = threading.Lock()
@@ -11423,6 +11426,62 @@ def _store_collections_query(collection_key: str) -> List[Dict[str, Any]]:
     return out
 
 
+def _store_collections_consume(collection_key: str, item: Dict[str, Any],
+                                grant_token: str) -> bool:
+    """服务端履约 UnmanagedConsumable，履约后用户才能再次购买同一加量包。"""
+    collection_key = (collection_key or "").strip()
+    if not collection_key or not isinstance(item, dict):
+        return False
+    item_id = str(item.get("itemId") or "").strip()
+    tx_id = str(item.get("transactionId") or "").strip()
+    product_id = str(item.get("productId") or STORE_SKUS["gcl_boost"].get("store_id") or "").strip()
+    payload: Dict[str, Any] = {
+        "beneficiary": {
+            "localTicketReference": "gcl-user",
+            "identityValue": collection_key,
+            "identityType": "b2b",
+        },
+    }
+    if item_id:
+        payload["itemId"] = item_id
+        payload["trackingId"] = str(uuid.uuid5(uuid.NAMESPACE_URL, grant_token))
+    elif tx_id and product_id:
+        payload["productId"] = product_id
+        payload["transactionId"] = tx_id
+    else:
+        return False
+    try:
+        token, _ = _store_entra_token(STORE_SERVICE_SCOPE)
+    except Exception as e:
+        print(f"  ⚠️ Store Collections 履约令牌失败：{type(e).__name__}", flush=True)
+        return False
+    req = urllib.request.Request(
+        STORE_COLLECTIONS_CONSUME_API, data=json.dumps(payload).encode("utf-8"),
+        method="POST",
+        headers={"Authorization": "Bearer " + token,
+                 "Content-Type": "application/json",
+                 "Host": urllib.parse.urlparse(STORE_COLLECTIONS_CONSUME_API).netloc})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return 200 <= int(getattr(resp, "status", 204)) < 300
+    except urllib.error.HTTPError as e:
+        raw = e.read(10000).decode("utf-8", "ignore")
+        code = ""
+        try:
+            j = json.loads(raw)
+            code = str((j.get("innererror") or {}).get("code") or j.get("code") or "")
+        except Exception:
+            pass
+        low = code.lower()
+        if e.code == 409 or "alreadyconsumed" in low or "alreadyfulfilled" in low or "insufficientquantity" in low:
+            return True
+        print(f"  ⚠️ Store Collections 履约失败：HTTP {e.code} {code}".strip(), flush=True)
+        return False
+    except Exception as e:
+        print(f"  ⚠️ Store Collections 履约异常：{type(e).__name__}", flush=True)
+        return False
+
+
 def _store_parse_dt(raw: Any) -> Optional[datetime]:
     s = str(raw or "").strip()
     if not s:
@@ -11477,12 +11536,10 @@ def _store_match_items(items: List[Dict[str, Any]], sku_key: str) -> List[Dict[s
         elif kind == "boost":
             if ptype != "UnmanagedConsumable":
                 continue
-            # 已履约的历史易耗品不再当作可入账购买
-            if it.get("fulfillmentData"):
-                continue
+            # fulfillmentData 非空的已履约商品保留给幂等查询/恢复逻辑，入账前会单独拒绝重复发放
         out.append(it)
     def _sort_key(it: Dict[str, Any]):
-        return (str(it.get("modifiedDate") or ""), str(it.get("acquiredDate") or ""))
+        return (str(it.get("acquiredDate") or ""), str(it.get("modifiedDate") or ""))
     out.sort(key=_sort_key, reverse=True)
     return out
 
@@ -11512,16 +11569,51 @@ def _store_pick_boost_candidate(cands: List[Dict[str, Any]],
         bought = datetime.fromtimestamp(int(purchased_at) / 1000.0, timezone.utc).replace(tzinfo=None)
         lo = bought - timedelta(minutes=30)
         hi = bought + timedelta(minutes=30)
-        timed: List[Tuple[float, Dict[str, Any]]] = []
+        timed: List[Tuple[float, int, Dict[str, Any]]] = []
         for it in cands:
             acq = _store_parse_dt(it.get("acquiredDate"))
             if acq is not None and lo <= acq <= hi:
-                timed.append((abs((acq - bought).total_seconds()), it))
+                timed.append((abs((acq - bought).total_seconds()),
+                              1 if it.get("fulfillmentData") else 0, it))
         if timed:
-            timed.sort(key=lambda x: x[0])
-            return timed[0][1]
+            timed.sort(key=lambda x: (x[0], x[1]))
+            return timed[0][2]
         return None
+    for it in cands:
+        if not it.get("fulfillmentData"):
+            return it
     return cands[0]
+
+
+def _store_find_recent_boost_order(uid: int, purchased_at: int) -> Optional[Dict[str, Any]]:
+    """客户端补记/丢响应重试时，Collections 可能已不再返回已履约商品，按付款时间在本地流水定位。"""
+    if not purchased_at:
+        return None
+    now_ms = int(time.time() * 1000)
+    if not (1577836800000 <= int(purchased_at) <= now_ms + 86400000):
+        return None
+    bought = datetime.fromtimestamp(int(purchased_at) / 1000.0, timezone.utc).replace(tzinfo=None)
+    lo = bought - timedelta(minutes=30)
+    hi = bought + timedelta(minutes=30)
+    with closing(get_conn()) as conn:
+        rows = conn.execute(
+            "SELECT purchase_token, raw FROM store_orders WHERE user_id=? AND sku='gcl_boost'"
+            " AND kind='boost' AND status='granted' AND verified=1 ORDER BY id DESC LIMIT 30",
+            (uid,)).fetchall()
+    for row in rows:
+        try:
+            raw = json.loads(row["raw"] or "{}")
+        except Exception:
+            raw = {}
+        acq = _store_parse_dt(raw.get("acquiredDate"))
+        if acq is not None and lo <= acq <= hi:
+            return {
+                "productId": str(raw.get("productId") or STORE_SKUS["gcl_boost"].get("store_id") or ""),
+                "itemId": str(raw.get("itemId") or ""),
+                "transactionId": str(raw.get("transactionId") or ""),
+                "_grant_token": str(row["purchase_token"] or ""),
+            }
+    return None
 
 
 def _store_purchase_collections(uid: int, username: str, sku_key: str,
@@ -11543,25 +11635,43 @@ def _store_purchase_collections(uid: int, username: str, sku_key: str,
         print(f"  ⚠️ Store Collections 验证失败：{msg[:160]}", flush=True)
         raise HTTPException(502, "Microsoft Store 购买验证暂时不可用，请稍后再试")
     candidates = _store_match_items(items, sku_key)
-    if not candidates:
-        raise HTTPException(403, "未在 Microsoft Store 查到该商品的有效购买")
+    gtok_override = ""
     if sku.get("kind") == "boost":
-        chosen = _store_pick_boost_candidate(candidates, purchased_at)
+        chosen = _store_pick_boost_candidate(candidates, purchased_at) if candidates else None
         if chosen is None:
-            raise HTTPException(403, "未在 Microsoft Store 查到该笔购买，请稍后重试同步")
+            chosen = _store_find_recent_boost_order(uid, purchased_at)
+            if chosen is not None:
+                gtok_override = str(chosen.get("_grant_token") or "")
+        if chosen is None:
+            raise HTTPException(403, "未在 Microsoft Store 查到该笔购买，请稍后重试同步"
+                                if purchased_at else "未在 Microsoft Store 查到该商品的有效购买")
     else:
+        if not candidates:
+            raise HTTPException(403, "未在 Microsoft Store 查到该商品的有效购买")
         chosen = candidates[0]
-    gtok = _store_grant_token_for_item(sku_key, chosen)
+    gtok = gtok_override or _store_grant_token_for_item(sku_key, chosen)
+
+    def _with_boost_fulfill(base: Dict[str, Any]) -> Dict[str, Any]:
+        if sku.get("kind") != "boost":
+            return base
+        base["fulfill_token"] = _store_fulfill_token_for(sku_key, gtok)
+        if chosen.get("fulfillmentData"):
+            base["fulfilled"] = True
+        else:
+            base["fulfilled"] = bool(_store_collections_consume(collection_key, chosen, gtok))
+        return base
+
     with closing(get_conn()) as conn:
         row = conn.execute(
             "SELECT 1 FROM store_orders WHERE user_id=? AND purchase_token=?"
             " AND status='granted' AND verified=1 LIMIT 1", (uid, gtok)).fetchone()
     if row:
-        resp = {"ok": True, "store_mode": True, "quota": quota_snapshot(uid),
-                "already_granted": True}
-        if sku.get("kind") == "boost":
-            resp["fulfill_token"] = _store_fulfill_token_for(sku_key, gtok)
-        return resp
+        return _with_boost_fulfill({
+            "ok": True, "store_mode": True, "quota": quota_snapshot(uid),
+            "already_granted": True,
+        })
+    if sku.get("kind") == "boost" and chosen.get("fulfillmentData"):
+        raise HTTPException(403, "该购买已完成商店履约，不能重复入账")
     now_s = _now_s()
     with closing(get_conn()) as conn:
         conn.execute("BEGIN IMMEDIATE")
@@ -11571,11 +11681,10 @@ def _store_purchase_collections(uid: int, username: str, sku_key: str,
                 " AND status='granted' AND verified=1 LIMIT 1", (uid, gtok)).fetchone()
             if dup:
                 conn.rollback()
-                resp = {"ok": True, "store_mode": True, "quota": quota_snapshot(uid),
-                        "already_granted": True}
-                if sku.get("kind") == "boost":
-                    resp["fulfill_token"] = _store_fulfill_token_for(sku_key, gtok)
-                return resp
+                return _with_boost_fulfill({
+                    "ok": True, "store_mode": True, "quota": quota_snapshot(uid),
+                    "already_granted": True,
+                })
             if not _store_grant_rate_ok(conn, uid, sku_key):
                 conn.rollback()
                 raise HTTPException(429, "购买到账过于频繁，请稍后再试")
@@ -11604,15 +11713,14 @@ def _store_purchase_collections(uid: int, username: str, sku_key: str,
     else:
         quota_add_boost(uid, sku)
     resp = {"ok": True, "store_mode": True, "quota": quota_snapshot(uid)}
-    if sku.get("kind") == "boost":
-        resp["fulfill_token"] = _store_fulfill_token_for(sku_key, gtok)
-    return resp
+    return _with_boost_fulfill(resp)
 
 
 def _store_sync_collections(uid: int, collection_key: str) -> Dict[str, Any]:
     collection_key = (collection_key or "").strip()
     if not collection_key or len(collection_key) > 8000:
-        return {"ok": True, "store_mode": True, "quota": quota_snapshot(uid), "restored": []}
+        return {"ok": True, "store_mode": True, "quota": quota_snapshot(uid),
+                "restored": [], "recovered_boosts": 0, "boost_fulfill_tokens": []}
     try:
         items = _store_collections_query(collection_key)
     except RuntimeError as e:
@@ -11623,6 +11731,8 @@ def _store_sync_collections(uid: int, collection_key: str) -> Dict[str, Any]:
             raise HTTPException(403, "Microsoft Store 购买凭证无效或已过期")
         raise HTTPException(502, "Microsoft Store 购买验证暂时不可用")
     restored: List[str] = []
+    recovered_boosts = 0
+    boost_fulfill_tokens: List[str] = []
     now_s = _now_s()
     for sku_key, sku in STORE_SKUS.items():
         if sku.get("kind") != "subscription":
@@ -11649,8 +11759,48 @@ def _store_sync_collections(uid: int, collection_key: str) -> Dict[str, Any]:
         if days > 0:
             quota_set_plan(uid, sku["plan"], days, extend=False)
             restored.append(sku_key)
+    # 恢复因网络/配置异常未入账、或已入账但未履约的加量包，并完成 Store 履约解锁复购
+    for sku_key, sku in STORE_SKUS.items():
+        if sku.get("kind") != "boost":
+            continue
+        for it in _store_match_items(items, sku_key):
+            if it.get("fulfillmentData"):
+                continue
+            gtok = _store_grant_token_for_item(sku_key, it)
+            inserted = False
+            with closing(get_conn()) as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                try:
+                    exists = conn.execute(
+                        "SELECT 1 FROM store_orders WHERE user_id=? AND purchase_token=?"
+                        " AND status='granted' AND verified=1 LIMIT 1", (uid, gtok)).fetchone()
+                    if not exists:
+                        if recovered_boosts >= 5 or not _store_grant_rate_ok(conn, uid, sku_key):
+                            conn.rollback()
+                            continue
+                        conn.execute(
+                            "INSERT INTO store_orders (user_id, sku, purchase_token, kind, status, verified, created_at, raw)"
+                            " VALUES (?,?,?,?,?,?,?,?)",
+                            (uid, sku_key, gtok[:500], "boost", "granted", 1, now_s,
+                             json.dumps({"verify": "collections-sync", "recover": True,
+                                         "productId": str(it.get("productId") or ""),
+                                         "itemId": str(it.get("itemId") or ""),
+                                         "transactionId": str(it.get("transactionId") or ""),
+                                         "acquiredDate": str(it.get("acquiredDate") or "")},
+                                        ensure_ascii=False)))
+                        inserted = True
+                    conn.commit()
+                except Exception:
+                    conn.rollback(); raise
+            if inserted:
+                quota_add_boost(uid, sku)
+                recovered_boosts += 1
+            if not _store_collections_consume(collection_key, it, gtok):
+                boost_fulfill_tokens.append(_store_fulfill_token_for(sku_key, gtok))
     return {"ok": True, "store_mode": True, "quota": quota_snapshot(uid),
-            "restored": restored}
+            "restored": restored, "recovered_boosts": recovered_boosts,
+            "boost_fulfill_tokens": boost_fulfill_tokens}
+
 
 
 def _store_grant_rate_ok(conn: sqlite3.Connection, uid: int, sku: str) -> bool:

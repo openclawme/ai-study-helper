@@ -1211,7 +1211,9 @@
         "密码至少 10 位; 手机号只用于登录验证.": "Use at least 10 characters; the phone number is only used for sign-in verification.",
         "密码至少 10 位；手机号或邮箱只用于登录验证。": "Use at least 10 characters; the phone number or email is only used for sign-in verification.",
         "密码过于简单，请使用至少 10 位并包含字母、数字或符号中的两类": "Password is too simple. Use at least 10 characters with two of: letters, numbers, symbols.",
-        "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "Your Microsoft Store app version is too old. Please update the app from Microsoft Store and try again."
+        "当前 Microsoft Store 客户端版本过旧，请到 Microsoft Store 更新应用后再试。": "Your Microsoft Store app version is too old. Please update the app from Microsoft Store and try again.",
+        "已补记之前未到账的加量包，并完成商店核销；如需再买请重新点击「购买加量包」": "The previously uncredited add-on pack has been added and confirmed in the Store. To buy another, click \"Buy add-on pack\" again.",
+        "已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」": "Add-on pack status synced; no unconfirmed orders were found. Please click \"Buy add-on pack\" again later."
     },
     "patterns": [
         {
