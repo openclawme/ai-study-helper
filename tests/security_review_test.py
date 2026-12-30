@@ -109,6 +109,10 @@ check("maintenance removes orphan", not orphan.exists())
 
 # Store key 绑定必须随账号一起删除，否则重注册会被旧 uid 卡住。
 main._store_claim_collection_key(uid, "review-binding-key")
+with closing(main.get_conn()) as conn, conn:
+    conn.execute(
+        "INSERT INTO ai_feedback (user_id, mistake_id, target, reason, detail, created_at)"
+        " VALUES (?,?,?,?,?,?)", (uid, mid, "solution", "wrong_answer", "删除测试", now))
 res = main._delete_own_account(uid, "reviews_user")
 check("account delete removes page_path",
       not (STATIC / f"origin/page_{mid}.jpg").exists(), res)
@@ -125,6 +129,12 @@ with closing(main.get_conn()) as conn:
                            ("+8613800001111",)).fetchone()[0] == 0)
     check("account delete clears Store key bindings",
           conn.execute("SELECT COUNT(*) FROM store_key_bindings WHERE user_id=?", (uid,)).fetchone()[0] == 0)
+    check("account delete clears AI feedback",
+          conn.execute("SELECT COUNT(*) FROM ai_feedback WHERE user_id=?", (uid,)).fetchone()[0] == 0)
+    le_cols = {r[1] for r in conn.execute("PRAGMA table_info(learning_events)")}
+    check("learning_events has analytics columns",
+          {"hint_level", "attempt_index", "time_spent_ms",
+           "review_plan_date", "prompt_version"}.issubset(le_cols), le_cols)
 with closing(main.get_conn()) as conn, conn:
     cur = conn.execute(
         "INSERT INTO users(username,pw_hash,created_at,plan,quota_period,"
@@ -724,6 +734,65 @@ try:
         check("pixel cap rejects oversized image", False)
     except ValueError:
         check("pixel cap rejects oversized image", True)
+
+    # AI 纠错反馈：归属校验、落库、管理聚合与非法参数。
+    _ctx_token = main._uid.set(atomic_uid)
+    try:
+        fb_res = main.submit_ai_feedback(
+            exp_mid, main.AIFeedbackReq(target="solution", reason="wrong_step", detail="第二步符号反了"))
+        check("ai feedback submitted", fb_res.get("ok") and fb_res.get("id"), fb_res)
+        try:
+            main.submit_ai_feedback(
+                exp_mid, main.AIFeedbackReq(target="bad_target", reason="other"))
+            check("ai feedback rejects bad target", False)
+        except HTTPException as ex:
+            check("ai feedback rejects bad target", ex.status_code == 400, ex.detail)
+        admin_fb = main.admin_ai_feedback(days=30, limit=10)
+        check("admin ai feedback aggregates",
+              admin_fb.get("total", 0) >= 1
+              and any(x.get("target") == "solution" for x in admin_fb.get("by_target", []))
+              and any(x.get("detail") == "第二步符号反了" for x in admin_fb.get("recent", [])),
+              admin_fb)
+        # 非本人错题不能反馈
+        with closing(main.get_conn()) as conn, conn:
+            other_mid = int(conn.execute(
+                "INSERT INTO mistakes(subject,tag,title,clean_text,analysis,kind,source,"
+                " user_id,ai_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                ("数学", "", "他人的题", "x=1", "", "mistake", "照片", quid, "ok", now)).lastrowid)
+        try:
+            main.submit_ai_feedback(
+                other_mid, main.AIFeedbackReq(target="solution", reason="wrong_answer"))
+            check("ai feedback rejects other user's mistake", False)
+        except HTTPException as ex:
+            check("ai feedback rejects other user's mistake", ex.status_code == 404, ex.detail)
+    finally:
+        main._uid.reset(_ctx_token)
+
+    # 学习事件新字段：引导层数/尝试序号/耗时/复习计划日期/提示词版本写入。
+    with closing(main.get_conn()) as conn, conn:
+        review_mid = int(conn.execute(
+            "INSERT INTO mistakes(subject,tag,title,clean_text,analysis,kind,source,"
+            " user_id,ai_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            ("数学", "", "复习埋点测试", "x+1=2", "", "mistake", "照片",
+             atomic_uid, "ok", now)).lastrowid)
+    _ctx_token = main._uid.set(atomic_uid)
+    try:
+        rv = main.record_review(review_mid, main.ReviewReq(
+            result="right", confidence="high", hint_level=2,
+            time_spent_ms=12345, source="variant"))
+    finally:
+        main._uid.reset(_ctx_token)
+    with closing(main.get_conn()) as conn:
+        ev = conn.execute(
+            "SELECT * FROM learning_events WHERE mistake_id=? ORDER BY id DESC LIMIT 1",
+            (review_mid,)).fetchone()
+    check("learning event stores analytics fields",
+          rv.get("ok") and int(ev["hint_level"]) == 2
+          and int(ev["attempt_index"]) == 1
+          and int(ev["time_spent_ms"]) == 12345
+          and str(ev["review_plan_date"] or "") != ""
+          and str(ev["prompt_version"] or "") == "review_v1",
+          dict(ev) if ev else None)
 
     main._store_collections_query = lambda key: (_ for _ in ()).throw(
         RuntimeError("collections HTTP 401 InconsistentClientId"))

@@ -41,6 +41,10 @@ def normalize(s: str) -> str:
     return s.lower()
 
 
+SUITES = ("smoke", "full")
+DETERMINISTIC_CHECKS = ("sympy", "unit", "balance", "exact", "rubric")
+
+
 def load_cases() -> list:
     raw = json.loads(CASES.read_text(encoding="utf-8"))
     if not isinstance(raw, list) or not raw:
@@ -56,7 +60,36 @@ def load_cases() -> list:
             raise SystemExit(f"重复 id: {c['id']}")
         seen.add(c["id"])
         re.compile(c["answer_regex"], re.I)
+        suite = str(c.get("suite") or "full")
+        if suite not in SUITES:
+            raise SystemExit(f"case {c['id']} 的 suite 非法: {suite}")
+        if not isinstance(c.get("must_include", []), list):
+            raise SystemExit(f"case {c['id']} 的 must_include 必须是数组")
+        if not isinstance(c.get("must_not", []), list):
+            raise SystemExit(f"case {c['id']} 的 must_not 必须是数组")
+        dc = str(c.get("deterministic_check") or "rubric")
+        if dc not in DETERMINISTIC_CHECKS and not dc.startswith("regex:"):
+            raise SystemExit(f"case {c['id']} 的 deterministic_check 非法: {dc}")
+        if dc.startswith("regex:"):
+            re.compile(dc[6:], re.I)
     return raw
+
+
+def _coverage(cases: list) -> dict:
+    def counts(field: str) -> dict:
+        out: dict = {}
+        for c in cases:
+            val = str(c.get(field) or ("full" if field == "suite" else ""))
+            out[val] = out.get(val, 0) + 1
+        return out
+    return {
+        "suite": counts("suite"),
+        "subject": counts("subject"),
+        "lang": counts("lang"),
+        "input_type": counts("input_type"),
+        "mode": counts("mode"),
+        "deterministic_check": counts("deterministic_check"),
+    }
 
 
 def main_cli() -> int:
@@ -64,26 +97,47 @@ def main_cli() -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--variants", action="store_true",
                     help="同时评测变式题生成 + 独立复核（调用量约翻倍）")
+    ap.add_argument("--suite", choices=SUITES, default="full",
+                    help="smoke 快速门禁子集 / full 全部题目")
     ap.add_argument("--only", action="append", default=[])
+    ap.add_argument("--max-cases", type=int, default=100,
+                    help="本次最多运行多少题（成本护栏）")
     args = ap.parse_args()
     cases = load_cases()
     if args.only:
         cases = [c for c in cases if c["id"] in set(args.only)]
         if not cases:
             raise SystemExit("--only 没有匹配的 id")
-    print(f"cases: {len(cases)}")
+    elif args.suite == "smoke":
+        cases = [c for c in cases if (c.get("suite") or "full") == "smoke"]
+    if len(cases) > max(1, int(args.max_cases)):
+        raise SystemExit(f"本次选中 {len(cases)} 题，超过 --max-cases={args.max_cases} 成本上限")
+    cov = _coverage(cases)
+    print(f"cases: {len(cases)} (suite={args.suite}) coverage={cov}")
     if args.dry_run:
         for c in cases:
-            print(f"  - {c['id']} [{c['subject']}/{c['tag']}]")
+            print(f"  - {c['id']} [{c['subject']}/{c['tag']}] "
+                  f"suite={c.get('suite') or 'full'} lang={c.get('lang') or 'zh-CN'}")
         print("dry-run ok")
         return 0
     if not (os.getenv("DEEPSEEK_API_KEY") or "").strip():
         print("错误：需要设置 DEEPSEEK_API_KEY 才能跑真实评测", file=sys.stderr)
         return 2
 
-    if ART.exists():
-        shutil.rmtree(ART)
+    baseline = None
+    if REPORT.exists():
+        try:
+            baseline = json.loads(REPORT.read_text(encoding="utf-8"))
+        except Exception:
+            baseline = None
+    ART.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(ART / "static", ignore_errors=True)
     (ART / "static").mkdir(parents=True, exist_ok=True)
+    for stale in ("eval.db", "eval.db-wal", "eval.db-shm"):
+        try:
+            os.remove(ART / stale)
+        except OSError:
+            pass
     sys.path.insert(0, str(ROOT))
     import main  # noqa: E402
 
@@ -117,9 +171,32 @@ def main_cli() -> int:
             answer_norm = normalize(sol.get("answer") or "")
             matched = bool(re.search(c["answer_regex"], answer_norm, re.I))
             rec["matched"] = matched
-            rec["ok"] = bool(rec["verified"] and matched)
+            must_include = [str(x) for x in (c.get("must_include") or []) if str(x).strip()]
+            must_not = [str(x) for x in (c.get("must_not") or []) if str(x).strip()]
+            missing_terms = [x for x in must_include if normalize(x) not in answer_norm]
+            forbidden_terms = [x for x in must_not if normalize(x) and normalize(x) in answer_norm]
+            det_ok = True
+            dc = str(c.get("deterministic_check") or "rubric")
+            if dc.startswith("regex:"):
+                det_ok = bool(re.search(dc[6:], answer_norm, re.I))
+            rec["missing_terms"] = missing_terms
+            rec["forbidden_terms"] = forbidden_terms
+            rec["deterministic_check"] = dc
+            rec["ok"] = bool(rec["verified"] and matched and det_ok
+                             and not missing_terms and not forbidden_terms)
             if not rec["ok"]:
-                rec["error"] = "答案未匹配预期" if not matched else "未通过复核"
+                reasons = []
+                if not matched:
+                    reasons.append("答案未匹配预期")
+                if not rec["verified"]:
+                    reasons.append("未通过复核")
+                if missing_terms:
+                    reasons.append("缺少必含要点")
+                if forbidden_terms:
+                    reasons.append("出现禁止内容")
+                if not det_ok:
+                    reasons.append("确定性检查未通过")
+                rec["error"] = "；".join(reasons) or "未通过"
         except Exception as e:
             rec["elapsed_s"] = round(time.time() - started, 1)
             rec["error"] = f"{type(e).__name__}: {e}"
@@ -161,14 +238,24 @@ def main_cli() -> int:
     variant_passed = sum(1 for r in variant_results if r["ok"])
     report = {
         "ran_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "suite": args.suite,
         "model": main.MODEL_NAME,
         "prompt_version": main.SOLUTION_PROMPT_VERSION,
         "solution_version": main.SOLUTION_VERSION,
+        "coverage": cov,
         "total": len(results),
         "passed": passed,
         "pass_rate": round(passed / len(results) * 100, 1) if results else 0,
         "results": results,
     }
+    if baseline and baseline.get("total"):
+        report["baseline"] = {
+            "ran_at": baseline.get("ran_at", ""),
+            "total": baseline.get("total", 0),
+            "passed": baseline.get("passed", 0),
+            "pass_rate": baseline.get("pass_rate", 0),
+            "delta_passed": passed - int(baseline.get("passed", 0)),
+        }
     if args.variants:
         report.update({
             "variant_total": len(variant_results),
@@ -179,6 +266,10 @@ def main_cli() -> int:
     ART.mkdir(parents=True, exist_ok=True)
     REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nRESULT {passed}/{len(results)} passed ({report['pass_rate']}%)")
+    if report.get("baseline"):
+        b = report["baseline"]
+        print(f"BASELINE {b['passed']}/{b['total']} ({b['pass_rate']}%) "
+              f"delta_passed={b['delta_passed']:+d} @ {b['ran_at']}")
     if args.variants:
         print(f"VARIANT RESULT {variant_passed}/{len(variant_results)} passed ({report['variant_pass_rate']}%)")
     print(f"report: {REPORT}")

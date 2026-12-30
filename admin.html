@@ -95,6 +95,8 @@
     <div class="grid" id="security"></div>
     <h2>AI 用量</h2>
     <div id="usage"></div>
+    <h2>AI 纠错反馈</h2>
+    <div id="feedback"></div>
     <h2>管理操作记录</h2>
     <div id="audit"></div>
   </main>
@@ -416,13 +418,46 @@
   var ACT = { login_ok: '登录成功', login_fail: '登录失败', delete_user: '删除账号',
               admin_pw_change: '改管理员口令', reset_user_pw: '重置用户口令' };
 
+  function renderFeedback(f) {
+    var box = $('feedback'); clear(box);
+    var c = el('div', 'card');
+    if (!f || !f.total) {
+      c.appendChild(el('div', 'empty', '最近 ' + (f && f.days || 30) + ' 天还没有用户纠错反馈'));
+    } else {
+      var tmap = {};
+      (f.by_target || []).forEach(function (x) { tmap[x.target] = x.n; });
+      var rmap = {};
+      (f.by_reason || []).forEach(function (x) { rmap[x.reason] = x.n; });
+      var fmtMap = function (obj, labels) {
+        return Object.keys(obj).sort(function (a, b) { return obj[b] - obj[a]; })
+          .map(function (k) { return (labels[k] || k) + ' ' + obj[k]; }).join(' · ');
+      };
+      var targetLabels = { solution: '答案解析', figure: '插图', variant: '变式题', ocr: '题干识别', chat: '答疑' };
+      var reasonLabels = { wrong_answer: '答案错误', wrong_step: '步骤错误', wrong_figure: '插图错误', ocr_error: '识别错误', other: '其他' };
+      c.appendChild(el('div', 'mini', '近 ' + f.days + ' 天共 ' + f.total + ' 条：' +
+        fmtMap(tmap, targetLabels) + '；' + fmtMap(rmap, reasonLabels)));
+      (f.recent || []).slice(0, 15).forEach(function (it) {
+        var d = el('div', 'mini');
+        d.style.borderTop = '1px solid #334155';
+        d.style.marginTop = '7px';
+        d.style.paddingTop = '7px';
+        d.textContent = it.created_at + '　#' + it.mistake_id + '　' +
+          (it.username || '') + '　' + (targetLabels[it.target] || it.target) + ' / ' +
+          (reasonLabels[it.reason] || it.reason) + (it.detail ? '：' + it.detail : '');
+        c.appendChild(d);
+      });
+    }
+    box.appendChild(c);
+  }
+
   async function load() {
     try {
       var o = await api('/api/admin/overview');
       var u = await api('/api/admin/users');
       var l = await api('/api/admin/llm?days=30');
       var a = await api('/api/admin/audit?limit=40');
-      renderOverview(o); renderUsers(u); renderUsage(l); renderAudit(a);
+      var f = await api('/api/admin/ai-feedback?days=30&limit=40');
+      renderOverview(o); renderUsers(u); renderUsage(l); renderAudit(a); renderFeedback(f);
       renderSecurity();
     } catch (e) {
       if (String(e.message).indexOf('需要登录') < 0) console.warn(e);

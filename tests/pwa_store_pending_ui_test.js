@@ -34,7 +34,8 @@ async function loginCookie() {
   const browser = await puppeteer.launch({
     executablePath: CHROME, args: ['--no-sandbox', '--disable-dev-shm-usage', '--accept-lang=zh-CN']
   });
-  const p = await browser.newPage();
+  const ctx = await browser.createBrowserContext();
+  const p = await ctx.newPage();
   await p.setViewport({ width: 1366, height: 850 });
   const errors = [];
   p.on('pageerror', e => errors.push('pageerror: ' + e.message));
@@ -105,7 +106,7 @@ async function loginCookie() {
         if (window.__pwaConsumeFail) throw new Error('mock consume failed');
       }
     };
-    q.writePendingStore([]);
+    return q.writePendingStore([]);
   });
   async function runBuy(mode) {
     await p.evaluate((m) => {
@@ -211,6 +212,58 @@ async function loginCookie() {
     });
     throw new Error('pending consume retry did not clear: ' + JSON.stringify(snap));
   }
+
+  // 5) pending queue 读改写必须串行：并发入队两条不能互相覆盖
+  const concurrent = await p.evaluate(async () => {
+    const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
+    await q.writePendingStore([]);
+    await Promise.all([
+      q.queuePendingStore({ sku: 'gcl_boost', token: 'ct-a', owner: q.me, source: 'native' }),
+      q.queuePendingStore({ sku: 'gcl_boost', token: 'ct-b', owner: q.me, source: 'native' })
+    ]);
+    const tokens = q.readPendingStore().map(x => x.token).sort();
+    await Promise.all([q.removePendingStore('ct-a'), q.removePendingStore('ct-b')]);
+    return { tokens, after: q.readPendingStore().length };
+  });
+  if (concurrent.tokens.join(',') !== 'ct-a,ct-b' || concurrent.after !== 0) {
+    throw new Error('concurrent pending queue mutation lost entries: ' + JSON.stringify(concurrent));
+  }
+
+  // 6) 两个标签页同时写 pending queue：Web Locks 串行化 + storage 事件刷新计数
+  const p2 = await ctx.newPage();
+  await p2.setCookie({ name: cookie.name, value: cookie.value, domain: '127.0.0.1', path: '/' });
+  await p2.goto(BASE + '/', { waitUntil: 'networkidle2' });
+  await p2.waitForSelector('header h1', { timeout: 10000 });
+  await p.evaluate(async () => {
+    const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
+    await q.writePendingStore([]);
+  });
+  await Promise.all([
+    p.evaluate(() => {
+      const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
+      return q.queuePendingStore({ sku: 'gcl_boost', token: 'tab-a', owner: q.me, source: 'native' });
+    }),
+    p2.evaluate(() => {
+      const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
+      return q.queuePendingStore({ sku: 'gcl_boost', token: 'tab-b', owner: q.me, source: 'native' });
+    })
+  ]);
+  const tabSynced = await waitFor(async () => await p.evaluate(() => {
+    const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
+    return q.readPendingStore().length === 2 && q.pendingStoreCount === 2;
+  }), 4000);
+  const tabState = await p.evaluate(() => {
+    const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
+    return { tokens: q.readPendingStore().map(x => x.token).sort(), count: q.pendingStoreCount };
+  });
+  if (!tabSynced || tabState.tokens.join(',') !== 'tab-a,tab-b' || tabState.count !== 2) {
+    throw new Error('cross-tab pending queue lost entries: ' + JSON.stringify(tabState));
+  }
+  await p.evaluate(async () => {
+    const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
+    await Promise.all([q.removePendingStore('tab-a'), q.removePendingStore('tab-b')]);
+  });
+  await p2.close();
   if (errors.length) throw new Error('page errors: ' + errors.join(' | '));
   await browser.close();
   console.log('PASS pwa store pending UI test');

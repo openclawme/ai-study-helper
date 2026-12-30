@@ -361,12 +361,29 @@ def main():
     check("variant generated", j.get("ok") and j.get("variant_q"), j)
     j = json_req(user1, "POST", f"/api/variant/{mid}")
     check("variant cached", j.get("cached") is True, j)
-    j = json_req(user1, "POST", f"/api/mistakes/{mid}/review", json={"result": "right", "confidence": "high"})
+    j = json_req(user1, "POST", f"/api/mistakes/{mid}/review",
+                 json={"result": "right", "confidence": "high",
+                       "hint_level": 2, "time_spent_ms": 9000, "source": "variant"})
     check("review right", j.get("ok") and j.get("stage", 0) >= 1 and j.get("next_due"), j)
     check("review right schedules by stability",
           j.get("stability", 0) > 0 and j.get("interval_days", 0) >= 3, j)
+    with sqlite3.connect(DB) as c:
+        ev = c.execute(
+            "SELECT hint_level, attempt_index, time_spent_ms, review_plan_date, prompt_version"
+            " FROM learning_events WHERE mistake_id=? AND result='right'"
+            " ORDER BY id DESC LIMIT 1", (mid,)).fetchone()
+    check("review event analytics fields",
+          ev is not None and ev[0] == 2 and ev[1] == 1 and ev[2] == 9000
+          and bool(ev[3]) and ev[4] == "review_v1", ev)
     j = json_req(user1, "POST", f"/api/mistakes/{mid}/review", json={"result": "wrong", "confidence": "low"})
     check("review wrong resets", j.get("stage") == 0 and j.get("interval_days") == 1, j)
+    j = json_req(user1, "POST", f"/api/mistakes/{mid}/ai-feedback",
+                 json={"target": "solution", "reason": "wrong_answer", "detail": "API 测试反馈"})
+    check("ai feedback api", j.get("ok") and j.get("id"), j)
+    json_req(user2, "POST", f"/api/mistakes/{mid}/ai-feedback", expect=404,
+             json={"target": "solution", "reason": "wrong_answer"})
+    json_req(user1, "POST", f"/api/mistakes/{mid}/ai-feedback", expect=400,
+             json={"target": "bad_target", "reason": "other"})
     json_req(user1, "POST", f"/api/mistakes/{mid}/review", expect=400, json={"result": "bad"})
     json_req(user1, "POST", f"/api/mistakes/{mid}/review", expect=400,
              json={"result": "right", "confidence": "bad"})
@@ -383,6 +400,12 @@ def main():
     check("post chat", "测试讲解" in j.get("reply", "") and j.get("messages"), j)
     j = json_req(user1, "GET", f"/api/chat/{mid}")
     check("get chat", len(j.get("messages", [])) >= 2, len(j.get("messages", [])))
+    with sqlite3.connect(DB) as c:
+        gev = c.execute(
+            "SELECT hint_level, attempt_index, source FROM learning_events"
+            " WHERE mistake_id=? AND event_type='guide_message' ORDER BY id DESC LIMIT 1",
+            (mid,)).fetchone()
+    check("guide chat records hint level", gev is not None and gev[0] == 1 and gev[2] == "guide", gev)
     j = json_req(user2, "GET", f"/api/chat/{mid}", expect=404)
 
     r = user1.post(BASE + "/api/chat/stream", json={
@@ -665,8 +688,13 @@ def main():
           isinstance(j.get("ai_quality"), dict)
           and "solution_verify_pass" in j["ai_quality"]
           and "variant_verify_pass" in j["ai_quality"]
-          and "figure_verify_pass" in j["ai_quality"],
+          and "figure_verify_pass" in j["ai_quality"]
+          and "user_feedback_total" in j["ai_quality"],
           j.get("ai_quality"))
+    fb = json_req(admin, "GET", "/api/admin/ai-feedback?days=30")
+    check("admin ai feedback api",
+          isinstance(fb.get("by_target"), list) and isinstance(fb.get("recent"), list)
+          and "total" in fb, fb)
     users = json_req(admin, "GET", "/api/admin/users")["users"]
     check("admin users", any(u["username"] == "apitest1" for u in users), len(users))
     json_req(admin, "GET", "/api/admin/llm")

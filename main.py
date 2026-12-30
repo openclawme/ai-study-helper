@@ -757,19 +757,48 @@ def _create_admin_tables(conn) -> None:
           retrievability REAL   NOT NULL DEFAULT 0,
           elapsed_days  REAL    NOT NULL DEFAULT 0,
           confidence    TEXT    NOT NULL DEFAULT '',
+          hint_level    INTEGER NOT NULL DEFAULT 0,
+          attempt_index INTEGER NOT NULL DEFAULT 1,
+          time_spent_ms INTEGER NOT NULL DEFAULT 0,
+          review_plan_date TEXT NOT NULL DEFAULT '',
+          prompt_version TEXT   NOT NULL DEFAULT '',
           created_at    TEXT    NOT NULL,
           source        TEXT    NOT NULL DEFAULT ''
         )""")
     try:
         le_cols = {r[1] for r in conn.execute("PRAGMA table_info(learning_events)")}
-        if "confidence" not in le_cols:
-            conn.execute("ALTER TABLE learning_events ADD COLUMN confidence TEXT NOT NULL DEFAULT ''")
+        for col, ddl in (
+            ("confidence", "TEXT NOT NULL DEFAULT ''"),
+            ("hint_level", "INTEGER NOT NULL DEFAULT 0"),
+            ("attempt_index", "INTEGER NOT NULL DEFAULT 1"),
+            ("time_spent_ms", "INTEGER NOT NULL DEFAULT 0"),
+            ("review_plan_date", "TEXT NOT NULL DEFAULT ''"),
+            ("prompt_version", "TEXT NOT NULL DEFAULT ''"),
+        ):
+            if col not in le_cols:
+                conn.execute(f"ALTER TABLE learning_events ADD COLUMN {col} {ddl}")
     except Exception:
         pass
     conn.execute("CREATE INDEX IF NOT EXISTS idx_learning_events_user "
                  "ON learning_events(user_id, created_at DESC)")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_learning_events_mid "
                  "ON learning_events(mistake_id, id DESC)")
+    # 用户对 AI 结果的纠错反馈（只存短原因和补充说明，用于回归与人工排查）。
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS ai_feedback (
+          id          INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id     INTEGER NOT NULL,
+          mistake_id  INTEGER NOT NULL DEFAULT 0,
+          target      TEXT    NOT NULL,
+          reason      TEXT    NOT NULL,
+          detail      TEXT    NOT NULL DEFAULT '',
+          status      TEXT    NOT NULL DEFAULT 'new',
+          created_at  TEXT    NOT NULL
+        )""")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_ai_feedback_user "
+                 "ON ai_feedback(user_id, id DESC)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_ai_feedback_target "
+                 "ON ai_feedback(target, reason, created_at DESC)")
 
 
 def _create_store_tables(conn) -> None:
@@ -10691,7 +10720,7 @@ def api_guest_bind_verify(req: GuestBindVerifyReq, request: Request):
             target_uid = int(existing["id"])
             target_username = existing["username"]
             # 合并体验数据到原正式账号；全部按 user_id 归属迁移，不改变题号/文件路径
-            for table in ("mistakes", "chats", "learning_events", "ai_quality_log", "store_orders"):
+            for table in ("mistakes", "chats", "learning_events", "ai_quality_log", "ai_feedback", "store_orders"):
                 conn.execute(f"UPDATE {table} SET user_id=? WHERE user_id=?", (target_uid, uid))
             for rr in conn.execute(
                     "SELECT day, kind, calls FROM llm_usage WHERE user_id=?", (uid,)).fetchall():
@@ -11227,6 +11256,7 @@ def _delete_own_account(uid: int, username: str) -> Dict[str, Any]:
             c2.execute("DELETE FROM chats WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM llm_usage WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM ai_quality_log WHERE user_id=?", (uid,))
+            c2.execute("DELETE FROM ai_feedback WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM learning_events WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM store_orders WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM store_key_bindings WHERE user_id=?", (uid,))
@@ -11308,6 +11338,8 @@ def _account_export_zip(uid: int) -> Tuple[str, str]:
             "SELECT * FROM chats WHERE user_id=? ORDER BY id", (uid,)).fetchall()
         erows = conn.execute(
             "SELECT * FROM learning_events WHERE user_id=? ORDER BY id", (uid,)).fetchall()
+        frows = conn.execute(
+            "SELECT * FROM ai_feedback WHERE user_id=? ORDER BY id", (uid,)).fetchall()
     account = {
         "username": urow["username"],
         "email": urow["email"] if "email" in urow.keys() else "",
@@ -11385,6 +11417,7 @@ def _account_export_zip(uid: int) -> Tuple[str, str]:
         "mistakes": mistakes,
         "chats": chats,
         "learning_events": events,
+        "ai_feedback": [dict(r) for r in frows],
         "learning_summary": _learning_summary(uid),
     }
     fd, path = tempfile.mkstemp(prefix="gcl-export-", suffix=".zip")
@@ -13443,6 +13476,9 @@ def admin_overview():
             "last_verify_fail_at": one(
                 "SELECT COALESCE(MAX(created_at),'') FROM ai_quality_log "
                 "WHERE stage IN ('solution_verify','variant_verify','figure_verify') AND ok=0"),
+            "user_feedback_new": one(
+                "SELECT COUNT(*) FROM ai_feedback WHERE status='new'"),
+            "user_feedback_total": one("SELECT COUNT(*) FROM ai_feedback"),
         }
 
     storage["db"] = db_main
@@ -13627,6 +13663,7 @@ def admin_delete_user(uid: int, req: AdminDeleteReq, request: Request):
             c2.execute("DELETE FROM chats WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM llm_usage WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM ai_quality_log WHERE user_id=?", (uid,))
+            c2.execute("DELETE FROM ai_feedback WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM learning_events WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM store_orders WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM store_key_bindings WHERE user_id=?", (uid,))
@@ -13681,6 +13718,36 @@ def admin_audit_list(limit: int = 100):
             "SELECT ts, action, target, detail FROM admin_log ORDER BY id DESC LIMIT ?",
             (limit,)).fetchall()
     return {"items": [dict(r) for r in rows]}
+
+
+@app.get("/api/admin/ai-feedback")
+def admin_ai_feedback(days: int = 30, limit: int = 100):
+    """AI 纠错反馈聚合：按目标/原因/日期统计，并返回最近反馈明细。"""
+    days = max(1, min(int(days or 30), 365))
+    limit = max(1, min(int(limit or 100), 500))
+    since = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
+    with closing(get_conn()) as conn:
+        by_target = [dict(r) for r in conn.execute(
+            "SELECT target, COUNT(*) AS n FROM ai_feedback WHERE created_at>=?"
+            " GROUP BY target ORDER BY n DESC", (since,)).fetchall()]
+        by_reason = [dict(r) for r in conn.execute(
+            "SELECT reason, COUNT(*) AS n FROM ai_feedback WHERE created_at>=?"
+            " GROUP BY reason ORDER BY n DESC", (since,)).fetchall()]
+        by_status = [dict(r) for r in conn.execute(
+            "SELECT status, COUNT(*) AS n FROM ai_feedback GROUP BY status").fetchall()]
+        by_day = [dict(r) for r in conn.execute(
+            "SELECT substr(created_at,1,10) AS day, COUNT(*) AS n FROM ai_feedback"
+            " WHERE created_at>=? GROUP BY day ORDER BY day DESC", (since,)).fetchall()]
+        recent = [dict(r) for r in conn.execute(
+            "SELECT f.id, f.created_at, f.mistake_id, f.target, f.reason, f.detail,"
+            " f.status, COALESCE(u.username,'(已删除)') AS username"
+            " FROM ai_feedback f LEFT JOIN users u ON u.id=f.user_id"
+            " ORDER BY f.id DESC LIMIT ?", (limit,)).fetchall()]
+        total = conn.execute(
+            "SELECT COUNT(*) FROM ai_feedback WHERE created_at>=?", (since,)).fetchone()[0]
+    return {"days": days, "since": since, "total": total,
+            "by_target": by_target, "by_reason": by_reason,
+            "by_status": by_status, "by_day": by_day, "recent": recent}
 
 
 # ---------------------------- 路由：错题列表 ---------------------------------
@@ -14716,6 +14783,17 @@ class ReviewReq(BaseModel):
     result: str
     # 自评把握：high / medium / low；猜对不会按“真会”来拉长间隔
     confidence: str = "high"
+    hint_level: int = 0
+    attempt_index: int = 0          # 0 = 由服务端按历史事件自动计算
+    time_spent_ms: int = 0
+    source: str = "variant"
+    prompt_version: str = ""
+
+
+class AIFeedbackReq(BaseModel):
+    target: str = "solution"        # solution / figure / variant / ocr / chat
+    reason: str = "wrong_answer"    # wrong_answer / wrong_step / wrong_figure / ocr_error / other
+    detail: str = ""
 
 
 @app.post("/api/mistakes/{mid}/review")
@@ -14746,6 +14824,25 @@ def record_review(mid: int, req: ReviewReq):
         if not row:
             raise HTTPException(404, "错题不存在")
         stage = int(row["review_stage"] or 0)
+        hint_level = max(0, min(10, int(req.hint_level or 0)))
+        time_spent_ms = max(0, min(3_600_000, int(req.time_spent_ms or 0)))
+        source = req.source.strip().lower()[:20] if req.source else "variant"
+        if source not in ("variant", "review", "upload", "guide", "chat"):
+            source = "variant"
+        prompt_version = (req.prompt_version or "review_v1")[:60]
+        prev_attempts = int(conn.execute(
+            "SELECT COUNT(*) FROM learning_events WHERE user_id=? AND mistake_id=?"
+            " AND event_type IN ('review_right','review_wrong')",
+            (uid, mid)).fetchone()[0] or 0)
+        attempt_index = int(req.attempt_index or 0)
+        if attempt_index <= 0:
+            attempt_index = prev_attempts + 1
+        attempt_index = max(1, min(10000, attempt_index))
+        insert_event_sql = (
+            "INSERT INTO learning_events (user_id, mistake_id, event_type, result, stage,"
+            " interval_days, stability, difficulty, retrievability, elapsed_days, confidence,"
+            " hint_level, attempt_index, time_spent_ms, review_plan_date, prompt_version,"
+            " created_at, source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
 
         if req.result == "skip":
             # 撤销误点：只清结果，不动复习排期
@@ -14755,13 +14852,12 @@ def record_review(mid: int, req: ReviewReq):
             interval_days = int(REVIEW_INTERVALS[min(stage, len(REVIEW_INTERVALS) - 1)])
             # 撤销也记一条事件，便于审计；掌握度统计会忽略 skip
             try:
-                conn.execute(
-                    "INSERT INTO learning_events (user_id, mistake_id, event_type, result, stage,"
-                    " interval_days, stability, difficulty, retrievability, elapsed_days, confidence,"
-                    " created_at, source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                conn.execute(insert_event_sql,
                     (uid, mid, "review_skip", "skip", new_stage, interval_days,
                      float(row["review_stability"] or 0), float(row["review_difficulty"] or 0),
-                     0.0, 0.0, "", now.strftime("%Y-%m-%d %H:%M:%S"), "variant"))
+                     0.0, 0.0, "", hint_level, attempt_index, time_spent_ms,
+                     str(row["review_due_at"] or ""), prompt_version,
+                     now.strftime("%Y-%m-%d %H:%M:%S"), source))
             except Exception:
                 pass
             sched = None
@@ -14777,13 +14873,12 @@ def record_review(mid: int, req: ReviewReq):
             new_stage = sched["stage"]
             interval_days = sched["interval_days"]
             try:
-                conn.execute(
-                    "INSERT INTO learning_events (user_id, mistake_id, event_type, result, stage,"
-                    " interval_days, stability, difficulty, retrievability, elapsed_days, confidence,"
-                    " created_at, source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                conn.execute(insert_event_sql,
                     (uid, mid, "review_" + req.result, req.result, new_stage, interval_days,
                      sched["stability"], sched["difficulty"], sched["retrievability"],
-                     sched["elapsed_days"], confidence, sched["reviewed_at"], "variant"))
+                     sched["elapsed_days"], confidence, hint_level, attempt_index,
+                     time_spent_ms, sched["due_date"], prompt_version,
+                     sched["reviewed_at"], source))
             except Exception:
                 pass
 
@@ -14797,6 +14892,40 @@ def record_review(mid: int, req: ReviewReq):
             "difficulty": float(r["review_difficulty"] or 0),
             "retrievability": (sched or {}).get("retrievability", 0.0),
             "confidence": confidence}
+
+
+AI_FEEDBACK_TARGETS = ("solution", "figure", "variant", "ocr", "chat")
+AI_FEEDBACK_REASONS = ("wrong_answer", "wrong_step", "wrong_figure", "ocr_error", "other")
+
+
+@app.post("/api/mistakes/{mid}/ai-feedback")
+def submit_ai_feedback(mid: int, req: AIFeedbackReq):
+    """用户对 AI 解析/插图/变式/题干识别的一键纠错反馈。"""
+    uid = current_uid()
+    target = (req.target or "").strip().lower()
+    reason = (req.reason or "").strip().lower()
+    if target not in AI_FEEDBACK_TARGETS:
+        raise HTTPException(400, "反馈对象不合法")
+    if reason not in AI_FEEDBACK_REASONS:
+        raise HTTPException(400, "反馈原因不合法")
+    detail = (req.detail or "").strip()[:500]
+    if not _store_rate_ok(uid, "ai-feedback", 20, 600):
+        raise HTTPException(429, "反馈提交过于频繁，请稍后再试")
+    with closing(get_conn()) as conn, conn:
+        row = conn.execute(
+            "SELECT id FROM mistakes WHERE id=? AND user_id=? AND deleted_at=''",
+            (mid, uid)).fetchone()
+        if not row:
+            raise HTTPException(404, "错题不存在")
+        cur = conn.execute(
+            "INSERT INTO ai_feedback (user_id, mistake_id, target, reason, detail, status, created_at)"
+            " VALUES (?,?,?,?,?,?,?)",
+            (uid, mid, target, reason, detail, "new",
+             datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+        fid = int(cur.lastrowid)
+    _ai_quality_log("user_feedback", False, {"id": mid}, uid,
+                    detail=f"target={target} reason={reason}")
+    return {"ok": True, "id": fid, "message": "已收到反馈，会用于改进 AI 结果"}
 
 
 # ---------------------------- 路由：修改科目 ---------------------------------
@@ -15512,6 +15641,7 @@ def _purge_mistake(conn, row) -> List[str]:
         pass
     conn.execute("DELETE FROM chats WHERE mistake_id=?", (mid,))
     conn.execute("DELETE FROM learning_events WHERE mistake_id=?", (mid,))
+    conn.execute("DELETE FROM ai_feedback WHERE mistake_id=?", (mid,))
     conn.execute("DELETE FROM mistakes WHERE id=?", (mid,))
     return failed
 
@@ -15547,6 +15677,29 @@ def _chat_rows(mid: int) -> List[Dict[str, Any]]:
             f"SELECT {_CHAT_COLS} FROM chats WHERE mistake_id=? AND user_id=? ORDER BY id",
             (mid, current_uid())).fetchall()
     return [dict(r) for r in rows]
+
+
+def _record_guide_hint_event(mid: int, uid: int, mode: str,
+                             history: List[Dict[str, Any]]) -> None:
+    """引导模式每完成一轮，记录当前提示层数，供掌握度/教学效果回测使用。"""
+    if mid <= 0 or mode != "guide":
+        return
+    try:
+        prev_assistant = sum(
+            1 for m in (history or [])
+            if m.get("role") == "assistant" and str(m.get("content") or "").strip())
+        hint_level = max(1, min(10, prev_assistant + 1))
+        now_s = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        with closing(get_conn()) as conn, conn:
+            conn.execute(
+                "INSERT INTO learning_events (user_id, mistake_id, event_type, result, stage,"
+                " interval_days, stability, difficulty, retrievability, elapsed_days, confidence,"
+                " hint_level, attempt_index, time_spent_ms, review_plan_date, prompt_version,"
+                " created_at, source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (uid, mid, "guide_message", "", 0, 0, 0, 0, 0, 0, "",
+                 hint_level, prev_assistant + 1, 0, "", "chat_v1", now_s, "guide"))
+    except Exception:
+        pass
 
 
 def _append_chat(mid: int, user_msg: str, reply: str,
@@ -15601,6 +15754,7 @@ def post_chat(req: ChatReq, request: Request):
     clean = strip_manual_steps((clean + tail).strip())
     raw = raw or raw2
     anim = save_animation(req.id, raw["title"], raw.get("html", ""), raw.get("spec")) if raw else None
+    _record_guide_hint_event(req.id, uid, mode, history)
     return {"reply": clean,
             "search": {"searches": search_info.get("searches", 0),
                        "sources": search_info.get("sources", [])} if search_info else None,
@@ -15774,6 +15928,7 @@ def chat_stream(req: ChatReq, request: Request):
                 yield _sse({"type": "error", "message": "模型没有返回正文"})
                 return
             finalize()
+            _record_guide_hint_event(req.id, uid, mode, history)
             yield _sse({"type": "done", "messages": _chat_rows(req.id)})
         except GeneratorExit:
             # 服务端自己关停（重启/取消）时会走到这里。**用户断开不会走到** ——

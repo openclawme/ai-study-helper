@@ -2522,6 +2522,10 @@
               <a v-if="showCnResources" :href="smarteduLink(current)" target="_blank" rel="noopener"
                  :title="'智慧教育平台搜索：' + studyKeyword(current)"
                  class="btn detail-resource-btn" style="background:#0e7490;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-cap"/></svg> 智慧教育平台</a>
+              <button class="btn btn-ghost text-[11px] py-1.5 px-2.5 shrink-0"
+                      @click="openAiFeedback('solution')" title="反馈 AI 答案、解析、插图或题干识别错误">
+                <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-bulb"/></svg> AI 有误
+              </button>
               <button class="btn btn-danger text-[11px] py-1.5 px-2.5 shrink-0" @click="removeItem(current)">删除</button>
               <button class="btn btn-ghost text-[11px] py-1.5 px-2.5 shrink-0 hidden md:inline-flex"
                       @click="closeDetail" :title="current ? askText('关闭，回到 AI 自由问答') : ''">
@@ -2603,6 +2607,9 @@
             <template v-else>
               <div v-if="current.clean_text" class="rich px-1 py-2" v-rich="current.clean_text"></div>
               <p v-else class="text-xs text-slate-400 p-6 text-center">AI 纯净题干未生成（检查 API Key 或重新上传）</p>
+              <button v-if="current.clean_text" type="button"
+                      class="text-[11px] text-slate-400 hover:text-indigo-600 mt-1"
+                      @click="openAiFeedback('ocr')">题干识别有误？反馈</button>
 
               <!-- 插图：全新题导出用 -->
               <div class="mt-4 pt-3 border-t border-slate-100">
@@ -2615,6 +2622,9 @@
                   <span v-else-if="current.figure"
                         class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">未识别到插图</span>
                   <span class="flex-1"></span>
+                  <button v-if="current.figure && current.figure.has_figure" type="button"
+                          class="text-[11px] text-slate-400 hover:text-indigo-600"
+                          @click="openAiFeedback('figure')">插图有误？反馈</button>
                   <button class="btn btn-primary text-xs py-1.5 px-3" :disabled="figureBusy"
                           @click="genFigure(current)">
                     <span v-if="figureBusy" class="spin">⏳</span>
@@ -2797,6 +2807,8 @@
               <div v-show="openAnalysis" class="mt-2 rounded-xl bg-emerald-50 border border-emerald-100 p-3">
                 <div v-if="current.variant_a" class="rich" v-rich="current.variant_a"></div>
                 <p v-else class="text-xs text-slate-400">AI 解析未生成</p>
+                <button type="button" class="text-[11px] text-slate-400 hover:text-indigo-600 mt-2"
+                        @click="openAiFeedback('variant')">这题解析有误？反馈</button>
               </div>
             </template>
             <div v-else class="pt-3">
@@ -3611,7 +3623,7 @@
   <div v-if="showMobileSearch"
        class="fixed inset-0 z-[90] bg-black/25 backdrop-blur-sm md:hidden modal-fade"
        @click.self="closeMobileSearch">
-    <div class="mobile-search-sheet sheet-pop"
+    <div class="mobile-search-sheet sheet-pop" role="dialog" aria-modal="true" aria-label="搜索题目"
          :style="searchDragY ? { transform: 'translateY(' + searchDragY + 'px)' } : {}">
       <div class="sheet-grip" @touchstart="startSearchDrag" @touchmove.prevent="moveSearchDrag"
            @touchend="endSearchDrag" aria-hidden="true"></div>
@@ -3637,10 +3649,11 @@
   <div v-if="showUpload"
        class="fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 modal-fade"
        @click.self="!uploading && (showUpload = false)">
-    <div class="upload-sheet w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col sheet-pop">
+    <div class="upload-sheet w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col sheet-pop"
+         role="dialog" aria-modal="true" aria-labelledby="upload-dialog-title">
       <div class="flex items-center gap-2 px-5 py-3.5 border-b theme-line">
         <span class="lamp-wrap w-7 h-7"><svg aria-hidden="true"><use href="#i-lamp"/></svg></span>
-        <h3 class="font-bold theme-ink flex-1" style="font-family:var(--serif);font-size:18px">放一道题</h3>
+        <h3 id="upload-dialog-title" class="font-bold theme-ink flex-1" style="font-family:var(--serif);font-size:18px">放一道题</h3>
         <button v-if="!uploading" @click="showUpload = false"
                 class="text-slate-400 p-1 hover:text-slate-600" aria-label="关闭">
           <svg class="w-5 h-5" aria-hidden="true"><use href="#i-x"/></svg>
@@ -3788,13 +3801,14 @@
   <!-- ==================== 上传前裁剪：只在客户端处理，不加重服务器 ==================== -->
   <div v-if="cropper.open"
        class="fixed inset-0 z-[96] bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 modal-fade">
-    <div class="theme-bg w-full sm:max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[94vh] flex flex-col sheet-pop">
+    <div class="theme-bg w-full sm:max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[94vh] flex flex-col sheet-pop"
+         role="dialog" aria-modal="true" aria-labelledby="crop-dialog-title">
       <div class="flex items-center gap-2 px-5 py-3.5 border-b theme-line">
         <span class="w-8 h-8 rounded-full grid place-items-center theme-primary-soft theme-primary">
           <svg class="w-4 h-4" aria-hidden="true"><use href="#i-crop"/></svg>
         </span>
         <div class="flex-1 min-w-0">
-          <h3 class="font-bold theme-ink" style="font-family:var(--serif);font-size:18px">裁剪这道题</h3>
+          <h3 id="crop-dialog-title" class="font-bold theme-ink" style="font-family:var(--serif);font-size:18px">裁剪这道题</h3>
           <p class="text-[11px] theme-muted mt-0.5">拖四角调整范围，只留下要拍的题。</p>
         </div>
         <button @click="cancelCrop" class="theme-muted p-1" aria-label="关闭裁剪">
@@ -3839,13 +3853,14 @@
   <!-- ==================== 插图擦除辅助线 ==================== -->
   <div v-if="eraser.open"
        class="fixed inset-0 z-[97] bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 modal-fade">
-    <div class="theme-bg w-full sm:max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[94vh] flex flex-col sheet-pop">
+    <div class="theme-bg w-full sm:max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[94vh] flex flex-col sheet-pop"
+         role="dialog" aria-modal="true" aria-labelledby="eraser-dialog-title">
       <div class="flex items-center gap-2 px-5 py-3.5 border-b theme-line">
         <span class="w-8 h-8 rounded-full grid place-items-center theme-primary-soft theme-primary">
           <svg class="w-4 h-4" aria-hidden="true"><use href="#i-eraser"/></svg>
         </span>
         <div class="flex-1 min-w-0">
-          <h3 class="font-bold theme-ink" style="font-family:var(--serif);font-size:18px">擦除辅助线</h3>
+          <h3 id="eraser-dialog-title" class="font-bold theme-ink" style="font-family:var(--serif);font-size:18px">擦除辅助线</h3>
           <p class="text-[11px] theme-muted mt-0.5">用鼠标或手指涂掉学生画的辅助线/铅笔线，涂过的地方会变白。</p>
         </div>
         <button @click="closeFigureEraser" class="theme-muted p-1" aria-label="关闭">
@@ -4113,8 +4128,73 @@
     </p>
   </div>
 
+  <!-- AI 结果纠错反馈 -->
+  <transition name="fade">
+    <div v-if="showAiFeedback"
+         class="fixed inset-0 z-[105] bg-slate-900/50 flex items-end sm:items-center justify-center sm:p-4"
+         @click.self="!aiFeedbackBusy && (showAiFeedback = false)">
+      <div class="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl shadow-2xl max-h-[92vh] overflow-y-auto"
+           role="dialog" aria-modal="true" aria-labelledby="ai-feedback-title" :aria-busy="aiFeedbackBusy ? 'true' : 'false'">
+        <div class="flex items-center gap-2 px-5 py-3.5 border-b border-slate-100">
+          <svg class="w-4 h-4 text-amber-500" aria-hidden="true"><use href="#i-bulb"/></svg>
+          <h3 id="ai-feedback-title" class="font-bold text-slate-800 flex-1">反馈 AI 结果有误</h3>
+          <button type="button" @click="!aiFeedbackBusy && (showAiFeedback = false)" :disabled="aiFeedbackBusy"
+                  class="text-slate-400 p-1 hover:text-slate-600 disabled:opacity-35" aria-label="关闭">
+            <svg class="w-5 h-5" aria-hidden="true"><use href="#i-x"/></svg>
+          </button>
+        </div>
+        <div class="p-5 space-y-4">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 mb-1.5">哪里有问题？</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button v-for="t in [
+                  { k: 'solution', label: '答案解析' },
+                  { k: 'figure', label: '插图' },
+                  { k: 'variant', label: '变式题' },
+                  { k: 'ocr', label: '题干识别' }
+                ]" :key="t.k" type="button"
+                class="text-xs px-3 py-2 rounded-xl border text-center transition"
+                :class="aiFeedbackTarget === t.k ? 'border-indigo-500 bg-indigo-50 text-indigo-700 font-semibold' : 'border-slate-200 text-slate-600'"
+                @click="aiFeedbackTarget = t.k">{{ t.label }}</button>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-slate-500 mb-1.5">主要问题</p>
+            <div class="flex flex-wrap gap-1.5">
+              <button v-for="r in [
+                  { k: 'wrong_answer', label: '答案错误' },
+                  { k: 'wrong_step', label: '步骤/解析错误' },
+                  { k: 'wrong_figure', label: '插图错误' },
+                  { k: 'ocr_error', label: '题干识别错误' },
+                  { k: 'other', label: '其他' }
+                ]" :key="r.k" type="button"
+                class="text-[11px] px-2.5 py-1.5 rounded-full border transition"
+                :class="aiFeedbackReason === r.k ? 'border-amber-400 bg-amber-50 text-amber-800 font-semibold' : 'border-slate-200 text-slate-500'"
+                @click="aiFeedbackReason = r.k">{{ r.label }}</button>
+            </div>
+          </div>
+          <div>
+            <label for="ai-feedback-detail" class="block text-xs font-semibold text-slate-500 mb-1.5">补充说明（可选，最多 500 字）</label>
+            <textarea id="ai-feedback-detail" v-model="aiFeedbackDetail" maxlength="500" rows="3"
+                      placeholder="哪一步不对？正确答案是什么？"
+                      class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none resize-none"></textarea>
+          </div>
+          <button type="button" class="btn btn-primary w-full py-2.5 text-sm"
+                  :disabled="aiFeedbackBusy" @click="submitAiFeedback">
+            <span v-if="aiFeedbackBusy" class="spin">⏳</span>
+            {{ aiFeedbackBusy ? '提交中…' : '提交反馈' }}
+          </button>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            反馈只保存错误类型和补充说明，用于排查和改进 AI 结果，不会公开展示。
+          </p>
+        </div>
+      </div>
+    </div>
+  </transition>
+
   <!-- 图片放大查看：滚轮 / 双指 / 双击 / 拖拽 -->
-  <div v-if="zoomed" class="fixed inset-0 z-[100] bg-black/92 modal-fade" @click.self="closeZoom">
+  <div v-if="zoomed" class="fixed inset-0 z-[100] bg-black/92 modal-fade"
+       role="dialog" aria-modal="true" aria-label="查看大图" @click.self="closeZoom">
     <div class="zoom-stage"
          @wheel.prevent="onZoomWheel"
          @dblclick.stop="toggleZoomScale"
@@ -4919,6 +4999,9 @@ const app = createApp({
       /* 只看今天该复习的（间隔重复的入口）。与科目/题型筛选正交。 */
       dueOnly: false,
       variantMarking: false,
+      reviewStartedAt: 0,
+      showAiFeedback: false, aiFeedbackTarget: 'solution', aiFeedbackReason: 'wrong_answer',
+      aiFeedbackDetail: '', aiFeedbackBusy: false,
       editMeta: false,
       rotating: false,
       order: 'time_desc',
@@ -5257,6 +5340,19 @@ const app = createApp({
       return '额度已用完，请升级 Pro / Pro Max 或购买加量包';
     },
     storeLink() { return 'https://apps.microsoft.com/detail/9P41XLJWDL44'; },
+    openModalKey() {
+      const flags = {
+        pay: this.payOpen, pw: this.showPw, guestBind: this.showGuestBind,
+        del: this.showDelete, phone: this.showPhone, uploadHelp: this.showUploadHelp,
+        trash: this.showTrash, themes: this.showThemes, prefs: this.showPrefs,
+        upload: this.showUpload, crop: this.cropper && this.cropper.open,
+        eraser: this.eraser && this.eraser.open, export: this.showExport,
+        explain: this.showExplainExport, qr: this.showPhoneQR,
+        recrop: this.showRecrop, search: this.showMobileSearch,
+        zoom: !!this.zoomed, feedback: this.showAiFeedback
+      };
+      return Object.keys(flags).filter(k => flags[k]).join(',');
+    },
     pendingStoreNotice() {
       return `有 ${this.pendingStoreCount} 笔购买等待同步到账号（已保存凭证，不会丢失）。`;
     },
@@ -5307,6 +5403,9 @@ const app = createApp({
     },
     uploadMode(v) {
       try { localStorage.setItem('gcl_upload_mode', v); } catch (e) {}
+    },
+    openModalKey(v) {
+      this.$nextTick(() => this.syncModalA11y(v));
     },
     'stats.due'(n, o) {
       if (this._statsLoaded && Number(o || 0) > 0 && Number(n || 0) === 0) this.celebrate();
@@ -5394,11 +5493,110 @@ const app = createApp({
       this.searchDragY = 0;
     },
 
+    modalDialogs() {
+      return Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]'))
+        .filter(el => {
+          try {
+            const cs = getComputedStyle(el);
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getClientRects().length > 0;
+          } catch (e) { return false; }
+        });
+    },
+
+    modalFocusables(el) {
+      if (!el) return [];
+      const sel = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),' +
+        'select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+      return Array.from(el.querySelectorAll(sel)).filter(x => {
+        try {
+          const cs = getComputedStyle(x);
+          const r = x.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+        } catch (e) { return false; }
+      });
+    },
+
+    clearModalInert() {
+      (this._inerted || []).forEach(el => {
+        try { el.inert = false; el.removeAttribute('inert'); } catch (e) {}
+      });
+      this._inerted = [];
+    },
+
+    syncModalA11y(key) {
+      const prev = this._activeModal || null;
+      let top = null;
+      if (key) {
+        const dialogs = this.modalDialogs();
+        top = dialogs.length ? dialogs[dialogs.length - 1] : null;
+      }
+      if (top === prev) return;
+      this.clearModalInert();
+      if (prev) {
+        const back = this._modalPrevFocus;
+        this._modalPrevFocus = null;
+        if (back && document.contains(back) && typeof back.focus === 'function' && !back.closest('[inert]')) {
+          try { back.focus({ preventScroll: true }); } catch (e) {}
+        }
+      }
+      this._activeModal = top;
+      if (!top) return;
+      const active = document.activeElement;
+      const inside = active && top.contains(active);
+      this._modalPrevFocus = !inside && active && active !== document.body
+        ? active : (this._lastOutsideFocus || null);
+      // Put every background branch inert, walking from the fixed overlay up to body.
+      let root = top;
+      while (root.parentElement && root.parentElement !== document.body) {
+        try { if (getComputedStyle(root).position === 'fixed') break; } catch (e) {}
+        root = root.parentElement;
+      }
+      let node = root;
+      const inerted = [];
+      while (node && node.parentElement) {
+        const parent = node.parentElement;
+        Array.from(parent.children).forEach(sib => {
+          if (sib === node || /^(SCRIPT|STYLE|LINK|META)$/.test(sib.tagName)) return;
+          try { sib.inert = true; inerted.push(sib); } catch (e) {}
+        });
+        if (parent === document.body) break;
+        node = parent;
+      }
+      this._inerted = inerted;
+      if (inside) return;
+      if (!top.hasAttribute('tabindex')) top.setAttribute('tabindex', '-1');
+      const focusables = this.modalFocusables(top);
+      const target = focusables.find(x => !x.hasAttribute('disabled')) || top;
+      try { target.focus({ preventScroll: true }); } catch (e) {}
+    },
+
     onGlobalKey(e) {
       const t = e.target || {};
       const tag = (t.tagName || '').toLowerCase();
       const typing = tag === 'input' || tag === 'textarea' || t.isContentEditable;
+      if (e.key === 'Tab') {
+        const dialogs = this.modalDialogs();
+        const top = dialogs.length ? dialogs[dialogs.length - 1] : null;
+        if (top) {
+          const list = this.modalFocusables(top);
+          if (!list.length) { e.preventDefault(); try { top.focus(); } catch (err) {} return; }
+          const first = list[0], last = list[list.length - 1];
+          const active = document.activeElement;
+          if (!top.contains(active)) {
+            e.preventDefault(); (e.shiftKey ? last : first).focus();
+          } else if (e.shiftKey && active === first) {
+            e.preventDefault(); last.focus();
+          } else if (!e.shiftKey && active === last) {
+            e.preventDefault(); first.focus();
+          }
+        }
+        return;
+      }
       if (e.key === 'Escape') {
+        if (this.showAiFeedback) {
+          if (!this.aiFeedbackBusy) this.showAiFeedback = false;
+          return;
+        }
         if (this.payOpen) {
           if (!this.payBusy) this.payOpen = false;
           return;
@@ -5650,18 +5848,51 @@ const app = createApp({
       } catch (e) { /* 未登录/离线：忽略 */ return false; }
     },
 
+    _pendingStoreKey(token) { return 'gcl_pending_item_v1:' + String(token); },
+
     readPendingStore() {
+      const map = new Map();
       try {
         const raw = localStorage.getItem('gcl_pending_store_purchases_v1');
         const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr.filter(x => x && x.sku && x.token) : [];
-      } catch (e) { return []; }
+        if (Array.isArray(arr)) {
+          arr.forEach(x => { if (x && x.sku && x.token) map.set(String(x.token), x); });
+        }
+      } catch (e) {}
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || k.indexOf('gcl_pending_item_v1:') !== 0) continue;
+          try {
+            const x = JSON.parse(localStorage.getItem(k) || 'null');
+            if (x && x.sku && x.token) map.set(String(x.token), x);
+          } catch (e) {}
+        }
+      } catch (e) {}
+      return Array.from(map.values());
+    },
+
+    _savePendingList(list) {
+      try {
+        const keys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.indexOf('gcl_pending_item_v1:') === 0) keys.push(k);
+        }
+        keys.forEach(k => localStorage.removeItem(k));
+        localStorage.removeItem('gcl_pending_store_purchases_v1');
+        (Array.isArray(list) ? list : []).forEach(x => {
+          if (x && x.sku && x.token) {
+            localStorage.setItem(this._pendingStoreKey(x.token), JSON.stringify(x));
+          }
+        });
+      } catch (e) { /* 隐私模式等：忽略，至少当前页面会话内仍可重试 */ }
+      this.refreshPendingStoreCount();
     },
 
     writePendingStore(list) {
-      try { localStorage.setItem('gcl_pending_store_purchases_v1', JSON.stringify(list || [])); }
-      catch (e) { /* 隐私模式等：忽略，至少当前页面会话内仍可重试 */ }
-      this.refreshPendingStoreCount();
+      this._savePendingList(list);
+      return Promise.resolve();
     },
 
     refreshPendingStoreCount() {
@@ -5673,26 +5904,45 @@ const app = createApp({
     },
 
     queuePendingStore(entry) {
-      const list = this.readPendingStore();
-      if (!list.some(x => x.token === entry.token)) {
-        entry.owner = entry.owner || this.me || '';
-        list.push(entry);
-      }
-      this.writePendingStore(list);
+      try {
+        const item = Object.assign({}, entry);
+        item.owner = item.owner || this.me || '';
+        // 每条 pending 独立存一个 key：多标签页并发购买时互不覆盖。
+        localStorage.setItem(this._pendingStoreKey(item.token), JSON.stringify(item));
+      } catch (e) {}
+      this.refreshPendingStoreCount();
+      return Promise.resolve();
     },
 
     removePendingStore(token) {
-      this.writePendingStore(this.readPendingStore().filter(x => x.token !== token));
+      try {
+        localStorage.removeItem(this._pendingStoreKey(token));
+        const raw = localStorage.getItem('gcl_pending_store_purchases_v1');
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            const next = arr.filter(x => !x || String(x.token) !== String(token));
+            if (next.length !== arr.length) {
+              localStorage.setItem('gcl_pending_store_purchases_v1', JSON.stringify(next));
+            }
+          }
+        }
+      } catch (e) {}
+      this.refreshPendingStoreCount();
+      return Promise.resolve();
     },
 
     markPendingStoreError(token, err) {
-      const list = this.readPendingStore();
-      const it = list.find(x => x.token === token);
-      if (it) {
-        it.last_try = Date.now();
-        it.last_error = String(err || '').slice(0, 200);
-      }
-      this.writePendingStore(list);
+      try {
+        const it = this.readPendingStore().find(x => String(x.token) === String(token));
+        if (it) {
+          it.last_try = Date.now();
+          it.last_error = String(err || '').slice(0, 200);
+          localStorage.setItem(this._pendingStoreKey(token), JSON.stringify(it));
+        }
+      } catch (e) {}
+      this.refreshPendingStoreCount();
+      return Promise.resolve();
     },
 
     /* 易耗品在服务端入账成功后才通知商店履约；失败时保留 pending，下次重试同一 token。 */
@@ -5758,6 +6008,19 @@ const app = createApp({
        避免「钱扣了、会员没到」；后端按 token 幂等，重复提交不会重复加额度。 */
     async flushPendingStorePurchases(manual = false) {
       if (this._pendingStoreFlushing || !this.me) return;
+      const run = () => this._flushPendingStorePurchasesLocked(manual);
+      if (window.navigator && navigator.locks && typeof navigator.locks.request === 'function') {
+        return navigator.locks.request('gcl_pending_store_flush', { ifAvailable: true }, async (lock) => {
+          if (!lock) return;
+          if (this._pendingStoreFlushing || !this.me) return;
+          return run();
+        });
+      }
+      return run();
+    },
+
+    async _flushPendingStorePurchasesLocked(manual = false) {
+      if (this._pendingStoreFlushing || !this.me) return;
       this._pendingStoreFlushing = true;
       this.refreshPendingStoreCount();
       try {
@@ -5772,7 +6035,7 @@ const app = createApp({
             } else if (this.storeVerifyMode === 'collections') {
               try { postToken = await this.getNativeCollectionsKey(); }
               catch (e) {
-                this.markPendingStoreError(entry.token, (e && e.message) || String(e));
+                await this.markPendingStoreError(entry.token, (e && e.message) || String(e));
                 if (manual) this.notify('同步失败：' + ((e && e.message) || e), 'error');
                 break;
               }
@@ -5789,7 +6052,7 @@ const app = createApp({
             if (r.status === 401) break;
             if (!r.ok) {
               const msg = (d && d.detail) || ('HTTP ' + r.status);
-              this.markPendingStoreError(entry.token, msg);
+              await this.markPendingStoreError(entry.token, msg);
               if (manual) this.notify('同步未完成：' + msg, 'error');
               if (r.status === 401) break;
               continue;
@@ -5802,16 +6065,16 @@ const app = createApp({
             }
             if (!fr.ok) {
               const em = '商店履约确认未完成：' + (fr.error || '');
-              this.markPendingStoreError(entry.token, em);
+              await this.markPendingStoreError(entry.token, em);
               if (manual) this.notify(em, 'error');
               continue;
             }
-            this.removePendingStore(entry.token);
+            await this.removePendingStore(entry.token);
             okAny++;
             lastSku = entry.sku || lastSku;
             if (d && d.quota) this.quota = d.quota;
           } catch (e) {
-            this.markPendingStoreError(entry.token, netErrMsg(e));
+            await this.markPendingStoreError(entry.token, netErrMsg(e));
             if (manual) this.notify('同步失败：' + netErrMsg(e), 'error');
             continue;
           }
@@ -6076,7 +6339,7 @@ const app = createApp({
             const res = await this.doUpload(item.blob, '离线补传：', !!item.single,
               { mode: item.mode || 'mistake', subject: item.subject || defaultSubjectKey() });
             if (!res.job_id) throw new Error('后台任务创建失败');
-            this.bgJobs.push({ id: res.job_id, label: '离线照片' });
+            this.addBgJob({ id: res.job_id, label: '离线照片' });
             await OfflineQueue.remove(item.id);
             sent++;
           } catch (err) {
@@ -6245,7 +6508,7 @@ const app = createApp({
         const queueToken = 'pwa-pending:' + sku + ':' + Date.now() + ':' +
           Math.random().toString(36).slice(2, 8);
         const paidAt = Date.now();
-        this.queuePendingStore({
+        await this.queuePendingStore({
           sku, token: queueToken, purchase_token: token, source: 'pwa', channel: 'pwa',
           owner: this.me || '', purchased_at: paidAt, created_at: paidAt,
           last_try: 0, last_error: ''
@@ -6260,7 +6523,7 @@ const app = createApp({
         } catch (e) {
           // 已经拿到商店凭证且结果未知（可能服务端已入账、响应丢失）：保留 pending 并
           // 完成支付，由待入账队列幂等补记/核销；不能删除凭证或把已付款标记成失败。
-          this.markPendingStoreError(queueToken, '网络异常');
+          await this.markPendingStoreError(queueToken, '网络异常');
           this.payResult = { kind: 'pending', sku, at: paidAt };
           try { await paymentResp.complete('success'); } catch (_) {}
           paymentResp = null;
@@ -6271,7 +6534,7 @@ const app = createApp({
           const msg = (d && d.detail) || ('入账失败 HTTP ' + r.status);
           const retryable = r.status === 401 || r.status === 408 || r.status === 429 || r.status >= 500;
           if (retryable) {
-            this.markPendingStoreError(queueToken, msg);
+            await this.markPendingStoreError(queueToken, msg);
             this.payResult = { kind: 'pending', sku, at: paidAt };
             try { await paymentResp.complete('success'); } catch (_) {}
             paymentResp = null;
@@ -6280,7 +6543,7 @@ const app = createApp({
           }
           try { await paymentResp.complete('fail'); } catch (_) {}
           paymentResp = null;
-          this.removePendingStore(queueToken);
+          await this.removePendingStore(queueToken);
           throw new Error(msg);
         }
         if (d.quota) this.quota = d.quota;
@@ -6289,13 +6552,13 @@ const app = createApp({
         if (sku === 'gcl_boost') {
           const consumed = await this.consumePwaBoost({ token, purchase_token: token });
           if (!consumed.ok) {
-            this.markPendingStoreError(queueToken, '付款已完成，商店核销待重试：' + consumed.error);
+            await this.markPendingStoreError(queueToken, '付款已完成，商店核销待重试：' + consumed.error);
             this.loadQuota();
             this.notify('权益已到账，但商店核销尚未完成；请点“重试同步”，不要重复付款', 'error', 6500);
             return;
           }
         }
-        this.removePendingStore(queueToken);
+        await this.removePendingStore(queueToken);
         this.payOpen = false;
         this.notify(sku === 'gcl_boost' ? '加量包已到账' : '会员已开通');
         await this.loadList();
@@ -6363,7 +6626,7 @@ const app = createApp({
         const queueToken = 'collections-pending:' + sku + ':' + Date.now() + ':' +
           Math.random().toString(36).slice(2, 8);
         const paidAt = Date.now();
-        this.queuePendingStore({
+        await this.queuePendingStore({
           sku, token: queueToken, source: 'native', owner: this.me || '',
           purchased_at: paidAt, created_at: paidAt, last_try: 0, last_error: ''
         });
@@ -6372,7 +6635,7 @@ const app = createApp({
             key = await this.getNativeCollectionsKey();
           } catch (e) {
             const km = (e && e.message) || String(e || '');
-            this.markPendingStoreError(queueToken, km);
+            await this.markPendingStoreError(queueToken, km);
             this.notify('付款已完成，但权益暂未到账（' + km + '）；请勿重复付款，凭证已保存并会自动重试', 'error', 6000);
             return;
           }
@@ -6386,13 +6649,13 @@ const app = createApp({
           });
           try { d = await r.json(); } catch (e) {}
         } catch (e) {
-          this.markPendingStoreError(queueToken, '网络异常');
+          await this.markPendingStoreError(queueToken, '网络异常');
           this.notify('付款已完成，但网络异常导致权益暂未到账；凭证已保存，恢复网络后会自动重试同步', 'error', 6000);
           return;
         }
         if (!r.ok) {
           const msg = (d && d.detail) || ('HTTP ' + r.status);
-          this.markPendingStoreError(queueToken, msg);
+          await this.markPendingStoreError(queueToken, msg);
           if (r.status === 409) {
             this.notify('付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。', 'error', 6500);
           } else if (r.status >= 400 && r.status < 500 && r.status !== 401 && r.status !== 429) {
@@ -6407,11 +6670,11 @@ const app = createApp({
           d && d.fulfill_token, !!(d && d.fulfilled));
         if (!fr.ok) {
           const em = '付款已完成、权益已到账，但商店履约确认未完成：' + (fr.error || '');
-          this.markPendingStoreError(queueToken, em);
+          await this.markPendingStoreError(queueToken, em);
           this.notify(em + '；凭证已保存，下次打开会自动重试', 'error', 6000);
           return;
         }
-        this.removePendingStore(queueToken);
+        await this.removePendingStore(queueToken);
         this.payResult = { kind: 'success', sku, at: Date.now() };
         this.notify('付款已完成，权益已到账', 'ok', 6500);
         await this.loadList();
@@ -6464,7 +6727,7 @@ const app = createApp({
         const token = String(res.token || '').trim();
         if (!token) throw new Error('没有拿到商店购买凭证');
         // 先落本地凭证，再向后端入账：即使网络断了/应用被关，也能稍后补记。
-        this.queuePendingStore({
+        await this.queuePendingStore({
           sku, token, source: 'native', owner: this.me || '',
           created_at: Date.now(), last_try: 0, last_error: ''
         });
@@ -6476,14 +6739,14 @@ const app = createApp({
           });
           try { d = await r.json(); } catch (e) {}
         } catch (e) {
-          this.markPendingStoreError(token, '网络异常');
+          await this.markPendingStoreError(token, '网络异常');
           this.payOpen = false;
           this.notify('付款已完成，但网络异常导致权益暂未到账；凭证已保存，恢复网络后会自动重试同步', 'error');
           return;
         }
         if (!r.ok) {
           const msg = (d && d.detail) || ('HTTP ' + r.status);
-          this.markPendingStoreError(token, msg);
+          await this.markPendingStoreError(token, msg);
           if (r.status >= 400 && r.status < 500 && r.status !== 401 && r.status !== 429) {
             this.notify('付款已完成，但权益入账失败：' + msg + '。凭证已保存，请点「重试同步」或联系客服', 'error');
           } else {
@@ -6495,12 +6758,12 @@ const app = createApp({
         const fr = await this.fulfillNativePending({ sku, token });
         if (!fr.ok) {
           const em = '付款已完成、权益已到账，但商店履约确认未完成：' + (fr.error || '');
-          this.markPendingStoreError(token, em);
+          await this.markPendingStoreError(token, em);
           this.payOpen = false;
           this.notify(em + '；凭证已保存，下次打开会自动重试', 'error');
           return;
         }
-        this.removePendingStore(token);
+        await this.removePendingStore(token);
         this.payOpen = false;
         this.notify(sku === 'gcl_boost' ? '加量包已到账' : '会员已开通');
         await this.loadList();
@@ -6802,6 +7065,7 @@ const app = createApp({
           });
           this.refreshPendingStoreCount();
           if (this.pendingStoreCount) this.flushPendingStorePurchases();
+          this.restoreBgJobs();
           // 被重置过口令：直接把改密码框顶出来，且不给关（见弹窗里的 v-if）
           if (this.mustChangePw) this.openPw();
         }
@@ -6979,6 +7243,7 @@ const app = createApp({
       this.openError = false;
       this.openVariant = false;
       this.openAnalysis = false;
+      this.reviewStartedAt = Date.now();
       this.view = window.innerWidth >= 768 ? 'split' : 'clean';
       this.chatOpen = true;
       // 切题先回到顶部，否则上一道题滚到一半的位置会被带过来。
@@ -7737,7 +8002,7 @@ const app = createApp({
             }
             const res = await this.doUpload(blob, tag, single);
             if (!res.job_id) throw new Error('后台任务创建失败');
-            this.bgJobs.push({ id: res.job_id, label: tag });
+            this.addBgJob({ id: res.job_id, label: tag || '照片' });
             submitted++;
           } catch (err) {
             if (this.authExpired || this._uploadCancelled) break;
@@ -7780,6 +8045,61 @@ const app = createApp({
       }
     },
 
+    readBgJobs() {
+      try {
+        const raw = localStorage.getItem('gcl_bg_jobs_v1');
+        const list = raw ? JSON.parse(raw) : [];
+        const owner = Number(this.offlineOwnerUid() || this.myUid || 0);
+        if (!Array.isArray(list) || !owner) return [];
+        return list.filter(x => x && x.id && Number(x.owner_uid || 0) === owner);
+      } catch (e) { return []; }
+    },
+
+    persistBgJobs() {
+      try {
+        const owner = Number(this.offlineOwnerUid() || this.myUid || 0);
+        const items = (this.bgJobs || []).map(j => ({
+          id: j.id, label: j.label || '', created_at: j.created_at || Date.now(),
+          owner_uid: Number(j.owner_uid || owner || 0)
+        }));
+        localStorage.setItem('gcl_bg_jobs_v1', JSON.stringify(items));
+      } catch (e) { /* 隐私模式/配额满：忽略 */ }
+    },
+
+    addBgJob(job) {
+      if (!job || !job.id) return;
+      if (!this.bgJobs.some(x => x.id === job.id)) {
+        this.bgJobs.push({
+          id: job.id, label: job.label || '', created_at: Date.now(),
+          owner_uid: Number(this.offlineOwnerUid() || this.myUid || 0)
+        });
+      }
+      this.persistBgJobs();
+      this.pollBgJobs();
+    },
+
+    removeBgJob(id) {
+      this.bgJobs = this.bgJobs.filter(x => x.id !== id);
+      this.persistBgJobs();
+    },
+
+    restoreBgJobs() {
+      const stored = this.readBgJobs();
+      if (!stored.length) return;
+      const seen = new Set((this.bgJobs || []).map(x => x.id));
+      let added = false;
+      stored.forEach(j => {
+        if (!seen.has(j.id)) {
+          this.bgJobs.push({
+            id: j.id, label: j.label || '', created_at: j.created_at || Date.now(),
+            owner_uid: Number(j.owner_uid || this.offlineOwnerUid() || this.myUid || 0)
+          });
+          added = true;
+        }
+      });
+      if (added) this.pollBgJobs();
+    },
+
     /* 轮询后台任务：不阻塞任何操作；每完成一张就刷新列表并提示 */
     pollBgJobs() {
       if (this._bgTimer) return;
@@ -7795,13 +8115,13 @@ const app = createApp({
               return;
             }
             if (!r.ok) {
-              this.bgJobs = this.bgJobs.filter(x => x.id !== job.id);
+              this.removeBgJob(job.id);
               this.notify('后台任务丢了，请重新上传', 'error');
               continue;
             }
             const d = await r.json();
             if (d.status === 'done') {
-              this.bgJobs = this.bgJobs.filter(x => x.id !== job.id);
+              this.removeBgJob(job.id);
               await this.loadList();
               this.loadQuota();
               const cnt = (d.items || []).length;
@@ -7812,7 +8132,7 @@ const app = createApp({
               else if (cnt === 1) this.notify(graded ? '已批改 1 道题' : '已归档 1 道题');
               else this.notify('后台处理完成，但没有新增题目', 'error');
             } else if (d.status === 'error') {
-              this.bgJobs = this.bgJobs.filter(x => x.id !== job.id);
+              this.removeBgJob(job.id);
               this.loadQuota();
               this.notify(d.error || '后台处理失败', 'error');
             }
@@ -8197,10 +8517,15 @@ const app = createApp({
       if (!it || this.variantMarking) return;
       this.variantMarking = true;
       try {
+        const spent = this.reviewStartedAt
+          ? Math.min(3600000, Math.max(0, Date.now() - this.reviewStartedAt)) : 0;
         const r = this.guard(await fetch('/api/mistakes/' + it.id + '/review', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ result, confidence: result === 'skip' ? 'high' : this.variantConfidence })
+          body: JSON.stringify({
+            result, confidence: result === 'skip' ? 'high' : this.variantConfidence,
+            time_spent_ms: spent, source: 'variant'
+          })
         }));
         let d = null; try { d = await r.json(); } catch (e) {}
         if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
@@ -8221,6 +8546,7 @@ const app = createApp({
         else if (result === 'wrong') this.notify('记下了。明天它会回到「今天该复习」里', 'error');
         else this.notify('已撤销');
         if (result !== 'skip') this.variantConfidence = 'high';
+        this.reviewStartedAt = Date.now();
       } catch (e) {
         this.notify('记录失败：' + netErrMsg(e), 'error');
       } finally {
@@ -8229,6 +8555,38 @@ const app = createApp({
     },
 
     reviewStageOf(it) { return (it && it.review_stage) || 0; },
+
+    openAiFeedback(target) {
+      if (!this.current) return;
+      const t = ['solution', 'figure', 'variant', 'ocr', 'chat'].includes(target) ? target : 'solution';
+      this.aiFeedbackTarget = t;
+      this.aiFeedbackReason = t === 'figure' ? 'wrong_figure' : (t === 'ocr' ? 'ocr_error' : 'wrong_answer');
+      this.aiFeedbackDetail = '';
+      this.showAiFeedback = true;
+    },
+
+    async submitAiFeedback() {
+      if (!this.current || this.aiFeedbackBusy) return;
+      this.aiFeedbackBusy = true;
+      try {
+        const r = this.guard(await fetch('/api/mistakes/' + this.current.id + '/ai-feedback', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            target: this.aiFeedbackTarget,
+            reason: this.aiFeedbackReason,
+            detail: (this.aiFeedbackDetail || '').trim()
+          })
+        }));
+        let d = null; try { d = await r.json(); } catch (e) {}
+        if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        this.showAiFeedback = false;
+        this.notify((d && d.message) || '已收到反馈，会用于改进 AI 结果');
+      } catch (e) {
+        this.notify('反馈提交失败：' + netErrMsg(e), 'error');
+      } finally {
+        this.aiFeedbackBusy = false;
+      }
+    },
 
     /* 只看今天该复习的。跟科目/题型筛选是正交的，所以单独一个开关。 */
     toggleDue() {
@@ -9516,6 +9874,13 @@ const app = createApp({
     document.addEventListener('paste', this._pasteHandler);
     this._keyHandler = (e) => this.onGlobalKey(e);
     document.addEventListener('keydown', this._keyHandler);
+    this._focusTracker = (e) => {
+      const el = e.target;
+      if (el && el.nodeType === 1 && !el.closest('[role="dialog"][aria-modal="true"]')) {
+        this._lastOutsideFocus = el;
+      }
+    };
+    document.addEventListener('focusin', this._focusTracker, true);
     this._onlineHandler = () => { this.online = true; this.notify('网络已恢复'); this.drainOfflineQueue(); };
     this._offlineHandler = () => { this.online = false; };
     window.addEventListener('online', this._onlineHandler);
@@ -9523,6 +9888,13 @@ const app = createApp({
     this.refreshOfflineQueue().then(() => {
       if (this.online && this.offlineQueueCount) this.drainOfflineQueue();
     });
+    this.restoreBgJobs();
+    this._storagePendingHandler = (e) => {
+      if (!e || !e.key || e.key === 'gcl_pending_store_purchases_v1'
+          || e.key.indexOf('gcl_pending_item_v1:') === 0) this.refreshPendingStoreCount();
+      if (!e || !e.key || e.key === 'gcl_bg_jobs_v1') this.restoreBgJobs();
+    };
+    window.addEventListener('storage', this._storagePendingHandler);
     // 账号菜单点空白处自动收起。header 有 backdrop-filter，fixed 遮罩会被
     // 限制在 header 盒子里，点页面下方并不会触发，所以改用文档级监听。
     this._menuOutside = (e) => {
@@ -9557,6 +9929,9 @@ const app = createApp({
     if (this._onlineHandler) window.removeEventListener('online', this._onlineHandler);
     if (this._offlineHandler) window.removeEventListener('offline', this._offlineHandler);
     if (this._onI18nReady) window.removeEventListener('gcl-i18n-ready', this._onI18nReady);
+    if (this._storagePendingHandler) window.removeEventListener('storage', this._storagePendingHandler);
+    if (this._focusTracker) document.removeEventListener('focusin', this._focusTracker, true);
+    this.clearModalInert();
     if (this._menuOutside) document.removeEventListener('pointerdown', this._menuOutside, true);
     document.removeEventListener('pointerdown', this._armExit, true);
     document.removeEventListener('touchstart', this.onEdgeTouchStart, true);
