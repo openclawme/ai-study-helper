@@ -37,7 +37,8 @@ logrotate -d /etc/logrotate.d/cuoti
    `static/origin`、`static/clean`、`static/thumb`、`static/figure`、`static/anim`
    使用 `chmod 700`；
 3. systemd 加固项：`NoNewPrivileges=true`、`PrivateTmp=true`、`ProtectSystem=strict`、
-   `ProtectHome=true`、`ReadWritePaths=/opt/cuoti`；
+   `ProtectHome=true`、`ReadWritePaths=/opt/cuoti`，并保留 `ReadOnlyPaths` 对
+   `main.py`、`index.html`、`.cuoti.env`、`static/vendor`、`static/i18n` 的只读保护；
 4. `COOKIE_SECURE=1`、`BIND_HOST=127.0.0.1`，由 Caddy/Nginx 终止 HTTPS；
 5. 确保 Chromium 可在 `cuoti` 用户下执行（`CHROME_PATH` 指向可读二进制）；
 6. 修改 `ops/cuoti.service.example` 或生产 unit 后执行

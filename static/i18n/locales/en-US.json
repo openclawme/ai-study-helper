@@ -1229,9 +1229,29 @@
         "正在读取商店商品…": "Loading Store products…",
         "加载更多": "Load more",
         "加载更多失败：": "Failed to load more: ",
-        "正在切换题目列表…": "Loading question list…"
+        "正在切换题目列表…": "Loading question list…",
+        "清理": "Clear",
+        "清理失败：": "Clear failed: ",
+        "旧版未归属离线照片，已隔离以免串号。": "Legacy offline photos have no account owner and are quarantined to prevent cross-account uploads.",
+        "已清理旧版未归属离线照片": "Legacy unassigned offline photos cleared."
     },
     "patterns": [
+        {
+            "re": "^原文件共 (\\d+) 页，系统仅处理前 (\\d+) 页$",
+            "to": "The file has {1} pages; only the first {2} pages will be processed."
+        },
+        {
+            "re": "^发现 (\\d+) 张旧版未归属离线照片，为避免串号不会自动上传。$",
+            "to": "{1} legacy offline photo(s) have no account owner and will not upload automatically to prevent cross-account leakage."
+        },
+        {
+            "re": "^旧版离线照片 (\\d+) 张未绑定账号，已隔离以免串号。$",
+            "to": "{1} legacy offline photo(s) are unassigned and quarantined to prevent cross-account leakage."
+        },
+        {
+            "re": "^清理 (\\d+) 张旧版未归属离线照片？清理后无法恢复。$",
+            "to": "Clear {1} legacy unassigned offline photo(s)? This cannot be undone."
+        },
         {
             "re": "^Total 1 questions$",
             "to": "Total 1 question"

@@ -502,6 +502,27 @@ function readOutboxSince(mark) {
         && /Could not parse the figure specification/.test(dynEn.invalidFence)
         && !/[\u3400-\u9fff]/.test(dynEn.invalidFence), dynEn);
 
+  // 聊天项不能整块跳过 i18n：AI 正文保持原文，但“思考过程/展开收起”等 UI 控件必须翻译。
+  await a.evaluate(() => {
+    const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
+    q.current = null;
+    q.sendChat('Please explain x+1=2.', 'full', false);
+  });
+  await waitFor(async () => await a.evaluate(() => {
+    const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
+    return !q.chatSending && (q.chatMsgs || []).length >= 2;
+  }), 10000);
+  await sleep(700);
+  const chatUi = await a.evaluate(() => {
+    const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
+    const buttons = [...document.querySelectorAll('.chat-msg-item button')]
+      .map(b => (b.innerText || '').trim()).filter(Boolean);
+    q.chatOpen = false;
+    return buttons;
+  });
+  check('English chat controls are localized while AI text stays untouched',
+        chatUi.some(x => /Reasoning/i.test(x)) && chatUi.every(x => !CJK.test(x)), chatUi);
+
   // 打开各弹窗扫描残留中文
   const modals = [
     ['upload', `q.openUpload()`], ['help', `q.showUploadHelp=true`], ['export', `q.openExport()`],

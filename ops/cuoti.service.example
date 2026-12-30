@@ -23,6 +23,11 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 ReadWritePaths=/opt/cuoti /opt/cuoti/static /opt/cuoti/backups
+# ReadOnlyPaths 的优先级高于 ReadWritePaths：源码、环境和第三方静态资源运行时只读。
+# 数据目录（数据库/媒体/备份）仍可写，应用被攻破时不能直接篡改 main.py 或凭据文件。
+ReadOnlyPaths=/opt/cuoti/main.py /opt/cuoti/index.html /opt/cuoti/admin.html \
+  /opt/cuoti/requirements.txt /opt/cuoti/requirements.lock /opt/cuoti/.cuoti.env \
+  /opt/cuoti/static/vendor /opt/cuoti/static/i18n
 StandardOutput=append:/var/log/cuoti.log
 StandardError=append:/var/log/cuoti.log
 

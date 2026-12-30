@@ -2089,6 +2089,11 @@
                class="px-4 py-2 text-[11px] leading-relaxed text-amber-700 bg-amber-50 border-b border-amber-200">
               离线待上传 {{ offlineQueueCount }} 张{{ online ? '，正在自动补传…' : '，联网后自动上传' }}
             </p>
+            <p v-if="offlineLegacyCount"
+               class="px-4 py-2 text-[11px] leading-relaxed text-rose-700 bg-rose-50 border-b border-rose-200">
+              发现 {{ offlineLegacyCount }} 张旧版未归属离线照片，为避免串号不会自动上传。
+              <button type="button" class="underline font-semibold" @click="clearLegacyOffline">清理</button>
+            </p>
             <button v-if="storeMode" class="menu-item"
                     @click="showAccountMenu = false; (isGuest ? openGuestQuota() : openPaywall(''))" :title="quotaText">
               <svg aria-hidden="true"><use href="#i-sparkle"/></svg>
@@ -2830,7 +2835,7 @@
               <div class="rounded-[14px] border border-emerald-200 bg-emerald-50/70 overflow-hidden">
                 <div class="flex items-center gap-2 px-3 py-2">
                   <svg class="w-5 h-5 shrink-0 text-emerald-600" aria-hidden="true"><use href="#i-sparkle"/></svg>
-                  <span class="flex-1 text-sm font-semibold text-emerald-800 truncate">{{ a.title }}</span>
+                  <span class="flex-1 text-sm font-semibold text-emerald-800 truncate" data-no-i18n>{{ a.title }}</span>
                   <a :href="a.url" target="_blank" rel="noopener"
                      class="btn text-xs py-1.5 px-3 shrink-0" style="background:#059669;color:#fff">打开动画 ↗</a>
                 </div>
@@ -2922,7 +2927,8 @@
                    class="flex msg-in chat-msg-item" :class="m.role === 'user' ? 'justify-end' : 'justify-start'">
                 <!-- 用户气泡 -->
                 <div v-if="m.role === 'user'"
-                     class="max-w-[88%] chat-bubble-user px-3.5 py-2.5 text-sm whitespace-pre-wrap">
+                     class="max-w-[88%] chat-bubble-user px-3.5 py-2.5 text-sm whitespace-pre-wrap"
+                     data-no-i18n>
                   {{ m.content }}
                 </div>
 
@@ -2949,7 +2955,8 @@
                          超出的部分从上方裁掉，孩子始终看到的是"现在在想什么"。 -->
                     <div v-show="m.showReasoning"
                          class="px-3 py-2 text-xs leading-relaxed text-slate-500 whitespace-pre-wrap border-t border-slate-100"
-                         :class="m.streaming ? 'h-[96px] overflow-hidden flex items-end' : ''">
+                         :class="m.streaming ? 'h-[96px] overflow-hidden flex items-end' : ''"
+                         data-no-i18n>
                       <div class="w-full">{{ reasoningText(m) }}</div>
                     </div>
                   </div>
@@ -2962,7 +2969,7 @@
                       <span class="typing-dots"><i></i><i></i><i></i></span>
                       {{ animBusy ? '小灯正在画动画…' : '小灯正在想…' }}
                     </div>
-                    <div v-else-if="m.streaming" class="whitespace-pre-wrap">{{ m.content }}<span
+                    <div v-else-if="m.streaming" class="whitespace-pre-wrap" data-no-i18n>{{ m.content }}<span
                          class="inline-block w-[7px] h-[15px] bg-indigo-500 align-text-bottom ml-0.5 animate-pulse"></span></div>
                     <!-- 空正文：只可能是「生成到一半被中断、连一个字都没来得及写」。
                          后端会保留问题本身，这一侧给个交代，别留一个空白气泡。 -->
@@ -2989,7 +2996,7 @@
                     <ul v-if="m.search.sources && m.search.sources.length" class="mt-1 space-y-0.5">
                       <li v-for="(s, i) in m.search.sources" :key="i" class="text-[11px] leading-snug">
                         <a :href="safeHref(s.url)" target="_blank" rel="noopener noreferrer"
-                           class="text-sky-700 hover:underline break-all">{{ s.title || s.url }}</a>
+                           class="text-sky-700 hover:underline break-all" data-no-i18n>{{ s.title || s.url }}</a>
                       </li>
                     </ul>
                     <p class="text-[10px] text-sky-700/70 mt-1">网上搜来的可能过时或有错，自己判断一下。</p>
@@ -2999,7 +3006,7 @@
                   <div v-if="m.anim" class="rounded-[14px] border border-emerald-200 bg-emerald-50/70 overflow-hidden">
                     <div class="flex items-center gap-2 px-3 py-2">
                       <svg class="w-5 h-5 shrink-0 text-emerald-600" aria-hidden="true"><use href="#i-sparkle"/></svg>
-                      <span class="flex-1 text-sm font-semibold text-emerald-800 truncate">{{ m.anim.title }}</span>
+                      <span class="flex-1 text-sm font-semibold text-emerald-800 truncate" data-no-i18n>{{ m.anim.title }}</span>
                       <a :href="m.anim.url" target="_blank" rel="noopener"
                          class="btn text-xs py-1.5 px-3 shrink-0" style="background:#059669;color:#fff">打开动画 ↗</a>
                     </div>
@@ -3769,6 +3776,10 @@
         <div v-if="offlineQueueCount" class="bg-status mt-2" role="status" aria-live="polite">
           <span>离线待上传 {{ offlineQueueCount }} 张{{ online ? '，正在自动补传…' : '，联网后自动上传' }}</span>
           <button v-if="online" class="btn btn-ghost text-xs py-1 px-2" @click="drainOfflineQueue">立即上传</button>
+        </div>
+        <div v-if="offlineLegacyCount" class="bg-status mt-2 text-rose-700" role="status">
+          <span>旧版离线照片 {{ offlineLegacyCount }} 张未绑定账号，已隔离以免串号。</span>
+          <button class="btn btn-ghost text-xs py-1 px-2" @click="clearLegacyOffline">清理</button>
         </div>
       </div>
     </div>
@@ -4688,11 +4699,29 @@ const OfflineQueue = (function () {
   function openDb() {
     return new Promise(function (resolve, reject) {
       if (!window.indexedDB) return reject(new Error('当前浏览器不支持离线队列'));
-      var req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = function () {
+      var req = indexedDB.open(DB_NAME, 2);
+      req.onupgradeneeded = function (ev) {
         var db = req.result;
+        var store;
         if (!db.objectStoreNames.contains(STORE)) {
-          db.createObjectStore(STORE, { keyPath: 'id' });
+          store = db.createObjectStore(STORE, { keyPath: 'id' });
+        } else {
+          store = req.transaction.objectStore(STORE);
+        }
+        // v1 条目没有 owner_uid。不能猜成“当前登录用户”，否则会重现跨账号串号；
+        // 明确标成 0 并在界面提示用户确认清理。
+        if (ev.oldVersion < 2 && store) {
+          var cur = store.openCursor();
+          cur.onsuccess = function () {
+            var c = cur.result;
+            if (!c) return;
+            if (!c.value.owner_uid) {
+              c.value.owner_uid = 0;
+              c.value.legacy_unassigned = true;
+              c.update(c.value);
+            }
+            c.continue();
+          };
         }
       };
       req.onsuccess = function () { resolve(req.result); };
@@ -4764,6 +4793,18 @@ const OfflineQueue = (function () {
     },
     countFor: function (ownerUid) {
       return this.allFor(ownerUid).then(function (items) { return items.length; });
+    },
+    countUnassigned: function () {
+      return this.all().then(function (items) {
+        return items.filter(function (x) { return !Number(x && x.owner_uid || 0); }).length;
+      });
+    },
+    clearUnassigned: function () {
+      var self = this;
+      return self.all().then(function (items) {
+        var legacy = items.filter(function (x) { return !Number(x && x.owner_uid || 0); });
+        return Promise.all(legacy.map(function (x) { return self.remove(x.id); }));
+      });
     },
     clearFor: function (ownerUid) {
       var self = this;
@@ -4839,6 +4880,7 @@ const app = createApp({
       bgJobs: [],
       /* 离线待上传队列与自评把握 */
       offlineQueueCount: 0,
+      offlineLegacyCount: 0,
       myUid: 0,
       storePurchaseEnabled: true,
       storeVerifyMode: 'disabled',
@@ -5674,6 +5716,28 @@ const app = createApp({
       }
     },
 
+    async consumePwaBoost(entry) {
+      const token = String((entry && (entry.purchase_token || entry.token)) || '').trim();
+      if (!token) return { ok: false, error: '缺少商店核销凭证' };
+      try {
+        let dg = this._dg;
+        if (!dg) {
+          if (!('getDigitalGoodsService' in window)) {
+            return { ok: false, error: '当前环境不支持商店核销' };
+          }
+          dg = await window.getDigitalGoodsService('https://store.microsoft.com/billing');
+          this._dg = dg;
+        }
+        if (!dg || typeof dg.consume !== 'function') {
+          return { ok: false, error: '当前环境不支持商店核销' };
+        }
+        await dg.consume(token);
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: (e && e.message) || String(e || '商店核销失败') };
+      }
+    },
+
     async getNativeCollectionsKey() {
       const native = window.__gclNativeStore;
       if (!native || typeof native.collectionsKey !== 'function') {
@@ -5703,7 +5767,9 @@ const app = createApp({
           if (!manual && entry.last_try && Date.now() - entry.last_try < 60000) continue;
           try {
             let postToken = entry.token;
-            if (this.storeVerifyMode === 'collections') {
+            if (entry.channel === 'pwa') {
+              postToken = entry.purchase_token || entry.token;
+            } else if (this.storeVerifyMode === 'collections') {
               try { postToken = await this.getNativeCollectionsKey(); }
               catch (e) {
                 this.markPendingStoreError(entry.token, (e && e.message) || String(e));
@@ -5728,7 +5794,12 @@ const app = createApp({
               if (r.status === 401) break;
               continue;
             }
-            const fr = await this.fulfillNativePending(entry, d && d.fulfill_token, !!(d && d.fulfilled));
+            let fr = { ok: true };
+            if (entry.channel === 'pwa' && entry.sku === 'gcl_boost') {
+              fr = await this.consumePwaBoost(entry);
+            } else {
+              fr = await this.fulfillNativePending(entry, d && d.fulfill_token, !!(d && d.fulfilled));
+            }
             if (!fr.ok) {
               const em = '商店履约确认未完成：' + (fr.error || '');
               this.markPendingStoreError(entry.token, em);
@@ -5946,8 +6017,29 @@ const app = createApp({
     },
 
     async refreshOfflineQueue() {
-      try { this.offlineQueueCount = await OfflineQueue.countFor(this.offlineOwnerUid()); }
-      catch (e) { this.offlineQueueCount = 0; }
+      try {
+        const owner = this.offlineOwnerUid();
+        const [count, legacy] = await Promise.all([
+          OfflineQueue.countFor(owner), OfflineQueue.countUnassigned()
+        ]);
+        this.offlineQueueCount = count;
+        this.offlineLegacyCount = legacy;
+      } catch (e) {
+        this.offlineQueueCount = 0;
+        this.offlineLegacyCount = 0;
+      }
+    },
+
+    async clearLegacyOffline() {
+      if (!this.offlineLegacyCount) return;
+      if (!confirm('清理 ' + this.offlineLegacyCount + ' 张旧版未归属离线照片？清理后无法恢复。')) return;
+      try {
+        await OfflineQueue.clearUnassigned();
+        await this.refreshOfflineQueue();
+        this.notify('已清理旧版未归属离线照片');
+      } catch (e) {
+        this.notify('清理失败：' + netErrMsg(e), 'error');
+      }
     },
 
     async queueOfflineUpload(blob, file, single = false) {
@@ -6139,31 +6231,60 @@ const app = createApp({
       if (this.storeNative) { await this.buyNativeSku(sku); return; }
       if (!this._dg) { this.loadStoreProducts(); return; }
       this.payBusy = true;
+      let paymentResp = null;
       try {
         const request = new PaymentRequest([{
           supportedMethods: 'https://store.microsoft.com/billing',
           data: { sku }
         }]);
-        const resp = await request.show();
-        const token = (resp.details && (resp.details.token || resp.details.purchaseToken))
-          || (typeof resp.details === 'string' ? resp.details : '');
+        paymentResp = await request.show();
+        const token = (paymentResp.details && (paymentResp.details.token || paymentResp.details.purchaseToken))
+          || (typeof paymentResp.details === 'string' ? paymentResp.details : '');
         if (!token) throw new Error('没有拿到商店购买凭证');
-        const r = await fetch('/api/store/purchase', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sku, token, source: 'pwa' })
+        const queueToken = 'pwa-pending:' + sku + ':' + Date.now() + ':' +
+          Math.random().toString(36).slice(2, 8);
+        const paidAt = Date.now();
+        this.queuePendingStore({
+          sku, token: queueToken, purchase_token: token, source: 'pwa', channel: 'pwa',
+          owner: this.me || '', purchased_at: paidAt, created_at: paidAt,
+          last_try: 0, last_error: ''
         });
-        let d = null; try { d = await r.json(); } catch (e) {}
-        if (!r.ok) throw new Error((d && d.detail) || ('入账失败 HTTP ' + r.status));
-        try { await resp.complete('success'); } catch (e) {}
-        if (sku === 'gcl_boost') {
-          try { await this._dg.consume(token); } catch (e) {}
+        let r = null, d = null;
+        try {
+          r = await fetch('/api/store/purchase', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sku, token, source: 'pwa', purchased_at: paidAt })
+          });
+          try { d = await r.json(); } catch (e) {}
+        } catch (e) {
+          try { await paymentResp.complete('fail'); } catch (_) {}
+          this.removePendingStore(queueToken);
+          throw new Error('入账请求失败：' + netErrMsg(e));
+        }
+        if (!r.ok) {
+          try { await paymentResp.complete('fail'); } catch (_) {}
+          this.removePendingStore(queueToken);
+          throw new Error((d && d.detail) || ('入账失败 HTTP ' + r.status));
         }
         if (d.quota) this.quota = d.quota;
+        try { await paymentResp.complete('success'); } catch (e) {}
+        paymentResp = null;
+        if (sku === 'gcl_boost') {
+          const consumed = await this.consumePwaBoost({ token, purchase_token: token });
+          if (!consumed.ok) {
+            this.markPendingStoreError(queueToken, '付款已完成，商店核销待重试：' + consumed.error);
+            this.loadQuota();
+            this.notify('权益已到账，但商店核销尚未完成；请点“重试同步”，不要重复付款', 'error', 6500);
+            return;
+          }
+        }
+        this.removePendingStore(queueToken);
         this.payOpen = false;
         this.notify(sku === 'gcl_boost' ? '加量包已到账' : '会员已开通');
         await this.loadList();
       } catch (e) {
         if (e && e.name === 'AbortError') return;
+        if (paymentResp) { try { await paymentResp.complete('fail'); } catch (_) {} }
         this.notify('购买未完成：' + (e.message || e), 'error');
       } finally {
         this.payBusy = false;
@@ -6695,6 +6816,11 @@ const app = createApp({
       //      界面停在「数学」上，列表却是「语文」的
       // 所以：发新请求前先掐掉旧的，回来后再确认自己没被取代。
       if (this._listAbort) this._listAbort.abort();
+      if (this._listMoreAbort) this._listMoreAbort.abort();
+      this._listMoreAbort = null;
+      this.loadingMore = false;
+      const seq = (this._listSeq || 0) + 1;
+      this._listSeq = seq;
       const ac = new AbortController();
       this._listAbort = ac;
       this.loading = true;
@@ -6710,7 +6836,7 @@ const app = createApp({
         const r = this.guard(await fetchGet('/api/mistakes?' + p.toString(), { signal: ac.signal }));
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const d = await r.json();
-        if (ac.signal.aborted) return null;      // 期间又切了科目，这份结果作废
+        if (ac.signal.aborted || seq !== this._listSeq) return null;      // 期间又切了筛选，这份结果作废
         this.items = d.items || [];
         this.listTotal = Number(d.total != null ? d.total : this.items.length) || 0;
         this.listError = '';
@@ -6735,6 +6861,9 @@ const app = createApp({
     async loadMoreList() {
       if (this.loadingMore || this.loading) return;
       if (this.items.length >= this.listTotal) return;
+      const seq = this._listSeq || 0;
+      const ac = new AbortController();
+      this._listMoreAbort = ac;
       this.loadingMore = true;
       try {
         const p = new URLSearchParams();
@@ -6745,17 +6874,22 @@ const app = createApp({
         p.set('order', this.order);
         p.set('limit', '100');
         p.set('offset', String(this.items.length));
-        const r = await this.guard(await fetchGet('/api/mistakes?' + p.toString()));
+        const r = await this.guard(await fetchGet('/api/mistakes?' + p.toString(), { signal: ac.signal }));
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const d = await r.json();
+        if (ac.signal.aborted || seq !== this._listSeq) return;
         const seen = new Set(this.items.map(x => Number(x.id)));
         (d.items || []).forEach(x => { if (!seen.has(Number(x.id))) this.items.push(x); });
         this.listTotal = Number(d.total != null ? d.total : this.listTotal) || this.listTotal;
         this.listError = '';
       } catch (e) {
+        if (e && e.name === 'AbortError') return;
         this.notify('加载更多失败：' + netErrMsg(e), 'error');
       } finally {
-        this.loadingMore = false;
+        if (this._listMoreAbort === ac) {
+          this._listMoreAbort = null;
+          this.loadingMore = false;
+        }
       }
     },
 
@@ -7070,6 +7204,12 @@ const app = createApp({
       try {
         const r = await fetch('/api/upload_doc', { method: 'POST', body: fd, signal: ac.signal });
         if (r.status === 401) { this.authExpired = true; location.href = '/login'; return; }
+        if (r.status === 402) {
+          let qd = null; try { qd = await r.json(); } catch (e) {}
+          await this.loadQuota();
+          this.openPaywall((qd && qd.quota_exhausted) || 'q');
+          return;
+        }
         if (!r.ok) {
           let msg = 'HTTP ' + r.status;
           try { const j = await r.json(); msg = j.detail || msg; } catch (e) {}
@@ -7079,6 +7219,7 @@ const app = createApp({
         const decoder = new TextDecoder();
         let buf = '';
         const failures = [];
+        const warnings = [];
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
@@ -7106,6 +7247,10 @@ const app = createApp({
               this.uploadMsg = '第 ' + ev.page + ' 页没有题目，跳过';
             } else if (ev.type === 'page_error') {
               failures.push('第 ' + ev.page + ' 页：' + ev.message.replace(/\s+/g, ' ').slice(0, 60));
+            } else if (ev.type === 'warning') {
+              const wm = String(ev.message || '').replace(/\s+/g, ' ').slice(0, 120);
+              if (wm) warnings.push(wm);
+              if (wm) this.uploadMsg = wm;
             } else if (ev.type === 'error') {
               if (ev.quota_exhausted) {
                 await this.loadQuota();
@@ -7126,6 +7271,9 @@ const app = createApp({
               }
               if (failures.length) {
                 this.notify('有 ' + failures.length + ' 页没处理成功：' + failures[0], 'error');
+              }
+              if (warnings.length) {
+                this.notify(warnings.join('；'), 'error', 6000);
               }
             }
           }

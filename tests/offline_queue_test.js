@@ -160,6 +160,39 @@ async function makeSecondAccount() {
     if (st.count === 0 && !st.draining && st.n > before) { drained = true; break; }
   }
   if (!drained) throw new Error('offline queue did not drain: before=' + before + ' after=' + after);
+
+  // 旧版 v1 队列没有 owner_uid：升级后不能自动猜归属，必须隔离提示并允许用户清理。
+  const legacyCtx = await browser.createBrowserContext();
+  const lp = await legacyCtx.newPage();
+  await lp.setCookie({ name: cookie.name, value: cookie.value, domain: '127.0.0.1', path: '/' });
+  await lp.goto(BASE + '/offline.html', { waitUntil: 'domcontentloaded' });
+  await lp.evaluate(() => new Promise((resolve, reject) => {
+    const req = indexedDB.open('gcl-offline', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('uploads', { keyPath: 'id' });
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      const tx = db.transaction('uploads', 'readwrite');
+      tx.objectStore('uploads').put({ id: 'legacy-photo', name: 'old.jpg', created_at: 1 });
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => reject(tx.error);
+    };
+  }));
+  await lp.goto(BASE + '/', { waitUntil: 'networkidle2' });
+  await lp.waitForFunction(() => {
+    const app = document.querySelector('#app');
+    const q = app && app.__vue_app__ && app.__vue_app__._container._vnode.component.proxy;
+    return q && q.offlineLegacyCount === 1;
+  }, { timeout: 10000 });
+  lp.on('dialog', d => d.accept());
+  await lp.evaluate(() => document.querySelector('#app').__vue_app__._container._vnode.component.proxy.clearLegacyOffline());
+  await lp.waitForFunction(() => {
+    const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
+    return q.offlineLegacyCount === 0;
+  }, { timeout: 5000 });
+  await legacyCtx.close();
+  console.log('PASS legacy offline queue quarantine and cleanup');
+
   if (errors.length) throw new Error('page errors: ' + errors.join('; '));
   console.log('PASS offline queue test', { before, after });
   await browser.close();

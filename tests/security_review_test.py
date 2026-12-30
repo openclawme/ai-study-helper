@@ -106,6 +106,8 @@ check("maintenance keeps original/clean/figure/thumb",
       all(p.exists() for p in active), [str(p) for p in active if not p.exists()])
 check("maintenance removes orphan", not orphan.exists())
 
+# Store key 绑定必须随账号一起删除，否则重注册会被旧 uid 卡住。
+main._store_claim_collection_key(uid, "review-binding-key")
 res = main._delete_own_account(uid, "reviews_user")
 check("account delete removes page_path",
       not (STATIC / f"origin/page_{mid}.jpg").exists(), res)
@@ -120,6 +122,8 @@ with closing(main.get_conn()) as conn:
                        ("login:%", "rev@example.com", "+8613800001111")).fetchone()[0] == 0
           and conn.execute("SELECT COUNT(*) FROM sms_codes WHERE phone=?",
                            ("+8613800001111",)).fetchone()[0] == 0)
+    check("account delete clears Store key bindings",
+          conn.execute("SELECT COUNT(*) FROM store_key_bindings WHERE user_id=?", (uid,)).fetchone()[0] == 0)
 check("delete reports no file errors", not res.get("file_errors"), res)
 
 # hard quota: exhausted formal account returns None and blocks
@@ -523,6 +527,95 @@ try:
               conn.execute("SELECT COUNT(*) FROM signups WHERE username='expired_signup_u'").fetchone()[0] == 0
               and conn.execute("SELECT COUNT(*) FROM sms_codes WHERE phone='+8613800008888'").fetchone()[0] == 0
               and conn.execute("SELECT COUNT(*) FROM mail_log WHERE sent_at=?", (old_sent,)).fetchone()[0] == 0)
+
+    # 订单与权益必须同事务：注入额度更新失败后，订单也必须回滚；重试应真正到账。
+    with closing(main.get_conn()) as conn, conn:
+        atomic_uid = int(conn.execute(
+            "INSERT INTO users(username,pw_hash,created_at,plan,quota_period,"
+            " free_q_used,free_chat_used,free_anim_used,boost_q,boost_chat,boost_anim)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            ("atomic_store_user", "x", now, "free", main._quota_period(),
+             0, 0, 0, 0, 0, 0)).lastrowid)
+    atomic_item = {
+        "productId": "9P8RSXV8TR0V", "inAppOfferToken": "gcl_boost",
+        "productType": "UnmanagedConsumable", "status": "Active",
+        "transactionId": "atomic-tx", "itemId": "atomic-item", "fulfillmentData": [],
+        "acquiredDate": "2026-12-30T01:00:00Z", "modifiedDate": "2026-12-30T01:00:00Z",
+        "endDate": "9999-12-31T23:59:59Z",
+    }
+    main._store_collections_query = lambda key: [atomic_item]
+    real_add_boost = main._quota_add_boost_conn
+    main._quota_add_boost_conn = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("injected"))
+    try:
+        try:
+            main._store_purchase_collections(atomic_uid, "atomic_store_user", "gcl_boost",
+                                             "a" * 40, "127.0.0.1", "test", "native")
+            check("store order failure injected", False)
+        except RuntimeError:
+            check("store order failure injected", True)
+    finally:
+        main._quota_add_boost_conn = real_add_boost
+    with closing(main.get_conn()) as conn:
+        row = conn.execute("SELECT boost_q FROM users WHERE id=?", (atomic_uid,)).fetchone()
+        order_n = conn.execute(
+            "SELECT COUNT(*) FROM store_orders WHERE user_id=? AND sku='gcl_boost'",
+            (atomic_uid,)).fetchone()[0]
+    check("failed entitlement rolls back store order", order_n == 0 and int(row["boost_q"]) == 0,
+          (order_n, dict(row)))
+    atomic_res = main._store_purchase_collections(
+        atomic_uid, "atomic_store_user", "gcl_boost", "a" * 40,
+        "127.0.0.1", "test", "native")
+    check("retry after rollback grants boost atomically",
+          atomic_res["quota"]["boost"]["q"] == 100, atomic_res.get("quota"))
+
+    with closing(main.get_conn()) as conn, conn:
+        conn.execute("UPDATE users SET free_chat_used=20, store_chat_used=20, boost_chat=0 WHERE id=?",
+                     (atomic_uid,))
+        exp_mid = int(conn.execute(
+            "INSERT INTO mistakes(subject,tag,title,clean_text,analysis,kind,source,"
+            " user_id,ai_status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            ("数学", "", "导出额度测试", "x+1=2", "", "mistake", "照片",
+             atomic_uid, "ok", now)).lastrowid)
+    _ctx_token = main._uid.set(atomic_uid)
+    try:
+        main.export_pdf(main.ExportReq(
+            ids=[exp_mid], scope="selected", content="new", with_answer_page=True))
+        check("export answer page preflights quota", False)
+    except HTTPException as ex:
+        check("export answer page preflights quota", ex.status_code == 402, ex.detail)
+    finally:
+        main._uid.reset(_ctx_token)
+
+    # 节流成功后必须清掉线程局部撤销映射。
+    main.mail_throttle("review-commit@example.com", "10.0.0.9")
+    main.mail_throttle_commit("review-commit@example.com")
+    _mail_map = getattr(main._THROTTLE_LOCAL, "mail_ids_map", {}) or {}
+    check("mail throttle commit releases local receipt",
+          "review-commit@example.com" not in _mail_map)
+    main.sms_throttle("+8613800010000", "10.0.0.10")
+    main.sms_throttle_commit("+8613800010000", "10.0.0.10")
+    _sms_map = getattr(main._THROTTLE_LOCAL, "sms_ids_map", {}) or {}
+    check("sms throttle commit releases local receipt",
+          ("+8613800010000", "10.0.0.10") not in _sms_map)
+
+    # 文档页数截断元数据与统一像素上限。
+    import io as _io
+    from PIL import Image as _Image
+    pdf_imgs = [_Image.new("RGB", (24, 24), "white") for _ in range(31)]
+    pdf_buf = _io.BytesIO()
+    pdf_imgs[0].save(pdf_buf, format="PDF", save_all=True, append_images=pdf_imgs[1:])
+    pages_meta, total_pages, truncated = main.doc_to_pages_meta(pdf_buf.getvalue(), "long.pdf")
+    check("document metadata reports 30-page truncation",
+          len(pages_meta) == 30 and total_pages == 31 and truncated,
+          (len(pages_meta), total_pages, truncated))
+
+    class _FakeImage:
+        size = (9000, 9000)
+    try:
+        main._check_image_pixels(_FakeImage())
+        check("pixel cap rejects oversized image", False)
+    except ValueError:
+        check("pixel cap rejects oversized image", True)
 
     main._store_collections_query = lambda key: (_ for _ in ()).throw(
         RuntimeError("collections HTTP 401 InconsistentClientId"))

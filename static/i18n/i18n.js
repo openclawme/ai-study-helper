@@ -218,7 +218,7 @@
   }
 
   var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, CODE: 1, PRE: 1, SVG: 1 };
-  var SKIP_SELECTOR = '[data-no-i18n],.rich,.ai-content,.katex,.user-content,.chat-msg-item';
+  var SKIP_SELECTOR = '[data-no-i18n],.rich,.ai-content,.katex,.user-content';
 
   function skip(el) {
     if (!el || el.nodeType !== 1) return false;

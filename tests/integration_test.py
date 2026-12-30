@@ -699,6 +699,12 @@ def main():
     check("formal account quota hard-block upload",
           r_q.status_code == 402 and r_q.json().get("quota_exhausted") == "q",
           {"status": r_q.status_code, "body": r_q.text[:200]})
+    r_qd = user3.post(BASE + "/api/upload_doc",
+                      files={"file": ("quota.txt", b"1. x+1=2", "text/plain")},
+                      data={"subject": "数学", "mode": "mistake"}, timeout=30)
+    check("formal account quota hard-block document before conversion",
+          r_qd.status_code == 402 and r_qd.json().get("quota_exhausted") == "q",
+          {"status": r_qd.status_code, "body": r_qd.text[:200]})
     r_c = user3.post(BASE + "/api/chat", json={
         "id": 0, "message": "hi", "mode": "full"
     }, timeout=30)

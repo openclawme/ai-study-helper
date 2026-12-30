@@ -650,12 +650,12 @@ LICEcap 录屏。所以除了提示词（改成正面说法「按钮已经存在
 
 ```
 Content-Security-Policy: sandbox allow-scripts; default-src 'none';
-  script-src 'unsafe-inline' https://cdn.jsdelivr.net; ...  connect-src 'none'
+  script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'
 ```
 
 关键点：**sandbox 故意不给 `allow-same-origin`** → 动画页被降级成不透明源，读不到
-Cookie/localStorage，发出的同源请求带不上登录态也读不到响应；`connect-src 'none'`
-再掐断一切外部请求，杜绝把数据外传。
+Cookie/localStorage，发出的同源请求带不上登录态也读不到响应；同时脚本、样式、字体、
+图片都禁止外部来源，避免模型通过外部子资源 URL 把题目内容带出页面。
 
 文件名还要过白名单正则 `^anim_m\d+_\d+\.html$`（路径穿越测试全 404）。
 清空某题的对话记录时，它生成的动画文件会一并删除。

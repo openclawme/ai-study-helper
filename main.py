@@ -992,33 +992,39 @@ def quota_refund(uid: int, receipt: Optional[Dict[str, Any]]) -> None:
         pass
 
 
+def _quota_set_plan_conn(conn: sqlite3.Connection, uid: int, plan: str,
+                         days: int = 31, extend: bool = True) -> None:
+    """在调用方已有事务中更新会员计划，供 Store 订单与权益原子落库复用。"""
+    if plan not in ("pro", "pro_max"):
+        return
+    row = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+    if not row:
+        return
+    active_same = _plan_is_active(row) and row["plan"] == plan
+    if active_same and not extend:
+        return
+    new_exp = (datetime.now() + timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
+    if active_same:
+        old_exp = row["plan_expires_at"] or ""
+        if old_exp > new_exp:
+            new_exp = old_exp
+        conn.execute("UPDATE users SET plan=?, plan_expires_at=? WHERE id=?",
+                     (plan, new_exp, uid))
+    else:
+        conn.execute(
+            "UPDATE users SET plan=?, plan_expires_at=?, quota_period=?,"
+            " store_q_used=0, store_chat_used=0, store_anim_used=0 WHERE id=?",
+            (plan, new_exp, _quota_period(), uid))
+
+
 def quota_set_plan(uid: int, plan: str, days: int = 31, extend: bool = True) -> None:
     """
     购买/同步订阅后授予会员。
     extend=True（购买）：续期；
     extend=False（启动时 listPurchases 同步）：只确认状态，不天天把到期日往后推。
     """
-    if plan not in ("pro", "pro_max"):
-        return
     with closing(get_conn()) as conn, conn:
-        row = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
-        if not row:
-            return
-        active_same = _plan_is_active(row) and row["plan"] == plan
-        if active_same and not extend:
-            return
-        new_exp = (datetime.now() + timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
-        if active_same:
-            old_exp = row["plan_expires_at"] or ""
-            if old_exp > new_exp:
-                new_exp = old_exp
-            conn.execute("UPDATE users SET plan=?, plan_expires_at=? WHERE id=?",
-                         (plan, new_exp, uid))
-        else:
-            conn.execute(
-                "UPDATE users SET plan=?, plan_expires_at=?, quota_period=?,"
-                " store_q_used=0, store_chat_used=0, store_anim_used=0 WHERE id=?",
-                (plan, new_exp, _quota_period(), uid))
+        _quota_set_plan_conn(conn, uid, plan, days, extend)
 
 
 def _store_end_local_str(item: Dict[str, Any], default_days: int = 31) -> str:
@@ -1062,12 +1068,17 @@ def quota_sync_store_plan(uid: int, plan: str, expires_local: str) -> None:
             (plan, expires_local, _quota_period(), uid))
 
 
+def _quota_add_boost_conn(conn: sqlite3.Connection, uid: int,
+                          sku: Dict[str, Any]) -> None:
+    conn.execute(
+        "UPDATE users SET boost_q=boost_q+?, boost_chat=boost_chat+?,"
+        " boost_anim=boost_anim+? WHERE id=?",
+        (int(sku.get("q", 0)), int(sku.get("chat", 0)), int(sku.get("anim", 0)), uid))
+
+
 def quota_add_boost(uid: int, sku: Dict[str, Any]) -> None:
     with closing(get_conn()) as conn, conn:
-        conn.execute(
-            "UPDATE users SET boost_q=boost_q+?, boost_chat=boost_chat+?,"
-            " boost_anim=boost_anim+? WHERE id=?",
-            (int(sku.get("q", 0)), int(sku.get("chat", 0)), int(sku.get("anim", 0)), uid))
+        _quota_add_boost_conn(conn, uid, sku)
 
 
 def _grandfather_existing_users(conn: sqlite3.Connection) -> None:
@@ -1634,6 +1645,35 @@ def _learning_summary(uid: int) -> Dict[str, Any]:
 # 三、图片处理：版本A 落盘 + 版本B（OpenCV 去红笔 & 漂白背景）
 # =============================================================================
 
+def _check_image_pixels(im: Image.Image, label: str = "图片") -> None:
+    w, h = im.size
+    if w * h > MAX_IMAGE_PIXELS:
+        raise ValueError(f"{label}像素过大（>{MAX_IMAGE_PIXELS // 1_000_000}MP），请压缩后再上传")
+
+
+def _normalize_image_object(im: Image.Image, dst_path: str,
+                            max_edge: int = MAX_STORED_EDGE) -> Tuple[int, int]:
+    _check_image_pixels(im)
+    im = ImageOps.exif_transpose(im)
+    if im.mode not in ("RGB", "L"):
+        im = im.convert("RGB")
+    w, h = im.size
+    scale = min(1.0, max_edge / float(max(w, h)))
+    if scale < 1.0:
+        im = im.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.LANCZOS)
+    tmp = dst_path + ".tmp-" + secrets.token_hex(4)
+    try:
+        im.save(tmp, "JPEG", quality=JPEG_QUALITY, optimize=True)
+        os.replace(tmp, dst_path)
+    finally:
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except OSError:
+            pass
+    return im.size
+
+
 def normalize_and_save(raw: bytes, dst_path: str, max_edge: int = MAX_STORED_EDGE) -> Tuple[int, int]:
     """
     把手机上传的原始字节标准化后落盘：
@@ -1642,23 +1682,20 @@ def normalize_and_save(raw: bytes, dst_path: str, max_edge: int = MAX_STORED_EDG
     返回 (宽, 高)。
     """
     with Image.open(io.BytesIO(raw)) as im:
-        w0, h0 = im.size
-        if w0 * h0 > MAX_IMAGE_PIXELS:
-            raise ValueError("图片像素过大（>80MP），请压缩后再上传")
-        im = ImageOps.exif_transpose(im)
-        if im.mode not in ("RGB", "L"):
-            im = im.convert("RGB")
-        w, h = im.size
-        scale = min(1.0, max_edge / float(max(w, h)))
-        if scale < 1.0:
-            im = im.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.LANCZOS)
-        im.save(dst_path, "JPEG", quality=JPEG_QUALITY, optimize=True)
-        return im.size
+        return _normalize_image_object(im, dst_path, max_edge)
+
+
+def normalize_file_and_save(src_path: str, dst_path: str,
+                            max_edge: int = MAX_STORED_EDGE) -> Tuple[int, int]:
+    """从受控临时文件解码并原子写入 JPEG，避免照片上传把整包字节拼进内存。"""
+    with Image.open(src_path) as im:
+        return _normalize_image_object(im, dst_path, max_edge)
 
 
 def bytes_to_data_uri(raw: bytes, max_edge: int = MAX_AI_EDGE) -> str:
     """图片字节 -> 缩到 max_edge -> data:image/jpeg;base64,...（官方 vision 文档规定的内联格式）。"""
     with Image.open(io.BytesIO(raw)) as im:
+        _check_image_pixels(im)
         im = im.convert("RGB")
         w, h = im.size
         scale = min(1.0, max_edge / float(max(w, h)))
@@ -2231,8 +2268,8 @@ def decode_text(raw: bytes) -> str:
     return raw.decode("utf-8", errors="replace")
 
 
-def pdf_to_page_images(pdf_bytes: bytes) -> List[bytes]:
-    """把 PDF 逐页渲染成 JPEG 字节。返回的 list 长度就是页数。"""
+def _pdf_to_page_images_meta(pdf_bytes: bytes) -> Tuple[List[bytes], int]:
+    """渲染最多 DOC_MAX_PAGES 页，同时返回原 PDF 的真实总页数。"""
     out: List[bytes] = []
     pdf = pdfium.PdfDocument(pdf_bytes)
     try:
@@ -2247,7 +2284,12 @@ def pdf_to_page_images(pdf_bytes: bytes) -> List[bytes]:
             out.append(buf.getvalue())
     finally:
         pdf.close()
-    return out
+    return out, n
+
+
+def pdf_to_page_images(pdf_bytes: bytes) -> List[bytes]:
+    """兼容旧调用：只返回已渲染页列表。"""
+    return _pdf_to_page_images_meta(pdf_bytes)[0]
 
 
 def _soffice_convert(raw: bytes, ext: str, target: str, out_ext: str) -> bytes:
@@ -2264,15 +2306,12 @@ def _soffice_convert(raw: bytes, ext: str, target: str, out_ext: str) -> bytes:
         cmd = ["soffice", f"-env:UserInstallation=file://{prof}",
                "--headless", "--norestore", "--nolockcheck", "--nodefault",
                "--convert-to", out_ext, "--outdir", td, src]
-        # 子进程资源上限 + 隔离 HOME/TMPDIR，降低恶意文档拖垮主进程的风险
-        def _limit_child():
-            try:
-                import resource
-                resource.setrlimit(resource.RLIMIT_CPU, (int(SOFFICE_TIMEOUT) + 5, int(SOFFICE_TIMEOUT) + 5))
-                resource.setrlimit(resource.RLIMIT_AS, (1024 * 1024 * 1024, 1024 * 1024 * 1024))
-                resource.setrlimit(resource.RLIMIT_FSIZE, (256 * 1024 * 1024, 256 * 1024 * 1024))
-            except Exception:
-                pass
+        # 子进程资源上限 + 隔离 HOME/TMPDIR。使用 prlimit 在 exec 前施加 rlimit，
+        # 不在多线程进程中用 preexec_fn（fork 后可能因继承锁而死锁）。
+        prlimit = shutil.which("prlimit")
+        if prlimit:
+            cmd = [prlimit, f"--cpu={int(SOFFICE_TIMEOUT) + 5}",
+                   "--as=1073741824", "--fsize=268435456", "--"] + cmd
         child_env = {
             "PATH": os.getenv("PATH", "/usr/local/bin:/usr/bin:/bin"),
             "HOME": td, "TMPDIR": td, "LANG": "C.UTF-8",
@@ -2280,8 +2319,7 @@ def _soffice_convert(raw: bytes, ext: str, target: str, out_ext: str) -> bytes:
         }
         try:
             r = subprocess.run(cmd, capture_output=True, timeout=SOFFICE_TIMEOUT,
-                               cwd=td, env=child_env,
-                               preexec_fn=_limit_child if os.name == "posix" else None)
+                               cwd=td, env=child_env)
         except subprocess.TimeoutExpired:
             raise RuntimeError(f"转换超时（>{SOFFICE_TIMEOUT} 秒）")
         target_path = os.path.join(td, target)
@@ -2292,7 +2330,7 @@ def _soffice_convert(raw: bytes, ext: str, target: str, out_ext: str) -> bytes:
             return f.read()
 
 
-def doc_to_pages(raw: bytes, filename: str) -> List[Dict[str, Any]]:
+def doc_to_pages_meta(raw: bytes, filename: str) -> Tuple[List[Dict[str, Any]], int, bool]:
     """
     把上传的文件拆成「页」。每页是：
       {"kind": "image", "raw": <图片字节>}   —— 走视觉识别
@@ -2300,16 +2338,23 @@ def doc_to_pages(raw: bytes, filename: str) -> List[Dict[str, Any]]:
     """
     k = doc_kind_of(filename)
     if k == "image":
-        return [{"kind": "image", "raw": raw}]
+        return [{"kind": "image", "raw": raw}], 1, False
     if k == "pdf":
-        return [{"kind": "image", "raw": b} for b in pdf_to_page_images(raw)]
+        imgs, total = _pdf_to_page_images_meta(raw)
+        return [{"kind": "image", "raw": b} for b in imgs], total, total > len(imgs)
     if k == "word":
         pdf_bytes = _soffice_convert(raw, os.path.splitext(filename)[1].lower(), "in.pdf", "pdf")
-        return [{"kind": "image", "raw": b} for b in pdf_to_page_images(pdf_bytes)]
+        imgs, total = _pdf_to_page_images_meta(pdf_bytes)
+        return [{"kind": "image", "raw": b} for b in imgs], total, total > len(imgs)
     if k == "text":
-        return [{"kind": "text", "text": decode_text(raw)}]
+        return [{"kind": "text", "text": decode_text(raw)}], 1, False
     raise ValueError(
         "不支持这个格式。可以传：图片（jpg/png）、PDF、Word（doc/docx）、纯文本（txt/md）")
+
+
+def doc_to_pages(raw: bytes, filename: str) -> List[Dict[str, Any]]:
+    """兼容旧调用：只返回页内容。"""
+    return doc_to_pages_meta(raw, filename)[0]
 
 
 def _ruler_font(size: int):
@@ -2343,6 +2388,7 @@ def add_ruler(page_jpeg: bytes) -> bytes:
     这样纵向比例和原图完全一致，可以直接拿百分比去裁原图。
     """
     with Image.open(io.BytesIO(page_jpeg)) as im:
+        _check_image_pixels(im, "文档图片")
         src = im.convert("RGB")
         W, H = src.size
         gutter = 110
@@ -2391,6 +2437,7 @@ def crop_page(page_jpeg: bytes, top: Any, bottom: Any) -> bytes:
         return page_jpeg                    # 本来就是整页
     try:
         with Image.open(io.BytesIO(page_jpeg)) as im:
+            _check_image_pixels(im, "文档图片")
             im = im.convert("RGB")
             W, H = im.size
             # 上下游各留 2% 余量：刻度尺是 5% 一档，模型可能整体偏一格。
@@ -3539,25 +3586,30 @@ def _ensure_one_solution(it: Dict[str, Any], uid: Optional[int]) -> Optional[Dic
             conn.execute("UPDATE mistakes SET solution_json=? WHERE id=? AND user_id=?",
                          (raw, int(it["id"]), int(uid or 0)))
     except Exception as e:
+        # 本次仍可使用已生成的解析，但缓存失败不能继续扣用户额度，否则下次会重复计费。
+        if receipt:
+            quota_refund(int(uid or 0), receipt)
         print(f"  ⚠️  答案解析写库失败 mid={it.get('id')}: {type(e).__name__}: {e}", flush=True)
     return sol
 
 
-def ensure_solutions(items: List[Dict[str, Any]]) -> None:
+def ensure_solutions(items: List[Dict[str, Any]]) -> Tuple[int, int]:
     """导出「答案与解析页」前，补齐缺失的参考答案（扣 chat 额度 + 有界并发，失败不阻断导出）。"""
     if not api_key_ready():
-        return
+        return 0, 0
     missing = [it for it in items if not _solution_usable(it.get("solution"))]
     if not missing:
-        return
+        return 0, 0
     uid = current_uid()
     if len(missing) == 1:
-        _ensure_one_solution(missing[0], uid)
-        return
+        generated = 1 if _ensure_one_solution(missing[0], uid) else 0
+        return generated, len(missing) - generated
     import contextvars as _contextvars
     ctx = _contextvars.copy_context()
     with ThreadPoolExecutor(max_workers=min(3, len(missing))) as pool:
-        list(pool.map(lambda it: ctx.copy().run(_ensure_one_solution, it, uid), missing))
+        results = list(pool.map(lambda it: ctx.copy().run(_ensure_one_solution, it, uid), missing))
+    generated = sum(1 for x in results if x)
+    return generated, len(missing) - generated
 
 
 def make_title(clean_text: str, tag: str, subject: str) -> str:
@@ -7402,6 +7454,13 @@ def mail_throttle_undo(key: str = "") -> None:
         pass
 
 
+def mail_throttle_commit(key: str = "") -> None:
+    """发送成功后丢弃线程局部的撤销映射，节流记录继续保留。"""
+    _map = getattr(_THROTTLE_LOCAL, "mail_ids_map", None)
+    if _map is not None and key:
+        _map.pop(key, None)
+
+
 def mask_email(addr: str) -> str:
     """a@b.com → a***@b.com。回给前端只用于提示「发到哪个邮箱了」。"""
     try:
@@ -7818,6 +7877,13 @@ def sms_throttle_undo(phone: str, ip: str) -> None:
                 conn.rollback()
     except Exception:
         pass
+
+
+def sms_throttle_commit(phone: str, ip: str) -> None:
+    """发送成功后丢弃线程局部的撤销映射，节流记录继续保留。"""
+    _map = getattr(_THROTTLE_LOCAL, "sms_ids_map", None)
+    if _map is not None:
+        _map.pop((phone, ip), None)
 
 
 def _sms_wait_msg(wait: int) -> str:
@@ -8815,7 +8881,7 @@ TUTOR_SYSTEM = r"""你是一位耐心、细致的初三中考辅导老师，正�
 ```
 
 硬性要求：
-- 单个 HTML 文件，CSS/JS 全部内联；外部资源只允许 https://cdn.jsdelivr.net 下的库。
+- 单个 HTML 文件，CSS/JS/字体全部内联；禁止引用任何外部脚本、样式、图片、字体或网络请求。
 - **打开就自动播放**，不要让孩子先去找按钮；同时给「重播」和「上一步/下一步」。
 - 手机能正常看：宽度用 `max-width:100%` 自适应，canvas 用 devicePixelRatio 适配高清屏。
 - 必须标出关键点、坐标、公式和最终结论（比如把 A、B、C 的坐标和面积 6 直接写在画面上）。
@@ -10089,6 +10155,7 @@ def _send_code_to_contact(email: str, phone: str, ip: str, purpose: str,
         if not ok:
             mail_throttle_undo(throttle_prefix + email)
             return False, f"验证码发送失败：{msg}", "", 0
+        mail_throttle_commit(throttle_prefix + email)
         return True, "", _code_hash(email, code), VERIFY_TTL_MIN * 60
     if not phone:
         return False, "请输入正确的手机号（含国家/地区代码，如 +81）或邮箱", "", 0
@@ -10101,6 +10168,7 @@ def _send_code_to_contact(email: str, phone: str, ip: str, purpose: str,
     if not ok:
         sms_throttle_undo(phone, ip)
         return False, f"短信发送失败：{msg}", "", 0
+    sms_throttle_commit(phone, ip)
     return True, "", code_hash, SMS_CODE_TTL_SEC
 
 
@@ -10332,6 +10400,7 @@ def api_register(req: RegisterReq, request: Request):
         if not ok:
             mail_throttle_undo("signup:" + email)
             raise HTTPException(502, f"验证码发送失败：{msg}")
+        mail_throttle_commit("signup:" + email)
         code_hash = _code_hash(email, code)
         ttl_sec = VERIFY_TTL_MIN * 60
     else:
@@ -10344,6 +10413,7 @@ def api_register(req: RegisterReq, request: Request):
         if not ok:
             sms_throttle_undo(phone, ip)
             raise HTTPException(502, f"短信发送失败：{msg}")
+        sms_throttle_commit(phone, ip)
         ttl_sec = SMS_CODE_TTL_SEC
 
     with closing(get_conn()) as conn, conn:
@@ -10394,6 +10464,7 @@ def api_register_resend(req: ResendReq, request: Request):
         if not ok:
             mail_throttle_undo("signup:" + email)
             raise HTTPException(502, f"验证码发送失败：{msg}")
+        mail_throttle_commit("signup:" + email)
         code_hash = _code_hash(email, code)
         target = mask_email(email)
     else:
@@ -10408,6 +10479,7 @@ def api_register_resend(req: ResendReq, request: Request):
         if not ok:
             sms_throttle_undo(phone, ip)
             raise HTTPException(502, f"短信发送失败：{msg}")
+        sms_throttle_commit(phone, ip)
         code_hash = code_hash_new or ""
         target = mask_phone(phone)
         ttl_sec = SMS_CODE_TTL_SEC
@@ -10674,6 +10746,7 @@ def api_reset_request(req: ResetReq, request: Request):
             if not ok:
                 sms_throttle_undo(phone, ip)
                 raise HTTPException(502, f"短信发送失败：{msg}")
+            sms_throttle_commit(phone, ip)
             if code_hash:
                 now = datetime.now()
                 with closing(get_conn()) as conn, conn:
@@ -10684,6 +10757,8 @@ def api_reset_request(req: ResetReq, request: Request):
                         (phone, "", phone, "", code_hash,
                          (now + timedelta(seconds=SMS_CODE_TTL_SEC)).strftime("%Y-%m-%d %H:%M:%S"),
                          now.strftime("%Y-%m-%d %H:%M:%S"), "reset"))
+        else:
+            sms_throttle_commit(phone, ip)
         return generic
 
     if EMAIL_RE.match(account):
@@ -10707,6 +10782,7 @@ def api_reset_request(req: ResetReq, request: Request):
                 mail_throttle_undo("reset:" + email)
                 # 发信失败要让本人知道，不然他会一直等一封永远不来的邮件
                 raise HTTPException(502, f"验证码发送失败：{msg}")
+            mail_throttle_commit("reset:" + email)
             now = datetime.now()
             with closing(get_conn()) as conn, conn:
                 conn.execute("DELETE FROM signups WHERE username=? AND ip='reset'", (email,))
@@ -10716,6 +10792,8 @@ def api_reset_request(req: ResetReq, request: Request):
                     (email, email, "", "", _code_hash(email, code),
                      (now + timedelta(minutes=VERIFY_TTL_MIN)).strftime("%Y-%m-%d %H:%M:%S"),
                      now.strftime("%Y-%m-%d %H:%M:%S"), "reset"))
+        else:
+            mail_throttle_commit("reset:" + email)
         return generic
 
     raise HTTPException(400, "请输入正确的手机号（含国家/地区代码，如 +81）或邮箱")
@@ -10838,6 +10916,7 @@ def api_bind_phone_request(req: BindPhoneReq, request: Request):
     if not ok:
         sms_throttle_undo(phone, ip)
         raise HTTPException(502, f"短信发送失败：{msg}")
+    sms_throttle_commit(phone, ip)
     if code_hash:
         now = datetime.now()
         with closing(get_conn()) as conn, conn:
@@ -11137,6 +11216,7 @@ def _delete_own_account(uid: int, username: str) -> Dict[str, Any]:
             c2.execute("DELETE FROM ai_quality_log WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM learning_events WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM store_orders WHERE user_id=?", (uid,))
+            c2.execute("DELETE FROM store_key_bindings WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM mistakes WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM users WHERE id=?", (uid,))
             # 清理与这个账号相关的未消费验证码/重置/绑定/换绑记录
@@ -11889,6 +11969,8 @@ def _store_purchase_collections(uid: int, username: str, sku_key: str,
     if sku.get("kind") == "boost" and chosen.get("fulfillmentData"):
         raise HTTPException(403, "该购买已完成商店履约，不能重复入账")
     now_s = _now_s()
+    subscription_days = (_store_subscription_days(chosen, int(sku.get("days", 31)))
+                         if sku.get("kind") == "subscription" else 0)
     with closing(get_conn()) as conn:
         conn.execute("BEGIN IMMEDIATE")
         try:
@@ -11919,17 +12001,17 @@ def _store_purchase_collections(uid: int, username: str, sku_key: str,
                 "INSERT INTO store_orders (user_id, sku, purchase_token, kind, status, verified, created_at, raw)"
                 " VALUES (?,?,?,?,?,?,?,?)",
                 (uid, sku_key, gtok[:500], sku["kind"], "granted", 1, now_s, raw))
+            # 订单与权益必须在同一事务提交，避免进程崩溃后“订单已入账、额度未发放”。
+            if sku["kind"] == "subscription":
+                if subscription_days > 0:
+                    _quota_set_plan_conn(conn, uid, sku["plan"], subscription_days)
+            else:
+                _quota_add_boost_conn(conn, uid, sku)
             conn.commit()
         except HTTPException:
             conn.rollback(); raise
         except Exception:
             conn.rollback(); raise
-    if sku["kind"] == "subscription":
-        days = _store_subscription_days(chosen, int(sku.get("days", 31)))
-        if days > 0:
-            quota_set_plan(uid, sku["plan"], days)
-    else:
-        quota_add_boost(uid, sku)
     resp = {"ok": True, "store_mode": True, "quota": quota_snapshot(uid)}
     return _with_boost_fulfill(resp)
 
@@ -12036,6 +12118,8 @@ def _store_sync_collections(uid: int, collection_key: str) -> Dict[str, Any]:
                                              "transactionId": str(it.get("transactionId") or ""),
                                              "acquiredDate": str(it.get("acquiredDate") or "")},
                                             ensure_ascii=False)))
+                            # 加量包账本与额度同事务，避免恢复过程中崩溃后永久漏发。
+                            _quota_add_boost_conn(conn, uid, sku)
                             inserted = True
                             conn.commit()
                 except Exception:
@@ -12043,7 +12127,6 @@ def _store_sync_collections(uid: int, collection_key: str) -> Dict[str, Any]:
             if skip_item:
                 continue
             if inserted:
-                quota_add_boost(uid, sku)
                 recovered_boosts += 1
             _store_collections_consume(collection_key, it, gtok)
             # 即使服务端 Collections consume 成功，也让原生客户端再调用
@@ -12194,6 +12277,10 @@ def store_purchase(req: StorePurchaseReq, request: Request):
                     "INSERT INTO store_orders (user_id, sku, purchase_token, kind, status, verified, created_at, raw)"
                     " VALUES (?,?,?,?,?,?,?,?)",
                     (uid, sku_key, token[:500], sku["kind"], "granted", 1, now, raw))
+                if sku["kind"] == "subscription":
+                    _quota_set_plan_conn(conn, uid, sku["plan"], int(sku.get("days", 31)))
+                else:
+                    _quota_add_boost_conn(conn, uid, sku)
                 conn.commit()
         except HTTPException:
             conn.rollback()
@@ -12204,10 +12291,6 @@ def store_purchase(req: StorePurchaseReq, request: Request):
     if duplicate:
         return {"ok": True, "store_mode": True, "quota": quota_snapshot(uid),
                 "already_granted": True}
-    if sku["kind"] == "subscription":
-        quota_set_plan(uid, sku["plan"], int(sku.get("days", 31)))
-    else:
-        quota_add_boost(uid, sku)
     return {"ok": True, "store_mode": True, "quota": quota_snapshot(uid)}
 
 
@@ -12906,10 +12989,10 @@ def serve_animation(name: str):
             "Content-Security-Policy": (
                 "sandbox allow-scripts; "
                 "default-src 'none'; "
-                "script-src 'unsafe-inline' https://cdn.jsdelivr.net; "
-                "style-src 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "script-src 'unsafe-inline'; "
+                "style-src 'unsafe-inline'; "
                 "img-src data: blob:; "
-                "font-src data: https://cdn.jsdelivr.net; "
+                "font-src data:; "
                 "connect-src 'none'"
             ),
             "Cache-Control": "no-store",
@@ -13157,7 +13240,8 @@ def _sweep_stale_temp_files(max_age: float = 3600.0) -> int:
     except OSError:
         return 0
     for fn in names:
-        if not (fn.startswith("gcl_upload_") or fn.startswith("gcl-export-")):
+        if not (fn.startswith("gcl_upload_") or fn.startswith("gcl_upload_raw_")
+                or fn.startswith("gcl-export-")):
             continue
         p = os.path.join(tempfile.gettempdir(), fn)
         try:
@@ -13529,6 +13613,7 @@ def admin_delete_user(uid: int, req: AdminDeleteReq, request: Request):
             c2.execute("DELETE FROM ai_quality_log WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM learning_events WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM store_orders WHERE user_id=?", (uid,))
+            c2.execute("DELETE FROM store_key_bindings WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM mistakes WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM users WHERE id=?", (uid,))
             # 与自助注销保持同一清理范围（避免后台删除后仍残留手机号/邮箱/购买流水）
@@ -14100,6 +14185,39 @@ async def _read_upload_limited(file: UploadFile, limit: int, too_big_msg: str) -
     return b"".join(chunks)
 
 
+async def _save_upload_limited(file: UploadFile, limit: int, too_big_msg: str,
+                               prefix: str = "gcl_upload_raw_") -> Tuple[str, int]:
+    """把上传内容分块写入 600 临时文件并限制大小，避免整包读入内存。"""
+    fd, path = tempfile.mkstemp(prefix=prefix, suffix=".upload")
+    total = 0
+    try:
+        with os.fdopen(fd, "wb") as out:
+            while True:
+                chunk = await file.read(1024 * 1024)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > limit:
+                    raise HTTPException(400, too_big_msg)
+                out.write(chunk)
+            out.flush()
+            try:
+                os.fsync(out.fileno())
+            except OSError:
+                pass
+        return path, total
+    except Exception:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+        raise
+
+
 def _prune_upload_jobs(now: Optional[float] = None) -> None:
     """清掉已结束且超过 TTL 的任务，避免长时间运行后 UPLOAD_JOBS 无限增长。"""
     now = time.time() if now is None else now
@@ -14262,22 +14380,8 @@ async def upload(request: Request, file: UploadFile = File(...),
         labels = ", ".join(_subject_label(k) for k in _subject_catalog())
         raise HTTPException(400, f"科目必须是：{labels}")
     upload_mode = norm_upload_mode(mode)
-    raw = await _read_upload_limited(
-        file, MAX_UPLOAD_BYTES, "图片过大（>40MB），请用手机默认相机压缩后再传")
-    if not raw:
-        raise HTTPException(400, "上传的文件为空")
-
     uid = current_uid()
     _prune_upload_jobs()
-    with _UPLOAD_JOBS_LOCK:
-        pending_user = sum(
-            1 for j in UPLOAD_JOBS.values()
-            if int(j.get("uid") or 0) == int(uid)
-            and j.get("status") in ("queued", "processing"))
-    if pending_user >= UPLOAD_USER_PENDING_MAX:
-        raise HTTPException(429, "待处理的上传任务过多，请等待现有任务完成后再试")
-    if _UPLOAD_QUEUE.full():
-        raise HTTPException(429, "上传队列已满，请稍后再试")
     receipt = None
     if quota_enforced():
         receipt = quota_take(uid, "q")
@@ -14288,25 +14392,68 @@ async def upload(request: Request, file: UploadFile = File(...),
 
     job_id = secrets.token_hex(8)
     job_path = os.path.join(tempfile.gettempdir(), f"gcl_upload_{job_id}.jpg")
-    try:
-        await run_in_threadpool(normalize_and_save, raw, job_path)
-    except Exception as e:
-        try:
-            os.unlink(job_path)
-        except OSError:
-            pass
-        if receipt:
-            quota_refund(uid, receipt)
-        raise HTTPException(400, f"图片解析失败，请换一张 JPG/PNG 图片重试（{e}）")
-
+    raw_path = ""
     with _UPLOAD_JOBS_LOCK:
+        # 正在接收的照片也计入待处理名额，避免并发请求先各读入 40MB 再一起撞限流。
+        pending_user = sum(
+            1 for j in UPLOAD_JOBS.values()
+            if int(j.get("uid") or 0) == int(uid)
+            and j.get("status") in ("receiving", "queued", "processing"))
+        if pending_user >= UPLOAD_USER_PENDING_MAX or _UPLOAD_QUEUE.full():
+            if receipt:
+                quota_refund(uid, receipt)
+            raise HTTPException(
+                429,
+                "待处理的上传任务过多，请等待现有任务完成后再试"
+                if pending_user >= UPLOAD_USER_PENDING_MAX else "上传队列已满，请稍后再试")
         UPLOAD_JOBS[job_id] = {
-            "id": job_id, "uid": uid, "status": "queued",
-            "message": "已收到，排队处理中…", "created_at": time.time(),
+            "id": job_id, "uid": uid, "status": "receiving",
+            "message": "正在接收图片…", "created_at": time.time(),
             "items": [], "split_count": 0, "clean_image_ok": False,
             "subject_fixed_from": None, "error": "", "progress": 0, "total": 0,
             "quota": receipt, "mode": upload_mode, "single": bool(single),
         }
+    try:
+        raw_path, total = await _save_upload_limited(
+            file, MAX_UPLOAD_BYTES, "图片过大（>40MB），请用手机默认相机压缩后再传")
+        if not total:
+            raise HTTPException(400, "上传的文件为空")
+        await run_in_threadpool(normalize_file_and_save, raw_path, job_path)
+    except HTTPException:
+        with _UPLOAD_JOBS_LOCK:
+            UPLOAD_JOBS.pop(job_id, None)
+        for p in (raw_path, job_path):
+            try:
+                if p:
+                    os.unlink(p)
+            except OSError:
+                pass
+        if receipt:
+            quota_refund(uid, receipt)
+        raise
+    except Exception as e:
+        with _UPLOAD_JOBS_LOCK:
+            UPLOAD_JOBS.pop(job_id, None)
+        for p in (raw_path, job_path):
+            try:
+                if p:
+                    os.unlink(p)
+            except OSError:
+                pass
+        if receipt:
+            quota_refund(uid, receipt)
+        raise HTTPException(400, f"图片解析失败，请换一张 JPG/PNG 图片重试（{e}）")
+    finally:
+        if raw_path:
+            try:
+                os.unlink(raw_path)
+            except OSError:
+                pass
+
+    with _UPLOAD_JOBS_LOCK:
+        job = UPLOAD_JOBS.get(job_id)
+        if job:
+            job.update({"status": "queued", "message": "已收到，排队处理中…"})
     _ensure_upload_worker()
     ctx = contextvars.copy_context()
     try:
@@ -14347,7 +14494,21 @@ async def upload_doc(request: Request, file: UploadFile = File(...),
     upload_mode = norm_upload_mode(mode)
     if not api_key_ready():
         raise HTTPException(503, "后端未配置 DEEPSEEK_API_KEY，无法识别题目")
+    fname = file.filename or "未命名"
+    store_mode = quota_enforced()
+    doc_uid = current_uid()
+    reserved_receipt = None
+    if store_mode:
+        # 在占用信号量和解析重型文档前先预留首页额度，避免零额度账号反复触发
+        # LibreOffice/PDFium 转换并把全局文档并发槽占满。
+        reserved_receipt = quota_take(doc_uid, "q")
+        if not reserved_receipt:
+            return JSONResponse(
+                {"detail": "题目额度已用完，请升级 Pro / Pro Max 或购买加量包",
+                 "quota_exhausted": "q"}, status_code=402)
     if not _DOC_SEM.acquire(blocking=False):
+        if reserved_receipt:
+            quota_refund(doc_uid, reserved_receipt)
         raise HTTPException(429, "文档处理任务繁忙，请稍后再试")
     try:
         raw = await _read_upload_limited(
@@ -14356,11 +14517,24 @@ async def upload_doc(request: Request, file: UploadFile = File(...),
             raise HTTPException(400, "上传的文件为空")
     except Exception:
         _DOC_SEM.release()
+        if reserved_receipt:
+            quota_refund(doc_uid, reserved_receipt)
         raise
 
-    fname = file.filename or "未命名"
-    store_mode = quota_enforced()
-    doc_uid = current_uid()
+    reserved_holder = {"receipt": reserved_receipt}
+
+    def refund_reserved() -> None:
+        rec = reserved_holder.pop("receipt", None)
+        if rec:
+            quota_refund(doc_uid, rec)
+
+    def release_doc_slot() -> None:
+        try:
+            _DOC_SEM.release()
+        except ValueError:
+            pass
+        # 客户端在首页真正扣费前断开时，不能留下“额度已占但未处理”的状态。
+        refund_reserved()
 
     def gen():
         def ev(obj: Dict[str, Any]) -> str:
@@ -14370,7 +14544,7 @@ async def upload_doc(request: Request, file: UploadFile = File(...),
             yield ev({"type": "stage", "stage": "convert",
                       "message": "正在解析文件…"})
             try:
-                pages = doc_to_pages(raw, fname)
+                pages, original_pages, truncated = doc_to_pages_meta(raw, fname)
             except Exception as e:
                 yield ev({"type": "error", "message": f"文件解析失败：{e}"})
                 return
@@ -14381,7 +14555,11 @@ async def upload_doc(request: Request, file: UploadFile = File(...),
             suffix = f"《{os.path.splitext(fname)[0][:24]}》"
             multi = len(pages) > 1
             yield ev({"type": "start", "doc": fname, "total_pages": len(pages),
+                      "original_pages": original_pages, "truncated": truncated,
                       "message": f"共 {len(pages)} 页，开始逐页拆题…"})
+            if truncated:
+                yield ev({"type": "warning",
+                          "message": f"原文件共 {original_pages} 页，系统仅处理前 {len(pages)} 页"})
 
             created: List[Dict[str, Any]] = []
             failed: List[Dict[str, Any]] = []
@@ -14393,7 +14571,8 @@ async def upload_doc(request: Request, file: UploadFile = File(...),
                 # Store 版：文档按「页」扣题目额度，一页多题不额外扣。
                 page_receipt = None
                 if store_mode:
-                    page_receipt = quota_take(doc_uid, "q")
+                    page_receipt = (reserved_holder.pop("receipt", None)
+                                    if pi == 1 else quota_take(doc_uid, "q"))
                     if not page_receipt:
                         yield ev({"type": "error",
                                   "message": "题目额度已用完，请升级 Pro / Pro Max 或购买加量包",
@@ -14463,6 +14642,9 @@ async def upload_doc(request: Request, file: UploadFile = File(...),
             raise
         except Exception as e:
             yield ev({"type": "error", "message": f"{type(e).__name__}: {e}"})
+        finally:
+            # 未进入首题处理（解析失败、空文件、无页面等）时退回预留额度。
+            refund_reserved()
 
     try:
         return StreamingResponse(
@@ -14470,10 +14652,10 @@ async def upload_doc(request: Request, file: UploadFile = File(...),
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "Connection": "keep-alive",
                      "X-Accel-Buffering": "no"},
-            background=BackgroundTask(_DOC_SEM.release),
+            background=BackgroundTask(release_doc_slot),
         )
     except Exception:
-        _DOC_SEM.release()
+        release_doc_slot()
         raise
 
 
@@ -15618,6 +15800,7 @@ def export_pdf(req: ExportReq):
 
     content = req.content if req.content in ("new", "redo", "orig", "clean", "both") else "new"
     layout = "compact" if req.layout == "compact" else "roomy"
+    solutions_generated = solutions_missing = 0
     if content == "new":
         if req.with_answer_page:
             # 答案与解析页：首次导出时按需生成并缓存（一道题只生成一次）。
@@ -15628,7 +15811,14 @@ def export_pdf(req: ExportReq):
                     400,
                     f"这次有 {len(missing)} 道题需要生成答案解析，一次最多 "
                     f"{EXPORT_SOLUTION_MAX_ITEMS} 道；请先分批导出，或稍后再试（已生成的会缓存）。")
-            ensure_solutions(items)
+            if missing and quota_enforced():
+                available = int((quota_snapshot(current_uid()).get("total") or {}).get("chat", 0))
+                if len(missing) > available:
+                    raise HTTPException(
+                        402,
+                        f"本次需要生成 {len(missing)} 道答案解析，当前仅剩 {available} 次 AI 讲解额度；"
+                        "请先减少导出题数、分批操作或升级额度。")
+            solutions_generated, solutions_missing = ensure_solutions(items)
         try:
             pdf_bytes = build_new_pdf(
                 items, layout=layout,
@@ -15670,6 +15860,8 @@ def export_pdf(req: ExportReq):
             "X-Item-Count": str(len(items)),
             "X-Content-Mode": content,
             "X-Layout": layout,
+            "X-Solutions-Generated": str(solutions_generated),
+            "X-Solutions-Missing": str(solutions_missing),
             "Access-Control-Expose-Headers": "Content-Disposition, X-Item-Count, X-Content-Mode, X-Layout",
         },
     )

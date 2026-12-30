@@ -186,6 +186,7 @@ internal sealed class MainForm : Form
     private static bool IsAllowedHost(Uri u)
     {
         return u.Scheme == Uri.UriSchemeHttps &&
+               u.IsDefaultPort &&
                u.Host.Equals("goodgoodstudy.cc", StringComparison.OrdinalIgnoreCase);
     }
 
