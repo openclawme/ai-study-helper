@@ -223,6 +223,8 @@ STORE_NATIVE_BUNDLE_113_PATH = os.path.join(
     STATIC_DIR, "storepkg", "MyAIErrorNotebook-1.1.3.msixbundle")
 STORE_NATIVE_BUNDLE_114_PATH = os.path.join(
     STATIC_DIR, "storepkg", "MyAIErrorNotebook-1.1.4.msixbundle")
+STORE_NATIVE_BUNDLE_115_PATH = os.path.join(
+    STATIC_DIR, "storepkg", "MyAIErrorNotebook-1.1.5.msixbundle")
 # 隐私政策联系渠道；可用环境变量替换成邮箱（mailto:...）或支持页面
 PRIVACY_CONTACT = os.getenv("PRIVACY_CONTACT", "https://github.com/openclawme/ai-study-helper/issues").strip()
 PRIVACY_PAGE_FILE = os.path.join(STATIC_DIR, "privacy.html")
@@ -792,6 +794,21 @@ def _create_store_tables(conn) -> None:
                  "ON store_orders(user_id, id DESC)")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_store_orders_u_sku "
                  "ON store_orders(user_id, sku, status, verified)")
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS store_key_bindings (
+          key_hash   TEXT PRIMARY KEY,
+          user_id    INTEGER NOT NULL,
+          created_at TEXT NOT NULL
+        )""")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_store_key_bindings_u "
+                 "ON store_key_bindings(user_id)")
+    # 防止同一收藏品交易被多个站内账号重复领取；历史重复数据不应阻断启动。
+    try:
+        conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_store_orders_token_uniq "
+                     "ON store_orders(purchase_token) "
+                     "WHERE status='granted' AND verified=1 AND purchase_token LIKE 'collections:%'")
+    except Exception:
+        pass
 
 
 def init_db() -> None:
@@ -1002,6 +1019,47 @@ def quota_set_plan(uid: int, plan: str, days: int = 31, extend: bool = True) -> 
                 "UPDATE users SET plan=?, plan_expires_at=?, quota_period=?,"
                 " store_q_used=0, store_chat_used=0, store_anim_used=0 WHERE id=?",
                 (plan, new_exp, _quota_period(), uid))
+
+
+def _store_end_local_str(item: Dict[str, Any], default_days: int = 31) -> str:
+    """Collections 的 endDate（UTC）转成站点本地时间字符串，用于精确同步订阅到期日。"""
+    end = _store_parse_dt(item.get("endDate"))
+    now_local = datetime.now()
+    if end is None:
+        return (now_local + timedelta(days=max(1, int(default_days or 31)))).strftime(
+            "%Y-%m-%d %H:%M:%S")
+    try:
+        local_dt = datetime.fromtimestamp(end.replace(tzinfo=timezone.utc).timestamp())
+    except Exception:
+        return ""
+    if local_dt <= now_local:
+        return ""
+    # 防御异常超远日期，最多接受 400 天有效期
+    max_dt = now_local + timedelta(days=400)
+    if local_dt > max_dt:
+        local_dt = max_dt
+    return local_dt.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def quota_sync_store_plan(uid: int, plan: str, expires_local: str) -> None:
+    """启动同步用：按 Store 的实际到期日延长/恢复会员；不缩短已有到期日，不重复重置用量。"""
+    if plan not in ("pro", "pro_max") or not expires_local:
+        return
+    with closing(get_conn()) as conn, conn:
+        row = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+        if not row:
+            return
+        active_same = _plan_is_active(row) and row["plan"] == plan
+        if active_same:
+            old_exp = row["plan_expires_at"] or ""
+            if expires_local > old_exp:
+                conn.execute("UPDATE users SET plan_expires_at=? WHERE id=?",
+                             (expires_local, uid))
+            return
+        conn.execute(
+            "UPDATE users SET plan=?, plan_expires_at=?, quota_period=?,"
+            " store_q_used=0, store_chat_used=0, store_anim_used=0 WHERE id=?",
+            (plan, expires_local, _quota_period(), uid))
 
 
 def quota_add_boost(uid: int, sku: Dict[str, Any]) -> None:
@@ -1255,7 +1313,8 @@ def row_to_item(row: sqlite3.Row) -> Dict[str, Any]:
     d["kind_label"] = KINDS[d["kind"]]
     d["graded"] = bool(d.get("graded"))
     # 今天该不该复习这道题（前端据此打标/筛选）
-    d["due"] = bool(d.get("review_due_at")) and str(d["review_due_at"]) <= _today()
+    _due_s = str(d.get("review_due_at") or "").strip()
+    d["due"] = (not _due_s) or _due_s <= _today()
     # 插图：把内部路径换成按归属鉴权的 /media/figure 地址
     fig = parse_figure_json(d.get("figure_json"))
     raw_fig = d.pop("figure_json", "")
@@ -2895,6 +2954,8 @@ SOLUTION_PROMPT_VERSION = "solution-v5-numeric-physics-no-decor"
 SOLUTION_TIMEOUT = float(os.getenv("AI_SOLUTION_TIMEOUT", "120") or 120)
 SOLUTION_VERIFY_TIMEOUT = float(os.getenv("AI_SOLUTION_VERIFY_TIMEOUT", "120") or 120)
 EXPORT_SOLUTION_MAX_ITEMS = int(os.getenv("EXPORT_SOLUTION_MAX_ITEMS", "30") or 30)
+AI_SOLUTION_CONCURRENCY = max(1, min(8, int(os.getenv("AI_SOLUTION_CONCURRENCY", "3") or 3)))
+_SOLUTION_SEM = threading.BoundedSemaphore(AI_SOLUTION_CONCURRENCY)
 try:
     AI_SOLUTION_REPAIR_ATTEMPTS = int(os.getenv("AI_SOLUTION_REPAIR_ATTEMPTS", "1") or 1)
 except Exception:
@@ -2968,6 +3029,13 @@ def _cas_parse_expr(expr: str, sympy: Any, var: Optional[str] = None):
     # 只允许安全字符：数字、字母变量、常见运算符、括号、小数点；不允许下划线/引号/冒号等
     if not re.fullmatch(r"[0-9A-Za-z+\-*/^().\s]+", expr):
         return None
+    # 防资源耗尽：只允许至多一个幂运算，且指数为不超过 50 的整数
+    if expr.count("**") > 1:
+        return None
+    if "**" in expr:
+        m_exp = re.search(r"\*\*\s*\(?\s*(\d{1,4})", expr)
+        if not m_exp or int(m_exp.group(1)) > 50:
+            return None
     local = {var: sympy.Symbol(var)} if var else {}
     if var:
         # 表达式里只能出现该变量，不能混入其他字母
@@ -3448,12 +3516,20 @@ def call_solution(it: Dict[str, Any], uid: Optional[int] = None) -> Dict[str, An
 
 
 def _ensure_one_solution(it: Dict[str, Any], uid: Optional[int]) -> Optional[Dict[str, Any]]:
-    """取已缓存的解析；没有就调用 AI 生成并写回 mistakes.solution_json。"""
+    """取已缓存的解析；没有就扣额度后调用 AI 生成并写回 mistakes.solution_json。"""
     if _solution_usable(it.get("solution")):
         return it["solution"]
+    receipt = None
+    if quota_enforced():
+        receipt = quota_take(int(uid or 0), "chat")
+        if not receipt:
+            return None
     try:
-        sol = call_solution(it, uid)
+        with _SOLUTION_SEM:
+            sol = call_solution(it, uid)
     except Exception as e:
+        if receipt:
+            quota_refund(int(uid or 0), receipt)
         print(f"  ⚠️  答案解析生成失败 mid={it.get('id')}: {type(e).__name__}: {e}", flush=True)
         return None
     it["solution"] = sol
@@ -3468,7 +3544,7 @@ def _ensure_one_solution(it: Dict[str, Any], uid: Optional[int]) -> Optional[Dic
 
 
 def ensure_solutions(items: List[Dict[str, Any]]) -> None:
-    """导出「答案与解析页」前，补齐缺失的参考答案（并发上限 4，失败不阻断导出）。"""
+    """导出「答案与解析页」前，补齐缺失的参考答案（扣 chat 额度 + 有界并发，失败不阻断导出）。"""
     if not api_key_ready():
         return
     missing = [it for it in items if not _solution_usable(it.get("solution"))]
@@ -3480,7 +3556,7 @@ def ensure_solutions(items: List[Dict[str, Any]]) -> None:
         return
     import contextvars as _contextvars
     ctx = _contextvars.copy_context()
-    with ThreadPoolExecutor(max_workers=min(4, len(missing))) as pool:
+    with ThreadPoolExecutor(max_workers=min(3, len(missing))) as pool:
         list(pool.map(lambda it: ctx.copy().run(_ensure_one_solution, it, uid), missing))
 
 
@@ -9706,6 +9782,7 @@ PUBLIC_PATHS = {"/login", "/api/login", "/api/register", "/api/register/verify",
                 "/download/MyAIErrorNotebook-1.1.2.msixbundle",
                 "/download/MyAIErrorNotebook-1.1.3.msixbundle",
                 "/download/MyAIErrorNotebook-1.1.4.msixbundle",
+                "/download/MyAIErrorNotebook-1.1.5.msixbundle",
                 # 旧包名链接保留，统一跳到新包。
                 "/download/MyAIStudyHelper-1.0.1.msixbundle",
                 "/download/MyAIStudyHelper-1.0.1.classic.appxbundle",
@@ -10958,6 +11035,19 @@ def api_change_password(req: PwReq):
 
 @app.post("/api/logout")
 def api_logout():
+    uid = current_uid()
+    if uid:
+        try:
+            with closing(get_conn()) as conn, conn:
+                row = conn.execute("SELECT is_guest FROM users WHERE id=?", (uid,)).fetchone()
+                # 正式账号退出后让旧 Cookie 失效；体验账号保留 session_ver，
+                # 否则同一设备退出后点「先体验」会恢复失败、被迫新建账号。
+                if row and not _row_is_guest(row):
+                    conn.execute(
+                        "UPDATE users SET session_ver=COALESCE(session_ver,0)+1 WHERE id=?",
+                        (uid,))
+        except Exception:
+            pass
     resp = JSONResponse({"ok": True})
     resp.delete_cookie(SESSION_COOKIE, path="/")
     return resp
@@ -11257,6 +11347,8 @@ def store_collections_token():
         u = conn.execute("SELECT is_guest FROM users WHERE id=?", (uid,)).fetchone()
     if u and _row_is_guest(u):
         raise HTTPException(403, "体验账号请先绑定手机号或邮箱后再购买")
+    if not _store_rate_ok(uid, "collections-token", 60, 600):
+        raise HTTPException(429, "操作过于频繁，请稍后再试")
     try:
         tok, exp = _store_entra_token(STORE_COLLECTIONS_KEY_SCOPE)
     except Exception as e:
@@ -11324,8 +11416,59 @@ STORE_COLLECTIONS_CONSUME_API = os.getenv(
     "https://collections.mp.microsoft.com/v6.0/collections/consume")
 STORE_COLLECTIONS_KEY_SCOPE = "https://onestore.microsoft.com/b2b/keys/create/collections/.default"
 STORE_SERVICE_SCOPE = "https://onestore.microsoft.com/.default"
+STORE_PENDING_TIME_TOLERANCE_SEC = max(30, min(900, int(
+    os.getenv("STORE_PENDING_TIME_TOLERANCE_SEC", "300") or 300)))
 _STORE_TOKEN_LOCK = threading.Lock()
 _STORE_TOKEN_CACHE: Dict[str, Tuple[str, float, Tuple[str, str, str]]] = {}
+_STORE_RATE_LOCK = threading.Lock()
+_STORE_RATE_HITS: Dict[str, List[float]] = {}
+
+
+def _store_rate_ok(uid: int, bucket: str, limit: int, window: float = 600.0) -> bool:
+    """进程内轻量限流：防止反复刷 Store 查询/同步接口放大外部调用。"""
+    now = time.time()
+    key = f"{bucket}:{int(uid)}"
+    with _STORE_RATE_LOCK:
+        hits = _STORE_RATE_HITS.get(key) or []
+        hits = [t for t in hits if now - t < window]
+        if len(hits) >= limit:
+            _STORE_RATE_HITS[key] = hits
+            return False
+        hits.append(now)
+        _STORE_RATE_HITS[key] = hits
+        if len(_STORE_RATE_HITS) > 5000:
+            for k in list(_STORE_RATE_HITS.keys()):
+                arr = [t for t in (_STORE_RATE_HITS.get(k) or []) if now - t < window]
+                if arr:
+                    _STORE_RATE_HITS[k] = arr
+                else:
+                    _STORE_RATE_HITS.pop(k, None)
+        return True
+
+
+def _store_claim_collection_key(uid: int, collection_key: str) -> None:
+    """同一份 Microsoft Store 用户集合 key 只允许绑定到一个站内账号，防止共享凭证领取多份权益。"""
+    key = (collection_key or "").strip()
+    if not key:
+        return
+    digest = hashlib.sha256(key.encode("utf-8", "ignore")).hexdigest()
+    with closing(get_conn()) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            row = conn.execute(
+                "SELECT user_id FROM store_key_bindings WHERE key_hash=?", (digest,)).fetchone()
+            if row and int(row["user_id"]) != int(uid):
+                conn.rollback()
+                raise HTTPException(409, "该 Microsoft Store 凭证已绑定其他账号")
+            if not row:
+                conn.execute(
+                    "INSERT INTO store_key_bindings (key_hash, user_id, created_at) VALUES (?,?,?)",
+                    (digest, int(uid), _now_s()))
+            conn.commit()
+        except HTTPException:
+            conn.rollback(); raise
+        except Exception:
+            conn.rollback(); raise
 
 
 def _store_collections_creds() -> Tuple[str, str, str]:
@@ -11474,7 +11617,9 @@ def _store_collections_consume(collection_key: str, item: Dict[str, Any],
         except Exception:
             pass
         low = code.lower()
-        if e.code == 409 or "alreadyconsumed" in low or "alreadyfulfilled" in low or "insufficientquantity" in low:
+        # 只把明确的重复消费/已履约当作幂等成功；409/insufficientQuantity 可能表示
+        # 本次并未真正核销，必须返回 False 让前端继续走原生 fulfill/pending 重试。
+        if "alreadyconsumed" in low or "alreadyfulfilled" in low:
             return True
         print(f"  ⚠️ Store Collections 履约失败：HTTP {e.code} {code}".strip(), flush=True)
         return False
@@ -11559,26 +11704,43 @@ def _store_fulfill_token_for(sku_key: str, grant_token: str) -> str:
     return f"native-store:{store_id}:{guid}"
 
 
+def _store_boost_near(cands: List[Dict[str, Any]],
+                      purchased_at: int) -> List[Tuple[float, Dict[str, Any]]]:
+    """返回付款时间 ±30 分钟内、按时间差升序的候选项。"""
+    now_ms = int(time.time() * 1000)
+    if not (1577836800000 <= int(purchased_at or 0) <= now_ms + 86400000):
+        return []
+    bought = datetime.fromtimestamp(int(purchased_at) / 1000.0, timezone.utc).replace(tzinfo=None)
+    lo = bought - timedelta(minutes=30)
+    hi = bought + timedelta(minutes=30)
+    timed: List[Tuple[float, Dict[str, Any]]] = []
+    for it in cands or []:
+        acq = _store_parse_dt(it.get("acquiredDate"))
+        if acq is not None and lo <= acq <= hi:
+            timed.append((abs((acq - bought).total_seconds()), it))
+    timed.sort(key=lambda x: x[0])
+    return timed
+
+
+def _store_granted_boost_tokens(uid: int) -> set:
+    with closing(get_conn()) as conn:
+        return {str(r["purchase_token"] or "") for r in conn.execute(
+            "SELECT purchase_token FROM store_orders WHERE user_id=? AND sku='gcl_boost'"
+            " AND status='granted' AND verified=1", (uid,)).fetchall()}
+
+
 def _store_pick_boost_candidate(cands: List[Dict[str, Any]],
                                purchased_at: int) -> Optional[Dict[str, Any]]:
     """匹配本次易耗品购买：优先按付款时间邻近匹配，避免把历史未核销商品重复入账。
     未提供可信时间时退回最新一项（重复请求由已入账 token 幂等返回）。"""
     if not cands:
         return None
-    now_ms = int(time.time() * 1000)
-    if 1577836800000 <= int(purchased_at or 0) <= now_ms + 86400000:
-        bought = datetime.fromtimestamp(int(purchased_at) / 1000.0, timezone.utc).replace(tzinfo=None)
-        lo = bought - timedelta(minutes=30)
-        hi = bought + timedelta(minutes=30)
-        timed: List[Tuple[float, int, Dict[str, Any]]] = []
-        for it in cands:
-            acq = _store_parse_dt(it.get("acquiredDate"))
-            if acq is not None and lo <= acq <= hi:
-                timed.append((abs((acq - bought).total_seconds()),
-                              1 if it.get("fulfillmentData") else 0, it))
-        if timed:
-            timed.sort(key=lambda x: (x[0], x[1]))
-            return timed[0][2]
+    near = _store_boost_near(cands, purchased_at)
+    if near:
+        # 同一时刻优先未履约项，其次时间差
+        near.sort(key=lambda x: (x[0], 1 if x[1].get("fulfillmentData") else 0))
+        return near[0][1]
+    if purchased_at:
         return None
     for it in cands:
         if not it.get("fulfillmentData"):
@@ -11587,34 +11749,39 @@ def _store_pick_boost_candidate(cands: List[Dict[str, Any]],
 
 
 def _store_find_recent_boost_order(uid: int, purchased_at: int) -> Optional[Dict[str, Any]]:
-    """客户端补记/丢响应重试时，Collections 可能已不再返回已履约商品，按付款时间在本地流水定位。"""
+    """客户端补记/丢响应重试时，Collections 可能已不再返回已履约商品，按付款时间在本地流水定位。
+    仅接受与客户端付款时间非常接近（默认 ±300 秒）的订单，避免把上一笔旧订单误当成新付款。"""
     if not purchased_at:
         return None
     now_ms = int(time.time() * 1000)
     if not (1577836800000 <= int(purchased_at) <= now_ms + 86400000):
         return None
     bought = datetime.fromtimestamp(int(purchased_at) / 1000.0, timezone.utc).replace(tzinfo=None)
-    lo = bought - timedelta(minutes=30)
-    hi = bought + timedelta(minutes=30)
     with closing(get_conn()) as conn:
         rows = conn.execute(
             "SELECT purchase_token, raw FROM store_orders WHERE user_id=? AND sku='gcl_boost'"
             " AND kind='boost' AND status='granted' AND verified=1 ORDER BY id DESC LIMIT 30",
             (uid,)).fetchall()
+    best = None
     for row in rows:
         try:
             raw = json.loads(row["raw"] or "{}")
         except Exception:
             raw = {}
         acq = _store_parse_dt(raw.get("acquiredDate"))
-        if acq is not None and lo <= acq <= hi:
-            return {
+        if acq is None:
+            continue
+        diff = abs((acq - bought).total_seconds())
+        if diff > STORE_PENDING_TIME_TOLERANCE_SEC:
+            continue
+        if best is None or diff < best[0]:
+            best = (diff, {
                 "productId": str(raw.get("productId") or STORE_SKUS["gcl_boost"].get("store_id") or ""),
                 "itemId": str(raw.get("itemId") or ""),
                 "transactionId": str(raw.get("transactionId") or ""),
                 "_grant_token": str(row["purchase_token"] or ""),
-            }
-    return None
+            })
+    return best[1] if best else None
 
 
 def _store_pick_new_boost_candidate(uid: int, cands: List[Dict[str, Any]],
@@ -11622,30 +11789,14 @@ def _store_pick_new_boost_candidate(uid: int, cands: List[Dict[str, Any]],
     """新下单只认尚未入账的全新易耗品交易，防止 Store 未产生新付款时误报已到账。"""
     if not cands or not purchased_at:
         return None
-    now_ms = int(time.time() * 1000)
-    if not (1577836800000 <= int(purchased_at) <= now_ms + 86400000):
-        return None
-    bought = datetime.fromtimestamp(int(purchased_at) / 1000.0, timezone.utc).replace(tzinfo=None)
-    lo = bought - timedelta(minutes=30)
-    hi = bought + timedelta(minutes=30)
-    with closing(get_conn()) as conn:
-        granted = {str(r["purchase_token"] or "") for r in conn.execute(
-            "SELECT purchase_token FROM store_orders WHERE user_id=? AND sku='gcl_boost'"
-            " AND status='granted' AND verified=1", (uid,)).fetchall()}
-    timed: List[Tuple[float, Dict[str, Any]]] = []
-    for it in cands:
+    granted = _store_granted_boost_tokens(uid)
+    for _diff, it in _store_boost_near(cands, purchased_at):
         if it.get("fulfillmentData"):
             continue
-        gtok = _store_grant_token_for_item("gcl_boost", it)
-        if gtok in granted:
+        if _store_grant_token_for_item("gcl_boost", it) in granted:
             continue
-        acq = _store_parse_dt(it.get("acquiredDate"))
-        if acq is not None and lo <= acq <= hi:
-            timed.append((abs((acq - bought).total_seconds()), it))
-    if not timed:
-        return None
-    timed.sort(key=lambda x: x[0])
-    return timed[0][1]
+        return it
+    return None
 
 
 def _store_purchase_collections(uid: int, username: str, sku_key: str,
@@ -11674,6 +11825,32 @@ def _store_purchase_collections(uid: int, username: str, sku_key: str,
             chosen = _store_pick_new_boost_candidate(uid, candidates, purchased_at)
             if chosen is None:
                 raise HTTPException(409, "商店未生成新的付款记录，请稍后重试")
+        elif purchased_at:
+            # 补记/重试：优先未入账交易；已入账交易必须与付款时间高度吻合，防止匹配旧订单
+            near = _store_boost_near(candidates, purchased_at)
+            granted = _store_granted_boost_tokens(uid)
+            chosen = None
+            for _diff, it in near:
+                if it.get("fulfillmentData"):
+                    continue
+                if _store_grant_token_for_item(sku_key, it) not in granted:
+                    chosen = it
+                    break
+            if chosen is None:
+                for diff, it in near:
+                    if diff > STORE_PENDING_TIME_TOLERANCE_SEC:
+                        continue
+                    tok = _store_grant_token_for_item(sku_key, it)
+                    if tok in granted:
+                        chosen = it
+                        gtok_override = tok
+                        break
+            if chosen is None:
+                chosen = _store_find_recent_boost_order(uid, purchased_at)
+                if chosen is not None:
+                    gtok_override = str(chosen.get("_grant_token") or "")
+            if chosen is None:
+                raise HTTPException(409, "未在 Microsoft Store 查到该笔新购买，请稍后重试同步")
         else:
             chosen = _store_pick_boost_candidate(candidates, purchased_at) if candidates else None
             if chosen is None:
@@ -11681,8 +11858,7 @@ def _store_purchase_collections(uid: int, username: str, sku_key: str,
                 if chosen is not None:
                     gtok_override = str(chosen.get("_grant_token") or "")
             if chosen is None:
-                raise HTTPException(403, "未在 Microsoft Store 查到该笔购买，请稍后重试同步"
-                                    if purchased_at else "未在 Microsoft Store 查到该商品的有效购买")
+                raise HTTPException(403, "未在 Microsoft Store 查到该商品的有效购买")
     else:
         if not candidates:
             raise HTTPException(403, "未在 Microsoft Store 查到该商品的有效购买")
@@ -11701,9 +11877,11 @@ def _store_purchase_collections(uid: int, username: str, sku_key: str,
 
     with closing(get_conn()) as conn:
         row = conn.execute(
-            "SELECT 1 FROM store_orders WHERE user_id=? AND purchase_token=?"
-            " AND status='granted' AND verified=1 LIMIT 1", (uid, gtok)).fetchone()
+            "SELECT user_id FROM store_orders WHERE purchase_token=?"
+            " AND status='granted' AND verified=1 LIMIT 1", (gtok,)).fetchone()
     if row:
+        if int(row["user_id"]) != int(uid):
+            raise HTTPException(409, "该购买已绑定其他账号，不能重复领取")
         return _with_boost_fulfill({
             "ok": True, "store_mode": True, "quota": quota_snapshot(uid),
             "already_granted": True,
@@ -11715,10 +11893,12 @@ def _store_purchase_collections(uid: int, username: str, sku_key: str,
         conn.execute("BEGIN IMMEDIATE")
         try:
             dup = conn.execute(
-                "SELECT 1 FROM store_orders WHERE user_id=? AND purchase_token=?"
-                " AND status='granted' AND verified=1 LIMIT 1", (uid, gtok)).fetchone()
+                "SELECT user_id FROM store_orders WHERE purchase_token=?"
+                " AND status='granted' AND verified=1 LIMIT 1", (gtok,)).fetchone()
             if dup:
                 conn.rollback()
+                if int(dup["user_id"]) != int(uid):
+                    raise HTTPException(409, "该购买已绑定其他账号，不能重复领取")
                 return _with_boost_fulfill({
                     "ok": True, "store_mode": True, "quota": quota_snapshot(uid),
                     "already_granted": True,
@@ -11772,6 +11952,8 @@ def _store_sync_collections(uid: int, collection_key: str) -> Dict[str, Any]:
     recovered_boosts = 0
     boost_fulfill_tokens: List[str] = []
     now_s = _now_s()
+    sub_infos: List[Tuple[int, str, str, str]] = []
+    plan_rank = {"pro": 1, "pro_max": 2}
     for sku_key, sku in STORE_SKUS.items():
         if sku.get("kind") != "subscription":
             continue
@@ -11780,23 +11962,45 @@ def _store_sync_collections(uid: int, collection_key: str) -> Dict[str, Any]:
             continue
         chosen = cands[0]
         gtok = _store_grant_token_for_item(sku_key, chosen)
-        with closing(get_conn()) as conn, conn:
-            exists = conn.execute(
-                "SELECT 1 FROM store_orders WHERE user_id=? AND purchase_token=?"
-                " AND status='granted' AND verified=1 LIMIT 1", (uid, gtok)).fetchone()
-            if not exists:
-                conn.execute(
-                    "INSERT INTO store_orders (user_id, sku, purchase_token, kind, status, verified, created_at, raw)"
-                    " VALUES (?,?,?,?,?,?,?,?)",
-                    (uid, sku_key, gtok[:500], "subscription", "granted", 1, now_s,
-                     json.dumps({"verify": "collections-sync",
-                                 "productId": str(chosen.get("productId") or ""),
-                                 "transactionId": str(chosen.get("transactionId") or "")},
-                                ensure_ascii=False)))
-        days = _store_subscription_days(chosen, int(sku.get("days", 31)))
-        if days > 0:
-            quota_set_plan(uid, sku["plan"], days, extend=False)
-            restored.append(sku_key)
+        skip_sku = False
+        with closing(get_conn()) as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                exists = conn.execute(
+                    "SELECT user_id FROM store_orders WHERE purchase_token=?"
+                    " AND status='granted' AND verified=1 LIMIT 1", (gtok,)).fetchone()
+                if exists:
+                    if int(exists["user_id"]) != int(uid):
+                        conn.rollback()
+                        skip_sku = True
+                else:
+                    if not _store_grant_rate_ok(conn, uid, sku_key):
+                        conn.rollback()
+                        skip_sku = True
+                    else:
+                        conn.execute(
+                            "INSERT INTO store_orders (user_id, sku, purchase_token, kind, status, verified, created_at, raw)"
+                            " VALUES (?,?,?,?,?,?,?,?)",
+                            (uid, sku_key, gtok[:500], "subscription", "granted", 1, now_s,
+                             json.dumps({"verify": "collections-sync",
+                                         "productId": str(chosen.get("productId") or ""),
+                                         "itemId": str(chosen.get("itemId") or ""),
+                                         "transactionId": str(chosen.get("transactionId") or "")},
+                                        ensure_ascii=False)))
+                        conn.commit()
+            except Exception:
+                conn.rollback(); raise
+        if skip_sku:
+            continue
+        expires_local = _store_end_local_str(chosen, int(sku.get("days", 31)))
+        if expires_local:
+            sub_infos.append((plan_rank.get(str(sku.get("plan") or ""), 0),
+                              sku_key, str(sku["plan"]), expires_local))
+    if sub_infos:
+        sub_infos.sort(key=lambda x: (-x[0], x[1]))
+        best = sub_infos[0]
+        quota_sync_store_plan(uid, best[2], best[3])
+        restored = [x[1] for x in sub_infos]
     # 恢复因网络/配置异常未入账、或已入账但未履约的加量包，并完成 Store 履约解锁复购
     for sku_key, sku in STORE_SKUS.items():
         if sku.get("kind") != "boost":
@@ -11806,30 +12010,38 @@ def _store_sync_collections(uid: int, collection_key: str) -> Dict[str, Any]:
                 continue
             gtok = _store_grant_token_for_item(sku_key, it)
             inserted = False
+            skip_item = False
             with closing(get_conn()) as conn:
                 conn.execute("BEGIN IMMEDIATE")
                 try:
                     exists = conn.execute(
-                        "SELECT 1 FROM store_orders WHERE user_id=? AND purchase_token=?"
-                        " AND status='granted' AND verified=1 LIMIT 1", (uid, gtok)).fetchone()
-                    if not exists:
+                        "SELECT user_id FROM store_orders WHERE purchase_token=?"
+                        " AND status='granted' AND verified=1 LIMIT 1", (gtok,)).fetchone()
+                    if exists:
+                        if int(exists["user_id"]) != int(uid):
+                            conn.rollback()
+                            skip_item = True
+                    else:
                         if recovered_boosts >= 5 or not _store_grant_rate_ok(conn, uid, sku_key):
                             conn.rollback()
-                            continue
-                        conn.execute(
-                            "INSERT INTO store_orders (user_id, sku, purchase_token, kind, status, verified, created_at, raw)"
-                            " VALUES (?,?,?,?,?,?,?,?)",
-                            (uid, sku_key, gtok[:500], "boost", "granted", 1, now_s,
-                             json.dumps({"verify": "collections-sync", "recover": True,
-                                         "productId": str(it.get("productId") or ""),
-                                         "itemId": str(it.get("itemId") or ""),
-                                         "transactionId": str(it.get("transactionId") or ""),
-                                         "acquiredDate": str(it.get("acquiredDate") or "")},
-                                        ensure_ascii=False)))
-                        inserted = True
-                    conn.commit()
+                            skip_item = True
+                        else:
+                            conn.execute(
+                                "INSERT INTO store_orders (user_id, sku, purchase_token, kind, status, verified, created_at, raw)"
+                                " VALUES (?,?,?,?,?,?,?,?)",
+                                (uid, sku_key, gtok[:500], "boost", "granted", 1, now_s,
+                                 json.dumps({"verify": "collections-sync", "recover": True,
+                                             "productId": str(it.get("productId") or ""),
+                                             "itemId": str(it.get("itemId") or ""),
+                                             "transactionId": str(it.get("transactionId") or ""),
+                                             "acquiredDate": str(it.get("acquiredDate") or "")},
+                                            ensure_ascii=False)))
+                            inserted = True
+                            conn.commit()
                 except Exception:
                     conn.rollback(); raise
+            if skip_item:
+                continue
             if inserted:
                 quota_add_boost(uid, sku)
                 recovered_boosts += 1
@@ -11857,7 +12069,6 @@ def _store_sync_collections(uid: int, collection_key: str) -> Dict[str, Any]:
     return {"ok": True, "store_mode": True, "quota": quota_snapshot(uid),
             "restored": restored, "recovered_boosts": recovered_boosts,
             "boost_fulfill_tokens": boost_fulfill_tokens}
-
 
 
 def _store_grant_rate_ok(conn: sqlite3.Connection, uid: int, sku: str) -> bool:
@@ -11912,6 +12123,9 @@ def store_purchase(req: StorePurchaseReq, request: Request):
         raise HTTPException(503, "商店内购暂时不可用，请稍后再试。")
     if mode == "collections":
         flow = (req.flow or "").strip().lower()[:16]
+        if not _store_rate_ok(uid, "store-purchase", 60, 600):
+            raise HTTPException(429, "操作过于频繁，请稍后再试")
+        _store_claim_collection_key(uid, token)
         try:
             res = _store_purchase_collections(
                 uid, (u["username"] if u else ""), sku_key, token, ip, ua, source,
@@ -12015,6 +12229,9 @@ def store_sync(req: StoreSyncReq, request: Request):
             raise HTTPException(403, "体验账号请先绑定手机号或邮箱后再同步购买记录")
         username = u["username"] if u else ""
         if req.collections_key and _store_verify_mode() == "collections":
+            if not _store_rate_ok(uid, "store-sync", 40, 600):
+                raise HTTPException(429, "操作过于频繁，请稍后再试")
+            _store_claim_collection_key(uid, req.collections_key)
             res = _store_sync_collections(uid, req.collections_key)
             print(f"  🛒 store/sync collections restored={len(res.get('restored') or [])} "
                   f"recovered_boosts={int(res.get('recovered_boosts') or 0)} "
@@ -12216,6 +12433,18 @@ def download_store_native_bundle_114():
         STORE_NATIVE_BUNDLE_114_PATH,
         media_type="application/octet-stream",
         filename="MyAIErrorNotebook-1.1.4.msixbundle",
+        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/download/MyAIErrorNotebook-1.1.5.msixbundle", include_in_schema=False)
+def download_store_native_bundle_115():
+    """原生 Windows 客户端 1.1.5：Store 桥接加固与超时/来源校验修复。"""
+    if not os.path.exists(STORE_NATIVE_BUNDLE_115_PATH):
+        raise HTTPException(404, "原生 Store 安装包还没生成")
+    return FileResponse(
+        STORE_NATIVE_BUNDLE_115_PATH,
+        media_type="application/octet-stream",
+        filename="MyAIErrorNotebook-1.1.5.msixbundle",
         headers={"Cache-Control": "no-cache"})
 
 
@@ -12820,6 +13049,7 @@ _NAME_PAT = {
     "clean": [re.compile(r"^clean_(\d+)\.jpg$")],
     "thumb": [re.compile(r"^thumb_(\d+)\.jpg$")],
     "anim": [re.compile(r"^anim_m(\d+)_\d+\.html$")],
+    "figure": [re.compile(r"^figure_(\d+)_")],
 }
 
 
@@ -12861,7 +13091,7 @@ def _scan_static_by_owner(conn) -> Tuple[Dict[int, Dict[str, int]], Dict[str, An
                     orphans["samples"].append(f"{sub}/{fn}")
                 continue
             b = per.setdefault(uid, {"origin": 0, "clean": 0, "thumb": 0,
-                                     "anim": 0, "total": 0, "files": 0})
+                                     "anim": 0, "figure": 0, "total": 0, "files": 0})
             b[sub] += sz
             b["total"] += sz
             b["files"] += 1
@@ -13054,6 +13284,7 @@ def admin_overview():
     storage = {
         "origin": _dir_bytes(ORIGIN_DIR), "clean": _dir_bytes(CLEAN_DIR),
         "thumb": _dir_bytes(THUMB_DIR), "anim": _dir_bytes(ANIM_DIR),
+        "figure": _dir_bytes(FIGURE_DIR),
     }
     db_main = db_bak = 0
     try:
@@ -13145,7 +13376,7 @@ def admin_users():
                 "  SELECT MAX(created_at) AS t FROM mistakes WHERE user_id=?"
                 "  UNION ALL SELECT MAX(created_at) FROM chats WHERE user_id=?)",
                 (uid, uid)).fetchone()["t"] or ""
-            st = per.get(uid, {"origin": 0, "clean": 0, "thumb": 0, "anim": 0,
+            st = per.get(uid, {"origin": 0, "clean": 0, "thumb": 0, "anim": 0, "figure": 0,
                                "total": 0, "files": 0})
             out.append({
                 "id": uid, "username": r["username"], "email": r["email"],
@@ -13208,12 +13439,12 @@ def admin_delete_preview(uid: int):
                               (uid,)).fetchone()[0]
         per, _ = _scan_static_by_owner(conn)
         st = per.get(uid, {"total": 0, "files": 0, "origin": 0, "clean": 0,
-                           "thumb": 0, "anim": 0})
+                           "thumb": 0, "anim": 0, "figure": 0})
     return {"user": {"id": uid, "username": row["username"], "email": row["email"],
                      "phone": mask_phone(row["phone"] or "")},
             "will_delete": {"mistakes": n_mis, "chats": n_chat,
                             "files": st["files"], "bytes": st["total"],
-                            "by_dir": {k: st[k] for k in ("origin", "clean", "thumb", "anim")}},
+                            "by_dir": {k: st[k] for k in ("origin", "clean", "thumb", "anim", "figure")}},
             "block": "" if n_users > 1 else "这是最后一个账号，删掉之后没人能登录"}
 
 
@@ -13229,10 +13460,13 @@ def admin_delete_user(uid: int, req: AdminDeleteReq, request: Request):
     ip = _client_ip(request)
 
     with closing(get_conn()) as conn:
-        row = conn.execute("SELECT id, username FROM users WHERE id=?", (uid,)).fetchone()
+        row = conn.execute(
+            "SELECT id, username, phone, email FROM users WHERE id=?", (uid,)).fetchone()
         if not row:
             raise HTTPException(404, "用户不存在")
         username = row["username"]
+        phone = row["phone"] or ""
+        email = (row["email"] or "").strip().lower()
 
         # 防呆一：前端要输入用户名才解锁按钮，**后端再比一次**。前端那道只防手滑。
         if (req.confirm or "").strip().lower() != username.lower():
@@ -13294,13 +13528,25 @@ def admin_delete_user(uid: int, req: AdminDeleteReq, request: Request):
             c2.execute("DELETE FROM llm_usage WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM ai_quality_log WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM learning_events WHERE user_id=?", (uid,))
+            c2.execute("DELETE FROM store_orders WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM mistakes WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM users WHERE id=?", (uid,))
-            # 同名的待验证注册记录也清掉：留着的话 UNIQUE(username) 会卡住他
-            # 以后用同名重新注册，而他并没有做错什么。
-            # mail_log **不删** —— 那是发信节流记录，删了等于给「用他的邮箱发
-            # 轰炸信」开了口子。
-            c2.execute("DELETE FROM signups WHERE username=?", (username,))
+            # 与自助注销保持同一清理范围（避免后台删除后仍残留手机号/邮箱/购买流水）
+            signup_keys = {username, _bind_pending_key(uid)}
+            if phone:
+                signup_keys.add(phone)
+                signup_keys.add("login:" + phone)
+            if email:
+                signup_keys.add(email)
+                signup_keys.add("login:" + email)
+            for key in list(signup_keys):
+                if key:
+                    c2.execute("DELETE FROM signups WHERE username=?", (key,))
+            if email:
+                c2.execute("DELETE FROM signups WHERE email=? AND email<>''", (email,))
+            if phone:
+                c2.execute("DELETE FROM signups WHERE phone=? AND phone<>''", (phone,))
+                c2.execute("DELETE FROM sms_codes WHERE phone=?", (phone,))
 
     # ── ③ 删文件：失败逐条上报，**绝不学 drop_thumb 那样静默吞掉** ──────────
     freed = gone = 0
@@ -13340,7 +13586,7 @@ def admin_audit_list(limit: int = 100):
 @app.get("/api/mistakes")
 def list_mistakes(subject: Optional[str] = None, order: str = "time_desc",
                   q: Optional[str] = None, kind: Optional[str] = None,
-                  due: bool = False, limit: int = 500):
+                  due: bool = False, limit: int = 500, offset: int = 0):
     """题目列表。支持科目 / 题型 / 待复习筛选、关键词搜索、三种排序。"""
     _purge_expired_trash()        # 顺带清一次过期回收站（每小时最多一次）
     where, args = [], []
@@ -13371,20 +13617,22 @@ def list_mistakes(subject: Optional[str] = None, order: str = "time_desc",
     # 回收站里的题不出现在列表里
     where.insert(0, "deleted_at = ''")
 
-    sql = "SELECT * FROM mistakes"
-    if where:
-        sql += " WHERE " + " AND ".join(where)
-    sql += {
+    where_sql = (" WHERE " + " AND ".join(where)) if where else ""
+    order_sql = {
         "time_asc":  " ORDER BY created_at ASC, id ASC",
         "time_desc": " ORDER BY created_at DESC, id DESC",
         "subject":   " ORDER BY subject, id",
     }.get(order, " ORDER BY created_at DESC, id DESC")
-    sql += " LIMIT ?"
-    args.append(max(1, min(limit, 2000)))
-
+    lim = max(1, min(int(limit or 500), 2000))
+    off = max(0, int(offset or 0))
     with closing(get_conn()) as conn:
-        rows = conn.execute(sql, args).fetchall()
-    return {"items": [row_to_item(r) for r in rows], "total": len(rows)}
+        total = int(conn.execute(
+            "SELECT COUNT(*) FROM mistakes" + where_sql, args).fetchone()[0])
+        rows = conn.execute(
+            "SELECT * FROM mistakes" + where_sql + order_sql + " LIMIT ? OFFSET ?",
+            (*args, lim, off)).fetchall()
+    return {"items": [row_to_item(r) for r in rows], "total": total,
+            "limit": lim, "offset": off}
 
 
 @app.get("/api/stats")
@@ -13782,15 +14030,15 @@ async def upload_figure_clean(mid: int, idx: int, file: UploadFile = File(...)):
     figs = fig_data.get("figures") or []
     if idx < 0 or idx >= len(figs):
         raise HTTPException(404, "插图不存在")
-    raw = await file.read()
+    raw = await _read_upload_limited(file, 5 * 1024 * 1024, "擦除后的图片太大了")
     if not raw:
         raise HTTPException(400, "文件为空")
-    if len(raw) > 5 * 1024 * 1024:
-        raise HTTPException(400, "擦除后的图片太大了")
     try:
         with Image.open(io.BytesIO(raw)) as im:
             im.verify()
         with Image.open(io.BytesIO(raw)) as im:
+            if im.width * im.height > 25_000_000:
+                raise HTTPException(400, "擦除后的图片分辨率过大")
             im.load()
             # 统一存 PNG（保留透明擦除区域）
             buf = io.BytesIO()
@@ -14097,14 +14345,18 @@ async def upload_doc(request: Request, file: UploadFile = File(...),
         cat = _subject_catalog()
         subject = "数学" if "数学" in cat else (cat[0] if cat else "数学")
     upload_mode = norm_upload_mode(mode)
-    raw = await _read_upload_limited(
-        file, DOC_MAX_BYTES, f"文件过大（>{DOC_MAX_BYTES // 1024 // 1024}MB）")
-    if not raw:
-        raise HTTPException(400, "上传的文件为空")
     if not api_key_ready():
         raise HTTPException(503, "后端未配置 DEEPSEEK_API_KEY，无法识别题目")
     if not _DOC_SEM.acquire(blocking=False):
         raise HTTPException(429, "文档处理任务繁忙，请稍后再试")
+    try:
+        raw = await _read_upload_limited(
+            file, DOC_MAX_BYTES, f"文件过大（>{DOC_MAX_BYTES // 1024 // 1024}MB）")
+        if not raw:
+            raise HTTPException(400, "上传的文件为空")
+    except Exception:
+        _DOC_SEM.release()
+        raise
 
     fname = file.filename or "未命名"
     store_mode = quota_enforced()
@@ -14684,7 +14936,7 @@ def start_recrop(mid: int, req: RecropReq):
             raise HTTPException(409, "这道题正在处理中，请稍候")
         _RECROP_ACTIVE_MIDS.add(mid)
     receipt = None
-    if req.mode == "new_item" and quota_enforced():
+    if req.mode in ("reprocess", "new_item") and quota_enforced():
         receipt = quota_take(uid, "q")
         if not receipt:
             with _RECROP_ACTIVE_LOCK:
@@ -15525,8 +15777,11 @@ def maintenance_cleanup() -> None:
                 "SELECT u.id, u.username FROM users u WHERE u.is_guest=1"
                 " AND COALESCE(NULLIF(u.last_login_at,''), u.created_at) < ?"
                 " AND COALESCE((SELECT MAX(created_at) FROM mistakes WHERE user_id=u.id),'') < ?"
+                " AND COALESCE((SELECT MAX(COALESCE(review_last_at, variant_done_at, ''))"
+                "               FROM mistakes WHERE user_id=u.id), '') < ?"
+                " AND COALESCE((SELECT MAX(created_at) FROM learning_events WHERE user_id=u.id),'') < ?"
                 " AND COALESCE((SELECT MAX(created_at) FROM chats WHERE user_id=u.id),'') < ?"
-                " LIMIT 50", (cutoff, cutoff, cutoff)).fetchall()
+                " LIMIT 50", (cutoff, cutoff, cutoff, cutoff, cutoff)).fetchall()
         for g in guests:
             try:
                 _delete_own_account(int(g["id"]), g["username"])
@@ -15542,6 +15797,19 @@ def maintenance_cleanup() -> None:
         cutoff = (datetime.now() - timedelta(days=180)).strftime("%Y-%m-%d %H:%M:%S")
         with closing(get_conn()) as conn, conn:
             conn.execute("DELETE FROM ai_quality_log WHERE created_at < ?", (cutoff,))
+    except Exception:
+        pass
+    # 个人标识类临时记录定期清理：过期注册/验证码保留 7 天，邮件节流日志保留 30 天。
+    try:
+        now_dt = datetime.now()
+        sign_cut = (now_dt - timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S")
+        mail_cut = (now_dt - timedelta(days=30)).strftime("%Y-%m-%d %H:%M:%S")
+        with closing(get_conn()) as conn, conn:
+            conn.execute(
+                "DELETE FROM signups WHERE expires_at<>'' AND expires_at < ?", (sign_cut,))
+            conn.execute(
+                "DELETE FROM sms_codes WHERE expires_at<>'' AND expires_at < ?", (sign_cut,))
+            conn.execute("DELETE FROM mail_log WHERE sent_at < ?", (mail_cut,))
     except Exception:
         pass
     now = time.time()

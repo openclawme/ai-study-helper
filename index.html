@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#20242c">
 <title>我的AI错题本</title>
 <script>
@@ -211,7 +211,7 @@
      每套都定义完整语义色，文字、卡片、图标、图表会一起切换。 */
   :root, html[data-theme="fog"] {
     --bg: #e9f2fb; --surface: #fbfdff; --surface-2: #edf4fc; --surface-3: #dcebf8;
-    --ink: #14212b; --ink-soft: #43525f; --muted: #6f8190;
+    --ink: #14212b; --ink-soft: #43525f; --muted: #566877;
     --line: #d5e4f2; --line-strong: #bcd2e7;
     --primary: #0a6cff; --primary-deep: #004ecc; --primary-soft: #dfedff; --on-primary: #ffffff;
     --accent: #64c8ff; --accent-soft: #dff5ff; --accent-ink: #085d8f; --on-accent: #10202a;
@@ -1001,6 +1001,12 @@
   }
   .question-card.is-current { ring: 0; border-color: var(--primary) !important; box-shadow: 0 0 0 3px var(--primary-soft), var(--shadow-paper) !important; }
   .question-card { animation: card-in .42s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 36ms); }
+  :where(button, a, input, textarea, select, [tabindex], [role="button"]):focus-visible {
+    outline: 2px solid var(--primary) !important;
+    outline-offset: 2px;
+  }
+  .theme-fav { width: 26px; height: 26px; }
+  .theme-fav::before { content: ""; position: absolute; inset: -9px; }
   @keyframes card-in {
     from { opacity: 0; transform: translateY(10px) scale(.995); }
     to   { opacity: 1; transform: none; }
@@ -2178,11 +2184,11 @@
         <div class="relative hidden md:block">
           <input ref="desktopSearchInput" v-model="search" @input="onSearchInput" type="search"
                  placeholder="搜索考点、题干关键词…" title="按 / 聚焦搜索" enterkeyhint="search"
-                 class="desk-search w-full pl-9 pr-8 py-2.5 text-sm outline-none">
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden="true"><use href="#i-search"/></svg>
+                 class="desk-search w-full ps-9 pe-8 py-2.5 text-sm outline-none">
+          <svg class="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden="true"><use href="#i-search"/></svg>
           <kbd v-if="!search" class="hidden lg:inline absolute right-3 top-1/2 -translate-y-1/2 text-[10px] leading-none font-semibold text-slate-400 border border-slate-200 rounded px-1.5 py-1 pointer-events-none">/</kbd>
           <button v-if="search" @click="search=''; loadList()" title="清除"
-                  class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 p-1 hover:text-slate-600" aria-label="清除"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-x"/></svg></button>
+                  class="absolute end-2 top-1/2 -translate-y-1/2 text-slate-400 p-1 hover:text-slate-600" aria-label="清除"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <!-- 今天该复习。这是个**动作**（把错题本从「存进去就沉底」变成有调度），
              不是互斥筛选项，所以单独一行、样式也跟筛选项区分开。 -->
@@ -2279,6 +2285,13 @@
           </div>
         </div>
 
+        <div v-else-if="listError && !items.length" class="shell-card empty-desk" role="alert">
+          <div class="lamp-wrap"><svg aria-hidden="true"><use href="#i-lamp"/></svg></div>
+          <h3>题目列表加载失败</h3>
+          <p>{{ listError }}</p>
+          <button class="btn btn-primary text-xs py-2 px-4 mt-4" @click="loadList()">重新加载</button>
+        </div>
+
         <div v-else-if="!items.length" class="shell-card empty-desk">
           <div class="lamp-wrap"><svg aria-hidden="true"><use href="#i-lamp"/></svg></div>
           <h3>
@@ -2295,12 +2308,20 @@
           </button>
         </div>
 
+        <div v-if="listError && items.length" class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800 flex items-center gap-2" role="alert">
+          <span class="flex-1">列表刷新失败：{{ listError }}</span>
+          <button type="button" class="btn btn-ghost text-[11px] py-1 px-2 bg-white" @click="loadList()">重试</button>
+        </div>
+
         <article v-for="(it, idx) in items" :key="it.id"
                  @click="manageMode ? toggleSelect(it.id) : openDetail(it)"
+                 @keydown.enter.self.prevent="manageMode ? toggleSelect(it.id) : openDetail(it)"
+                 @keydown.space.self.prevent="manageMode ? toggleSelect(it.id) : openDetail(it)"
+                 tabindex="0" role="button"
                  :data-kind="it.kind"
                  :data-subject="it.subject"
                  :data-graded="it.graded ? '1' : '0'"
-                 :style="{ '--i': idx }"
+                 :style="{ '--i': Math.min(idx, 12) }"
                  class="shell-card question-card p-3 cursor-pointer"
                  :class="manageMode && selectedIds.includes(it.id)
                    ? 'ring-2 theme-primary-ring theme-primary-soft'
@@ -2333,6 +2354,13 @@
             <p class="text-[10.5px] theme-muted mt-1.5">{{ relTime(it.created_at_iso || it.created_at) }}</p>
           </div>
         </article>
+
+        <div v-if="items.length && items.length < listTotal" class="pt-1 flex justify-center">
+          <button type="button" class="btn btn-ghost text-xs py-2 px-4"
+                  :disabled="loadingMore" @click="loadMoreList()">
+            {{ loadingMore ? '加载中…' : ('加载更多（' + items.length + ' / ' + listTotal + '）') }}
+          </button>
+        </div>
       </div>
 
     </section>
@@ -2742,8 +2770,8 @@
                   <p class="text-xs leading-relaxed"
                      :class="current.variant_result === 'right' ? 'text-emerald-800' : 'text-rose-800'">
                     <b>{{ current.variant_result === 'right' ? '做对了' : '做错了' }}</b>
-                    <span class="opacity-70">· {{ (current.variant_done_at || '').slice(0, 10) }}
-                      · 下次复习 {{ current.review_due_at || '—' }}
+                    <span class="opacity-70">· {{ fmtDate(current.variant_done_at) }}
+                      · 下次复习 {{ fmtDate(current.review_due_at) }}
                       <template v-if="reviewStageOf(current)">（第 {{ reviewStageOf(current) }} 级）</template></span>
                   </p>
                   <p class="text-xs mt-1.5 leading-relaxed"
@@ -2856,8 +2884,12 @@
                就是嵌套滚动，手机上两层滚动很难操作。输入区是右栏 flex 列的第二行，
                不在滚动容器内，所以没有内部滚动也照样一直可见。 -->
           <div v-show="chatOpen" class="border-t border-slate-100">
-            <div class="px-4 py-3 space-y-3 bg-slate-50/60">
-              <div v-if="!chatMsgs.length && !chatSending" class="text-center py-6">
+            <div class="px-4 py-3 space-y-3 bg-slate-50/60 chat-msg-log" role="log" aria-live="polite" :aria-busy="chatSending ? 'true' : 'false'">
+              <div v-if="chatError" class="mx-1 my-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800 flex items-center gap-2" role="alert">
+                <span class="flex-1">对话加载失败：{{ chatError }}</span>
+                <button type="button" class="btn btn-ghost text-[11px] py-1 px-2 bg-white" @click="loadChat(threadId, true)">重试</button>
+              </div>
+              <div v-if="!chatMsgs.length && !chatSending && !chatError" class="text-center py-6">
                 <div class="lamp-wrap w-14 h-14 mx-auto mb-2"><svg aria-hidden="true"><use href="#i-lamp"/></svg></div>
                 <p v-if="current && !current.orig_url" class="text-xs text-slate-400 leading-relaxed">
                   这道题来自文件，AI 手上只有题干文字，没有原图<br>
@@ -2887,7 +2919,7 @@
               </div>
 
               <div v-for="(m, i) in chatMsgs" :key="i"
-                   class="flex msg-in" :class="m.role === 'user' ? 'justify-end' : 'justify-start'">
+                   class="flex msg-in chat-msg-item" :class="m.role === 'user' ? 'justify-end' : 'justify-start'">
                 <!-- 用户气泡 -->
                 <div v-if="m.role === 'user'"
                      class="max-w-[88%] chat-bubble-user px-3.5 py-2.5 text-sm whitespace-pre-wrap">
@@ -3080,15 +3112,19 @@
   <!-- ==================== Store 版付费墙 ==================== -->
   <div v-if="payOpen"
        class="fixed inset-0 z-[70] bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
-       @click.self="payOpen=false">
-    <div class="w-full sm:max-w-3xl bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto">
+       @click.self="!payBusy && (payOpen=false)">
+    <div class="w-full sm:max-w-3xl bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto"
+         role="dialog" aria-modal="true" aria-label="升级会员与购买">
+      <div v-if="storeLoading" class="mx-5 mt-3 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-600" role="status">
+        正在读取商店商品…
+      </div>
       <div class="p-5 flex items-start gap-3">
         <div class="flex-1 min-w-0">
           <h3 class="text-lg font-bold text-slate-800">升级会员</h3>
           <p v-if="quota" class="text-xs text-slate-500 mt-1"><span>当前剩余：</span><span>{{ quotaText }}</span></p>
           <p v-else class="text-xs text-slate-500 mt-1">额度已用完，请升级 Pro / Pro Max 或购买加量包</p>
         </div>
-        <button class="btn btn-ghost text-xs px-3 py-1.5" @click="payOpen=false">关闭</button>
+        <button class="btn btn-ghost text-xs px-3 py-1.5" :disabled="payBusy" @click="payOpen=false">关闭</button>
       </div>
       <div v-if="payResult" role="status" aria-live="polite"
            class="mx-5 mb-3 rounded-2xl px-4 py-3.5 border-2 flex items-start gap-3"
@@ -3126,16 +3162,24 @@
             <li v-for="f in p.features" :key="f"><span aria-hidden="true">✓</span> <span>{{ f }}</span></li>
           </ul>
           <button class="btn btn-primary w-full mt-4 text-xs py-2"
-                  :disabled="payBusy || !storeAvailable || !storePurchaseEnabled"
+                  :disabled="payBusy || storeLoading || !storeAvailable || !storePurchaseEnabled"
                   @click="buySku(p.sku)">
-            {{ payBusy ? '处理中…' : (storeNative && storeOwned.includes(p.sku) ? '已拥有 · 同步权益' : (p.sku === 'gcl_boost' ? '购买加量包' : '开通 ' + p.name)) }}
+            {{ (payBusy || storeLoading) ? '处理中…' : (storeNative && storeOwned.includes(p.sku) ? '已拥有 · 同步权益' : (p.sku === 'gcl_boost' ? '购买加量包' : '开通 ' + p.name)) }}
           </button>
         </div>
       </div>
-      <div v-if="pendingStoreCount" class="mx-5 mb-3 rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs text-amber-900 flex items-center gap-2">
-        <span class="flex-1"><b class="font-bold">付款已完成</b> · {{ pendingStoreNotice }}</span>
-        <button type="button" class="btn btn-ghost text-[11px] py-1 px-2 shrink-0"
-                @click="flushPendingStorePurchases(true)">重试同步</button>
+      <div v-if="pendingStoreCount" class="mx-5 mb-3 rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs text-amber-900">
+        <div class="flex items-center gap-2">
+          <span class="flex-1"><b class="font-bold">付款已完成</b> · {{ pendingStoreNotice }}</span>
+          <button type="button" class="btn btn-ghost text-[11px] py-1 px-2 shrink-0"
+                  @click="flushPendingStorePurchases(true)">重试同步</button>
+        </div>
+        <div v-for="x in pendingStoreItems.filter(i => i.last_error)" :key="x.token"
+             class="mt-2 pt-2 border-t border-amber-200/70 flex items-start gap-2">
+          <span class="flex-1 break-all">{{ x.sku }}：{{ x.last_error }}</span>
+          <button type="button" class="btn btn-ghost text-[11px] py-0.5 px-2 shrink-0"
+                  @click="removePendingStore(x.token)">删除</button>
+        </div>
       </div>
       <div v-if="storeMsg" class="mx-5 mb-3 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
         {{ storeMsg }}
@@ -3160,7 +3204,7 @@
   </div>
 
   <!-- ==================== 改密码弹窗 ==================== -->
-  <div v-if="showPw" class="fixed inset-0 z-[70] bg-slate-900/50 flex items-center justify-center p-4"
+  <div v-if="showPw" class="fixed inset-0 z-[70] bg-slate-900/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="修改密码"
        @click.self="!mustChangePw && (showPw = false)">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm">
       <div class="flex items-center gap-2 px-5 py-3.5 border-b border-slate-100">
@@ -3281,7 +3325,7 @@
   </div>
 
   <!-- ==================== 注销账号弹窗 ==================== -->
-  <div v-if="showDelete" class="fixed inset-0 z-[80] bg-slate-900/60 flex items-center justify-center p-4"
+  <div v-if="showDelete" class="fixed inset-0 z-[80] bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="注销账号"
        @click.self="showDelete=false">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
       <div class="flex items-center gap-2 px-5 py-3.5 border-b border-slate-100">
@@ -3326,7 +3370,7 @@
   </div>
 
   <!-- ==================== 绑定手机号弹窗 ==================== -->
-  <div v-if="showPhone" class="fixed inset-0 z-[70] bg-slate-900/50 flex items-center justify-center p-4"
+  <div v-if="showPhone" class="fixed inset-0 z-[70] bg-slate-900/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="绑定手机号"
        @click.self="showPhone = false">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm">
       <div class="flex items-center gap-2 px-5 py-3.5 border-b border-slate-100">
@@ -3374,7 +3418,7 @@
   </div>
 
   <!-- ==================== 上传帮助 / 权限 ==================== -->
-  <div v-if="showUploadHelp" class="fixed inset-0 z-[80] bg-slate-900/50 flex items-end sm:items-center justify-center"
+  <div v-if="showUploadHelp" class="fixed inset-0 z-[80] bg-slate-900/50 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="上传权限帮助"
        @click.self="showUploadHelp = false">
     <div class="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl shadow-2xl max-h-[88vh] flex flex-col">
       <div class="flex items-center gap-2 px-5 py-3.5 border-b border-slate-100">
@@ -3417,7 +3461,7 @@
   </transition>
 
   <!-- ==================== 回收站弹窗 ==================== -->
-  <div v-if="showTrash" class="fixed inset-0 z-[70] bg-slate-900/50 flex items-end sm:items-center justify-center"
+  <div v-if="showTrash" class="fixed inset-0 z-[70] bg-slate-900/50 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="回收站"
        @click.self="showTrash = false">
     <div class="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl shadow-2xl max-h-[88vh] flex flex-col">
       <div class="flex items-center gap-2 px-5 py-3.5 border-b border-slate-100">
@@ -3460,6 +3504,7 @@
 
   <!-- ==================== 主题选择：像挑一块手表表盘 ==================== -->
   <div v-if="showThemes"
+       role="dialog" aria-modal="true" aria-label="主题"
        class="fixed inset-0 z-[85] bg-black/35 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 modal-fade"
        @click.self="showThemes = false">
     <div class="theme-sheet w-full sm:max-w-3xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col sheet-pop">
@@ -3484,7 +3529,8 @@
                   role="button" tabindex="0"
                   :aria-label="themeFavorites.includes(t.id) ? '取消收藏' : '收藏主题'"
                   @click.stop="toggleFavorite(t.id)"
-                  @keydown.enter.prevent.stop="toggleFavorite(t.id)">
+                  @keydown.enter.prevent.stop="toggleFavorite(t.id)"
+                  @keydown.space.prevent.stop="toggleFavorite(t.id)">
               <svg class="w-3 h-3" aria-hidden="true"><use href="#i-star"/></svg>
             </span>
             <span class="theme-preview" :style="{ background: t.bg }">
@@ -3512,6 +3558,7 @@
 
   <!-- ==================== 界面偏好 ==================== -->
   <div v-if="showPrefs"
+       role="dialog" aria-modal="true" aria-label="界面偏好"
        class="fixed inset-0 z-[86] bg-black/35 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 modal-fade"
        @click.self="showPrefs = false">
     <div class="theme-sheet w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col sheet-pop">
@@ -3566,8 +3613,8 @@
           <input ref="mobileSearchInput" v-model="search" @input="onSearchInput"
                  @keydown.enter.prevent="closeMobileSearch"
                  type="search" placeholder="搜索考点、题干关键词…"
-                 class="desk-search w-full pl-9 pr-8 py-3 text-sm outline-none">
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 theme-muted" aria-hidden="true"><use href="#i-search"/></svg>
+                 class="desk-search w-full ps-9 pe-8 py-3 text-sm outline-none">
+          <svg class="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 theme-muted" aria-hidden="true"><use href="#i-search"/></svg>
           <button v-if="search" @click="search=''; loadList()" title="清除"
                   class="absolute right-2 top-1/2 -translate-y-1/2 theme-muted p-1" aria-label="清除">
             <svg class="w-4 h-4" aria-hidden="true"><use href="#i-x"/></svg>
@@ -4610,6 +4657,28 @@ function paintRich(el, text) {
   }
 }
 
+function withTimeout(promise, ms, label) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(new Error((label || '操作') + '超时，请重试'));
+    }, ms);
+    Promise.resolve(promise).then(v => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(v);
+    }, e => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      reject(e);
+    });
+  });
+}
+
 const { createApp } = Vue;
 
 /* 离线待上传队列：网络断掉时把压缩好的照片存进 IndexedDB，恢复联网后自动补传。
@@ -4666,6 +4735,22 @@ const OfflineQueue = (function () {
     },
     remove: function (id) {
       return withStore('readwrite', function (store) { return requestVal(store.delete(id)); });
+    },
+    update: function (id, patch) {
+      return withStore('readwrite', function (store) {
+        var req = store.get(id);
+        return new Promise(function (resolve, reject) {
+          req.onsuccess = function () {
+            var it = req.result;
+            if (!it) { resolve(null); return; }
+            Object.assign(it, patch || {});
+            var pr = store.put(it);
+            pr.onsuccess = function () { resolve(it); };
+            pr.onerror = function () { reject(pr.error); };
+          };
+          req.onerror = function () { reject(req.error); };
+        });
+      });
     },
     count: function () {
       return withStore('readonly', function (store) { return requestVal(store.count()); });
@@ -4768,11 +4853,17 @@ const app = createApp({
       payResult: null,
       payKind: '',
       storeAvailable: false,
+      storeLoading: false,
       storeMsg: '',
       storePrices: {},
       storeNative: false,
       storeRestoring: false,
       pendingStoreCount: 0,
+      pendingStoreItems: [],
+      listError: '',
+      chatError: '',
+      listTotal: 0,
+      loadingMore: false,
       storeOwned: [],
       syncing: false,
       exporting: false,
@@ -5217,6 +5308,18 @@ const app = createApp({
       } catch (e) { return String(s).slice(0, 16); }
     },
 
+    fmtDate(s) {
+      const raw = String(s || '').trim();
+      if (!raw) return '—';
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+      const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(raw);
+      if (isNaN(d.getTime())) return raw;
+      try {
+        const loc = (window.I18N && window.I18N.locale) ? window.I18N.locale : 'zh-CN';
+        return d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' });
+      } catch (e) { return raw.slice(0, 10); }
+    },
+
     relTime(s) {
       if (!s) return '';
       const d = new Date(String(s).replace(' ', 'T'));
@@ -5254,6 +5357,18 @@ const app = createApp({
       const tag = (t.tagName || '').toLowerCase();
       const typing = tag === 'input' || tag === 'textarea' || t.isContentEditable;
       if (e.key === 'Escape') {
+        if (this.payOpen) {
+          if (!this.payBusy) this.payOpen = false;
+          return;
+        }
+        if (this.showPw) {
+          if (!this.mustChangePw && !this.pwBusy) this.showPw = false;
+          return;
+        }
+        if (this.showPhone) {
+          if (!this.bindBusy) this.showPhone = false;
+          return;
+        }
         if (this.showRecrop) {
           if (!this.recropBusy) this.closeRecrop();
           return;
@@ -5417,20 +5532,27 @@ const app = createApp({
     },
 
     onCardGlow(e) {
-      const t = e.target;
-      if (!t || !t.closest) return;
-      const card = t.closest('.question-card');
-      if (card) {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-      }
-      const glass = t.closest('.desk-header, .desk-menu, .theme-sheet, .upload-sheet, .mobile-search-sheet, .chat-dock, .detail-head-card, .dash-hero');
-      if (glass) {
-        const g = glass.getBoundingClientRect();
-        glass.style.setProperty('--gx', Math.round((e.clientX - g.left) / Math.max(1, g.width) * 100) + '%');
-        glass.style.setProperty('--gy', Math.round((e.clientY - g.top) / Math.max(1, g.height) * 100) + '%');
-      }
+      if (!e || !e.target) return;
+      this._glowPending = { x: e.clientX, y: e.clientY, t: e.target };
+      if (this._glowRaf) return;
+      this._glowRaf = requestAnimationFrame(() => {
+        this._glowRaf = 0;
+        const p = this._glowPending;
+        this._glowPending = null;
+        if (!p || !p.t || !p.t.closest) return;
+        const card = p.t.closest('.question-card');
+        if (card) {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', (p.x - r.left) + 'px');
+          card.style.setProperty('--my', (p.y - r.top) + 'px');
+        }
+        const glass = p.t.closest('.desk-header, .desk-menu, .theme-sheet, .upload-sheet, .mobile-search-sheet, .chat-dock, .detail-head-card, .dash-hero');
+        if (glass) {
+          const g = glass.getBoundingClientRect();
+          glass.style.setProperty('--gx', Math.round((p.x - g.left) / Math.max(1, g.width) * 100) + '%');
+          glass.style.setProperty('--gy', Math.round((p.y - g.top) / Math.max(1, g.height) * 100) + '%');
+        }
+      });
     },
 
     focusLibrary() {
@@ -5502,8 +5624,10 @@ const app = createApp({
 
     refreshPendingStoreCount() {
       const owner = this.me || '';
-      this.pendingStoreCount = this.readPendingStore()
-        .filter(x => owner ? (!x.owner || x.owner === owner) : !x.owner).length;
+      const mine = this.readPendingStore()
+        .filter(x => owner ? (!x.owner || x.owner === owner) : !x.owner);
+      this.pendingStoreItems = mine;
+      this.pendingStoreCount = mine.length;
     },
 
     queuePendingStore(entry) {
@@ -5537,7 +5661,7 @@ const app = createApp({
       const tok = String(fulfillToken || entry.fulfill_token || entry.token || '').trim();
       if (!tok) return serverFulfilled ? { ok: true } : { ok: false, error: '缺少商店履约凭证' };
       try {
-        const r = await native.fulfill(tok);
+        const r = await withTimeout(native.fulfill(tok), 20000, 'Microsoft Store');
         if (r && r.ok === false) {
           // 服务端 Collections consume 已成功时，原生清理失败不影响权益与待入账移除
           if (serverFulfilled) return { ok: true };
@@ -5559,7 +5683,7 @@ const app = createApp({
       let d = null; try { d = await r.json(); } catch (e) {}
       if (r.status === 401) { this.authExpired = true; location.href = '/login'; throw new Error('登录已过期'); }
       if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
-      const res = await native.collectionsKey(String((d && d.token) || ''), 'gcl-user');
+      const res = await withTimeout(native.collectionsKey(String((d && d.token) || ''), 'gcl-user'), 25000, 'Microsoft Store 验证');
       if (!res || res.ok === false || !res.key) {
         throw new Error((res && res.error) || '无法获取 Microsoft Store 用户凭证');
       }
@@ -5601,14 +5725,15 @@ const app = createApp({
               const msg = (d && d.detail) || ('HTTP ' + r.status);
               this.markPendingStoreError(entry.token, msg);
               if (manual) this.notify('同步未完成：' + msg, 'error');
-              break;
+              if (r.status === 401) break;
+              continue;
             }
             const fr = await this.fulfillNativePending(entry, d && d.fulfill_token, !!(d && d.fulfilled));
             if (!fr.ok) {
               const em = '商店履约确认未完成：' + (fr.error || '');
               this.markPendingStoreError(entry.token, em);
               if (manual) this.notify(em, 'error');
-              break;
+              continue;
             }
             this.removePendingStore(entry.token);
             okAny++;
@@ -5617,11 +5742,11 @@ const app = createApp({
           } catch (e) {
             this.markPendingStoreError(entry.token, netErrMsg(e));
             if (manual) this.notify('同步失败：' + netErrMsg(e), 'error');
-            break;
+            continue;
           }
         }
         if (okAny) {
-          this.payResult = { kind: 'success', sku: lastSku };
+          this.payResult = { kind: 'success', sku: lastSku, at: Date.now() };
           this.notify(okAny > 1 ? `已同步 ${okAny} 笔待入账购买` : '已同步之前未到账的购买，权益已生效', 'ok', 5000);
           try { await this.loadList(); } catch (e) {}
         }
@@ -5667,7 +5792,7 @@ const app = createApp({
           }
         } else {
           if (hasNative) {
-            const res = await native.restore();
+            const res = await withTimeout(native.restore(), 20000, 'Microsoft Store');
             if (!res || res.ok === false) {
               throw new Error((res && res.error) || 'Microsoft Store 不可用');
             }
@@ -5713,7 +5838,7 @@ const app = createApp({
         const sr = await this.syncStorePurchases(true, true);
         if (sr && sr.ok) {
           if (sr.recoveredBoosts > 0) {
-            this.payResult = { kind: 'success', sku: 'gcl_boost' };
+            this.payResult = { kind: 'success', sku: 'gcl_boost', at: Date.now() };
             this.notify('已补记之前未到账的加量包，并完成商店核销；如需再买请重新点击「购买加量包」', 'ok', 5000);
           } else {
             this.notify('已同步加量包状态；未发现未核销订单，请稍后重新点击「购买加量包」');
@@ -5772,8 +5897,13 @@ const app = createApp({
       }
       this.payKind = kind || '';
       this.payOpen = true;
-      if (!this.payBusy) this.payResult = null;
       this.refreshPendingStoreCount();
+      if (!this.payBusy && !this.pendingStoreCount) {
+        const pr = this.payResult;
+        if (pr && (pr.kind !== 'success' || Date.now() - Number(pr.at || 0) > 300000)) {
+          this.payResult = null;
+        }
+      }
       this.loadStoreProducts();
       if (this.pendingStoreCount) this.flushPendingStorePurchases(true);
     },
@@ -5846,7 +5976,7 @@ const app = createApp({
       try { items = await OfflineQueue.allFor(owner); } catch (e) { return; }
       if (!items.length) { this.offlineQueueCount = 0; return; }
       this.offlineDraining = true;
-      let sent = 0;
+      let sent = 0, failed = 0, firstErr = '';
       try {
         for (const item of items) {
           if (!navigator.onLine) break;
@@ -5863,14 +5993,24 @@ const app = createApp({
               location.href = '/login';
               break;
             }
-            // 网络抖动/额度限制/服务端暂时失败：保留队列，等下一次上线或手动重试
-            break;
+            // 单张照片失败（损坏/额度/参数/服务端错误）不能堵死后面的照片：
+            // 记录错误并继续处理队列里的其余项，等用户重试或下次上线。
+            const msg = netErrMsg(err);
+            firstErr = firstErr || msg;
+            failed++;
+            try {
+              await OfflineQueue.update(item.id, { last_error: msg, last_try: Date.now() });
+            } catch (e2) { /* 标记失败不影响队列继续 */ }
+            continue;
           }
         }
         if (sent) {
           this.notify('已补传 ' + sent + ' 张离线照片，后台处理中');
           this.pollBgJobs();
           this.loadQuota();
+        }
+        if (failed) {
+          this.notify('有 ' + failed + ' 张离线照片暂未补传：' + firstErr, 'error');
         }
       } finally {
         this.offlineDraining = false;
@@ -5901,6 +6041,7 @@ const app = createApp({
     },
 
     async loadStoreProducts() {
+      this.storeLoading = true;
       this.storeAvailable = false;
       this.storeMsg = '';
       this.storeNative = false;
@@ -5913,7 +6054,7 @@ const app = createApp({
       if (native && typeof native.purchase === 'function') {
         this.storeNative = true;
         try {
-          const res = await native.isAvailable();
+          const res = await withTimeout(native.isAvailable(), 15000, 'Microsoft Store 读取商品');
           if (!res || res.ok === false) {
             throw new Error((res && res.error) || 'Microsoft Store 不可用');
           }
@@ -5936,6 +6077,8 @@ const app = createApp({
         } catch (e) {
           this.storeMsg = '无法连接 Microsoft Store 原生支付：' + (e.message || e) +
             '。请确认已登录 Microsoft Store 后重新检查。';
+        } finally {
+          this.storeLoading = false;
         }
         return;
       }
@@ -5948,6 +6091,7 @@ const app = createApp({
         } else {
           this.storeMsg = '网页版不能直接购买。请从 Microsoft Store 安装版用同一账号登录后购买，买完网页端会自动同步。';
         }
+        this.storeLoading = false;
         return;
       }
       try {
@@ -5970,6 +6114,8 @@ const app = createApp({
         } else {
           this.storeMsg = '当前不是 Microsoft Store 安装版。请安装 Store 版，用同一账号登录后购买，网页端会自动同步。';
         }
+      } finally {
+        this.storeLoading = false;
       }
     },
 
@@ -6049,7 +6195,7 @@ const app = createApp({
         try { await this.syncStorePurchases(false, true); } catch (e) {}
         let res;
         try {
-          res = await native.purchase(sku);
+          res = await withTimeout(native.purchase(sku), 600000, 'Microsoft Store');
         } catch (e) {
           const em = (e && e.message) || String(e || '');
           if (/UserAlreadyOwnsContent|PUR-UserAlreadyOwns|already owns|已拥有/i.test(em)) {
@@ -6073,7 +6219,7 @@ const app = createApp({
           throw new Error(errText || 'Microsoft Store 未完成购买');
         }
         // Store 已确认付款：立刻给出明确、持久的「付款已完成」提示，避免用户重复付款。
-        this.payResult = { kind: 'pending', sku };
+        this.payResult = { kind: 'pending', sku, at: Date.now() };
         this.notify('付款已完成，正在确认到账…', 'ok', 6000);
         // 付款成功后立刻登记本地待入账，即使后续验证/网络失败，也不会丢失已付款的购买。
         const queueToken = 'collections-pending:' + sku + ':' + Date.now() + ':' +
@@ -6128,7 +6274,7 @@ const app = createApp({
           return;
         }
         this.removePendingStore(queueToken);
-        this.payResult = { kind: 'success', sku };
+        this.payResult = { kind: 'success', sku, at: Date.now() };
         this.notify('付款已完成，权益已到账', 'ok', 6500);
         await this.loadList();
       } catch (e) {
@@ -6156,7 +6302,7 @@ const app = createApp({
         }
         let res;
         try {
-          res = await native.purchase(sku);
+          res = await withTimeout(native.purchase(sku), 600000, 'Microsoft Store');
         } catch (e) {
           const em = (e && e.message) || String(e || '');
           if (/UserAlreadyOwnsContent|PUR-UserAlreadyOwns|already owns|已拥有/i.test(em)) {
@@ -6231,6 +6377,9 @@ const app = createApp({
     async logout() {
       if (!confirm('确定退出登录吗？下次需要重新输入口令。')) return;
       try { await fetch('/api/logout', { method: 'POST' }); } catch (e) { /* 忽略 */ }
+      // 同一设备上的体验账号「先体验」需要能恢复原账号，gcl_guest_resume_v1 不在这里清；
+      // 正式账号退出后后端会递增 session_ver，旧 Cookie 自动失效。
+      try { localStorage.removeItem('gcl_owner_v1'); } catch (e) {}
       location.href = '/login';
     },
 
@@ -6556,11 +6705,15 @@ const app = createApp({
         if (this.dueOnly) p.set('due', 'true');
         if (this.search.trim()) p.set('q', this.search.trim());
         p.set('order', this.order);
+        p.set('limit', '100');
+        p.set('offset', '0');
         const r = this.guard(await fetchGet('/api/mistakes?' + p.toString(), { signal: ac.signal }));
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const d = await r.json();
         if (ac.signal.aborted) return null;      // 期间又切了科目，这份结果作废
         this.items = d.items || [];
+        this.listTotal = Number(d.total != null ? d.total : this.items.length) || 0;
+        this.listError = '';
         // 清理已不在列表中的勾选
         const ids = new Set(this.items.map(i => i.id));
         this.selectedIds = this.selectedIds.filter(id => ids.has(id));
@@ -6571,10 +6724,38 @@ const app = createApp({
         return true;
       } catch (e) {
         if (e && e.name === 'AbortError') return null;   // 被新请求取代，不是故障
-        if (!silent && !this.authExpired) this.notify('列表加载失败：' + netErrMsg(e), 'error');
+        this.listError = netErrMsg(e);
+        if (!silent && !this.authExpired) this.notify('列表加载失败：' + this.listError, 'error');
         return false;
       } finally {
         if (!ac.signal.aborted) this.loading = false;
+      }
+    },
+
+    async loadMoreList() {
+      if (this.loadingMore || this.loading) return;
+      if (this.items.length >= this.listTotal) return;
+      this.loadingMore = true;
+      try {
+        const p = new URLSearchParams();
+        if (this.activeSubject !== '全部') p.set('subject', this.activeSubject);
+        if (this.activeKind) p.set('kind', this.activeKind);
+        if (this.dueOnly) p.set('due', 'true');
+        if (this.search.trim()) p.set('q', this.search.trim());
+        p.set('order', this.order);
+        p.set('limit', '100');
+        p.set('offset', String(this.items.length));
+        const r = await this.guard(await fetchGet('/api/mistakes?' + p.toString()));
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const d = await r.json();
+        const seen = new Set(this.items.map(x => Number(x.id)));
+        (d.items || []).forEach(x => { if (!seen.has(Number(x.id))) this.items.push(x); });
+        this.listTotal = Number(d.total != null ? d.total : this.listTotal) || this.listTotal;
+        this.listError = '';
+      } catch (e) {
+        this.notify('加载更多失败：' + netErrMsg(e), 'error');
+      } finally {
+        this.loadingMore = false;
       }
     },
 
@@ -6883,7 +7064,7 @@ const app = createApp({
       fd.append('subject', this.activeSubject === '全部' ? defaultSubjectKey() : this.activeSubject);
       fd.append('mode', this.uploadMode);
       const gradeMode = this.uploadMode === 'grade';
-      let created = 0, ok = false;
+      let created = 0, ok = false, createdId = 0;
       const ac = new AbortController();
       this._uploadAbort = ac;
       try {
@@ -6919,6 +7100,7 @@ const app = createApp({
                              + (created ? ('已入库 ' + created + ' 道') : '');
             } else if (ev.type === 'item') {
               created = ev.count;
+              if (ev.item && ev.item.id) createdId = Number(ev.item.id) || createdId;
               this.uploadMsg = '正在分析第 ' + ev.page + ' 页…已入库 ' + created + ' 道';
             } else if (ev.type === 'page_empty') {
               this.uploadMsg = '第 ' + ev.page + ' 页没有题目，跳过';
@@ -6960,8 +7142,11 @@ const app = createApp({
         await this.loadStats();
         if (ok && !this._keepUploadForImages) {
           this.showUpload = false;
-          // 全部是新题，直接跳到刚入库的最后一道，省得用户再去列表里翻
-          if (created && this.items.length) this.openDetail(this.items[0]);
+          // 全部是新题，直接跳到刚刚入库的那一道；若被当前筛选隐藏则不要误开无关旧题
+          if (createdId) {
+            const fresh = this.items.find(x => Number(x.id) === Number(createdId));
+            if (fresh) this.openDetail(fresh);
+          }
         }
       }
     },
@@ -7721,6 +7906,7 @@ const app = createApp({
         const d = await r.json();
         // 期间用户已切到别的线程：丢弃这次响应，否则会把新线程的对话覆盖掉
         if (this.threadId !== id) return;
+        this.chatError = '';
         // 把服务端存的 anim_url/anim_title 归一成前端用的 anim 对象
         this.chatMsgs = (d.messages || []).map(m => Object.assign({}, m, {
           anim: m.anim_url ? { title: m.anim_title || '可视化动画', url: m.anim_url, show: false } : null,
@@ -7732,7 +7918,8 @@ const app = createApp({
         }));
       } catch (e) {
         if (this.threadId !== id) return;
-        this.chatMsgs = [];
+        this.chatError = netErrMsg(e);
+        // 保留已显示的旧消息，只有首次确实没有数据才呈现空状态
       }
       // 只有点开对话时才滚到底；打开某道题时不能把详情直接甩到最下面。
       if (scrollBottom) this.$nextTick(() => this.scrollChat(true));
@@ -7848,13 +8035,17 @@ const app = createApp({
         // 就地更新：列表卡片、当前详情、统计都要跟着变
         const patch = {
           variant_result: d.item.variant_result, variant_done_at: d.item.variant_done_at,
-          review_due_at: d.item.review_due_at, review_stage: d.stage
+          review_due_at: d.item.review_due_at, review_stage: d.stage,
+          due: !!d.item.due
         };
         const idx = this.items.findIndex(x => x.id === it.id);
         if (idx >= 0) Object.assign(this.items[idx], patch);
+        if (this.dueOnly && result !== 'skip' && !d.item.due) {
+          this.items = this.items.filter(x => x.id !== it.id);
+        }
         if (this.current && this.current.id === it.id) Object.assign(this.current, patch);
         this.loadStats();
-        if (result === 'right') this.notify('记下了。下次复习 ' + d.next_due + '（' + d.interval_days + ' 天后）');
+        if (result === 'right') this.notify('记下了。下次复习 ' + this.fmtDate(d.next_due) + '（' + d.interval_days + ' 天后）');
         else if (result === 'wrong') this.notify('记下了。明天它会回到「今天该复习」里', 'error');
         else this.notify('已撤销');
         if (result !== 'skip') this.variantConfidence = 'high';

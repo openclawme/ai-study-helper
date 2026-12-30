@@ -141,12 +141,14 @@
 
   var ready = load();
 
+  var _reCache = Object.create(null);
   function lookup(core, msgs, pats) {
     if (Object.prototype.hasOwnProperty.call(msgs, core)) return msgs[core];
     for (var i = 0; i < pats.length; i++) {
       var p = pats[i];
       try {
-        var re = new RegExp(p.re);
+        var re = _reCache[p.re];
+        if (!re) { re = new RegExp(p.re); _reCache[p.re] = re; }
         var m = re.exec(core);
         if (m) {
           var out = core.replace(re, function () {
@@ -216,7 +218,7 @@
   }
 
   var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, CODE: 1, PRE: 1, SVG: 1 };
-  var SKIP_SELECTOR = '[data-no-i18n],.rich,.ai-content,.katex,.user-content';
+  var SKIP_SELECTOR = '[data-no-i18n],.rich,.ai-content,.katex,.user-content,.chat-msg-item';
 
   function skip(el) {
     if (!el || el.nodeType !== 1) return false;
@@ -225,6 +227,7 @@
   }
 
   function translateTextNode(node) {
+    if (locale === SOURCE) return;
     if (!node || node.nodeType !== 3) return;
     if (skip(node.parentElement)) return;
     var raw = node.nodeValue || '';
@@ -389,6 +392,7 @@
   function startObserver() {
     if (observer || !document.body) return;
     observer = new MutationObserver(function (muts) {
+      if (locale === SOURCE) return;
       for (var i = 0; i < muts.length; i++) {
         var m = muts[i];
         if (m.type === 'characterData') translateTextNode(m.target);

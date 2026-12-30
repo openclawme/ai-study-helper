@@ -377,6 +377,153 @@ try:
           rs3.get("recovered_boosts") == 1 and len(rs3.get("boost_fulfill_tokens") or []) == 1
           and rs3["boost_fulfill_tokens"][0].startswith("native-store:9P8RSXV8TR0V:"), rs3)
     _consume_ok[0] = True
+    # 409/InsufficientQuantity 不能当作已履约成功
+    import io as _io, urllib.error as _urlerr
+    _old_entra, _old_urlopen = main._store_entra_token, main.urllib.request.urlopen
+    try:
+        main._store_entra_token = lambda scope: ("tok", 3600)
+        def _raise_409(*a, **k):
+            raise _urlerr.HTTPError("https://collections", 409, "conflict", {},
+                                     _io.BytesIO(b'{"innererror":{"code":"InsufficientQuantity"}}'))
+        main.urllib.request.urlopen = _raise_409
+        check("collections consume 409 insufficient is not success",
+              _old_consume("k" * 40, {"itemId": "i1"}, "collections:gcl_boost:t1") is False)
+    finally:
+        main._store_entra_token, main.urllib.request.urlopen = _old_entra, _old_urlopen
+
+    # 同一交易不能被第二个站内账号重复领取；同一 key 绑定到第一个账号
+    with closing(main.get_conn()) as conn, conn:
+        c1 = conn.execute(
+            "INSERT INTO users(username,pw_hash,email,phone,created_at,plan,quota_period,"
+            " free_q_used,free_chat_used,free_anim_used,boost_q,boost_chat,boost_anim)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            ("share_a", "x", "share_a@example.com", "+8613800004444", now,
+             "free", main._quota_period(), 0, 0, 0, 0, 0, 0))
+        ua = int(c1.lastrowid)
+        c2 = conn.execute(
+            "INSERT INTO users(username,pw_hash,email,phone,created_at,plan,quota_period,"
+            " free_q_used,free_chat_used,free_anim_used,boost_q,boost_chat,boost_anim)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            ("share_b", "x", "share_b@example.com", "+8613800005555", now,
+             "free", main._quota_period(), 0, 0, 0, 0, 0, 0))
+        ub = int(c2.lastrowid)
+    main._store_claim_collection_key(ua, "shared-collections-key")
+    try:
+        main._store_claim_collection_key(ub, "shared-collections-key")
+        check("collections key binds to one account", False)
+    except HTTPException as ex:
+        check("collections key binds to one account", ex.status_code == 409, ex.detail)
+    share_item = {"productId": "9P8RSXV8TR0V", "inAppOfferToken": "gcl_boost",
+                  "productType": "UnmanagedConsumable", "status": "Active",
+                  "transactionId": "share-tx", "itemId": "share-item",
+                  "fulfillmentData": [], "acquiredDate": "2026-12-29T01:00:00Z",
+                  "modifiedDate": "2026-12-29T01:00:00Z",
+                  "endDate": "9999-12-31T23:59:59Z"}
+    main._store_collections_query = lambda key: [share_item]
+    main._store_purchase_collections(ua, "share_a", "gcl_boost", "k" * 40,
+                                     "127.0.0.1", "test", "native")
+    try:
+        main._store_purchase_collections(ub, "share_b", "gcl_boost", "k" * 40,
+                                         "127.0.0.1", "test", "native")
+        check("collections transaction unique across accounts", False)
+    except HTTPException as ex:
+        check("collections transaction unique across accounts", ex.status_code == 409, ex.detail)
+
+    # 订阅续费：同计划仍有效时也要把到期日推进到更新后的 Store endDate，且不重置用量
+    with closing(main.get_conn()) as conn, conn:
+        c = conn.execute(
+            "INSERT INTO users(username,pw_hash,email,phone,created_at,plan,quota_period,"
+            " free_q_used,free_chat_used,free_anim_used,boost_q,boost_chat,boost_anim)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            ("renew_user", "x", "renew@example.com", "+8613800006666", now,
+             "free", main._quota_period(), 0, 0, 0, 0, 0, 0))
+        ruid = int(c.lastrowid)
+    import datetime as _dtmod
+    renew_item = {"productId": "9PK4GLJ88T9Q", "inAppOfferToken": "gcl_pro_monthly",
+                  "productType": "Durable", "status": "Active",
+                  "transactionId": "renew-sub-tx", "itemId": "renew-sub-item",
+                  "acquiredDate": "2026-12-29T01:00:00Z", "modifiedDate": "2026-12-29T01:00:00Z",
+                  "endDate": (_dtmod.datetime.now(_tz.utc) + _dtmod.timedelta(days=10)).isoformat()}
+    main._store_collections_query = lambda key: [renew_item]
+    rn1 = main._store_sync_collections(ruid, "k" * 40)
+    with closing(main.get_conn()) as conn:
+        exp1 = conn.execute("SELECT plan_expires_at FROM users WHERE id=?", (ruid,)).fetchone()[0]
+        conn.execute("UPDATE users SET store_q_used=7 WHERE id=?", (ruid,))
+        conn.commit()
+    renew_item2 = dict(renew_item, endDate=(
+        _dtmod.datetime.now(_tz.utc) + _dtmod.timedelta(days=40)).isoformat())
+    main._store_collections_query = lambda key: [renew_item2]
+    rn2 = main._store_sync_collections(ruid, "k" * 40)
+    with closing(main.get_conn()) as conn:
+        row_r = conn.execute("SELECT plan_expires_at, store_q_used FROM users WHERE id=?",
+                             (ruid,)).fetchone()
+    check("collections subscription renewal extends active plan",
+          rn1.get("restored") == ["gcl_pro_monthly"]
+          and rn2.get("restored") == ["gcl_pro_monthly"]
+          and row_r["plan_expires_at"] > exp1
+          and int(row_r["store_q_used"]) == 7,
+          (exp1, dict(row_r)))
+
+    # 导出解析生成必须扣额度；无额度不调用 AI，失败时退款
+    with closing(main.get_conn()) as conn, conn:
+        c = conn.execute(
+            "INSERT INTO users(username,pw_hash,email,phone,created_at,plan,quota_period,"
+            " free_q_used,free_chat_used,free_anim_used,boost_q,boost_chat,boost_anim)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            ("export_quota_u", "x", "exportq@example.com", "+8613800007777", now,
+             "free", main._quota_period(), 0, main.STORE_PLAN_QUOTAS["free"]["chat"], 0, 0, 0, 0))
+        eq_uid = int(c.lastrowid)
+    _old_call_solution = main.call_solution
+    _sol_calls = [0]
+    try:
+        def _fake_solution(it, uid=None):
+            _sol_calls[0] += 1
+            return {"answer": "1", "methods": [], "verified": True}
+        main.call_solution = _fake_solution
+        r_no = main._ensure_one_solution({"id": 999999, "solution": None}, eq_uid)
+        check("export solution blocked when quota exhausted",
+              r_no is None and _sol_calls[0] == 0)
+        with closing(main.get_conn()) as conn, conn:
+            conn.execute("UPDATE users SET free_chat_used=0 WHERE id=?", (eq_uid,))
+        r_ok = main._ensure_one_solution({"id": 999999, "solution": None}, eq_uid)
+        with closing(main.get_conn()) as conn:
+            used = conn.execute("SELECT free_chat_used FROM users WHERE id=?",
+                                (eq_uid,)).fetchone()[0]
+        check("export solution consumes chat quota",
+              r_ok is not None and _sol_calls[0] == 1 and int(used) == 1)
+        def _raise_sol(it, uid=None):
+            raise RuntimeError("boom")
+        main.call_solution = _raise_sol
+        r_fail = main._ensure_one_solution({"id": 999999, "solution": None}, eq_uid)
+        with closing(main.get_conn()) as conn:
+            used2 = conn.execute("SELECT free_chat_used FROM users WHERE id=?",
+                                 (eq_uid,)).fetchone()[0]
+        check("export solution failure refunds quota",
+              r_fail is None and int(used2) == 1, (r_fail, used2))
+    finally:
+        main.call_solution = _old_call_solution
+
+    # 过期注册/验证码/邮件节流日志会被维护任务清理（PII 保留期限）
+    old_exp = (datetime.now() - timedelta(days=10)).strftime("%Y-%m-%d %H:%M:%S")
+    old_sent = (datetime.now() - timedelta(days=40)).strftime("%Y-%m-%d %H:%M:%S")
+    with closing(main.get_conn()) as conn, conn:
+        conn.execute(
+            "INSERT INTO signups(username,email,phone,pw_hash,code_hash,expires_at,sent_at,ip)"
+            " VALUES (?,?,?,?,?,?,?,?)",
+            ("expired_signup_u", "expired@example.com", "", "x", "", old_exp, old_exp, "1.1.1.1"))
+        conn.execute(
+            "INSERT INTO sms_codes(phone,purpose,request_id,biz_id,mock_hash,created_at,"
+            " expires_at,attempts,ip,consumed) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            ("+8613800008888", "signup", "", "", "", old_exp, old_exp, 0, "1.1.1.1", 0))
+        conn.execute("INSERT INTO mail_log(key,sent_at) VALUES (?,?)",
+                     ("signup:old@example.com", old_sent))
+    main.maintenance_cleanup()
+    with closing(main.get_conn()) as conn:
+        check("maintenance purges expired signups/sms/mail PII",
+              conn.execute("SELECT COUNT(*) FROM signups WHERE username='expired_signup_u'").fetchone()[0] == 0
+              and conn.execute("SELECT COUNT(*) FROM sms_codes WHERE phone='+8613800008888'").fetchone()[0] == 0
+              and conn.execute("SELECT COUNT(*) FROM mail_log WHERE sent_at=?", (old_sent,)).fetchone()[0] == 0)
+
     main._store_collections_query = lambda key: (_ for _ in ()).throw(
         RuntimeError("collections HTTP 401 InconsistentClientId"))
     try:

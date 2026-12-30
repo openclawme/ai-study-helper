@@ -1218,7 +1218,18 @@
         "付款已完成，正在确认到账…": "Payment completed; confirming your credit…",
         "请勿重复付款，正在同步权益，成功后会自动到账。": "Please do not pay again. Benefits are syncing and will be credited automatically once confirmed.",
         "付款已完成，权益已到账": "Payment completed; benefits added to your account",
-        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Payment completed; please do not pay again. The Store record is syncing; your proof is saved and will be credited automatically, or tap \"Retry sync\"."
+        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Payment completed; please do not pay again. The Store record is syncing; your proof is saved and will be credited automatically, or tap \"Retry sync\".",
+        "上传权限帮助": "Upload permission help",
+        "升级会员与购买": "Upgrade and purchase",
+        "题目列表加载失败": "Failed to load your question list",
+        "重新加载": "Reload",
+        "重试": "Retry",
+        "列表刷新失败：": "List refresh failed: ",
+        "对话加载失败：": "Failed to load conversation: ",
+        "正在读取商店商品…": "Loading Store products…",
+        "加载更多": "Load more",
+        "加载更多失败：": "Failed to load more: ",
+        "正在切换题目列表…": "Loading question list…"
     },
     "patterns": [
         {

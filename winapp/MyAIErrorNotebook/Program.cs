@@ -18,7 +18,7 @@ namespace MyAIErrorNotebook;
 internal static class Program
 {
     public const string AppUrl = "https://goodgoodstudy.cc/";
-    public const string AppVersion = "1.1.4";
+    public const string AppVersion = "1.1.5";
 
     [STAThread]
     private static void Main()
@@ -49,6 +49,8 @@ internal sealed class MainForm : Form
 
     private const string BridgeScript = @"(function () {
   if (!window.chrome || !window.chrome.webview) return;
+  // 只在主框架注入桥接，避免被模型生成的同源动画 iframe 调用原生商店接口
+  if (window.top !== window) return;
   var pending = {};
   var seq = 0;
   window.chrome.webview.addEventListener('message', function (ev) {
@@ -58,20 +60,27 @@ internal sealed class MainForm : Form
     var p = pending[msg.id];
     if (!p) return;
     delete pending[msg.id];
+    if (p.timer) clearTimeout(p.timer);
     if (msg.ok) p.resolve(msg.result || {});
     else p.reject(new Error(msg.error || __NATIVE_OP_FAILED__));
   });
-  function call(action, payload) {
+  function call(action, payload, timeoutMs) {
     return new Promise(function (resolve, reject) {
       var id = ++seq;
-      pending[id] = { resolve: resolve, reject: reject };
+      var ms = timeoutMs || 30000;
+      var timer = setTimeout(function () {
+        if (!pending[id]) return;
+        delete pending[id];
+        reject(new Error('Native operation timeout: ' + action));
+      }, ms);
+      pending[id] = { resolve: resolve, reject: reject, timer: timer };
       window.chrome.webview.postMessage({ source: 'gcl-web', id: id, action: action, payload: payload || {} });
     });
   }
   window.__gclNativeStore = {
     version: 1,
-    isAvailable: function () { return call('available', {}); },
-    purchase: function (sku) { return call('purchase', { sku: sku }); },
+    isAvailable: function () { return call('available', {}, 15000); },
+    purchase: function (sku) { return call('purchase', { sku: sku }, 600000); },
     fulfill: function (token) { return call('fulfill', { token: token }); },
     collectionsKey: function (serviceTicket, publisherUserId) {
       return call('collectionsKey', { serviceTicket: serviceTicket, publisherUserId: publisherUserId });
@@ -150,6 +159,7 @@ internal sealed class MainForm : Form
             var hint = string.Format(NativeText.T(_locale, "startup_error_body"), ex.Message);
             MessageBox.Show(this, hint, NativeText.T(_locale, "startup_error_title"),
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Close();
         }
     }
 
@@ -223,14 +233,18 @@ internal sealed class MainForm : Form
         string publisherUserId = "";
         try
         {
-            // 只信任 https://goodgoodstudy.cc 页面发来的消息，避免被导航到外部页面后调用原生商店接口。
+            // 只信任 https://goodgoodstudy.cc 主页面发来的消息，避免被导航到外部页面后调用原生商店接口。
             string? source = null;
             try { source = e.Source; } catch { }
             if (!IsAllowedSource(source)) return;
             using var doc = JsonDocument.Parse(e.WebMessageAsJson);
             var root = doc.RootElement;
-            if (root.TryGetProperty("source", out var src) && src.GetString() != "gcl-web") return;
             if (root.TryGetProperty("id", out var idEl) && idEl.TryGetInt32(out var parsedId)) id = parsedId;
+            if (!root.TryGetProperty("source", out var src) || src.GetString() != "gcl-web")
+            {
+                Reply(id, false, null, "Invalid message source");
+                return;
+            }
             if (root.TryGetProperty("action", out var actionEl)) action = actionEl.GetString() ?? "";
             if (root.TryGetProperty("payload", out var payload) && payload.ValueKind == JsonValueKind.Object)
             {
@@ -246,6 +260,7 @@ internal sealed class MainForm : Form
         }
         catch
         {
+            if (id > 0) Reply(id, false, null, "Invalid message");
             return;
         }
 
