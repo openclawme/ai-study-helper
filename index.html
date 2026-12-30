@@ -6231,6 +6231,7 @@ const app = createApp({
       if (this.storeNative) { await this.buyNativeSku(sku); return; }
       if (!this._dg) { this.loadStoreProducts(); return; }
       this.payBusy = true;
+      this.payResult = null;
       let paymentResp = null;
       try {
         const request = new PaymentRequest([{
@@ -6257,14 +6258,30 @@ const app = createApp({
           });
           try { d = await r.json(); } catch (e) {}
         } catch (e) {
-          try { await paymentResp.complete('fail'); } catch (_) {}
-          this.removePendingStore(queueToken);
-          throw new Error('入账请求失败：' + netErrMsg(e));
+          // 已经拿到商店凭证且结果未知（可能服务端已入账、响应丢失）：保留 pending 并
+          // 完成支付，由待入账队列幂等补记/核销；不能删除凭证或把已付款标记成失败。
+          this.markPendingStoreError(queueToken, '网络异常');
+          this.payResult = { kind: 'pending', sku, at: paidAt };
+          try { await paymentResp.complete('success'); } catch (_) {}
+          paymentResp = null;
+          this.notify('付款已完成，但网络异常导致权益暂未到账；凭证已保存，恢复网络后会自动重试同步', 'error', 6000);
+          return;
         }
         if (!r.ok) {
+          const msg = (d && d.detail) || ('入账失败 HTTP ' + r.status);
+          const retryable = r.status === 401 || r.status === 408 || r.status === 429 || r.status >= 500;
+          if (retryable) {
+            this.markPendingStoreError(queueToken, msg);
+            this.payResult = { kind: 'pending', sku, at: paidAt };
+            try { await paymentResp.complete('success'); } catch (_) {}
+            paymentResp = null;
+            this.notify('付款已完成，权益同步暂时失败（' + msg + '），凭证已保存并会自动重试', 'error', 6000);
+            return;
+          }
           try { await paymentResp.complete('fail'); } catch (_) {}
+          paymentResp = null;
           this.removePendingStore(queueToken);
-          throw new Error((d && d.detail) || ('入账失败 HTTP ' + r.status));
+          throw new Error(msg);
         }
         if (d.quota) this.quota = d.quota;
         try { await paymentResp.complete('success'); } catch (e) {}
@@ -8032,6 +8049,13 @@ const app = createApp({
         this.showExport = false;
         this.notify('已生成 ' + count + ' 道题的 PDF（'
                     + (blob.size / 1024 / 1024).toFixed(1) + ' MB）：' + fname);
+        const solMissing = Number(r.headers.get('X-Solutions-Missing') || 0) || 0;
+        const answerDropped = (r.headers.get('X-Answer-Page-Dropped') || '') === '1';
+        if (answerDropped) {
+          this.notify('PDF 已生成，但答案页渲染失败，已导出不含答案页的版本', 'error', 7000);
+        } else if (withAnswerPage && solMissing > 0) {
+          this.notify('PDF 已生成，但有 ' + solMissing + ' 道题的答案解析未生成或未通过复核', 'error', 7000);
+        }
       } catch (e) {
         this.notify('导出失败：' + e.message, 'error');
       } finally {

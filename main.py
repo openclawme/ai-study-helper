@@ -1047,25 +1047,31 @@ def _store_end_local_str(item: Dict[str, Any], default_days: int = 31) -> str:
     return local_dt.strftime("%Y-%m-%d %H:%M:%S")
 
 
-def quota_sync_store_plan(uid: int, plan: str, expires_local: str) -> None:
-    """启动同步用：按 Store 的实际到期日延长/恢复会员；不缩短已有到期日，不重复重置用量。"""
+def _quota_sync_store_plan_conn(conn: sqlite3.Connection, uid: int,
+                                plan: str, expires_local: str) -> None:
+    """在调用方事务内同步 Store 会员到期日，供订阅恢复订单与权益原子落库复用。"""
     if plan not in ("pro", "pro_max") or not expires_local:
         return
+    row = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+    if not row:
+        return
+    active_same = _plan_is_active(row) and row["plan"] == plan
+    if active_same:
+        old_exp = row["plan_expires_at"] or ""
+        if expires_local > old_exp:
+            conn.execute("UPDATE users SET plan_expires_at=? WHERE id=?",
+                         (expires_local, uid))
+        return
+    conn.execute(
+        "UPDATE users SET plan=?, plan_expires_at=?, quota_period=?,"
+        " store_q_used=0, store_chat_used=0, store_anim_used=0 WHERE id=?",
+        (plan, expires_local, _quota_period(), uid))
+
+
+def quota_sync_store_plan(uid: int, plan: str, expires_local: str) -> None:
+    """启动同步用：按 Store 的实际到期日延长/恢复会员；不缩短已有到期日，不重复重置用量。"""
     with closing(get_conn()) as conn, conn:
-        row = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
-        if not row:
-            return
-        active_same = _plan_is_active(row) and row["plan"] == plan
-        if active_same:
-            old_exp = row["plan_expires_at"] or ""
-            if expires_local > old_exp:
-                conn.execute("UPDATE users SET plan_expires_at=? WHERE id=?",
-                             (expires_local, uid))
-            return
-        conn.execute(
-            "UPDATE users SET plan=?, plan_expires_at=?, quota_period=?,"
-            " store_q_used=0, store_chat_used=0, store_anim_used=0 WHERE id=?",
-            (plan, expires_local, _quota_period(), uid))
+        _quota_sync_store_plan_conn(conn, uid, plan, expires_local)
 
 
 def _quota_add_boost_conn(conn: sqlite3.Connection, uid: int,
@@ -2529,12 +2535,13 @@ def _recrop_region_to_jpeg(page_bytes: bytes, polygons: List[List[List[float]]],
     选区外填白（或纸张底色），多留约 0.3% 边缘避免切掉笔画。
     """
     with Image.open(io.BytesIO(page_bytes)) as src:
+        W, H = src.size
+        if W * H > 50_000_000:
+            raise RuntimeError("原图过大，无法圈选处理")
         im = ImageOps.exif_transpose(src).convert("RGB")
         W, H = im.size
     if W < 8 or H < 8:
         raise RuntimeError("原图尺寸过小")
-    if W * H > 50_000_000:
-        raise RuntimeError("原图过大，无法圈选处理")
 
     mask = np.zeros((H, W), dtype=np.uint8)
     for poly in polygons:
@@ -3595,11 +3602,11 @@ def _ensure_one_solution(it: Dict[str, Any], uid: Optional[int]) -> Optional[Dic
 
 def ensure_solutions(items: List[Dict[str, Any]]) -> Tuple[int, int]:
     """导出「答案与解析页」前，补齐缺失的参考答案（扣 chat 额度 + 有界并发，失败不阻断导出）。"""
-    if not api_key_ready():
-        return 0, 0
     missing = [it for it in items if not _solution_usable(it.get("solution"))]
     if not missing:
         return 0, 0
+    if not api_key_ready():
+        return 0, len(missing)
     uid = current_uid()
     if len(missing) == 1:
         generated = 1 if _ensure_one_solution(missing[0], uid) else 0
@@ -3781,6 +3788,7 @@ def _figure_photo_crop_bytes(row: Any, box: Any = None,
         if not b:
             return b""
         with Image.open(src) as im:
+            _check_image_pixels(im, "原图")
             im = ImageOps.exif_transpose(im).convert("RGB")
             W, H = im.size
             pad = 0.008
@@ -4439,6 +4447,7 @@ def _figure_add_locate_grid(raw: bytes) -> bytes:
     """给定位原图叠一层 10% 浅蓝网格 + 边缘红色百分数刻度，减少模型估 box 的偏差。"""
     try:
         with Image.open(io.BytesIO(raw)) as im:
+            _check_image_pixels(im, "插图原图")
             im = ImageOps.exif_transpose(im).convert("RGB")
             W, H = im.size
             scale = min(1.0, 1600.0 / max(W, H, 1))
@@ -4776,6 +4785,8 @@ def _figure_trim_whitespace(im: Image.Image) -> Image.Image:
 def _compose_figure_verify_image(orig_crop: bytes, rendered_png: bytes) -> bytes:
     """把原图裁剪（左）和重画渲染结果（右）拼成一张对比图。"""
     with Image.open(io.BytesIO(orig_crop)) as a, Image.open(io.BytesIO(rendered_png)) as b:
+        _check_image_pixels(a, "插图原图")
+        _check_image_pixels(b, "重画插图")
         a = _figure_trim_whitespace(a.convert("RGB"))
         b = _figure_trim_whitespace(b.convert("RGB"))
         def fit(im: Image.Image) -> Image.Image:
@@ -5067,6 +5078,7 @@ def crop_figure_bytes(row: Any, fig: Dict[str, Any]) -> Tuple[bytes, str]:
         return "", ""
     try:
         with Image.open(src) as im:
+            _check_image_pixels(im, "原图")
             im = ImageOps.exif_transpose(im).convert("RGB")
             W, H = im.size
             x0, y0, x1, y1 = box
@@ -9213,6 +9225,7 @@ def _anim_fallback_data_uri(mid: int) -> str:
             continue
         try:
             with Image.open(path) as im:
+                _check_image_pixels(im, "原图")
                 im = ImageOps.exif_transpose(im)
                 if im.mode != "RGB":
                     im = im.convert("RGB")
@@ -12036,6 +12049,7 @@ def _store_sync_collections(uid: int, collection_key: str) -> Dict[str, Any]:
     now_s = _now_s()
     sub_infos: List[Tuple[int, str, str, str]] = []
     plan_rank = {"pro": 1, "pro_max": 2}
+    matched_subs: List[Tuple[str, Dict[str, Any], Dict[str, Any], str, str]] = []
     for sku_key, sku in STORE_SKUS.items():
         if sku.get("kind") != "subscription":
             continue
@@ -12044,22 +12058,25 @@ def _store_sync_collections(uid: int, collection_key: str) -> Dict[str, Any]:
             continue
         chosen = cands[0]
         gtok = _store_grant_token_for_item(sku_key, chosen)
-        skip_sku = False
+        expires_local = _store_end_local_str(chosen, int(sku.get("days", 31)))
+        matched_subs.append((sku_key, sku, chosen, gtok, expires_local))
+    if matched_subs:
+        # 所有订阅订单和最终会员到期日必须在同一个事务里提交，避免崩溃后留下
+        # “订单已 granted、会员未生效”。重复同步时已存在同账号订单也会再次
+        # 校准到期日，用来修复历史非原子写入留下的状态。
         with closing(get_conn()) as conn:
             conn.execute("BEGIN IMMEDIATE")
             try:
-                exists = conn.execute(
-                    "SELECT user_id FROM store_orders WHERE purchase_token=?"
-                    " AND status='granted' AND verified=1 LIMIT 1", (gtok,)).fetchone()
-                if exists:
-                    if int(exists["user_id"]) != int(uid):
-                        conn.rollback()
-                        skip_sku = True
-                else:
-                    if not _store_grant_rate_ok(conn, uid, sku_key):
-                        conn.rollback()
-                        skip_sku = True
+                for sku_key, sku, chosen, gtok, expires_local in matched_subs:
+                    exists = conn.execute(
+                        "SELECT user_id FROM store_orders WHERE purchase_token=?"
+                        " AND status='granted' AND verified=1 LIMIT 1", (gtok,)).fetchone()
+                    if exists:
+                        if int(exists["user_id"]) != int(uid):
+                            continue
                     else:
+                        if not _store_grant_rate_ok(conn, uid, sku_key):
+                            continue
                         conn.execute(
                             "INSERT INTO store_orders (user_id, sku, purchase_token, kind, status, verified, created_at, raw)"
                             " VALUES (?,?,?,?,?,?,?,?)",
@@ -12069,19 +12086,18 @@ def _store_sync_collections(uid: int, collection_key: str) -> Dict[str, Any]:
                                          "itemId": str(chosen.get("itemId") or ""),
                                          "transactionId": str(chosen.get("transactionId") or "")},
                                         ensure_ascii=False)))
-                        conn.commit()
+                    if expires_local:
+                        sub_infos.append((plan_rank.get(str(sku.get("plan") or ""), 0),
+                                          sku_key, str(sku["plan"]), expires_local))
+                if sub_infos:
+                    sub_infos.sort(key=lambda x: (-x[0], x[1]))
+                    best = sub_infos[0]
+                    _quota_sync_store_plan_conn(conn, uid, best[2], best[3])
+                conn.commit()
+            except HTTPException:
+                conn.rollback(); raise
             except Exception:
                 conn.rollback(); raise
-        if skip_sku:
-            continue
-        expires_local = _store_end_local_str(chosen, int(sku.get("days", 31)))
-        if expires_local:
-            sub_infos.append((plan_rank.get(str(sku.get("plan") or ""), 0),
-                              sku_key, str(sku["plan"]), expires_local))
-    if sub_infos:
-        sub_infos.sort(key=lambda x: (-x[0], x[1]))
-        best = sub_infos[0]
-        quota_sync_store_plan(uid, best[2], best[3])
         restored = [x[1] for x in sub_infos]
     # 恢复因网络/配置异常未入账、或已入账但未履约的加量包，并完成 Store 履约解锁复购
     for sku_key, sku in STORE_SKUS.items():
@@ -12954,7 +12970,7 @@ def serve_animation(name: str):
         → 读不到 Cookie / localStorage，发出的同源请求也带不上登录态、读不到响应
       · default-src 'none' + connect-src 'none'
         → 掐断一切外部加载与网络请求，杜绝把数据外传
-      · 只放行内联脚本/样式与 jsDelivr（动画要画图、可能要引 KaTeX）
+      · 只放行内联脚本/样式与内联字体；禁止外部脚本、样式、图片和字库
     """
     if not ANIM_NAME_RE.match(name):
         raise HTTPException(404, "动画不存在")
@@ -13878,6 +13894,7 @@ def ensure_thumb(mid: int, src_abs: str) -> str:
             pass          # 原图没了就往下走，让下面的 open 去报错并退回大图
     try:
         with Image.open(src_abs) as im:
+            _check_image_pixels(im, "原图")
             im = im.convert("RGB")
             im.thumbnail((THUMB_EDGE, THUMB_EDGE), Image.LANCZOS)
             buf = io.BytesIO()
@@ -14874,6 +14891,7 @@ def rotate_mistake(mid: int, req: RotateReq):
                 continue
             try:
                 with Image.open(path) as im:
+                    _check_image_pixels(im, "原图")
                     im = ImageOps.exif_transpose(im)
                     im = im.rotate(-int(req.degrees), expand=True)
                     im.convert("RGB").save(path, "JPEG", quality=JPEG_QUALITY)
@@ -15801,6 +15819,7 @@ def export_pdf(req: ExportReq):
     content = req.content if req.content in ("new", "redo", "orig", "clean", "both") else "new"
     layout = "compact" if req.layout == "compact" else "roomy"
     solutions_generated = solutions_missing = 0
+    answer_page_dropped = 0
     if content == "new":
         if req.with_answer_page:
             # 答案与解析页：首次导出时按需生成并缓存（一道题只生成一次）。
@@ -15828,6 +15847,8 @@ def export_pdf(req: ExportReq):
         except Exception as e:
             # Chromium 没装/临时失败时别让用户拿不到 PDF：退回旧的图片版（保留题干和图）
             print(f"  ⚠️  全新题 PDF 渲染失败，回退旧版：{type(e).__name__}: {e}", flush=True)
+            if req.with_answer_page:
+                answer_page_dropped = 1
             pdf_bytes = build_pdf(
                 items, content="clean", layout=layout,
                 with_variant=req.with_variant, with_answer_page=False,
@@ -15862,7 +15883,10 @@ def export_pdf(req: ExportReq):
             "X-Layout": layout,
             "X-Solutions-Generated": str(solutions_generated),
             "X-Solutions-Missing": str(solutions_missing),
-            "Access-Control-Expose-Headers": "Content-Disposition, X-Item-Count, X-Content-Mode, X-Layout",
+            "X-Answer-Page-Dropped": str(answer_page_dropped),
+            "Access-Control-Expose-Headers": "Content-Disposition, X-Item-Count, X-Content-Mode, "
+                                             "X-Layout, X-Solutions-Generated, X-Solutions-Missing, "
+                                             "X-Answer-Page-Dropped",
         },
     )
 

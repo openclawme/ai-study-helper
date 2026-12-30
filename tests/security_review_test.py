@@ -4,6 +4,7 @@
 Covers maintenance page_path preservation, account deletion cleanup, hard quota
 limits, and SVG sanitizer bypasses (no network/production data).
 """
+import hashlib
 import json
 import os
 import shutil
@@ -124,6 +125,19 @@ with closing(main.get_conn()) as conn:
                            ("+8613800001111",)).fetchone()[0] == 0)
     check("account delete clears Store key bindings",
           conn.execute("SELECT COUNT(*) FROM store_key_bindings WHERE user_id=?", (uid,)).fetchone()[0] == 0)
+with closing(main.get_conn()) as conn, conn:
+    cur = conn.execute(
+        "INSERT INTO users(username,pw_hash,created_at,plan,quota_period,"
+        " free_q_used,free_chat_used,free_anim_used,boost_q,boost_chat,boost_anim)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        ("rebind_user", "x", now, "free", main._quota_period(), 0, 0, 0, 0, 0, 0))
+    rebind_uid = int(cur.lastrowid)
+main._store_claim_collection_key(rebind_uid, "review-binding-key")
+with closing(main.get_conn()) as conn:
+    check("Store key can rebind after account deletion",
+          conn.execute("SELECT user_id FROM store_key_bindings WHERE key_hash=?",
+                       (hashlib.sha256(b"review-binding-key").hexdigest(),)
+                       ).fetchone()[0] == rebind_uid)
 check("delete reports no file errors", not res.get("file_errors"), res)
 
 # hard quota: exhausted formal account returns None and blocks
@@ -568,6 +582,51 @@ try:
     check("retry after rollback grants boost atomically",
           atomic_res["quota"]["boost"]["q"] == 100, atomic_res.get("quota"))
 
+    # Collections 订阅恢复也必须订单与会员到期日同事务：注入失败后订单回滚，重试后生效。
+    with closing(main.get_conn()) as conn, conn:
+        sub_sync_uid = int(conn.execute(
+            "INSERT INTO users(username,pw_hash,created_at,plan,quota_period,"
+            " free_q_used,free_chat_used,free_anim_used,boost_q,boost_chat,boost_anim)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            ("sub_sync_atomic_user", "x", now, "free", main._quota_period(),
+             0, 0, 0, 0, 0, 0)).lastrowid)
+    sub_sync_item = {
+        "productId": "9PK4GLJ88T9Q", "inAppOfferToken": "gcl_pro_monthly",
+        "productType": "Durable", "status": "Active",
+        "transactionId": "sub-sync-atomic-tx", "itemId": "sub-sync-atomic-item",
+        "acquiredDate": now, "modifiedDate": now,
+        "endDate": (datetime.now(_tz.utc) + timedelta(days=20)).isoformat(),
+    }
+    main._store_collections_query = lambda key: [sub_sync_item]
+    real_sync_plan = main._quota_sync_store_plan_conn
+    main._quota_sync_store_plan_conn = lambda *a, **k: (_ for _ in ()).throw(
+        RuntimeError("injected-sub-sync"))
+    try:
+        try:
+            main._store_sync_collections(sub_sync_uid, "sub-sync-atomic-key")
+            check("subscription sync failure injected", False)
+        except RuntimeError:
+            check("subscription sync failure injected", True)
+    finally:
+        main._quota_sync_store_plan_conn = real_sync_plan
+    with closing(main.get_conn()) as conn:
+        row_sub = conn.execute("SELECT plan FROM users WHERE id=?", (sub_sync_uid,)).fetchone()
+        orders_sub = conn.execute(
+            "SELECT COUNT(*) FROM store_orders WHERE user_id=? AND kind='subscription'",
+            (sub_sync_uid,)).fetchone()[0]
+    check("failed subscription entitlement rolls back sync order",
+          orders_sub == 0 and row_sub["plan"] == "free", (orders_sub, dict(row_sub)))
+    sub_sync_res = main._store_sync_collections(sub_sync_uid, "sub-sync-atomic-key")
+    with closing(main.get_conn()) as conn:
+        row_sub = conn.execute("SELECT plan FROM users WHERE id=?", (sub_sync_uid,)).fetchone()
+        orders_sub = conn.execute(
+            "SELECT COUNT(*) FROM store_orders WHERE user_id=? AND kind='subscription'",
+            (sub_sync_uid,)).fetchone()[0]
+    check("subscription sync grants plan atomically after retry",
+          sub_sync_res.get("restored") == ["gcl_pro_monthly"]
+          and row_sub["plan"] == "pro" and orders_sub == 1,
+          (sub_sync_res.get("restored"), dict(row_sub), orders_sub))
+
     with closing(main.get_conn()) as conn, conn:
         conn.execute("UPDATE users SET free_chat_used=20, store_chat_used=20, boost_chat=0 WHERE id=?",
                      (atomic_uid,))
@@ -585,6 +644,55 @@ try:
         check("export answer page preflights quota", ex.status_code == 402, ex.detail)
     finally:
         main._uid.reset(_ctx_token)
+
+    # 无 API Key 时也要如实报告缺失解析数量，而不是 0。
+    real_api_ready = main.api_key_ready
+    main.api_key_ready = lambda: False
+    try:
+        gen_missing = main.ensure_solutions([{"id": 987654, "solution": None}])
+    finally:
+        main.api_key_ready = real_api_ready
+    check("export solution missing count without api key", gen_missing == (0, 1), gen_missing)
+
+    # 导出响应头要回传解析生成/缺失/答案页回退状态，并允许跨域读取。
+    real_ensure, real_build_new, real_build_pdf = (
+        main.ensure_solutions, main.build_new_pdf, main.build_pdf)
+    real_quota_enforced = main.quota_enforced
+    try:
+        main.quota_enforced = lambda: False
+        main.ensure_solutions = lambda items: (2, 1)
+        main.build_new_pdf = lambda *a, **k: b"%PDF-1.4 test"
+        _ctx_token = main._uid.set(atomic_uid)
+        try:
+            resp_ok = main.export_pdf(main.ExportReq(
+                ids=[exp_mid], scope="selected", content="new", with_answer_page=True))
+        finally:
+            main._uid.reset(_ctx_token)
+        hdr_ok = resp_ok.headers
+        check("export reports solution counts and exposes headers",
+              hdr_ok.get("x-solutions-generated") == "2"
+              and hdr_ok.get("x-solutions-missing") == "1"
+              and hdr_ok.get("x-answer-page-dropped") == "0"
+              and "X-Solutions-Missing" in hdr_ok.get("access-control-expose-headers", "")
+              and "X-Answer-Page-Dropped" in hdr_ok.get("access-control-expose-headers", ""),
+              dict(hdr_ok))
+        main.ensure_solutions = lambda items: (0, 1)
+        main.build_new_pdf = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("render fail"))
+        main.build_pdf = lambda *a, **k: b"%PDF-fallback"
+        _ctx_token = main._uid.set(atomic_uid)
+        try:
+            resp_fb = main.export_pdf(main.ExportReq(
+                ids=[exp_mid], scope="selected", content="new", with_answer_page=True))
+        finally:
+            main._uid.reset(_ctx_token)
+        check("export reports answer page fallback",
+              resp_fb.headers.get("x-answer-page-dropped") == "1"
+              and resp_fb.headers.get("x-solutions-generated") == "0",
+              dict(resp_fb.headers))
+    finally:
+        main.ensure_solutions, main.build_new_pdf, main.build_pdf = (
+            real_ensure, real_build_new, real_build_pdf)
+        main.quota_enforced = real_quota_enforced
 
     # 节流成功后必须清掉线程局部撤销映射。
     main.mail_throttle("review-commit@example.com", "10.0.0.9")

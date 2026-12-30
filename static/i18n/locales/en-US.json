@@ -788,6 +788,7 @@
         "按 / 聚焦搜索": "Press / to focus search",
         "首次生成缺少的答案解析会调用 AI 并独立复核，可能需要几十秒到几分钟；未通过复核的答案不会展示，通过后会缓存。": "The first time, AI generates and independently verifies missing answer explanations, which may take tens of seconds to a few minutes. Unverified answers are never shown; verified ones are cached for faster exports.",
         "AI 正在生成并复核答案解析，请保持页面打开…": "AI is generating and independently verifying answer explanations. Please keep this page open…",
+        "PDF 已生成，但答案页渲染失败，已导出不含答案页的版本": "PDF generated, but the answer page failed to render; exported without the answer page.",
         "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；未通过复核的答案不会展示，通过后会缓存。": "The first time, AI generates and independently verifies missing answer explanations and diagrams, which may take tens of seconds to a few minutes. Unverified answers are never shown; verified ones are cached for faster exports.",
         "知识点掌握度": "Concept mastery",
         "最该补": "Focus next",
@@ -1819,6 +1820,10 @@
         {
             "re": "^已生成 (\\d+) 道题的 PDF（(.*?) MB）：(.*)$",
             "to": "Generated a PDF for {1} question(s) ({2} MB): {3}"
+        },
+        {
+            "re": "^PDF 已生成，但有 (\\d+) 道题的答案解析未生成或未通过复核$",
+            "to": "PDF generated, but {1} question(s) have no verified answer explanation."
         },
         {
             "re": "^选择 (.*)$",
