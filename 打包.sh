@@ -25,7 +25,7 @@ rm -rf "$STAGE"
 mkdir -p "$STAGE"
 
 # ── 代码 ────────────────────────────────────────────────────────────────
-for f in main.py index.html admin.html start.sh requirements.txt README.md .gitignore; do
+for f in main.py index.html admin.html start.sh requirements.txt requirements.lock README.md .gitignore; do
   [ -f "$f" ] && cp -a "$f" "$STAGE/" || echo "  ⚠️  缺文件：$f"
 done
 

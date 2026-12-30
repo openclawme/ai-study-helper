@@ -57,7 +57,7 @@ cd /home/admin/gcl
 脚本最后会检查一遍。带的东西：
 
 ```
-main.py  index.html  admin.html  start.sh  requirements.txt  README.md
+main.py  index.html  admin.html  start.sh  requirements.txt  requirements.lock  README.md
 static/   学生的照片、缩略图、动画（约 23MB）
 fonts/    NotoSansSC.ttf（17MB，免得新机器连不上 Google Fonts）
 mistakes.db   在线热备份出来的，服务不用停
@@ -255,7 +255,7 @@ cd /root/cuoti && ./start.sh
 
 ```bash
 # 本机
-cd /home/admin/gcl && tar czf /tmp/code.tgz main.py index.html admin.html start.sh requirements.txt
+cd /home/admin/gcl && tar czf /tmp/code.tgz main.py index.html admin.html start.sh requirements.txt requirements.lock
 scp /tmp/code.tgz root@新服务器IP:/root/cuoti/
 # 新服务器
 cd /root/cuoti && tar xzf code.tgz && ./start.sh
