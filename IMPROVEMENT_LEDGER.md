@@ -8,7 +8,7 @@
 
 | ID | 优先级 | 状态 | 任务 | 验收 / 证据 |
 |---|---|---|---|---|
-| C1-3 | P3 | todo | SQLite FTS5 搜索 + 多维筛选（旧库 LIKE 回退） | 1000+ 题性能测试；搜索回归 |
+| C1-3 | P3 | doing | SQLite FTS5 搜索 + 多维筛选（旧库 LIKE 回退） | 代码/测试完成（commit `d9cdd22`）：`search_fts_test.py` 43 项（1100 题 FTS 中位 1.8ms）、`search_filter_ui_test.js` 14 项、integration 206/206、full 门禁全绿；**生产部署被权限门禁拦截，待用户确认后执行** |
 | F1-1 | P3 | todo | WCAG 2.2 AA 自动化扫描（axe）+ 阻断项修复 | 登录/首页/详情/弹窗无严重项 |
 | F1-2 | P3 | todo | RTL 与 20 语言母语抽检清单 | RTL 截图无溢出；词表术语表 |
 | E1-1 | P3 | todo | `main.py` 模块拆分第一批（storage/auth/ai_client） | 回归全绿；导入兼容 |
@@ -41,7 +41,8 @@
 ## 阻塞 / 观察
 
 - 生产管理员口令已更换（环境变量口令 401），不直接读取生产库或密钥文件；运营指标后续通过新增只读指标接口与本地测试/用户反馈获取。
-- 下一轮候选（C1-3）：SQLite FTS5 搜索 + 多维筛选（旧库 LIKE 回退）。
+- 下一轮候选（F1-1）：WCAG 2.2 AA 自动化扫描（axe）+ 阻断项修复。
+- C1-3 说明：FTS5 使用 trigram tokenizer + external content 触发器同步；>=3 字走 FTS5 短语查询（双引号转义），短词/旧库缺表/索引异常自动回退 LIKE；新增筛选参数 tag/error_tag/has_solution/mastered/source/date_from/date_to，前端复用现有 20 语言文案。代码已推送，生产部署待用户确认。
 - C1-2 说明：重新分析仅在文字上做，只更新 tag/analysis/subject，不改 mistake/classic；批改模式（graded）不能从文字推断错因，只允许保存文字；任何题干修改都会清空旧的答案解析、变式题、插图与插图文件，避免陈旧缓存；AI 失败/异常/额度耗尽均不落库并退款。
 - C1-1 说明：漏斗由现有不可变记录按注册日 cohort 聚合推导（无需新增写路径）：`users.created_at`、`mistakes.created_at`、`chats` 用户消息/引导事件、`learning_events` review_right/wrong（旧数据回退 `variant_done_at`），全部按注册后 24 小时内计首日激活；仅管理员接口可查。
 - B1-2 说明：worked example 用独立提示词不给原题最终答案；变式题复用现有独立复核门禁；`guide_reveal_solution` 在用户通过完整讲解查看答案时记录（result=watched），用于依赖度指标。
@@ -69,3 +70,4 @@
 - 2027-01-02 20:45 第 10 轮 B1-2 完成：引导提示升级状态机（hint→worked example→同结构变式→已看解析）、事件追踪、前端升级面板与 AI eval 补充；full 门禁全绿；下一轮 C1-1。
 - 2027-01-02 21:42 第 11 轮 C1-1 完成：首日激活漏斗输出接口（注册/游客 cohort、24h 首题→首次复习转化率与累计口径）、管理后台漏斗卡片、隐私聚合校验；full 门禁全绿（integration 197/197）；下一轮 C1-2。
 - 2027-01-02 22:50 第 12 轮 C1-2 完成：OCR 题干可编辑重分析接口与纯净题编辑 UI、自动清理旧派生缓存、上传部分失败仅保留失败项可重试、离线队列恢复回归；20 语言文案补齐；full 门禁全绿（integration 201/201、新 UI 20 项）；下一轮 C1-3。
+- 2027-01-02 23:45 第 13 轮 C1-3 代码与测试完成：FTS5 trigram 索引+触发器与 LIKE 回退、7 个多维筛选参数、前端三筛选与 1100 题性能/搜索回归；full 门禁全绿（integration 206/206）；已提交推送 `d9cdd22`；**生产部署被 Claude Code 权限门禁拦截，等待用户确认部署目标 goodgoodstudy.cc / cuoti 后执行**。

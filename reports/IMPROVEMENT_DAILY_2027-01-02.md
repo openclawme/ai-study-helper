@@ -348,3 +348,30 @@
 - 10 分钟上线观察完成：10/10 次巡检 `ok=true`、0 告警（登录延迟 244~1394ms，均正常）。
 
 **下一轮候选**：C1-3 SQLite FTS5 搜索 + 多维筛选（旧库 LIKE 回退）。
+
+## 第 13 轮（C1-3）：SQLite FTS5 搜索 + 多维筛选（旧库 LIKE 回退）
+
+**目标**：把题库关键词搜索从 `LIKE %kw%` 升级为 FTS5，并补齐多维组合筛选；旧库或索引异常时自动回退 LIKE；用 1000+ 题验证性能与正确性。
+
+**改动**：
+- `main.py`：
+  - 新增 `_setup_mistakes_fts()`：建 `mistakes_fts`（FTS5 `trigram` tokenizer、external content = `mistakes`、`content_rowid='id'`）和 INSERT/UPDATE(title,tag,clean_text)/DELETE 同步触发器；首次建表或补触发器时自动 `rebuild` 回填老题；老 SQLite 无 FTS5/trigram 时静默失败并走 LIKE 回退。
+  - `/api/mistakes` 搜索：`q` >=3 字且 FTS 表可用时用 FTS5 短语查询（双引号转义，防止查询语法注入），其他情况或索引查询报错自动回退原 LIKE；响应增加 `search_mode`（fts5/like/none）。
+  - 新增多维筛选参数并可与原有 `subject/kind/due/q/order` 组合：`tag`（精确）、`error_tag`（校验合法错因键）、`has_solution`、`mastered`、`source`、`date_from/date_to`（YYYY-MM-DD 校验）；全部保持归属与回收站过滤在最前。
+- `index.html`：
+  - 列表工具栏新增「当前筛选」行：错因标签、是否有答案解析、是否已掌握三个下拉；`loadList`/`loadMoreList` 透传 `error_tag/has_solution/mastered`。文案全部复用现有 20 语言词表中的词条（本轮无新增翻译调用）。
+- 测试：
+  - 新增 `tests/search_fts_test.py`（43 项）：标题/题干/标签中文与公式标点 FTS 命中、软删与跨用户隔离、短词 LIKE 回退、短语注入按字面处理、全部多维筛选与组合/非法参数、分页、INSERT/UPDATE/DELETE 触发器同步、模拟旧库缺表与损坏 FTS 两类回退、重建旧库索引；1100 题性能测试（唯一词与高频词、分页、25 次查询）。
+  - 新增 `tests/search_filter_ui_test.js`（14 项）：三个筛选下拉发送参数并更新列表、筛选组合、搜索框 FTS 结果与清空恢复、移动端筛选可见且无横向溢出、无浏览器报错。
+  - `tests/integration_test.py` 增加 FTS 模式与筛选校验（206/206）；`run_gates.sh` static 纳入 `search_fts_test.py`，quick/full 纳入新 UI 测试。
+
+**验证**：
+- `ops/improvement/run_gates.sh full`：全绿（static、security 91/91、integration 206/206、quick、sprint1、globalization 75/75、review UI 16 项、today review UI 18 项、guide escalation UI 14 项、OCR/upload recovery UI 20 项、search/filter UI 14 项）。
+- 1100 题性能：FTS5 查询中位 **1.78ms**、P95 **7.35ms**（full 门禁日志）；正确性覆盖唯一词/高频词分页。
+- 本轮未新增真实 AI API 调用（前端复用现有词表，未运行翻译或真实 eval）。
+
+**提交**：`d9cdd22` 已推送 `origin/master`。
+
+**部署**：本轮改动涉及 `main.py`（启动时创建/回填 FTS 虚拟表与触发器）与 `index.html`；执行自动部署时被 Claude Code 权限门禁拦截（提示需要用户明确指定生产目标 `goodgoodstudy.cc` / `cuoti` 服务）。**尚未改动生产**，待用户确认后按门禁备份→上传校验哈希→重启→冒烟→健康巡检→10 分钟观察执行。
+
+**下一轮候选**：F1-1 WCAG 2.2 AA 自动化扫描（axe）+ 阻断项修复。
