@@ -56,6 +56,7 @@ if missing:
 print("json + locale coverage ok")
 PY
 python3 tests/ai_eval.py --dry-run >/dev/null
+python3 tests/ai_eval_normalize_test.py
 say "static ok"
 
 if [ "$MODE" = "static" ]; then

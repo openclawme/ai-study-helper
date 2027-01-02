@@ -8,7 +8,6 @@
 
 | ID | 优先级 | 状态 | 任务 | 验收 / 证据 |
 |---|---|---|---|---|
-| W1-1 | P1 | todo | 修复 AI eval 归一化器假阴性（`\dfrac`、`\%`、空格、中文标点、化学下标/`\xlongequal`），补离线自测 | 基线 6 个失败用例离线复测通过；自测脚本纳入门禁 |
 | W1-2 | P1 | todo | AI 评测集扩到 150+ 题：补 input_type（照片/手写/反光/旋转/多题/文档）、mode（hint1-3/grade/locate/error_step/chat10）、语言与安全对抗用例 | `ai_eval.py --dry-run` 通过；覆盖率报告含所有维度；不改弱已有用例 |
 | W1-3 | P1 | todo | 确定性校验扩展第一批：单位量纲 + 化学配平/元素守恒（可判定子集） | 新增独立单元测试；错误样例被拦截；`ai_quality_test.py` 通过 |
 | W1-4 | P1 | todo | 复核状态模型 `verified/needs_review/rejected` 与前端“待核对”提示 | 低置信/分歧输出不隐藏且不伪装已验证；API/UI 回归通过 |
@@ -37,6 +36,7 @@
 | W0-4 | 2027-01-02 | 完整回归基线 | security 89/89，integration 187/187，quick/sprint1 通过，globalization 75/75 |
 | W0-5 | 2027-01-02 | AI 评测基线（smoke + full） | smoke 19/20（1 个归一化假阴性）；full 55/61（6 个均为归一化假阴性） |
 | W0-6 | 2027-01-02 | 生产健康基线 | 登录 200/597ms；`cuoti`/`caddy` active；备份 8.4h；磁盘 10%；证书剩 67 天 |
+| W1-1 | 2027-01-02 | 修复 AI eval 归一化假阴性并补离线回归 | `tests/ai_eval.py` 支持 dfrac/百分号/化学下标/xlongequal/空格双形态/中文标点；`ai_eval_normalize_test.py` 16 项 + 61 条基线答案全过；`run_gates.sh quick` 全绿 |
 
 ## 阻塞 / 观察
 
@@ -46,3 +46,4 @@
 ## 循环记录
 
 - 2027-01-02 11:43 Wave 0 完成；准备进入 24×7 循环。
+- 2027-01-02 11:54 第 1 轮 W1-1 完成：AI 评测归一化器修复并通过离线基线 61/61 回归与 quick 门禁；下一轮建议 W1-2（评测集扩到 150+ 题）。

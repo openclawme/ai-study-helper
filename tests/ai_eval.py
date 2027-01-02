@@ -27,18 +27,48 @@ ART = Path(__file__).resolve().parent / ".artifacts" / "ai_eval"
 REPORT = ART / "report.json"
 
 
-def normalize(s: str) -> str:
+def _canonical_answer(s: str) -> str:
+    """Canonicalize LaTeX/Markdown answer text without deleting word spaces.
+
+    Handles forms that previously caused false negatives:
+    - \\dfrac{1}{4}, \\tfrac{1}{4}, \\frac{1}{4} -> 1/4
+    - \\% -> %
+    - \\xlongequal{点燃} / \\xrightarrow{...} -> =
+    - chemistry subscripts H_2 -> H2
+    - braces/formatting wrappers removed; Chinese punctuation preserved
+      (patterns are written with the same Chinese punctuation).
+    """
     s = str(s or "")
-    # 处理 \text{N} / \mathrm{N} / \mathbf{N} 等（允许一层嵌套）
+    for _ in range(3):
+        s = re.sub(r"\\(?:d|t)?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}",
+                   lambda m: f"{m.group(1)}/{m.group(2)}", s)
     for _ in range(2):
         s = re.sub(r"\\(?:text|mathrm|mathbf|mathit|operatorname)\{([^{}]*)\}", r"\1", s)
-    s = s.replace("$", "")
+    s = re.sub(r"\\(?:xlongequal|xrightarrow|xleftarrow)(?:\{[^{}]*\})?", "=", s)
+    s = s.replace("\\%", "%")
     for cmd in ("\\left", "\\right", "\\,", "\\;", "\\!", "\\ "):
-        s = s.replace(cmd, "")
-    s = s.replace("{", "").replace("}", "")
-    s = s.replace("，", ",").replace("。", ".")
-    s = re.sub(r"\s+", "", s)
+        s = s.replace(cmd, " " if cmd == "\\ " else "")
+    s = s.replace("$", "")
+    s = s.replace("{", "").replace("}", "").replace("_", "")
     return s.lower()
+
+
+def normalize(s: str) -> str:
+    """Compact normalized form used for substring checks and legacy matching."""
+    return re.sub(r"\s+", "", _canonical_answer(s))
+
+
+def normalize_spaced(s: str) -> str:
+    """Normalized form keeping single spaces for English phrase patterns."""
+    return re.sub(r"\s+", " ", _canonical_answer(s)).strip()
+
+
+def answer_matches(pattern: str, answer: str) -> bool:
+    """Match an answer regex against compact and space-preserving forms."""
+    for cand in (normalize(answer), normalize_spaced(answer)):
+        if re.search(pattern, cand, re.I):
+            return True
+    return False
 
 
 SUITES = ("smoke", "full")
@@ -168,17 +198,20 @@ def main_cli() -> int:
             rec["verified"] = bool(sol.get("verified"))
             rec["has_figures"] = main._solution_has_figures(sol)
             rec["verification"] = sol.get("verification") or {}
-            answer_norm = normalize(sol.get("answer") or "")
-            matched = bool(re.search(c["answer_regex"], answer_norm, re.I))
+            raw_answer = str(sol.get("answer") or "")
+            answer_forms = (normalize(raw_answer), normalize_spaced(raw_answer))
+            matched = answer_matches(c["answer_regex"], raw_answer)
             rec["matched"] = matched
             must_include = [str(x) for x in (c.get("must_include") or []) if str(x).strip()]
             must_not = [str(x) for x in (c.get("must_not") or []) if str(x).strip()]
-            missing_terms = [x for x in must_include if normalize(x) not in answer_norm]
-            forbidden_terms = [x for x in must_not if normalize(x) and normalize(x) in answer_norm]
+            missing_terms = [x for x in must_include
+                             if not any(normalize(x) in form for form in answer_forms)]
+            forbidden_terms = [x for x in must_not
+                               if normalize(x) and any(normalize(x) in form for form in answer_forms)]
             det_ok = True
             dc = str(c.get("deterministic_check") or "rubric")
             if dc.startswith("regex:"):
-                det_ok = bool(re.search(dc[6:], answer_norm, re.I))
+                det_ok = answer_matches(dc[6:], raw_answer)
             rec["missing_terms"] = missing_terms
             rec["forbidden_terms"] = forbidden_terms
             rec["deterministic_check"] = dc
