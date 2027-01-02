@@ -285,6 +285,10 @@
 - `ops/improvement/run_gates.sh full`：全绿（static、security 91/91、integration 195/195、quick、sprint1、globalization 75/75、review UI 16 项、today review UI 18 项、guide escalation UI 14 项）。
 - 今日 AI 调用估算约 248~268 次（本轮仅 18 次翻译调用，未运行真实 eval 用例），未超 300 次预算。
 
-**部署**：涉及 `main.py`、`index.html` 与 20 个语言词表，已按门禁部署到 `goodgoodstudy.cc`（见下方部署记录）。
+**部署**：已部署到 `goodgoodstudy.cc`。
+- 备份：`/opt/cuoti-backups/code-20270102-204557/`（main.py、index.html、locales）
+- 远端哈希与本地一致：main.py `c6c3bfb1…7daa713`、index.html `555548de…f5147aa3`、20 语言词表聚合 `e6431ffd…5cbdcf`
+- `systemctl restart cuoti` 后 active、`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 374ms）
+- 10 分钟上线观察已启动。
 
 **下一轮候选**：C1-1 首日激活漏斗埋点与基础看板。
