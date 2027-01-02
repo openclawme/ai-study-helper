@@ -257,6 +257,6 @@
 - 备份：`/opt/cuoti-backups/code-20270102-194437/`（main.py、index.html、locales）
 - 远端哈希与本地一致：main.py `3d90ed9f…43ce1217`、index.html `1fedd39f…d283042c5`、20 语言词表聚合 `2a887166…6a2f1fc13`
 - `systemctl restart cuoti` 后 active、`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 307ms）
-- 10 分钟上线观察已启动。
+- 10 分钟上线观察完成：**10/10 次巡检 `ok=true`、0 告警**（登录页延迟 295~690ms，服务/备份/磁盘/证书均正常）。
 
 **下一轮候选**：B1-2 引导提示升级路径（提示层数 → worked example → 同结构变式 → 已看解析）。
