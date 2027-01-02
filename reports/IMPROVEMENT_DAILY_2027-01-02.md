@@ -222,6 +222,11 @@
 - `ops/improvement/run_gates.sh full`：全绿（static、security 90/90、integration 195/195、quick、sprint1、globalization 75/75、review UI 16 项）。
 - 本轮无新增真实 AI API 调用。
 
-**部署**：涉及 `main.py`、`admin.html` 与备份脚本；已按门禁部署到 `goodgoodstudy.cc`（见下方部署记录）。
+**部署**：已部署到 `goodgoodstudy.cc`。
+- 备份：`/opt/cuoti-backups/code-20270102-184019/`（main.py、admin.html、cuoti-backup.sh）
+- 远端哈希与本地一致：main.py `fcf65992…7048e9fc`、admin.html `91cbfc4d…dea1c653`、`/usr/local/bin/cuoti-backup.sh` `6f9624d6…635e080`
+- `systemctl restart cuoti` 后 active、`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 306ms）
+- 已运行新版 `/usr/local/bin/cuoti-backup.sh`：成功生成 `mistakes_20270102_184055.db`（753,664 字节）与 `/opt/cuoti/.backup_status.json`（`cuoti:cuoti 644`，cuoti 用户可读）
+- 10 分钟上线观察已启动。
 
 **下一轮候选**：B1-1 今日复习沉浸视图 + 首页完成环。
