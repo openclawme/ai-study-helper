@@ -313,8 +313,11 @@ def main():
     check("list filter graded", graded and all(x["graded"] == 1 for x in graded), len(graded))
     got = json_req(user1, "GET", "/api/mistakes?subject=数学")["items"]
     check("list filter subject", got and all(x["subject"] == "数学" for x in got), len(got))
-    got = json_req(user1, "GET", "/api/mistakes?q=测试题干")["items"]
+    search_res = json_req(user1, "GET", "/api/mistakes?q=测试题干")
+    got = search_res["items"]
     check("list search", got, len(got))
+    check("list search via fts5", search_res.get("search_mode") == "fts5",
+          search_res.get("search_mode"))
     got = json_req(user1, "GET", "/api/mistakes?order=time_asc")["items"]
     check("list order", got[0]["id"] <= got[-1]["id"], [x["id"] for x in got[:2]])
 
@@ -362,6 +365,15 @@ def main():
     j = json_req(user1, "PATCH", f"/api/mistakes/{mid}", json={"error_tags": ["concept", "calculation"]})
     check("mistake error tags", j.get("ok") and j.get("error_tags") == ["concept", "calculation"], j)
     json_req(user1, "PATCH", f"/api/mistakes/{mid}", expect=400, json={"error_tags": ["nope"]})
+    got = json_req(user1, "GET", "/api/mistakes?error_tag=calculation")["items"]
+    check("list filter error tag", [x["id"] for x in got] == [mid], [x["id"] for x in got])
+    json_req(user1, "GET", "/api/mistakes?error_tag=nope", expect=400)
+    got = json_req(user1, "GET", "/api/mistakes", params={"tag": "数学-测试考点"})["items"]
+    check("list filter tag exact", len(got) == 5, len(got))
+    got = json_req(user1, "GET", "/api/mistakes?has_solution=false")["items"]
+    check("list filter has_solution=false", len(got) == 5, len(got))
+    got = json_req(user1, "GET", "/api/mistakes?mastered=false")["items"]
+    check("list filter mastered=false", len(got) == 5, len(got))
     json_req(user1, "PATCH", f"/api/mistakes/{mid}", json={"subject": "数学", "kind": "mistake"})
 
     # ---------- variant / review / chat ----------

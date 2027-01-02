@@ -481,10 +481,52 @@ def _harden_permissions() -> None:
             pass
 
 
+MISTAKES_FTS_TRIGGERS = ("mistakes_fts_ai", "mistakes_fts_ad", "mistakes_fts_au")
+
+
+def _setup_mistakes_fts(conn: sqlite3.Connection) -> bool:
+    """建/迁移 mistakes 的 FTS5 trigram 索引与同步触发器；老 SQLite 无 FTS5 时静默返回 False。
+
+    使用 external content + triggers：任何 INSERT/DELETE/UPDATE(title,tag,clean_text)
+    都会同步索引，不额外占一份正文。首次建表或补触发器后执行一次 rebuild 回填老题。
+    """
+    try:
+        names = {r[0] for r in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type IN ('table','trigger')"
+            " AND name IN ('mistakes_fts','mistakes_fts_ai','mistakes_fts_ad','mistakes_fts_au')"
+        ).fetchall()}
+        had_table = "mistakes_fts" in names
+        had_triggers = all(t in names for t in MISTAKES_FTS_TRIGGERS)
+        conn.execute(
+            "CREATE VIRTUAL TABLE IF NOT EXISTS mistakes_fts USING fts5("
+            "title, tag, clean_text, content='mistakes', content_rowid='id',"
+            " tokenize='trigram')")
+        conn.execute(
+            "CREATE TRIGGER IF NOT EXISTS mistakes_fts_ai AFTER INSERT ON mistakes BEGIN"
+            " INSERT INTO mistakes_fts(rowid,title,tag,clean_text)"
+            " VALUES (new.id,new.title,new.tag,new.clean_text); END")
+        conn.execute(
+            "CREATE TRIGGER IF NOT EXISTS mistakes_fts_ad AFTER DELETE ON mistakes BEGIN"
+            " INSERT INTO mistakes_fts(mistakes_fts,rowid,title,tag,clean_text)"
+            " VALUES ('delete',old.id,old.title,old.tag,old.clean_text); END")
+        conn.execute(
+            "CREATE TRIGGER IF NOT EXISTS mistakes_fts_au AFTER UPDATE OF title, tag, clean_text ON mistakes BEGIN"
+            " INSERT INTO mistakes_fts(mistakes_fts,rowid,title,tag,clean_text)"
+            " VALUES ('delete',old.id,old.title,old.tag,old.clean_text);"
+            " INSERT INTO mistakes_fts(rowid,title,tag,clean_text)"
+            " VALUES (new.id,new.title,new.tag,new.clean_text); END")
+        if not had_table or not had_triggers:
+            conn.execute("INSERT INTO mistakes_fts(mistakes_fts) VALUES('rebuild')")
+        return True
+    except Exception:
+        return False
+
+
 def _init_db_conn(conn: sqlite3.Connection) -> None:
     os.umask(0o077)
     _create_schema(conn)
     _ensure_columns(conn)
+    _setup_mistakes_fts(conn)
     try:
         conn.execute("PRAGMA journal_mode=WAL")
     except sqlite3.Error:
@@ -15443,11 +15485,52 @@ def _review_today_state(conn: sqlite3.Connection, uid: int, include_items: bool 
 
 
 # ---------------------------- 路由：错题列表 ---------------------------------
+def _fts_table_available(conn: sqlite3.Connection) -> bool:
+    try:
+        return bool(conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='mistakes_fts'"
+        ).fetchone())
+    except sqlite3.Error:
+        return False
+
+
+def _fts_phrase(raw: str) -> str:
+    """把用户输入包成 FTS5 短语，转义双引号，避免把用户输入当查询语法执行。"""
+    return '"' + str(raw).replace('"', '""') + '"'
+
+
+def _query_mistake_list(conn: sqlite3.Connection, where: List[str], args: List[Any],
+                        order_sql: str, lim: int, off: int,
+                        extra_sql: str = "", extra_args: Optional[List[Any]] = None):
+    parts = list(where)
+    vals = list(args)
+    if extra_sql:
+        parts.append(extra_sql)
+        vals.extend(extra_args or [])
+    where_sql = (" WHERE " + " AND ".join(parts)) if parts else ""
+    total = int(conn.execute(
+        "SELECT COUNT(*) FROM mistakes" + where_sql, vals).fetchone()[0])
+    rows = conn.execute(
+        "SELECT * FROM mistakes" + where_sql + order_sql + " LIMIT ? OFFSET ?",
+        (*vals, lim, off)).fetchall()
+    return total, rows
+
+
+_MASTERED_SQL = (
+    "(variant_result='right' AND (COALESCE(review_reps,0) >= 2"
+    " OR COALESCE(review_stability,0) >= 7.0 OR COALESCE(review_stage,0) >= 2))"
+)
+
+
 @app.get("/api/mistakes")
 def list_mistakes(subject: Optional[str] = None, order: str = "time_desc",
                   q: Optional[str] = None, kind: Optional[str] = None,
-                  due: bool = False, limit: int = 500, offset: int = 0):
-    """题目列表。支持科目 / 题型 / 待复习筛选、关键词搜索、三种排序。"""
+                  due: bool = False, limit: int = 500, offset: int = 0,
+                  tag: Optional[str] = None, error_tag: Optional[str] = None,
+                  has_solution: Optional[bool] = None, mastered: Optional[bool] = None,
+                  source: Optional[str] = None, date_from: Optional[str] = None,
+                  date_to: Optional[str] = None):
+    """题目列表。支持 FTS5 全文搜索（短词/旧库回退 LIKE）与多维组合筛选。"""
     _purge_expired_trash()        # 顺带清一次过期回收站（每小时最多一次）
     where, args = [], []
     if due:
@@ -15466,10 +15549,43 @@ def list_mistakes(subject: Optional[str] = None, order: str = "time_desc",
         where.append("kind = ?")
         where.append("graded = 0")
         args.append(kind)
-    if q and q.strip():
-        kw = f"%{q.strip()}%"
-        where.append("(title LIKE ? OR tag LIKE ? OR clean_text LIKE ?)")
-        args += [kw, kw, kw]
+    if tag and tag.strip():
+        where.append("tag = ?")
+        args.append(tag.strip())
+    if error_tag and error_tag.strip():
+        et = error_tag.strip()
+        if et not in ERROR_TAGS:
+            raise HTTPException(400, "未知的错因标签")
+        # error_tags 存 JSON 数组（元素是 ERROR_TAGS 的键），带引号匹配避免前缀误伤
+        where.append("error_tags LIKE ?")
+        args.append(f'%"{et}"%')
+    if has_solution is True:
+        where.append("solution_json <> ''")
+    elif has_solution is False:
+        where.append("solution_json = ''")
+    if mastered is True:
+        where.append(_MASTERED_SQL)
+    elif mastered is False:
+        where.append("NOT " + _MASTERED_SQL)
+    if source and source.strip():
+        where.append("source = ?")
+        args.append(source.strip())
+    if date_from and str(date_from).strip():
+        df = str(date_from).strip()
+        try:
+            datetime.strptime(df, "%Y-%m-%d")
+        except ValueError:
+            raise HTTPException(400, "date_from 日期格式应为 YYYY-MM-DD")
+        where.append("created_at >= ?")
+        args.append(df + " 00:00:00")
+    if date_to and str(date_to).strip():
+        dt = str(date_to).strip()
+        try:
+            datetime.strptime(dt, "%Y-%m-%d")
+        except ValueError:
+            raise HTTPException(400, "date_to 日期格式应为 YYYY-MM-DD")
+        where.append("created_at <= ?")
+        args.append(dt + " 23:59:59")
 
     # 归属过滤永远在最前面：后面无论怎么拼 where 都跑不掉
     where.insert(0, "user_id = ?")
@@ -15477,7 +15593,6 @@ def list_mistakes(subject: Optional[str] = None, order: str = "time_desc",
     # 回收站里的题不出现在列表里
     where.insert(0, "deleted_at = ''")
 
-    where_sql = (" WHERE " + " AND ".join(where)) if where else ""
     order_sql = {
         "time_asc":  " ORDER BY created_at ASC, id ASC",
         "time_desc": " ORDER BY created_at DESC, id DESC",
@@ -15485,14 +15600,32 @@ def list_mistakes(subject: Optional[str] = None, order: str = "time_desc",
     }.get(order, " ORDER BY created_at DESC, id DESC")
     lim = max(1, min(int(limit or 500), 2000))
     off = max(0, int(offset or 0))
+    kw = (q or "").strip()
+    search_mode = "none"
     with closing(get_conn()) as conn:
-        total = int(conn.execute(
-            "SELECT COUNT(*) FROM mistakes" + where_sql, args).fetchone()[0])
-        rows = conn.execute(
-            "SELECT * FROM mistakes" + where_sql + order_sql + " LIMIT ? OFFSET ?",
-            (*args, lim, off)).fetchall()
+        if kw:
+            use_fts = len(kw) >= 3 and _fts_table_available(conn)
+            if use_fts:
+                try:
+                    total, rows = _query_mistake_list(
+                        conn, where, args, order_sql, lim, off,
+                        "id IN (SELECT rowid FROM mistakes_fts WHERE mistakes_fts MATCH ?)",
+                        [_fts_phrase(kw)])
+                    search_mode = "fts5"
+                except sqlite3.Error:
+                    use_fts = False
+            if not use_fts:
+                like = f"%{kw}%"
+                total, rows = _query_mistake_list(
+                    conn, where, args, order_sql, lim, off,
+                    "(title LIKE ? OR tag LIKE ? OR clean_text LIKE ?)",
+                    [like, like, like])
+                search_mode = "like"
+        else:
+            total, rows = _query_mistake_list(
+                conn, where, args, order_sql, lim, off)
     return {"items": [row_to_item(r) for r in rows], "total": total,
-            "limit": lim, "offset": off}
+            "limit": lim, "offset": off, "search_mode": search_mode}
 
 
 @app.get("/api/stats")

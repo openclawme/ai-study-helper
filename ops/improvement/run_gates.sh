@@ -68,6 +68,7 @@ python3 tests/request_logging_test.py | tail -2
 python3 tests/admin_metrics_test.py | tail -2
 python3 tests/activation_funnel_test.py | tail -2
 python3 tests/ocr_text_test.py | tail -2
+python3 tests/search_fts_test.py | tail -3
 python3 tests/today_review_test.py | tail -2
 python3 tests/guide_escalation_test.py | tail -2
 python3 tests/ai_quality_test.py | tail -3
@@ -129,5 +130,7 @@ say "== guide_escalation_ui_test.js =="
 (cd tests && node guide_escalation_ui_test.js | tail -5)
 say "== ocr_upload_recovery_ui_test.js =="
 (cd tests && node ocr_upload_recovery_ui_test.js | tail -5)
+say "== search_filter_ui_test.js =="
+(cd tests && node search_filter_ui_test.js | tail -5)
 
 say "GATES OK ($MODE) log=$LOG"

@@ -2241,6 +2241,29 @@
           </button>
         </div>
 
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[11px] text-slate-400 shrink-0">{{ askText('当前筛选：') }}</span>
+          <select v-model="filterErrorTag" @change="loadList" data-filter="error-tag"
+                  :aria-label="askText('当前筛选：')"
+                  class="desk-select flex-1 min-w-[96px] min-h-[36px] text-[11px] px-2 py-1.5 outline-none">
+            <option value="">{{ askText('全部') }}</option>
+            <option v-for="t in errorTagOptions" :key="'ef-' + t.k" :value="t.k">{{ askText(t.label) }}</option>
+          </select>
+          <select v-model="filterSolution" @change="loadList" data-filter="solution"
+                  :aria-label="askText('答案解析')"
+                  class="desk-select flex-1 min-w-[96px] min-h-[36px] text-[11px] px-2 py-1.5 outline-none">
+            <option value="">{{ askText('全部') }}</option>
+            <option value="1">{{ askText('答案解析') }}</option>
+            <option value="0">{{ askText('AI 解析未生成') }}</option>
+          </select>
+          <select v-model="filterMastered" @change="loadList" data-filter="mastered"
+                  :aria-label="askText('知识点掌握度')"
+                  class="desk-select flex-1 min-w-[96px] min-h-[36px] text-[11px] px-2 py-1.5 outline-none">
+            <option value="">{{ askText('全部') }}</option>
+            <option value="1">{{ askText('已经弄懂') }}</option>
+          </select>
+        </div>
+
         <div class="flex gap-2">
           <select v-model="order" @change="loadList" aria-label="排序方式"
                   class="desk-select flex-1 min-h-[40px] text-xs px-3 py-2 outline-none">
@@ -5179,6 +5202,10 @@ const app = createApp({
       activeKind: '',
       /* 只看今天该复习的（间隔重复的入口）。与科目/题型筛选正交。 */
       dueOnly: false,
+      /* 多维筛选：错因标签 / 是否有答案解析 / 是否已掌握 */
+      filterErrorTag: '',
+      filterSolution: '',
+      filterMastered: '',
       /* 今日复习沉浸视图 */
       todayReviewOpen: false,
       todayReviewLoading: false,
@@ -7405,6 +7432,9 @@ const app = createApp({
         if (this.activeSubject !== '全部') p.set('subject', this.activeSubject);
         if (this.activeKind) p.set('kind', this.activeKind);
         if (this.dueOnly) p.set('due', 'true');
+        if (this.filterErrorTag) p.set('error_tag', this.filterErrorTag);
+        if (this.filterSolution !== '') p.set('has_solution', this.filterSolution === '1' ? 'true' : 'false');
+        if (this.filterMastered !== '') p.set('mastered', this.filterMastered === '1' ? 'true' : 'false');
         if (this.search.trim()) p.set('q', this.search.trim());
         p.set('order', this.order);
         p.set('limit', '100');
@@ -7446,6 +7476,9 @@ const app = createApp({
         if (this.activeSubject !== '全部') p.set('subject', this.activeSubject);
         if (this.activeKind) p.set('kind', this.activeKind);
         if (this.dueOnly) p.set('due', 'true');
+        if (this.filterErrorTag) p.set('error_tag', this.filterErrorTag);
+        if (this.filterSolution !== '') p.set('has_solution', this.filterSolution === '1' ? 'true' : 'false');
+        if (this.filterMastered !== '') p.set('mastered', this.filterMastered === '1' ? 'true' : 'false');
         if (this.search.trim()) p.set('q', this.search.trim());
         p.set('order', this.order);
         p.set('limit', '100');
