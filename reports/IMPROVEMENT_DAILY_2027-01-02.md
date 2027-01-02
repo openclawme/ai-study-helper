@@ -167,6 +167,6 @@
 - 备份：`/opt/cuoti-backups/code-20270102-163918/`（main.py、admin.html）
 - 远端哈希与本地一致：main.py `066ea966…17d95230`、admin.html `e131281b…595d4a7a`
 - `systemctl restart cuoti` 后 active、`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 275ms）
-- 10 分钟上线观察已启动。
+- 10 分钟上线观察完成：**10/10 次巡检 `ok=true`、0 告警**（登录页延迟 225~463ms，服务/备份/磁盘/证书均正常）。
 
 **下一轮候选**：D1-1 `request_id` 中间件 + 结构化脱敏日志。
