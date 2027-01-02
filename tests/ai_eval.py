@@ -74,11 +74,11 @@ def answer_matches(pattern: str, answer: str) -> bool:
 SUITES = ("smoke", "full")
 DETERMINISTIC_CHECKS = ("sympy", "unit", "balance", "exact", "rubric")
 MODES = ("solution", "full", "chat", "chat10", "hint1", "hint2", "hint3",
-         "grade", "locate", "error_step")
+         "worked_example", "grade", "locate", "error_step")
 INPUT_TYPES = ("text", "photo", "handwriting", "glare", "rotated",
                "multi_question", "document")
 TUTOR_MODES = ("full", "chat", "chat10", "hint1", "hint2", "hint3",
-               "grade", "locate", "error_step")
+               "worked_example", "grade", "locate", "error_step")
 
 
 def load_cases() -> list:
@@ -116,7 +116,7 @@ def load_cases() -> list:
             raise SystemExit(f"case {c['id']} 的 input_type 非法: {input_type}")
         if not str(c.get("lang") or "").strip():
             raise SystemExit(f"case {c['id']} 缺少 lang")
-        if mode in ("full", "chat", "chat10") or mode.startswith("hint"):
+        if mode in ("full", "chat", "chat10", "worked_example") or mode.startswith("hint"):
             if not str(c.get("question") or "").strip():
                 raise SystemExit(f"case {c['id']} (mode={mode}) 缺少 question")
         if mode in ("grade", "locate", "error_step"):
@@ -309,6 +309,10 @@ def main_cli() -> int:
                     q = str(c.get("question") or "")
                     reply = main.call_tutor(None, history, q, mode="full", profile="chat")
                     rec["tutor_mode"] = "full"
+                elif mode == "worked_example":
+                    q = str(c.get("question") or "")
+                    reply = main.call_tutor(it, history, q, mode="worked_example", profile="chat")
+                    rec["tutor_mode"] = "worked_example"
                 elif mode in ("full", "chat10"):
                     q = str(c.get("question") or "")
                     reply = main.call_tutor(it, history, q, mode="full", profile="chat")

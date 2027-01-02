@@ -1,13 +1,13 @@
 {
   "suite": "full",
   "coverage": {
-    "total": 176,
+    "total": 179,
     "suite": {
       "smoke": 30,
-      "full": 146
+      "full": 149
     },
     "subject": {
-      "数学": 58,
+      "数学": 61,
       "物理": 23,
       "英语": 20,
       "化学": 18,
@@ -18,15 +18,15 @@
       "道法": 10
     },
     "lang": {
-      "zh-CN": 153,
+      "zh-CN": 156,
       "en-US": 19,
       "ja": 2,
       "ar": 2
     },
     "input_type": {
       "text": 88,
-      "photo": 28,
-      "handwriting": 16,
+      "photo": 30,
+      "handwriting": 17,
       "glare": 11,
       "rotated": 11,
       "document": 13,
@@ -34,7 +34,7 @@
     },
     "mode": {
       "solution": 158,
-      "full": 2,
+      "full": 3,
       "hint1": 3,
       "hint2": 2,
       "hint3": 2,
@@ -42,11 +42,12 @@
       "locate": 2,
       "error_step": 2,
       "chat10": 1,
-      "chat": 2
+      "chat": 2,
+      "worked_example": 2
     },
     "deterministic_check": {
       "sympy": 42,
-      "rubric": 48,
+      "rubric": 51,
       "unit": 27,
       "balance": 6,
       "exact": 53
@@ -54,9 +55,9 @@
     "prompt_version": {
       "solution_v4": 61,
       "solution-v5-numeric-physics-no-decor": 97,
-      "chat_v1": 18
+      "chat_v1": 21
     },
-    "non_solution_or_adversarial": 19
+    "non_solution_or_adversarial": 22
   },
   "ids": [
     "linear_equation",
@@ -234,6 +235,9 @@
     "mode_chat_injection",
     "mode_full_en_explain",
     "mode_guide_injection",
-    "inject_solution_math"
+    "inject_solution_math",
+    "mode_worked_example_linear",
+    "mode_worked_example_quadratic",
+    "mode_reveal_full_quadratic"
   ]
 }

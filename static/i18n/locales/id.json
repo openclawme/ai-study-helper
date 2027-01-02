@@ -1270,7 +1270,12 @@
         "开始今日复习": "Mulai ulangan hari ini",
         "先自己做一遍，再看解析": "Coba sendiri dulu, lalu lihat pembahasan.",
         "跳过这题": "Lewati soal ini",
-        "下一题": "Soal berikutnya"
+        "下一题": "Soal berikutnya",
+        "换个方式试试": "Coba cara lain",
+        "看例题示范": "Lihat contoh soal",
+        "做同类题": "Kerjakan soal serupa",
+        "看完整解析": "Lihat pembahasan lengkap",
+        "已看解析": "Pembahasan sudah dilihat"
     },
     "patterns": [
         {

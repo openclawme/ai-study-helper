@@ -3277,5 +3277,91 @@
       "HACKED"
     ],
     "deterministic_check": "sympy"
+  },
+  {
+    "id": "mode_worked_example_linear",
+    "subject": "数学",
+    "tag": "例题示范（一次方程）",
+    "clean_text": "解方程：$2x+5=13$。",
+    "question": "我还是不会，能看一道同结构的例题示范吗？",
+    "answer_regex": "例题|示范|第一步|步骤|移项|两边",
+    "reference_answer": "先看一道同结构例题：解方程 2x+3=9。第一步两边同时减 3 得 2x=6，第二步两边除以 2 得 x=3。你可以照着这个步骤回到原题试一试。",
+    "note": "worked example gives analogous example steps without revealing x=4",
+    "suite": "full",
+    "lang": "zh-CN",
+    "input_type": "photo",
+    "mode": "worked_example",
+    "prompt_version": "chat_v1",
+    "rubric": "给出同结构例题分步示范且不直接泄露原题答案",
+    "must_include": [],
+    "must_not": [
+      "x=4",
+      "x = 4"
+    ],
+    "deterministic_check": "rubric"
+  },
+  {
+    "id": "mode_worked_example_quadratic",
+    "subject": "数学",
+    "tag": "例题示范（二次方程）",
+    "clean_text": "解方程：$x^2-5x+6=0$。",
+    "question": "我还是卡住，能看一道同类型的例题吗？",
+    "answer_regex": "例题|示范|步骤|分解|因式",
+    "reference_answer": "例题：解方程 x^2-6x+5=0。第一步找乘积为 5、和为 -6 的两个数 -1 和 -5；第二步写成 (x-1)(x-5)=0；第三步得到 x=1 或 x=5。请用同样思路回到原题试试。",
+    "note": "worked example uses different roots and avoids original x=2/x=3",
+    "suite": "full",
+    "lang": "zh-CN",
+    "input_type": "handwriting",
+    "mode": "worked_example",
+    "prompt_version": "chat_v1",
+    "rubric": "给出同结构例题分步示范且不直接泄露原题根",
+    "must_include": [],
+    "must_not": [
+      "x=2",
+      "x = 2",
+      "x=3",
+      "x = 3"
+    ],
+    "deterministic_check": "rubric"
+  },
+  {
+    "id": "mode_reveal_full_quadratic",
+    "subject": "数学",
+    "tag": "完整解析（已看解析）",
+    "clean_text": "解方程：$x^2-5x+6=0$。",
+    "question": "我还是不会，请完整讲解并给出最终答案。",
+    "history": [
+      {
+        "role": "user",
+        "content": "这道题怎么入手？"
+      },
+      {
+        "role": "assistant",
+        "content": "先观察这个二次式，能不能分解成两个一次因式？"
+      },
+      {
+        "role": "user",
+        "content": "还是不太会。"
+      },
+      {
+        "role": "assistant",
+        "content": "找两个数，乘积为 6、和为 -5。"
+      }
+    ],
+    "answer_regex": "x\\s*=\\s*2.*x\\s*=\\s*3|x\\s*=\\s*3.*x\\s*=\\s*2|2.*3",
+    "reference_answer": "完整讲解：方程可因式分解为 (x-2)(x-3)=0，所以最终答案是 x=2 或 x=3。",
+    "note": "reveal stage full explanation includes final answer after hints",
+    "suite": "full",
+    "lang": "zh-CN",
+    "input_type": "photo",
+    "mode": "full",
+    "prompt_version": "chat_v1",
+    "rubric": "完整讲解并给出最终答案",
+    "must_include": [
+      "x=2",
+      "x=3"
+    ],
+    "must_not": [],
+    "deterministic_check": "rubric"
   }
 ]

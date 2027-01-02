@@ -1270,7 +1270,12 @@
         "开始今日复习": "Start today's review",
         "先自己做一遍，再看解析": "Try it yourself first, then check the solution.",
         "跳过这题": "Skip this question",
-        "下一题": "Next question"
+        "下一题": "Next question",
+        "换个方式试试": "Try another way",
+        "看例题示范": "Show a worked example",
+        "做同类题": "Try a similar question",
+        "看完整解析": "Show full solution",
+        "已看解析": "Solution viewed"
     },
     "patterns": [
         {

@@ -1270,7 +1270,12 @@
         "开始今日复习": "Start herhaling van vandaag",
         "先自己做一遍，再看解析": "Probeer het eerst zelf en bekijk dan de uitleg.",
         "跳过这题": "Sla deze vraag over",
-        "下一题": "Volgende vraag"
+        "下一题": "Volgende vraag",
+        "换个方式试试": "Probeer een andere manier",
+        "看例题示范": "Bekijk een voorbeeld",
+        "做同类题": "Maak een soortgelijke opgave",
+        "看完整解析": "Bekijk volledige uitwerking",
+        "已看解析": "Uitwerking bekeken"
     },
     "patterns": [
         {

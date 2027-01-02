@@ -1270,7 +1270,12 @@
         "开始今日复习": "Bắt đầu ôn tập hôm nay",
         "先自己做一遍，再看解析": "Hãy tự làm trước, rồi xem lời giải.",
         "跳过这题": "Bỏ qua câu này",
-        "下一题": "Câu tiếp theo"
+        "下一题": "Câu tiếp theo",
+        "换个方式试试": "Thử cách khác",
+        "看例题示范": "Xem ví dụ mẫu",
+        "做同类题": "Làm bài tương tự",
+        "看完整解析": "Xem lời giải đầy đủ",
+        "已看解析": "Đã xem lời giải"
     },
     "patterns": [
         {

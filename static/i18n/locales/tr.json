@@ -1270,7 +1270,12 @@
         "开始今日复习": "Bugünkü tekrarı başlat",
         "先自己做一遍，再看解析": "Önce kendin dene, sonra çözümü incele.",
         "跳过这题": "Bu soruyu atla",
-        "下一题": "Sonraki soru"
+        "下一题": "Sonraki soru",
+        "换个方式试试": "Başka bir yol dene",
+        "看例题示范": "Örnek çözümü göster",
+        "做同类题": "Benzer soru çöz",
+        "看完整解析": "Tam çözümü göster",
+        "已看解析": "Çözüm görüldü"
     },
     "patterns": [
         {

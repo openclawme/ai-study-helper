@@ -1270,7 +1270,12 @@
         "开始今日复习": "Commencer la révision du jour",
         "先自己做一遍，再看解析": "Essayez d'abord, puis consultez la solution.",
         "跳过这题": "Passer cette question",
-        "下一题": "Question suivante"
+        "下一题": "Question suivante",
+        "换个方式试试": "Essayer autrement",
+        "看例题示范": "Voir un exemple",
+        "做同类题": "Faire un exercice similaire",
+        "看完整解析": "Voir la solution complète",
+        "已看解析": "Solution consultée"
     },
     "patterns": [
         {

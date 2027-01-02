@@ -260,3 +260,31 @@
 - 10 分钟上线观察完成：**10/10 次巡检 `ok=true`、0 告警**（登录页延迟 295~690ms，服务/备份/磁盘/证书均正常）。
 
 **下一轮候选**：B1-2 引导提示升级路径（提示层数 → worked example → 同结构变式 → 已看解析）。
+
+## 第 10 轮（B1-2）：引导提示升级路径
+
+**目标**：学生连续几层提示仍卡住时，不再停在无限提示或直接塞答案，而是按“提示层数 → worked example → 同结构变式 → 已看解析”升级，并让每一步可追踪。
+
+**改动**：
+- `main.py`：
+  - 新增 `_guide_state()` 推导状态机：`hint`（<2 层且无明确求助）→ `worked_example`（≥2 层或学生明确说“还是不会/直接告诉我”等）→ `variant`（完成例题示范）→ `reveal_solution`（完成变式或 ≥3 层/明确求助）→ `solution_revealed`。
+  - 新增 `GET /api/mistakes/{mid}/guide/state`、`POST /api/mistakes/{mid}/guide/worked-example`、`POST /api/mistakes/{mid}/guide/variant`；worked example 使用新 `WORKED_EXAMPLE_SYSTEM`（同结构例题分步示范、不泄露原题最终答案）；variant 复用现有独立复核 `call_variant` 门禁；均计 AI 讲解额度、失败退款、归属校验。
+  - `learning_events` 记录升级事件：`guide_worked_example`、`guide_variant`、`guide_reveal_solution`（source=guide，带 `hint_level/attempt_index/prompt_version`）；`guide_message` 统计只计 guide 模式助手消息；用户通过普通完整讲解（mode=full）查看答案时自动记录 `guide_reveal_solution`（result=watched），计入依赖度。
+  - `build_tutor_messages` 支持 `worked_example` 模式；worked example 回复持久化到 chats（mode=worked_example）。
+- `index.html`：
+  - 聊天区新增“换个方式试试”升级面板：按状态显示“再提示我一点 / 看例题示范 / 做同类题 / 看完整解析”，已看解析显示“已看解析”标签；变式题卡片支持展开/收起解析；每次发送消息后刷新引导状态。
+  - 新增 20 语言 5 条文案（换个方式试试/看例题示范/做同类题/看完整解析/已看解析；18 个语言经翻译调用，zh-TW 手工补齐，无中文残留）。
+- AI eval：
+  - `tests/ai_eval.py` 新增 `worked_example` 模式（runner 调用 `call_tutor(mode="worked_example")`）；`tests/ai_eval_cases.json` 61→176→**179 题**，新增 worked example（一次/二次方程）与“提示后完整讲解（已看解析）”3 条用例；`--dry-run` 与 dataset/normalize 测试通过（本轮未调用真实评测 API）。
+- 测试：
+  - 新增 `tests/guide_escalation_test.py`（17 项）：状态机初始/两提示/明确求助、worked example 事件与 chat 落盘、变式缓存/事件/落库、完整讲解 reveal 事件字段、额度扣费与失败退款、跨用户 404。
+  - 新增 `tests/guide_escalation_ui_test.js`（14 项）：两轮引导后升级面板出现、worked example 回复与状态推进、变式卡片与解析折叠、看完整解析标记“已看解析”、后端状态持久化、无浏览器错误。
+  - `run_gates.sh` static 纳入后端测试，quick/full 纳入 UI 测试。
+
+**验证**：
+- `ops/improvement/run_gates.sh full`：全绿（static、security 91/91、integration 195/195、quick、sprint1、globalization 75/75、review UI 16 项、today review UI 18 项、guide escalation UI 14 项）。
+- 今日 AI 调用估算约 248~268 次（本轮仅 18 次翻译调用，未运行真实 eval 用例），未超 300 次预算。
+
+**部署**：涉及 `main.py`、`index.html` 与 20 个语言词表，已按门禁部署到 `goodgoodstudy.cc`（见下方部署记录）。
+
+**下一轮候选**：C1-1 首日激活漏斗埋点与基础看板。

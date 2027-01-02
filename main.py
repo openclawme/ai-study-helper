@@ -9842,6 +9842,16 @@ _SPEC_START = TUTOR_SYSTEM.find("【数学图形：")
 _SPEC = TUTOR_SYSTEM[_SPEC_START:] if _SPEC_START > 0 else ""
 GUIDE_SYSTEM = _GUIDE_ROLE + "\n\n" + _SPEC
 
+# 「例题示范」：连续提示仍卡住时的升级路径第一站。给一道同结构、更简单的例题
+# 分步示范关键步骤与理由，但不直接泄露原题最终答案。
+_WORKED_EXAMPLE_RULES = r"""【升级阶段：例题示范（worked example）】
+学生已经连续尝试了几层提示仍然卡住，现在需要看一个同结构的示范例子：
+1. 明确说明这是**另一道同结构例题**，不是原题的答案；优先用数字更小的例子。
+2. 分 3~5 步展示关键步骤，每一步用一句话说明理由（为什么这样做）。
+3. **不要直接给出原题的最终答案**；最后一步只回到方法，提醒学生照着步骤在原题上自己完成。
+4. 语言简短清晰，不要输出动画或 HTML；不要编造题目条件。"""
+WORKED_EXAMPLE_SYSTEM = _GUIDE_ROLE + "\n\n" + _WORKED_EXAMPLE_RULES + "\n\n" + _SPEC
+
 # 「自由问答」线程占 0 号位。mistakes 表的 id 从 1 开始自增，0 永远空着，
 # 拿它当「不挂靠任何一道题」的哨兵值最省事：不用改表结构、不用加列，
 # chats 表原有的索引、动画文件命名（anim_m0_*.html）全都照常工作。
@@ -10420,7 +10430,11 @@ def build_tutor_messages(it: Optional[Dict[str, Any]], history: List[Dict[str, A
         if mode == "grade":
             # 批改只针对「这一条答案」，不要把之前的讲解/答案带进上下文。
             return build_chat_messages([], GENERAL_GRADE_SYSTEM + "\n\n" + ACCURACY_RULES, "", question)
-        ctx = (GENERAL_SYSTEM if mode == "full" else GENERAL_GUIDE_SYSTEM) + "\n\n" + ACCURACY_RULES
+        if mode == "worked_example":
+            base_g = GENERAL_GUIDE_SYSTEM
+        else:
+            base_g = GENERAL_SYSTEM if mode == "full" else GENERAL_GUIDE_SYSTEM
+        ctx = base_g + "\n\n" + ACCURACY_RULES
         return build_chat_messages(history, _with_material(ctx, material), "", question)
 
     orig_rel = it.get("orig_path") or ""
@@ -10437,7 +10451,12 @@ def build_tutor_messages(it: Optional[Dict[str, Any]], history: List[Dict[str, A
             ctx += "\n（注意：本题原图缺失，你只能依据上面的题面文字批改。）"
         return build_chat_messages([], ctx, data_uri, question)
 
-    base = GUIDE_SYSTEM if mode == "guide" else TUTOR_SYSTEM
+    if mode == "guide":
+        base = GUIDE_SYSTEM
+    elif mode == "worked_example":
+        base = WORKED_EXAMPLE_SYSTEM
+    else:
+        base = TUTOR_SYSTEM
     ctx = base + "\n\n" + ACCURACY_RULES + "\n\n" + build_question_context(it)
     if not data_uri:
         ctx += "\n（注意：本题原图缺失，你只能依据上面的题面文字回答。）"
@@ -16943,6 +16962,99 @@ def get_chat(mid: int):
     return {"messages": [dict(r) for r in rows]}
 
 
+@app.get("/api/mistakes/{mid}/guide/state")
+def get_guide_state(mid: int):
+    """引导提示升级状态机：提示层数 / 例题示范 / 同结构变式 / 已看解析。"""
+    uid = current_uid()
+    with closing(get_conn()) as conn:
+        row = owned_mistake(conn, mid)
+        if not row:
+            raise HTTPException(404, "错题不存在")
+        st = _guide_state(conn, uid, mid)
+    return st
+
+
+@app.post("/api/mistakes/{mid}/guide/worked-example")
+def guide_worked_example(mid: int):
+    """升级路径第 1 站：给一道同结构例题分步示范（不直接给原题最终答案）。"""
+    if not api_key_ready():
+        raise HTTPException(503, "后端未配置 DEEPSEEK_API_KEY，AI 答疑不可用")
+    uid = current_uid()
+    with closing(get_conn()) as conn:
+        row = owned_mistake(conn, mid)
+        if not row:
+            raise HTTPException(404, "错题不存在")
+        it = row_to_item(row)
+        hist = [dict(h) for h in conn.execute(
+            "SELECT role, content, mode FROM chats WHERE mistake_id=? AND user_id=? ORDER BY id",
+            (mid, uid)).fetchall()][-CHAT_MAX_TURNS:]
+        st = _guide_state(conn, uid, mid)
+    receipt = None
+    if quota_enforced():
+        receipt = quota_take(uid, "chat")
+        if not receipt:
+            raise HTTPException(402, "AI 讲解额度已用完，请升级 Pro / Pro Max 或购买加量包")
+    try:
+        reply = call_tutor(
+            it, hist,
+            "请按「例题示范」要求，用一道同结构例题分步示范关键步骤和理由，"
+            "不要直接给出原题最终答案。",
+            mode="worked_example", profile="chat")
+    except Exception as e:
+        if receipt:
+            quota_refund(uid, receipt)
+        raise HTTPException(502, f"AI 答疑失败：{e}")
+    clean = strip_manual_steps((reply or "").strip())
+    now_s = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with closing(get_conn()) as conn, conn:
+        conn.execute(
+            "INSERT INTO chats (mistake_id, role, content, created_at, user_id, mode)"
+            " VALUES (?,?,?,?,?,?)", (mid, "assistant", clean, now_s, uid, "worked_example"))
+    _record_guide_escalation(uid, mid, "guide_worked_example", max(1, st["hint_level"]),
+                             result="delivered", prompt_version="guide_worked_v1")
+    with closing(get_conn()) as conn:
+        st2 = _guide_state(conn, uid, mid)
+    return {"ok": True, "reply": clean, "state": st2}
+
+
+@app.post("/api/mistakes/{mid}/guide/variant")
+def guide_variant(mid: int):
+    """升级路径第 2 站：生成/返回一道同结构变式题（独立复核通过才落库）。"""
+    if not api_key_ready():
+        raise HTTPException(503, "后端未配置 DEEPSEEK_API_KEY，无法生成变式题")
+    uid = current_uid()
+    with closing(get_conn()) as conn:
+        row = owned_mistake(conn, mid)
+        if not row:
+            raise HTTPException(404, "错题不存在")
+        it = row_to_item(row)
+        st = _guide_state(conn, uid, mid)
+    cached = bool(it.get("variant_q") and it.get("variant_a"))
+    if cached:
+        vq, va = it["variant_q"], it["variant_a"]
+    else:
+        receipt = None
+        if quota_enforced():
+            receipt = quota_take(uid, "chat")
+            if not receipt:
+                raise HTTPException(402, "AI 讲解额度已用完，请升级 Pro / Pro Max 或购买加量包")
+        try:
+            v = call_variant(it)
+        except Exception as e:
+            if receipt:
+                quota_refund(uid, receipt)
+            raise HTTPException(502, f"生成变式题失败：{e}")
+        vq, va = v["variant_question"], v["variant_analysis"]
+        with closing(get_conn()) as conn, conn:
+            conn.execute("UPDATE mistakes SET variant_q=?, variant_a=?, variant_verified=1 WHERE id=?",
+                         (vq, va, mid))
+    _record_guide_escalation(uid, mid, "guide_variant", max(1, st["hint_level"]),
+                             result="ready", prompt_version=VARIANT_PROMPT_VERSION)
+    with closing(get_conn()) as conn:
+        st2 = _guide_state(conn, uid, mid)
+    return {"ok": True, "cached": cached, "variant_q": vq, "variant_a": va, "state": st2}
+
+
 @app.delete("/api/chat/{mid}")
 def clear_chat(mid: int):
     uid = current_uid()
@@ -17008,7 +17120,7 @@ def _load_chat_context(req: ChatReq):
                 raise HTTPException(404, "错题不存在")
             it = row_to_item(row)
         hist = conn.execute(
-            "SELECT role, content FROM chats WHERE mistake_id=? AND user_id=? ORDER BY id",
+            "SELECT role, content, mode FROM chats WHERE mistake_id=? AND user_id=? ORDER BY id",
             (req.id, current_uid())).fetchall()
 
     mode = req.mode if req.mode in ("guide", "full", "grade") else (
@@ -17171,16 +17283,101 @@ def _chat_rows(mid: int) -> List[Dict[str, Any]]:
     return [dict(r) for r in rows]
 
 
+_GUIDE_STUCK_RE = re.compile(
+    r"(还是不会|不会做|没思路|不知道怎么做|直接告诉我|直接给答案|看答案|完整讲解|想不出来|卡住了)")
+GUIDE_EVENT_TYPES = ("guide_message", "guide_worked_example", "guide_variant",
+                     "guide_reveal_solution")
+
+
+def _guide_state(conn: sqlite3.Connection, uid: int, mid: int) -> Dict[str, Any]:
+    """Derive the guide escalation state machine from persisted learning events + chats."""
+    rows = conn.execute(
+        "SELECT event_type, hint_level, created_at FROM learning_events"
+        " WHERE user_id=? AND mistake_id=? AND source='guide'"
+        " AND event_type IN ('guide_message','guide_worked_example','guide_variant','guide_reveal_solution')"
+        " ORDER BY id", (uid, mid)).fetchall()
+    hint_events = [r for r in rows if r["event_type"] == "guide_message"]
+    hint_level = max([int(r["hint_level"] or 0) for r in hint_events] + [0])
+    worked = any(r["event_type"] == "guide_worked_example" for r in rows)
+    variant = any(r["event_type"] == "guide_variant" for r in rows)
+    reveal_rows = [r for r in rows if r["event_type"] == "guide_reveal_solution"]
+    revealed = bool(reveal_rows)
+    watched_at = str(reveal_rows[-1]["created_at"] or "") if reveal_rows else ""
+    last_u = conn.execute(
+        "SELECT content FROM chats WHERE mistake_id=? AND user_id=? AND role='user'"
+        " ORDER BY id DESC LIMIT 1", (mid, uid)).fetchone()
+    explicit = bool(last_u and _GUIDE_STUCK_RE.search(str(last_u["content"] or "")))
+    if revealed:
+        stage = "solution_revealed"
+    elif variant:
+        stage = "reveal_solution"
+    elif worked:
+        stage = "variant"
+    elif hint_level >= 2 or explicit:
+        stage = "worked_example"
+    else:
+        stage = "hint"
+    offer_worked = (hint_level >= 2 or explicit) and not worked and not revealed
+    offer_variant = (worked or hint_level >= 3 or explicit) and not variant and not revealed
+    offer_reveal = (variant or hint_level >= 3 or explicit) and not revealed
+    offer_more_hint = not revealed
+    return {
+        "mistake_id": mid,
+        "hint_level": hint_level,
+        "stage": stage,
+        "explicit_request": explicit,
+        "worked_example_done": worked,
+        "variant_done": variant,
+        "solution_revealed": revealed,
+        "watched_solution_at": watched_at,
+        "offer_more_hint": offer_more_hint,
+        "offer_worked_example": offer_worked,
+        "offer_variant": offer_variant,
+        "offer_reveal_solution": offer_reveal,
+        "options": [
+            {"action": "more_hint", "enabled": offer_more_hint},
+            {"action": "worked_example", "enabled": offer_worked},
+            {"action": "variant", "enabled": offer_variant},
+            {"action": "reveal_solution", "enabled": offer_reveal},
+        ],
+    }
+
+
+def _record_guide_escalation(uid: int, mid: int, event_type: str, hint_level: int,
+                             result: str = "", prompt_version: str = "") -> None:
+    try:
+        now_s = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        with closing(get_conn()) as conn, conn:
+            conn.execute(
+                "INSERT INTO learning_events (user_id, mistake_id, event_type, result, stage,"
+                " interval_days, stability, difficulty, retrievability, elapsed_days, confidence,"
+                " hint_level, attempt_index, time_spent_ms, review_plan_date, prompt_version,"
+                " created_at, source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (uid, mid, event_type, result, 0, 0, 0, 0, 0, 0, "",
+                 max(1, int(hint_level or 1)), max(1, int(hint_level or 1)) + 1,
+                 0, "", prompt_version or "guide_v1", now_s, "guide"))
+    except Exception:
+        pass
+
+
 def _record_guide_hint_event(mid: int, uid: int, mode: str,
                              history: List[Dict[str, Any]]) -> None:
-    """引导模式每完成一轮，记录当前提示层数，供掌握度/教学效果回测使用。"""
-    if mid <= 0 or mode != "guide":
+    """记录引导提示层数；完整讲解（已看解析）单独记录依赖度事件。"""
+    if mid <= 0:
         return
     try:
-        prev_assistant = sum(
+        guide_prev = sum(
             1 for m in (history or [])
-            if m.get("role") == "assistant" and str(m.get("content") or "").strip())
-        hint_level = max(1, min(10, prev_assistant + 1))
+            if m.get("role") == "assistant" and str(m.get("content") or "").strip()
+            and str(m.get("mode") or "") in ("", "guide"))
+        if mode == "full":
+            _record_guide_escalation(uid, mid, "guide_reveal_solution",
+                                     max(1, min(10, guide_prev)),
+                                     result="watched", prompt_version="chat_full_v1")
+            return
+        if mode != "guide":
+            return
+        hint_level = max(1, min(10, guide_prev + 1))
         now_s = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         with closing(get_conn()) as conn, conn:
             conn.execute(
@@ -17189,7 +17386,7 @@ def _record_guide_hint_event(mid: int, uid: int, mode: str,
                 " hint_level, attempt_index, time_spent_ms, review_plan_date, prompt_version,"
                 " created_at, source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (uid, mid, "guide_message", "", 0, 0, 0, 0, 0, 0, "",
-                 hint_level, prev_assistant + 1, 0, "", "chat_v1", now_s, "guide"))
+                 hint_level, guide_prev + 1, 0, "", "chat_v1", now_s, "guide"))
     except Exception:
         pass
 

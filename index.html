@@ -3099,6 +3099,45 @@
           </button>
         </div>
 
+        <!-- 引导升级路径：连续几层提示仍卡住时，给出例题示范 / 同结构变式 / 完整解析 -->
+        <div v-if="showGuideEscalation" class="mx-3 mt-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2.5 text-xs">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="font-semibold text-indigo-800 flex-1">{{ askText('换个方式试试') }}</span>
+            <span v-if="guideState.solution_revealed" class="text-[11px] font-semibold text-amber-700">{{ askText('已看解析') }}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button v-if="guideState.offer_more_hint" type="button"
+                    class="chat-chip text-xs px-2.5 py-1 rounded-full border border-slate-200 text-slate-600 bg-white hover:border-indigo-400"
+                    :disabled="chatSending" @click="sendChat(askText('再提示我一点'), 'guide')">
+              {{ askText('再提示我一点') }}
+            </button>
+            <button v-if="guideState.offer_worked_example" type="button"
+                    class="chat-chip text-xs px-2.5 py-1 rounded-full border border-indigo-300 text-indigo-700 bg-white hover:border-indigo-500"
+                    :disabled="guideBusy || chatSending" @click="requestWorkedExample">
+              {{ askText('看例题示范') }}
+            </button>
+            <button v-if="guideState.offer_variant" type="button"
+                    class="chat-chip text-xs px-2.5 py-1 rounded-full border border-indigo-300 text-indigo-700 bg-white hover:border-indigo-500"
+                    :disabled="guideBusy || chatSending" @click="requestGuideVariant">
+              {{ askText('做同类题') }}
+            </button>
+            <button v-if="guideState.offer_reveal_solution" type="button"
+                    class="chat-chip text-xs px-2.5 py-1 rounded-full border border-amber-300 text-amber-800 bg-amber-50 hover:border-amber-500"
+                    :disabled="chatSending" @click="revealGuideSolution">
+              {{ askText('看完整解析') }}
+            </button>
+          </div>
+          <div v-if="guideVariantView" class="mt-2 rounded-xl bg-white border border-indigo-100 p-2.5 text-slate-700">
+            <p class="text-[11px] font-semibold text-slate-500 mb-1">{{ askText('做同类题') }}</p>
+            <div class="rich text-sm" v-rich="guideVariantView.variant_q"></div>
+            <button type="button" class="text-[11px] text-indigo-600 mt-1.5"
+                    @click="guideShowVariantAnalysis = !guideShowVariantAnalysis">
+              {{ guideShowVariantAnalysis ? askText('收起解析') : askText('展开解题解析') }}
+            </button>
+            <div v-show="guideShowVariantAnalysis" class="rich text-xs mt-1.5 text-slate-600" v-rich="guideVariantView.variant_a"></div>
+          </div>
+        </div>
+
         <!-- 这道题还没问过 AI 时，先把「你试到哪了」要出来。
              依据是 Kapur 的 Productive Failure：先让学生自己尝试（即使失败）
              再教学，效果优于先教后练。只有第一次问才拦 —— 每次都拦就成了负担，
@@ -5099,6 +5138,10 @@ const app = createApp({
       pendingStoreItems: [],
       listError: '',
       chatError: '',
+      guideState: null,
+      guideBusy: false,
+      guideVariant: null,
+      guideShowVariantAnalysis: false,
       listTotal: 0,
       loadingMore: false,
       storeOwned: [],
@@ -5496,6 +5539,19 @@ const app = createApp({
     pendingStoreNotice() {
       return `有 ${this.pendingStoreCount} 笔购买等待同步到账号（已保存凭证，不会丢失）。`;
     },
+    showGuideEscalation() {
+      const g = this.guideState;
+      if (!this.current || !this.current.id || !g) return false;
+      return !!(g.offer_worked_example || g.offer_variant || g.offer_reveal_solution
+                || g.solution_revealed);
+    },
+    guideVariantView() {
+      if (this.guideVariant && this.guideVariant.variant_q) return this.guideVariant;
+      if (this.current && this.current.variant_q) {
+        return { variant_q: this.current.variant_q, variant_a: this.current.variant_a || '' };
+      }
+      return null;
+    },
     payPlans() {
       return [
         { sku: 'gcl_pro_monthly', name: 'Pro', fallback: '以商店为准',
@@ -5526,10 +5582,15 @@ const app = createApp({
       this.editMeta = false;
       this.rotating = false;
       this.variantConfidence = 'high';
+      this.guideState = null;
+      this.guideBusy = false;
+      this.guideVariant = null;
+      this.guideShowVariantAnalysis = false;
       this.closeZoom();
       // 上一条线程的流式状态跟我们没关系了，别让它把新线程的输入框一直禁用着
       this.chatSending = false;
       this.loadChat(nid);
+      if (it && it.id > 0) this.loadGuideState(it.id);
       this.syncOverlayHistory();
     },
     mobileChat() {
@@ -8575,6 +8636,68 @@ const app = createApp({
       if (scrollBottom) this.$nextTick(() => this.scrollChat(true));
     },
 
+    async loadGuideState(mid) {
+      if (!mid || mid === GENERAL_ID) { this.guideState = null; return; }
+      try {
+        const r = await fetchGet('/api/mistakes/' + mid + '/guide/state');
+        if (!r.ok) return;
+        const d = await r.json();
+        if (this.current && this.current.id === mid) this.guideState = d;
+      } catch (e) { /* 状态加载失败不影响聊天 */ }
+    },
+
+    async requestWorkedExample() {
+      if (!this.current || this.guideBusy) return;
+      this.guideBusy = true;
+      try {
+        const r = await this.guard(await fetch('/api/mistakes/' + this.current.id + '/guide/worked-example', { method: 'POST' }));
+        let d = null; try { d = await r.json(); } catch (e) {}
+        if (r.status === 402) { await this.loadQuota(); this.openPaywall('chat'); }
+        if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        this.chatOpen = true;
+        if (d.reply) {
+          this.chatMsgs.push({ role: 'assistant', content: d.reply, created_at: '',
+                               reasoning: '', showReasoning: false, error: false });
+        }
+        if (d.state) this.guideState = d.state;
+        this.loadQuota();
+        this.$nextTick(() => this.scrollChat(true));
+      } catch (e) {
+        this.notify((this.askText('记录失败：') || '记录失败：') + netErrMsg(e), 'error');
+      } finally {
+        this.guideBusy = false;
+      }
+    },
+
+    async requestGuideVariant() {
+      if (!this.current || this.guideBusy) return;
+      this.guideBusy = true;
+      try {
+        const r = await this.guard(await fetch('/api/mistakes/' + this.current.id + '/guide/variant', { method: 'POST' }));
+        let d = null; try { d = await r.json(); } catch (e) {}
+        if (r.status === 402) { await this.loadQuota(); this.openPaywall('chat'); }
+        if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        this.guideVariant = { variant_q: d.variant_q || '', variant_a: d.variant_a || '' };
+        this.guideShowVariantAnalysis = false;
+        const idx = this.items.findIndex(x => x.id === this.current.id);
+        if (idx >= 0) Object.assign(this.items[idx], { variant_q: d.variant_q, variant_a: d.variant_a });
+        Object.assign(this.current, { variant_q: d.variant_q, variant_a: d.variant_a });
+        if (d.state) this.guideState = d.state;
+        this.loadStats(true);
+        this.loadQuota();
+        this.notify(d.cached ? '这道题已经生成过了' : '变式题已生成');
+      } catch (e) {
+        this.notify('生成失败：' + e.message, 'error');
+      } finally {
+        this.guideBusy = false;
+      }
+    },
+
+    async revealGuideSolution() {
+      if (this.chatSending) return;
+      await this.sendChat(this.askText('我实在想不出来'), 'full');
+    },
+
     /* 消息现在跟页面共用同一个滚动区，所以滚的是详情栏本身。
        仍然只在用户本来就贴着底部时才自动滚，免得他往上翻看时被拽回去。 */
     /* 思考过程显示什么。
@@ -9341,6 +9464,7 @@ const app = createApp({
         this._chatAbort = null;
         this.chatSending = false;
         this.loadQuota();
+        if (this.current && this.current.id > 0) this.loadGuideState(this.current.id);
         this.$nextTick(() => this.scrollChat(true));
       }
     },

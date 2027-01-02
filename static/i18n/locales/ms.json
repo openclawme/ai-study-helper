@@ -1270,7 +1270,12 @@
         "开始今日复习": "Mulakan ulang kaji hari ini",
         "先自己做一遍，再看解析": "Cuba sendiri dahulu, kemudian semak penyelesaian.",
         "跳过这题": "Langkau soalan ini",
-        "下一题": "Soalan seterusnya"
+        "下一题": "Soalan seterusnya",
+        "换个方式试试": "Cuba cara lain",
+        "看例题示范": "Lihat contoh penyelesaian",
+        "做同类题": "Cuba soalan serupa",
+        "看完整解析": "Lihat penyelesaian penuh",
+        "已看解析": "Penyelesaian telah dilihat"
     },
     "patterns": [
         {
