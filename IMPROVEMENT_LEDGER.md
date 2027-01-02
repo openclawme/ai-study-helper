@@ -8,7 +8,6 @@
 
 | ID | 优先级 | 状态 | 任务 | 验收 / 证据 |
 |---|---|---|---|---|
-| W1-5 | P1 | todo | AI 调用可观测性：延迟/token/失败分类/成本估算写入日志或指标 | 管理员只读指标接口可见；脱敏；单元测试覆盖 |
 | W1-6 | P2 | todo | AI 纠错反馈归因脚本：按目标/原因/模型版本聚合，生成待复现清单 | `ai_feedback` 管理聚合可导出；每次循环检查新反馈 |
 | D1-1 | P2 | todo | `request_id` 中间件 + 结构化脱敏日志 | 日志可按 request_id 串联；错误注入测试 |
 | D1-2 | P2 | todo | 管理员指标接口（请求/p95/5xx/AI/上传/Store/备份） | 鉴权与脱敏测试通过 |
@@ -34,6 +33,7 @@
 | W0-5 | 2027-01-02 | AI 评测基线（smoke + full） | smoke 19/20（1 个归一化假阴性）；full 55/61（6 个均为归一化假阴性） |
 | W0-6 | 2027-01-02 | 生产健康基线 | 登录 200/597ms；`cuoti`/`caddy` active；备份 8.4h；磁盘 10%；证书剩 67 天 |
 | W1-1 | 2027-01-02 | 修复 AI eval 归一化假阴性并补离线回归 | `tests/ai_eval.py` 支持 dfrac/百分号/化学下标/xlongequal/空格双形态/中文标点；`ai_eval_normalize_test.py` 16 项 + 61 条基线答案全过；`run_gates.sh quick` 全绿 |
+| W1-5 | 2027-01-02 | AI 调用可观测性 | `ai_call_log` 表 + `_ai_chat_create` 统一封装 12 处 AI 调用：记录 kind/model/attempt/stream/ok/error_type(枚举)/latency_ms/prompt/completion/reasoning/total tokens/estimated_cost；不存 prompt/响应/异常原文；流式代理捕获最终 usage；管理端 `/api/admin/ai-observability` + `/api/admin/llm.observability` 聚合（p50/p95/失败分类/重试/成本）+ admin.html 展示；账号合并/删除清理；`ai_observability_test.py` 32 项、security 90/90、integration 189/189、full 门禁全绿；真实探针 4 条调用日志验证 token/延迟/成本 |
 | W1-4 | 2027-01-02 | 三态复核模型与“待核对”提示 | `main.py` 新增 `review_status=verified/needs_review/rejected`：低置信/分歧且有答案时返回 `needs_review`（`verified=false`，不隐藏不伪装），确定性硬伤/复核残缺仍隐藏；`parse_solution_json`/`_solution_usable` 兼容旧 verified 缓存；导出/讲解页与详情页增加“待核对”警告并替换误导性免责声明；20 语言词表补齐；`ai_quality_test.py` 新增状态/导出测试，新增 `review_status_ui_test.js` 16 项；full 门禁全绿；真实探针 2/2；已部署生产（main.py/index.html/export_render.js/20 语言词表，备份 `code-20270102-144240`，哈希一致，smoke 10/10，健康巡检 ok，10 分钟观察 10/10 ok） |
 | W1-3 | 2027-01-02 | 确定性校验扩展：单位量纲 + 化学配平/元素守恒 | `main.py` 新增 `_unit_solution_issues` 与 `_chem_solution_issues`；`SOLUTION_VERSION=5`；`deterministic_checks_test.py` 30 项、`ai_quality_test.py` 全过；真实探针 4/4；full 门禁全绿；已部署生产 main.py sha256 `454c562d…f6310dea4`，备份 `code-20270102-134223`，smoke 10/10，健康巡检 ok，10 分钟观察 10/10 ok |
 | W1-2 | 2027-01-02 | AI 评测集扩到 176 题并支持多模式评测 | 新增 115 题（9 学科/7 输入类型/10 模式/中英日阿/3 个提示注入对抗）；`ai_eval.py` 支持 full/chat/chat10/hint1-3/grade/locate/error_step 与 locale 上下文、`--coverage-json`；`ai_eval_dataset_test.py` 通过；9 题真实探针 9/9；覆盖率报告已存 |
@@ -41,7 +41,8 @@
 ## 阻塞 / 观察
 
 - 生产管理员口令已更换（环境变量口令 401），不直接读取生产库或密钥文件；运营指标后续通过新增只读指标接口与本地测试/用户反馈获取。
-- 下一轮候选（W1-5）：AI 调用可观测性（延迟/token/失败分类/成本估算写入日志或指标）。
+- 下一轮候选（W1-6）：AI 纠错反馈归因脚本（按目标/原因/模型版本聚合，生成待复现清单）。
+- W1-5 说明：成本为按可配置单价（`AI_COST_INPUT_PER_M`/`AI_COST_OUTPUT_PER_M`，默认 2/8 元每百万 token）的估算值，不是账单金额；观测数据只存脱敏元数据。
 - W1-4 说明：`needs_review` 解答会展示但带显著“待核对”警告和专用免责声明；`rejected`（确定性硬伤/复核残缺）继续隐藏。不会把 `needs_review` 标成 `verified`。
 - W1-3 说明：`SOLUTION_VERSION` 从 4 升到 5，部署后旧缓存解析会在下次使用时重新生成并通过新的单位/化学确定性校验。
 - 评测全量真实基线尚未重跑：新增 176 题中仅对 9 道代表题做了真 API 探针（9/9）；下一轮可在预算内跑新 smoke 基线或结合提示词改动统一跑 full。
@@ -53,3 +54,4 @@
 - 2027-01-02 12:38 第 2 轮 W1-2 完成：评测集 61→176，补齐输入类型/交互模式/语言/提示注入对抗；9 题真实探针 9/9；quick 门禁全绿；下一轮 W1-3 确定性校验扩展。
 - 2027-01-02 13:41 第 3 轮 W1-3 完成：新增单位量纲与化学方程式元素守恒确定性校验、独立单元测试 30 项与 AI 质量门禁回归、真实探针 4/4、完整门禁全绿；下一轮 W1-4。
 - 2027-01-02 14:41 第 4 轮 W1-4 完成：三态复核模型、详情/导出/讲解“待核对”提示、19 语言补齐、UI/API 回归与真实探针 2/2；下一轮 W1-5。
+- 2027-01-02 15:40 第 5 轮 W1-5 完成：统一 AI 调用观测（延迟/token/失败分类/成本估算）、管理端只读指标接口与面板展示、脱敏与清理；full 门禁全绿、真实探针日志验证；下一轮 W1-6。

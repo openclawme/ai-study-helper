@@ -95,6 +95,21 @@ DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "YOUR_KEY_HERE")
 BASE_URL = "https://api.deepseek.com"
 MODEL_NAME = "deepseek-flash"          # 必须使用最新的多模态统一名称（V4.1 Flash）
 
+
+def _env_nonneg_float(name: str, default: float) -> float:
+    try:
+        v = float(os.getenv(name, str(default)))
+        return v if v >= 0 else default
+    except Exception:
+        return default
+
+
+# 成本估算单价（元 / 百万 token）；不同渠道价格不同，用环境变量覆盖。
+# 仅用于管理端趋势观察，不代表账单金额。
+AI_COST_INPUT_PER_M = _env_nonneg_float("AI_COST_INPUT_PER_M", 2.0)
+AI_COST_OUTPUT_PER_M = _env_nonneg_float("AI_COST_OUTPUT_PER_M", 8.0)
+AI_COST_CURRENCY = os.getenv("AI_COST_CURRENCY", "CNY") or "CNY"
+
 # ── 联网检索 ────────────────────────────────────────────────────────────────
 # DeepSeek 的 web_search 是**服务端工具**：模型决定要不要搜，DeepSeek 自己执行，
 # 结果在同一个响应里回来（content 里出现 server_tool_use / web_search_tool_result）。
@@ -714,6 +729,29 @@ def _create_admin_tables(conn) -> None:
         )""")
     # 同一个用户、同一天、同一种调用只留一行，靠它做 UPSERT 累加
     conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_llm_u ON llm_usage(user_id, day, kind)")
+    # AI 调用可观测性：每次 API 尝试记录延迟/token/失败分类/估算成本。
+    # 不保存 prompt、响应正文、密钥或异常原文（异常只落枚举 error_type）。
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS ai_call_log (
+          id               INTEGER PRIMARY KEY AUTOINCREMENT,
+          created_at       TEXT    NOT NULL,
+          day              TEXT    NOT NULL,
+          user_id          INTEGER NOT NULL DEFAULT 0,
+          kind             TEXT    NOT NULL DEFAULT '',
+          model            TEXT    NOT NULL DEFAULT '',
+          attempt          INTEGER NOT NULL DEFAULT 1,
+          stream           INTEGER NOT NULL DEFAULT 0,
+          ok               INTEGER NOT NULL DEFAULT 0,
+          error_type       TEXT    NOT NULL DEFAULT '',
+          latency_ms       INTEGER NOT NULL DEFAULT 0,
+          prompt_tokens    INTEGER NOT NULL DEFAULT 0,
+          completion_tokens INTEGER NOT NULL DEFAULT 0,
+          reasoning_tokens INTEGER NOT NULL DEFAULT 0,
+          total_tokens     INTEGER NOT NULL DEFAULT 0,
+          estimated_cost   REAL    NOT NULL DEFAULT 0
+        )""")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_ai_call_day ON ai_call_log(day, kind)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_ai_call_created ON ai_call_log(created_at)")
     conn.execute("""
         CREATE TABLE IF NOT EXISTS admin_log (
           id     INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -2247,7 +2285,7 @@ def call_deepseek(image_path: str, subject: str,
             if attempt == 1:
                 kwargs["response_format"] = {"type": "json_object"}
 
-            resp = _client().chat.completions.create(
+            resp = _ai_chat_create("vision", uid=None, attempt=attempt,
                 model=MODEL_NAME,
                 messages=messages,
                 temperature=AI_TEMPERATURE,
@@ -2689,7 +2727,7 @@ def call_split_page(page: Dict[str, Any], prompt: Optional[str] = None) -> List[
             kwargs: Dict[str, Any] = {}
             if attempt == 1:
                 kwargs["response_format"] = {"type": "json_object"}
-            resp = _client().chat.completions.create(
+            resp = _ai_chat_create("split", uid=None, attempt=attempt,
                 model=MODEL_NAME, messages=messages,
                 temperature=AI_TEMPERATURE, max_tokens=SPLIT_MAX_TOKENS,
                 timeout=AI_HTTP_TIMEOUT, **_think_kwargs(), **kwargs,
@@ -2855,7 +2893,7 @@ def _request_variant_candidate(it: Dict[str, Any], uid: Optional[int] = None,
     last_err = "未知错误"
     for attempt in range(1, 3):
         try:
-            resp = _client().chat.completions.create(
+            resp = _ai_chat_create("variant", uid=uid, attempt=attempt,
                 model=MODEL_NAME,
                 messages=[{"role": "system", "content": VARIANT_PROMPT + _locale_instruction()},
                           {"role": "user", "content": content}],
@@ -2893,7 +2931,7 @@ def call_variant_verify(it: Dict[str, Any], v: Dict[str, str],
     last_err = "未知错误"
     for attempt in range(1, 3):
         try:
-            resp = _client().chat.completions.create(
+            resp = _ai_chat_create("variant_verify", uid=uid, attempt=attempt,
                 model=MODEL_NAME,
                 messages=[{"role": "system", "content": VARIANT_VERIFY_PROMPT + _locale_instruction()},
                           {"role": "user", "content": content}],
@@ -3730,7 +3768,7 @@ def _request_solution_candidate(it: Dict[str, Any], uid: Optional[int] = None,
     last_err = "未知错误"
     for attempt in range(1, 3):
         try:
-            resp = _client().chat.completions.create(
+            resp = _ai_chat_create("solution", uid=uid, attempt=attempt,
                 model=MODEL_NAME,
                 messages=[{"role": "system", "content": SOLUTION_PROMPT + _locale_instruction()},
                           {"role": "user", "content": content}],
@@ -3913,7 +3951,7 @@ def call_solution_verify(it: Dict[str, Any], sol: Dict[str, Any],
     last_err = "未知错误"
     for attempt in range(1, 3):
         try:
-            resp = _client().chat.completions.create(
+            resp = _ai_chat_create("solution_verify", uid=uid, attempt=attempt,
                 model=MODEL_NAME,
                 messages=[{"role": "system", "content": SOLUTION_VERIFY_PROMPT + _locale_instruction()},
                           {"role": "user", "content": content}],
@@ -4986,7 +5024,7 @@ def call_figure_verify(row: Any, figs: List[Dict[str, Any]],
     last_err = "未知错误"
     for attempt in range(1, 3):
         try:
-            resp = _client().chat.completions.create(
+            resp = _ai_chat_create("figure_verify", uid=uid, attempt=attempt,
                 model=MODEL_NAME, messages=messages,
                 temperature=0.0, max_tokens=16000,
                 timeout=FIGURE_VERIFY_TIMEOUT,
@@ -5076,7 +5114,7 @@ def _figure_locate_boxes(row: Any, clean_text: str, uid: int = 0) -> List[Dict[s
             kwargs: Dict[str, Any] = {}
             if attempt == 1:
                 kwargs["response_format"] = {"type": "json_object"}
-            resp = _client().chat.completions.create(
+            resp = _ai_chat_create("figure", uid=uid, attempt=attempt,
                 model=MODEL_NAME, messages=messages,
                 temperature=0.0, max_tokens=4000,
                 timeout=AI_HTTP_TIMEOUT, **_figure_think_kwargs(), **kwargs,
@@ -5165,7 +5203,7 @@ def _figure_redraw_from_crop(row: Any, crop_bytes: bytes, title: str,
             kwargs: Dict[str, Any] = {}
             if attempt == 1:
                 kwargs["response_format"] = {"type": "json_object"}
-            resp = _client().chat.completions.create(
+            resp = _ai_chat_create("figure", uid=uid, attempt=attempt,
                 model=MODEL_NAME, messages=messages,
                 temperature=0.2, max_tokens=16000,
                 timeout=AI_HTTP_TIMEOUT, **_figure_think_kwargs(), **kwargs,
@@ -5404,7 +5442,7 @@ def call_figure_verify_rendered(row: Any, fig: Dict[str, Any],
     last_err = "未知错误"
     for attempt in range(1, 3):
         try:
-            resp = _client().chat.completions.create(
+            resp = _ai_chat_create("figure_verify", uid=uid, attempt=attempt,
                 model=MODEL_NAME, messages=messages,
                 temperature=0.0, max_tokens=4000,
                 timeout=FIGURE_VERIFY_TIMEOUT,
@@ -7907,6 +7945,195 @@ def _llm_tick(kind: str, uid: Optional[int] = None) -> None:
         pass
 
 
+def _ai_usage_ints(usage: Any) -> Tuple[int, int, int, int]:
+    """Extract (prompt, completion, reasoning, total) token counts from SDK usage."""
+    def g(obj: Any, *keys: str) -> Any:
+        if obj is None:
+            return None
+        for k in keys:
+            v = obj.get(k) if isinstance(obj, dict) else getattr(obj, k, None)
+            if v is not None:
+                return v
+        return None
+    try:
+        p = int(g(usage, "prompt_tokens", "input_tokens") or 0)
+        c = int(g(usage, "completion_tokens", "output_tokens") or 0)
+        total = int(g(usage, "total_tokens") or (p + c))
+        details = g(usage, "completion_tokens_details", "output_tokens_details")
+        r = int(g(details, "reasoning_tokens") or 0) if details is not None else 0
+    except Exception:
+        return 0, 0, 0, 0
+    return max(0, p), max(0, c), max(0, r), max(0, total)
+
+
+def _ai_error_type(exc: BaseException) -> str:
+    """Map exceptions to a small sanitized enum (never store raw error text)."""
+    name = type(exc).__name__.lower()
+    msg = str(exc).lower()
+    status = getattr(exc, "status_code", None)
+    if status is None:
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+    try:
+        status = int(status) if status is not None else None
+    except Exception:
+        status = None
+    if "timeout" in name or "timed out" in msg or "timeout" in msg:
+        return "timeout"
+    if status == 429 or "ratelimit" in name or "rate limit" in msg or "rate_limit" in msg:
+        return "rate_limit"
+    if status in (401, 403) or "authentication" in name or "permissiondenied" in name \
+            or "invalid_api_key" in msg or "api key" in msg:
+        return "auth"
+    if status is not None and 500 <= status <= 599:
+        return "server"
+    if status in (400, 404, 409, 422) or "badrequest" in name or "notfound" in name:
+        return "bad_request"
+    if "connect" in name or "network" in name or "connection" in name or "dns" in name:
+        return "network"
+    if "cancel" in name or "generatorexit" in name:
+        return "cancelled"
+    return "other"
+
+
+def _ai_http_error_type(status: int) -> str:
+    try:
+        st = int(status)
+    except Exception:
+        return "other"
+    if st == 429:
+        return "rate_limit"
+    if st in (401, 403):
+        return "auth"
+    if 500 <= st <= 599:
+        return "server"
+    if 400 <= st < 500:
+        return "bad_request"
+    return "other"
+
+
+def _record_ai_call(kind: str, uid: Optional[int], attempt: int, model: str,
+                    stream: bool, started: float, ok: bool, error_type: str = "",
+                    usage: Any = None) -> None:
+    """Persist one sanitized AI call observation; never raises or stores content."""
+    try:
+        try:
+            u = current_uid() if uid is None else uid
+        except Exception:
+            u = 0
+        p, c, r, t = _ai_usage_ints(usage)
+        latency_ms = max(0, int((time.time() - started) * 1000))
+        cost = round((p * AI_COST_INPUT_PER_M + c * AI_COST_OUTPUT_PER_M) / 1_000_000.0, 6)
+        now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        with closing(get_conn()) as conn, conn:
+            conn.execute(
+                "INSERT INTO ai_call_log (created_at, day, user_id, kind, model, attempt,"
+                " stream, ok, error_type, latency_ms, prompt_tokens, completion_tokens,"
+                " reasoning_tokens, total_tokens, estimated_cost)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (now, now[:10], int(u or 0), str(kind or "")[:40], str(model or MODEL_NAME)[:60],
+                 max(1, int(attempt or 1)), 1 if stream else 0, 1 if ok else 0,
+                 str(error_type or "")[:32], latency_ms, p, c, r, t, cost))
+    except Exception:
+        pass
+
+
+class _ObservedStream:
+    """Proxy OpenAI stream so final latency/tokens are recorded after consumption."""
+    def __init__(self, inner: Any, kind: str, uid: Optional[int], attempt: int,
+                 model: str, started: float):
+        self._inner = inner
+        self._kind = kind
+        self._uid = uid
+        self._attempt = attempt
+        self._model = model
+        self._started = started
+        self._recorded = False
+        self._usage: Any = None
+        self._has_content = False
+
+    def __getattr__(self, name: str):
+        return getattr(self._inner, name)
+
+    def _harvest(self, ev: Any) -> None:
+        try:
+            u = getattr(ev, "usage", None)
+            if u is None and isinstance(ev, dict):
+                u = ev.get("usage")
+            if u is not None:
+                self._usage = u
+            choices = getattr(ev, "choices", None)
+            if choices is None and isinstance(ev, dict):
+                choices = ev.get("choices")
+            if choices:
+                ch = choices[0]
+                d = ch.get("delta") if isinstance(ch, dict) else getattr(ch, "delta", None)
+                ct = d.get("content") if isinstance(d, dict) else getattr(d, "content", None)
+                if ct:
+                    self._has_content = True
+        except Exception:
+            pass
+
+    def __iter__(self):
+        try:
+            for ev in self._inner:
+                self._harvest(ev)
+                yield ev
+            self._finish(True, "" if self._has_content else "empty")
+        except BaseException as e:
+            self._finish(False, _ai_error_type(e))
+            raise
+
+    def _finish(self, ok: bool, error_type: str = "") -> None:
+        if self._recorded:
+            return
+        self._recorded = True
+        if error_type:
+            ok = False
+        _record_ai_call(self._kind, self._uid, self._attempt, self._model,
+                        True, self._started, ok, error_type, self._usage)
+
+    def close(self) -> None:
+        try:
+            self._inner.close()
+        except Exception:
+            pass
+        self._finish(False, "cancelled")
+
+
+def _ai_chat_create(kind: str, uid: Optional[int] = None, attempt: int = 1, **kwargs: Any):
+    """Wrapper around _client().chat.completions.create with sanitized observability."""
+    started = time.time()
+    model = str(kwargs.get("model") or MODEL_NAME)
+    is_stream = bool(kwargs.get("stream"))
+    try:
+        resp = _client().chat.completions.create(**kwargs)
+    except Exception as e:
+        _record_ai_call(kind, uid, attempt, model, is_stream, started,
+                        False, _ai_error_type(e), None)
+        raise
+    if is_stream:
+        return _ObservedStream(resp, kind, uid, attempt, model, started)
+    ok = True
+    error_type = ""
+    try:
+        choices = getattr(resp, "choices", None) or []
+        if not choices:
+            ok, error_type = False, "empty"
+        else:
+            ch = choices[0]
+            if getattr(ch, "finish_reason", None) == "length":
+                ok, error_type = False, "length"
+            msg = getattr(ch, "message", None)
+            content = getattr(msg, "content", None)
+            if ok and not str(content or "").strip():
+                ok, error_type = False, "empty"
+    except Exception:
+        pass
+    _record_ai_call(kind, uid, attempt, model, False, started, ok, error_type,
+                    getattr(resp, "usage", None))
+    return resp
+
+
 def _code_hash(username: str, code: str) -> str:
     """
     验证码只存哈希，不存明文。
@@ -10141,7 +10368,7 @@ def call_tutor_stream(it: Optional[Dict[str, Any]], history: List[Dict[str, Any]
         started = time.time()
         retry_fast = False
         try:
-            stream = _client().chat.completions.create(
+            stream = _ai_chat_create("chat", uid=None, attempt=attempt,
                 model=MODEL_NAME,
                 messages=messages,
                 temperature=0.6,
@@ -10244,7 +10471,7 @@ def call_tutor(it: Optional[Dict[str, Any]], history: List[Dict[str, Any]], ques
         # 和流式路径一致：第一次超时/空返回后，第二次改用不思考的快速模式。
         fast = (profile == "chat" and attempt == 2)
         try:
-            resp = _client().chat.completions.create(
+            resp = _ai_chat_create("chat", uid=None, attempt=attempt,
                 model=MODEL_NAME,
                 messages=messages,
                 temperature=0.6,
@@ -11270,6 +11497,7 @@ def api_guest_bind_verify(req: GuestBindVerifyReq, request: Request):
             # 合并体验数据到原正式账号；全部按 user_id 归属迁移，不改变题号/文件路径
             for table in ("mistakes", "chats", "learning_events", "ai_quality_log", "ai_feedback", "store_orders"):
                 conn.execute(f"UPDATE {table} SET user_id=? WHERE user_id=?", (target_uid, uid))
+            conn.execute("UPDATE ai_call_log SET user_id=? WHERE user_id=?", (target_uid, uid))
             for rr in conn.execute(
                     "SELECT day, kind, calls FROM llm_usage WHERE user_id=?", (uid,)).fetchall():
                 conn.execute(
@@ -11803,6 +12031,7 @@ def _delete_own_account(uid: int, username: str) -> Dict[str, Any]:
         with closing(get_conn()) as c2, c2:
             c2.execute("DELETE FROM chats WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM llm_usage WHERE user_id=?", (uid,))
+            c2.execute("DELETE FROM ai_call_log WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM ai_quality_log WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM ai_feedback WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM learning_events WHERE user_id=?", (uid,))
@@ -14085,6 +14314,108 @@ def admin_users():
                        "bytes": sum(u["storage"]["total"] for u in out)}}
 
 
+def _ai_latency_percentile(sorted_vals: List[int], q: float) -> int:
+    if not sorted_vals:
+        return 0
+    idx = max(0, min(len(sorted_vals) - 1, int(math.ceil(q * len(sorted_vals))) - 1))
+    return int(sorted_vals[idx])
+
+
+def _ai_observability_summary(conn: sqlite3.Connection, since_day: str) -> Dict[str, Any]:
+    """Aggregate sanitized ai_call_log rows for admin read-only dashboards."""
+    try:
+        rows = [dict(r) for r in conn.execute(
+            "SELECT day, kind, attempt, stream, ok, error_type, latency_ms,"
+            " prompt_tokens, completion_tokens, reasoning_tokens, total_tokens,"
+            " estimated_cost FROM ai_call_log WHERE day>=? ORDER BY day", (since_day,)).fetchall()]
+    except Exception:
+        rows = []
+    total = len(rows)
+    if not total:
+        return {
+            "calls": 0, "ok": 0, "errors": 0, "success_rate": 0.0, "error_rate": 0.0,
+            "retries": 0, "streams": 0, "avg_latency_ms": 0, "p50_latency_ms": 0,
+            "p95_latency_ms": 0, "max_latency_ms": 0, "prompt_tokens": 0,
+            "completion_tokens": 0, "reasoning_tokens": 0, "total_tokens": 0,
+            "estimated_cost": 0.0, "currency": AI_COST_CURRENCY,
+            "price_input_per_m": AI_COST_INPUT_PER_M,
+            "price_output_per_m": AI_COST_OUTPUT_PER_M,
+            "by_kind": [], "by_day": [], "error_types": [],
+        }
+    latencies = sorted(int(r.get("latency_ms") or 0) for r in rows)
+    ok_n = sum(1 for r in rows if int(r.get("ok") or 0) == 1)
+    err_n = total - ok_n
+    out = {
+        "calls": total,
+        "ok": ok_n,
+        "errors": err_n,
+        "success_rate": round(ok_n / total * 100, 2),
+        "error_rate": round(err_n / total * 100, 2),
+        "retries": sum(1 for r in rows if int(r.get("attempt") or 1) > 1),
+        "streams": sum(1 for r in rows if int(r.get("stream") or 0) == 1),
+        "avg_latency_ms": round(sum(latencies) / total),
+        "p50_latency_ms": _ai_latency_percentile(latencies, 0.50),
+        "p95_latency_ms": _ai_latency_percentile(latencies, 0.95),
+        "max_latency_ms": max(latencies) if latencies else 0,
+        "prompt_tokens": sum(int(r.get("prompt_tokens") or 0) for r in rows),
+        "completion_tokens": sum(int(r.get("completion_tokens") or 0) for r in rows),
+        "reasoning_tokens": sum(int(r.get("reasoning_tokens") or 0) for r in rows),
+        "total_tokens": sum(int(r.get("total_tokens") or 0) for r in rows),
+        "estimated_cost": round(sum(float(r.get("estimated_cost") or 0) for r in rows), 4),
+        "currency": AI_COST_CURRENCY,
+        "price_input_per_m": AI_COST_INPUT_PER_M,
+        "price_output_per_m": AI_COST_OUTPUT_PER_M,
+    }
+    # Aggregate by kind
+    kinds: Dict[str, List[Dict[str, Any]]] = {}
+    for r in rows:
+        kinds.setdefault(str(r.get("kind") or "unknown"), []).append(r)
+    by_kind = []
+    for kind, rs in sorted(kinds.items(), key=lambda kv: -len(kv[1])):
+        ls = sorted(int(x.get("latency_ms") or 0) for x in rs)
+        ok_k = sum(1 for x in rs if int(x.get("ok") or 0) == 1)
+        by_kind.append({
+            "kind": kind,
+            "calls": len(rs),
+            "ok": ok_k,
+            "errors": len(rs) - ok_k,
+            "retries": sum(1 for x in rs if int(x.get("attempt") or 1) > 1),
+            "avg_latency_ms": round(sum(ls) / len(ls)) if ls else 0,
+            "p95_latency_ms": _ai_latency_percentile(ls, 0.95),
+            "prompt_tokens": sum(int(x.get("prompt_tokens") or 0) for x in rs),
+            "completion_tokens": sum(int(x.get("completion_tokens") or 0) for x in rs),
+            "reasoning_tokens": sum(int(x.get("reasoning_tokens") or 0) for x in rs),
+            "total_tokens": sum(int(x.get("total_tokens") or 0) for x in rs),
+            "estimated_cost": round(sum(float(x.get("estimated_cost") or 0) for x in rs), 4),
+        })
+    # Error type breakdown
+    err_map: Dict[str, int] = {}
+    for r in rows:
+        if int(r.get("ok") or 0) == 0:
+            et = str(r.get("error_type") or "unknown")[:32]
+            err_map[et] = err_map.get(et, 0) + 1
+    error_types = [{"error_type": k, "count": v}
+                   for k, v in sorted(err_map.items(), key=lambda kv: -kv[1])]
+    # Daily trend
+    day_map: Dict[str, List[Dict[str, Any]]] = {}
+    for r in rows:
+        day_map.setdefault(str(r.get("day") or ""), []).append(r)
+    by_day = []
+    for day, rs in sorted(day_map.items()):
+        day_ok = sum(1 for x in rs if int(x.get("ok") or 0) == 1)
+        by_day.append({
+            "day": day,
+            "calls": len(rs),
+            "errors": len(rs) - day_ok,
+            "avg_latency_ms": round(sum(int(x.get("latency_ms") or 0) for x in rs) / len(rs)) if rs else 0,
+            "estimated_cost": round(sum(float(x.get("estimated_cost") or 0) for x in rs), 4),
+        })
+    out["by_kind"] = by_kind
+    out["by_day"] = by_day
+    out["error_types"] = error_types
+    return out
+
+
 @app.get("/api/admin/llm")
 def admin_llm(days: int = 30):
     days = max(1, min(int(days or 30), 365))
@@ -14105,8 +14436,19 @@ def admin_llm(days: int = 30):
         total = conn.execute(
             "SELECT COALESCE(SUM(calls),0) FROM llm_usage WHERE day>=?",
             (since,)).fetchone()[0]
+        observability = _ai_observability_summary(conn, since)
     return {"days": by_day, "by_kind": by_kind, "by_user": by_user,
-            "since": since, "total": total}
+            "since": since, "total": total, "observability": observability}
+
+
+@app.get("/api/admin/ai-observability")
+def admin_ai_observability(days: int = 30):
+    """管理员只读：AI 调用延迟/token/失败分类/成本估算（脱敏聚合）。"""
+    days = max(1, min(int(days or 30), 365))
+    since = (datetime.now() - timedelta(days=days - 1)).strftime("%Y-%m-%d")
+    with closing(get_conn()) as conn:
+        summary = _ai_observability_summary(conn, since)
+    return {"days": days, "since": since, **summary}
 
 
 @app.get("/api/admin/users/{uid}/delete_preview")
@@ -14210,6 +14552,7 @@ def admin_delete_user(uid: int, req: AdminDeleteReq, request: Request):
         with closing(get_conn()) as c2, c2:
             c2.execute("DELETE FROM chats WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM llm_usage WHERE user_id=?", (uid,))
+            c2.execute("DELETE FROM ai_call_log WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM ai_quality_log WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM ai_feedback WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM learning_events WHERE user_id=?", (uid,))

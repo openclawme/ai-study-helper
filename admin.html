@@ -395,6 +395,32 @@
       }).join('　') : '—');
       c.appendChild(ub);
     }
+    var ob = u.observability;
+    if (ob) {
+      if (!ob.calls) {
+        c.appendChild(el('div', 'mini', '调用明细（延迟 / token / 错误 / 成本）：升级后暂无记录'));
+      } else {
+        c.appendChild(el('div', 'mini', '延迟 平均 ' + ob.avg_latency_ms + 'ms · P50 ' +
+          ob.p50_latency_ms + 'ms · P95 ' + ob.p95_latency_ms + 'ms · 失败 ' + ob.errors +
+          '（' + ob.error_rate + '%）· 重试 ' + ob.retries + ' · 流式 ' + ob.streams));
+        c.appendChild(el('div', 'mini', 'Token 输入 ' + ob.prompt_tokens + ' · 输出 ' +
+          ob.completion_tokens + '（思考 ' + ob.reasoning_tokens + '）· 合计 ' + ob.total_tokens +
+          ' · 估算成本 ' + Number(ob.estimated_cost || 0).toFixed(4) + ' ' + (ob.currency || '') +
+          '（单价 ' + ob.price_input_per_m + '/' + ob.price_output_per_m + ' 每百万 token）'));
+        if (ob.error_types && ob.error_types.length) {
+          c.appendChild(el('div', 'mini', '失败类型：' + ob.error_types.map(function (x) {
+            return x.error_type + ' ' + x.count;
+          }).join('　')));
+        }
+        if (ob.by_kind && ob.by_kind.length) {
+          ob.by_kind.forEach(function (k) {
+            c.appendChild(el('div', 'mini', (KIND[k.kind] || k.kind) + '：' + k.calls +
+              ' 次，失败 ' + k.errors + '，重试 ' + k.retries + '，P95 ' + k.p95_latency_ms +
+              'ms，token ' + k.total_tokens + '，估算 ' + Number(k.estimated_cost || 0).toFixed(4)));
+          });
+        }
+      }
+    }
     box.appendChild(c);
   }
 

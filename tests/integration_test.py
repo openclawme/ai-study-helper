@@ -697,7 +697,16 @@ def main():
           and "total" in fb, fb)
     users = json_req(admin, "GET", "/api/admin/users")["users"]
     check("admin users", any(u["username"] == "apitest1" for u in users), len(users))
-    json_req(admin, "GET", "/api/admin/llm")
+    llm_metrics = json_req(admin, "GET", "/api/admin/llm")
+    check("admin llm api exposes observability",
+          isinstance(llm_metrics.get("observability"), dict)
+          and "p95_latency_ms" in llm_metrics["observability"]
+          and "estimated_cost" in llm_metrics["observability"], llm_metrics.get("observability"))
+    obs = json_req(admin, "GET", "/api/admin/ai-observability?days=30")
+    check("admin ai observability api",
+          isinstance(obs.get("by_kind"), list) and isinstance(obs.get("error_types"), list)
+          and "calls" in obs and "p95_latency_ms" in obs and "estimated_cost" in obs
+          and obs.get("currency"), obs)
     json_req(admin, "GET", "/api/admin/audit")
     uid2 = next(u["id"] for u in users if u["username"] == "apitest2")
     j = json_req(admin, "POST", f"/api/admin/users/{uid2}/reset_password",

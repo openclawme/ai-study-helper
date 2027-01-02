@@ -112,3 +112,31 @@
 - 10 分钟上线观察完成：**10/10 次巡检 `ok=true`、0 告警**（登录页延迟 214~353ms，服务/备份/磁盘/证书均正常）。
 
 **下一轮候选**：W1-5 AI 调用可观测性（延迟/token/失败分类/成本估算）。
+
+## 第 5 轮（W1-5）：AI 调用可观测性
+
+**目标**：把 AI 调用从“只有一个次数”升级为可按功能观察的延迟、token、失败分类、重试与成本估算，并确保只记录脱敏元数据。
+
+**改动**：
+- `main.py`：
+  - 新增 `ai_call_log` 表（`created_at/day/user_id/kind/model/attempt/stream/ok/error_type/latency_ms/prompt_tokens/completion_tokens/reasoning_tokens/total_tokens/estimated_cost`）及索引；不含任何 prompt、响应正文、异常原文。
+  - 新增统一封装 `_ai_chat_create(kind, uid, attempt, **kwargs)`、`_ObservedStream`、`_record_ai_call`、`_ai_usage_ints`、`_ai_error_type`；覆盖 12 处 `_client().chat.completions.create` 调用（vision/split/variant/variant_verify/solution/solution_verify/figure/figure_verify/chat 流式与非流式）。
+  - 失败分类枚举：`timeout/rate_limit/auth/server/bad_request/network/cancelled/length/empty/other`；异常消息不落库。
+  - 成本估算：可配置单价 `AI_COST_INPUT_PER_M`（默认 2）、`AI_COST_OUTPUT_PER_M`（默认 8）、`AI_COST_CURRENCY`（默认 CNY），按 token 计算 `estimated_cost`，明确为估算值。
+  - 管理端只读接口：新增 `GET /api/admin/ai-observability?days=30`，并在现有 `GET /api/admin/llm` 中附带 `observability`（调用数/成功率/P50/P95/最大延迟/重试/流式/token/成本/按 kind/按天/失败类型）；沿用管理员鉴权，无原始内容。
+  - `admin.html` 使用页展示延迟、失败率、重试、token、估算成本、失败类型与按功能分解。
+  - 账号合并时迁移 `ai_call_log.user_id`，自助注销与管理员删号同步清理。
+- 测试：
+  - 新增 `tests/ai_observability_test.py`（32 项）：成功/失败/重试记录、成本公式、全部错误分类、脱敏（异常中 SECRET 不落库/不出现于汇总）、length/empty、流式成功/取消/超时、聚合 P50/P95/by_kind/error_types、admin 输出、表结构无内容列。
+  - `tests/security_review_test.py` 增加删号清理 `ai_call_log` 断言（90/90）。
+  - `tests/integration_test.py` 增加 `/api/admin/llm.observability` 与 `/api/admin/ai-observability` 校验（189/189）。
+  - `run_gates.sh` static 纳入 `ai_observability_test.py`。
+
+**验证**：
+- `ops/improvement/run_gates.sh full`：全绿（static、security 90/90、integration 189/189、quick、sprint1、globalization 75/75、review UI 16 项）。
+- 真实 API 探针 2 题（`linear_equation`、`math_cube_volume`）：2/2 通过；探针库 `ai_call_log` 实际记录 4 条调用，含 latency（651~2125ms）、prompt/completion/total tokens、按公式计算的 estimated_cost（如 1818 tokens → 0.00651 CNY）。
+- 今日 AI 调用估算约 255~270 次（含探针），仍低于 300 次预算。
+
+**部署**：涉及 `main.py` 与 `admin.html`，已按门禁部署到 `goodgoodstudy.cc`（见下方部署记录）。
+
+**下一轮候选**：W1-6 AI 纠错反馈归因脚本（按目标/原因/模型版本聚合，生成待复现清单）。
