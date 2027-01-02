@@ -1275,7 +1275,16 @@
         "看例题示范": "Show a worked example",
         "做同类题": "Try a similar question",
         "看完整解析": "Show full solution",
-        "已看解析": "Solution viewed"
+        "已看解析": "Solution viewed",
+        "编辑题干": "Edit question text",
+        "批改模式只保存题干，不重新分析错因": "Grading mode only saves the text and does not re-analyze the error.",
+        "正在重新分析…": "Re-analyzing…",
+        "保存并重新分析": "Save and re-analyze",
+        "仅保存文字": "Save text only",
+        "保存后会清除这道题已生成的答案解析、变式题和插图，确定继续吗？": "Saving will clear this question's generated answer explanation, variant and figures. Continue?",
+        "已保存并重新分析": "Saved and re-analyzed",
+        "题干已保存": "Question text saved",
+        "保存失败：": "Save failed: "
     },
     "patterns": [
         {

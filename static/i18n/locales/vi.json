@@ -1275,7 +1275,16 @@
         "看例题示范": "Xem ví dụ mẫu",
         "做同类题": "Làm bài tương tự",
         "看完整解析": "Xem lời giải đầy đủ",
-        "已看解析": "Đã xem lời giải"
+        "已看解析": "Đã xem lời giải",
+        "编辑题干": "Chỉnh sửa đề bài",
+        "批改模式只保存题干，不重新分析错因": "Chế độ chấm chỉ lưu đề bài, không phân tích lại nguyên nhân sai.",
+        "正在重新分析…": "Đang phân tích lại…",
+        "保存并重新分析": "Lưu và phân tích lại",
+        "仅保存文字": "Chỉ lưu văn bản",
+        "保存后会清除这道题已生成的答案解析、变式题和插图，确定继续吗？": "Sau khi lưu sẽ xóa phần giải thích đáp án, câu biến thể và hình minh họa đã tạo của câu này. Bạn có chắc muốn tiếp tục không?",
+        "已保存并重新分析": "Đã lưu và phân tích lại",
+        "题干已保存": "Đã lưu đề bài",
+        "保存失败：": "Lưu thất bại: "
     },
     "patterns": [
         {

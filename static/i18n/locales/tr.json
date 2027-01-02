@@ -1275,7 +1275,16 @@
         "看例题示范": "Örnek çözümü göster",
         "做同类题": "Benzer soru çöz",
         "看完整解析": "Tam çözümü göster",
-        "已看解析": "Çözüm görüldü"
+        "已看解析": "Çözüm görüldü",
+        "编辑题干": "Soruyu düzenle",
+        "批改模式只保存题干，不重新分析错因": "Değerlendirme modu yalnızca soru metnini kaydeder, hata nedenini yeniden analiz etmez.",
+        "正在重新分析…": "Yeniden analiz ediliyor…",
+        "保存并重新分析": "Kaydet ve yeniden analiz et",
+        "仅保存文字": "Yalnızca metni kaydet",
+        "保存后会清除这道题已生成的答案解析、变式题和插图，确定继续吗？": "Kaydettiğinizde bu soru için oluşturulmuş cevap açıklaması, varyasyon soruları ve görseller silinecek. Devam etmek istiyor musunuz?",
+        "已保存并重新分析": "Kaydedildi ve yeniden analiz edildi",
+        "题干已保存": "Soru metni kaydedildi",
+        "保存失败：": "Kaydetme başarısız: "
     },
     "patterns": [
         {

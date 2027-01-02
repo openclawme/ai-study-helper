@@ -1275,7 +1275,16 @@
         "看例题示范": "Lihat contoh penyelesaian",
         "做同类题": "Cuba soalan serupa",
         "看完整解析": "Lihat penyelesaian penuh",
-        "已看解析": "Penyelesaian telah dilihat"
+        "已看解析": "Penyelesaian telah dilihat",
+        "编辑题干": "Edit soalan",
+        "批改模式只保存题干，不重新分析错因": "Mod semakan hanya menyimpan teks soalan dan tidak menganalisis semula punca kesilapan.",
+        "正在重新分析…": "Sedang menganalisis semula…",
+        "保存并重新分析": "Simpan dan analisis semula",
+        "仅保存文字": "Simpan teks sahaja",
+        "保存后会清除这道题已生成的答案解析、变式题和插图，确定继续吗？": "Menyimpan akan memadam penjelasan jawapan, soalan variasi dan ilustrasi yang telah dijana untuk soalan ini. Teruskan?",
+        "已保存并重新分析": "Disimpan dan dianalisis semula",
+        "题干已保存": "Teks soalan disimpan",
+        "保存失败：": "Gagal menyimpan: "
     },
     "patterns": [
         {

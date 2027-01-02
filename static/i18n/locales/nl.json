@@ -1275,7 +1275,16 @@
         "看例题示范": "Bekijk een voorbeeld",
         "做同类题": "Maak een soortgelijke opgave",
         "看完整解析": "Bekijk volledige uitwerking",
-        "已看解析": "Uitwerking bekeken"
+        "已看解析": "Uitwerking bekeken",
+        "编辑题干": "Vraagtekst bewerken",
+        "批改模式只保存题干，不重新分析错因": "Nakijkmodus slaat alleen de vraagtekst op en analyseert de foutoorzaak niet opnieuw.",
+        "正在重新分析…": "Opnieuw analyseren…",
+        "保存并重新分析": "Opslaan en opnieuw analyseren",
+        "仅保存文字": "Alleen tekst opslaan",
+        "保存后会清除这道题已生成的答案解析、变式题和插图，确定继续吗？": "Opslaan wist de gegenereerde antwoorduitleg, variantvraag en illustraties van deze vraag. Doorgaan?",
+        "已保存并重新分析": "Opgeslagen en opnieuw geanalyseerd",
+        "题干已保存": "Vraagtekst opgeslagen",
+        "保存失败：": "Opslaan mislukt: "
     },
     "patterns": [
         {

@@ -957,6 +957,31 @@ def main():
     json_req(u2r, "POST", f"/api/mistakes/{rmid}/figure/region/0", expect=404,
              json={"polygons": [[[0.05, 0.05], [0.8, 0.05], [0.8, 0.55], [0.05, 0.55]]]})
 
+    # ---------- OCR text edit / reanalyze ----------
+    ocr_job = upload_image(user1, "mistake")
+    ocr_mid = ocr_job["items"][0]["id"]
+    j = json_req(user1, "POST", f"/api/mistakes/{ocr_mid}/ocr-text",
+                 json={"clean_text": " 校正后的题干 $x=3$ ", "reanalyze": True})
+    check("ocr text edit and reanalyze api",
+          j.get("ok") and j.get("reanalyzed") is True
+          and j["item"]["clean_text"] == "校正后的题干 $x=3$"
+          and j["item"]["tag"] == "数学-重分析考点"
+          and j["item"]["subject"] == "数学"
+          and str(j["item"]["analysis"]).startswith("重分析")
+          and j["item"].get("solution") is None
+          and j["item"].get("variant_q") == "", j)
+    j_saved = json_req(user1, "POST", f"/api/mistakes/{ocr_mid}/ocr-text",
+                       json={"clean_text": "仅保存的新题干", "reanalyze": False})
+    check("ocr text save-only api",
+          j_saved.get("ok") and j_saved.get("reanalyzed") is False
+          and j_saved["item"]["clean_text"] == "仅保存的新题干"
+          and j_saved["item"]["tag"] == "数学-重分析考点", j_saved)
+    graded_ocr = upload_image(user1, "grade")["items"][0]["id"]
+    json_req(user1, "POST", f"/api/mistakes/{graded_ocr}/ocr-text", expect=400,
+             json={"clean_text": "批改模式题干", "reanalyze": True})
+    json_req(user1, "POST", f"/api/mistakes/{ocr_mid}/ocr-text", expect=400,
+             json={"clean_text": "   ", "reanalyze": False})
+
     # ---------- result ----------
     passed = sum(1 for x in results if x["ok"])
     print(f"\nRESULT {passed}/{len(results)} passed")

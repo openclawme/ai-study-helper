@@ -2350,6 +2350,89 @@ def call_deepseek(image_path: str, subject: str,
     return _ai_fail(f"error:{last_err}")
 
 
+TEXT_REANALYZE_PROMPT_VERSION = "ocr_reanalyze_v1"
+
+TEXT_REANALYZE_SYSTEM = (
+    "你是深耕中小学各学科的教学教研员。用户已经**人工校正**了题目的纯净题干"
+    "（此前的 OCR/识别可能有误）。请只依据校正后的题干，重新给出考点标签并校对分析，"
+    "严格以 json 对象输出（不要输出任何 json 以外的内容）。\n\n"
+    "1. tag：精准的考点标签，格式为「科目-考点」，"
+    "例如「数学-二次函数动点」「化学-酸碱盐推断」。\n"
+    "2. analysis：由你根据题型分别处理，用 Markdown 分点写，250 字以内：\n"
+    "   - 题型 mistake（错题）：原有错因分析来自照片上的学生手写与红笔批改。"
+    "只有当旧分析引用了被纠正的题干内容、或明显与校正后的题干矛盾时才改写；"
+    "若旧分析仍然适用，尽量保留原意。不要凭空编造学生手写错误细节。\n"
+    "   - 题型 classic（经典题）：依据校正后的题干重新写「好在哪里 / 关键一步 / 通法」。\n"
+    "   - 不要写完整解答。\n"
+    "只输出 json，键名固定为 tag、analysis："
+    '{"tag":"科目-考点","analysis":"分析内容"}'
+)
+
+
+def call_text_reanalyze(clean_text: str, old_tag: str = "", old_analysis: str = "",
+                        kind: str = "mistake", subject: str = "数学",
+                        uid: Optional[int] = None) -> Dict[str, Any]:
+    """按人工校正后的题干重新分析考点/错因（纯文本，不重新识别图片）。"""
+    if not api_key_ready():
+        return _ai_fail("no_key")
+    text = str(clean_text or "").strip()
+    if not text:
+        return _ai_fail("error:empty_text")
+    k = norm_kind(kind)
+    loc = _locale_ctx.get() or "zh-CN"
+    if loc == "zh-CN":
+        user_text = (
+            f"【校正后的题干】\n{text[:8000]}\n\n"
+            f"【当前题型】{k}（不要更改题型）\n"
+            f"【当前科目】{_subject_label(subject)}\n"
+            f"【原考点】{old_tag or '（无）'}\n"
+            f"【原有分析】\n{old_analysis or '（无）'}\n\n"
+            "请按系统要求重新分析，只输出 json：{\"tag\":\"科目-考点\",\"analysis\":\"...\"}"
+        )
+    else:
+        user_text = (
+            f"[Corrected question text]\n{text[:8000]}\n\n"
+            f"[Question kind] {k} (do not change)\n"
+            f"[Current subject] {_subject_label(subject)}\n"
+            f"[Previous tag] {old_tag or '(none)'}\n"
+            f"[Previous analysis]\n{old_analysis or '(none)'}\n\n"
+            "Follow the system instructions and return json with tag and analysis only."
+        )
+    messages = [
+        {"role": "system", "content": TEXT_REANALYZE_SYSTEM + _locale_instruction()},
+        {"role": "user", "content": user_text},
+    ]
+    last_err = "未知错误"
+    for attempt in range(1, AI_MAX_RETRY + 1):
+        try:
+            kwargs: Dict[str, Any] = {}
+            if attempt == 1:
+                kwargs["response_format"] = {"type": "json_object"}
+            resp = _ai_chat_create(
+                "reanalyze", uid=uid, attempt=attempt, model=MODEL_NAME,
+                messages=messages, temperature=AI_TEMPERATURE,
+                max_tokens=AI_MAX_TOKENS, timeout=AI_HTTP_TIMEOUT,
+                **_think_kwargs(), **kwargs)
+            _llm_tick("reanalyze", uid)
+            ch = resp.choices[0]
+            data = extract_json(ch.message.content)
+            if data:
+                tag = str(data.get("tag") or "").strip()
+                analysis = str(data.get("analysis") or "").strip()
+                if tag and analysis:
+                    return {"_status": "ok", "tag": tag, "analysis": analysis}
+                last_err = "模型返回缺少 tag 或 analysis"
+            elif ch.finish_reason == "length":
+                last_err = "模型输出被截断"
+            else:
+                last_err = "模型返回内容为空或不是合法 json"
+        except Exception as e:
+            last_err = f"{type(e).__name__}: {e}"
+        if attempt < AI_MAX_RETRY:
+            time.sleep(1.2 * attempt)
+    return _ai_fail(f"error:{last_err}")
+
+
 # =============================================================================
 # 四之二、文档上传：PDF / Word / 文本 -> 页 -> 逐页拆题 -> 一题一条
 # =============================================================================
@@ -16662,6 +16745,99 @@ def update_mistake(mid: int, req: SubjectReq):
         conn.execute(f"UPDATE mistakes SET {', '.join(sets)} WHERE id=?", args)
     return {"ok": True, "id": mid, "subject": resolved_subject if resolved_subject is not None else req.subject,
             "kind": req.kind, "error_tags": req.error_tags}
+
+
+class OcrTextReq(BaseModel):
+    clean_text: str = ""
+    reanalyze: bool = True
+
+
+@app.post("/api/mistakes/{mid}/ocr-text")
+def update_ocr_text(mid: int, req: OcrTextReq):
+    """人工校正纯净题干；可选按校正后的文字重新分析考点/错因。
+
+    题干变了，所有由旧题干推导出的缓存（答案解析、变式题、插图）都会失效并清空，
+    避免导出/复习继续用错题干的旧解析。批改模式（graded）只保存文字，不重算错因
+    （照片上的作答痕迹无法从文字推断）。
+    """
+    uid = int(current_uid())
+    text = str(req.clean_text or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+    if not text:
+        raise HTTPException(400, "题干文字不能为空")
+    if len(text) > 10000:
+        raise HTTPException(400, "题干文字过长（最多 10000 字）")
+    with closing(get_conn()) as conn:
+        row = owned_mistake(conn, mid)
+        if not row:
+            raise HTTPException(404, "错题不存在")
+        row_d = dict(row)
+    old_tag = str(row_d.get("tag") or "")
+    old_analysis = str(row_d.get("analysis") or "")
+    kind = norm_kind(row_d.get("kind"))
+    subject = _resolve_subject(row_d.get("subject") or "", "") or "数学"
+    graded = bool(row_d.get("graded"))
+    if req.reanalyze and graded:
+        raise HTTPException(400, "批改模式只保存题干，不重新分析错因")
+
+    tag, analysis = old_tag, old_analysis
+    receipt = None
+    if req.reanalyze:
+        if not api_key_ready():
+            raise HTTPException(503, "后端未配置 DEEPSEEK_API_KEY，无法重新分析")
+        if quota_enforced():
+            receipt = quota_take(uid, "q")
+            if not receipt:
+                return JSONResponse(
+                    {"detail": "题目额度已用完，请升级 Pro / Pro Max 或购买加量包",
+                     "quota_exhausted": "q"}, status_code=402)
+        try:
+            ai = call_text_reanalyze(
+                clean_text=text, old_tag=old_tag, old_analysis=old_analysis,
+                kind=kind, subject=subject, uid=uid)
+        except Exception:
+            if receipt:
+                quota_refund(uid, receipt)
+            raise HTTPException(502, "AI 重新分析失败，请稍后重试")
+        if not isinstance(ai, dict) or ai.get("_status") != "ok":
+            if receipt:
+                quota_refund(uid, receipt)
+            raise HTTPException(502, "AI 重新分析失败，请稍后重试")
+        tag = str(ai.get("tag") or "").strip() or old_tag
+        analysis = str(ai.get("analysis") or "").strip() or old_analysis
+        new_subj = _subject_from_tag(tag)
+        if new_subj in ALL_SUBJECTS:
+            subject = new_subj
+
+    title = make_title(text, tag, subject)
+    try:
+        with closing(get_conn()) as conn, conn:
+            if req.reanalyze:
+                cur = conn.execute(
+                    "UPDATE mistakes SET subject=?, tag=?, title=?, clean_text=?, analysis=?,"
+                    " ai_status='ok', solution_json='', variant_q='', variant_a='',"
+                    " variant_verified=0, variant_result='', variant_done_at='', figure_json=''"
+                    " WHERE id=? AND user_id=? AND deleted_at=''",
+                    (subject, tag, title, text, analysis, mid, uid))
+            else:
+                cur = conn.execute(
+                    "UPDATE mistakes SET title=?, clean_text=?, solution_json='',"
+                    " variant_q='', variant_a='', variant_verified=0, variant_result='',"
+                    " variant_done_at='', figure_json=''"
+                    " WHERE id=? AND user_id=? AND deleted_at=''",
+                    (title, text, mid, uid))
+            if cur.rowcount == 0:
+                raise HTTPException(404, "错题不存在")
+            fresh = conn.execute("SELECT * FROM mistakes WHERE id=?", (mid,)).fetchone()
+    except HTTPException:
+        if receipt:
+            quota_refund(uid, receipt)
+        raise
+    except Exception:
+        if receipt:
+            quota_refund(uid, receipt)
+        raise HTTPException(500, "保存题干失败，请稍后重试")
+    _remove_figure_files(mid)
+    return {"ok": True, "reanalyzed": bool(req.reanalyze), "item": row_to_item(fresh)}
 
 
 @app.post("/api/mistakes/{mid}/rotate")

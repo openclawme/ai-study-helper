@@ -1275,7 +1275,16 @@
         "看例题示范": "Guarda un esempio svolto",
         "做同类题": "Fai un esercizio simile",
         "看完整解析": "Guarda la soluzione completa",
-        "已看解析": "Soluzione visualizzata"
+        "已看解析": "Soluzione visualizzata",
+        "编辑题干": "Modifica testo della domanda",
+        "批改模式只保存题干，不重新分析错因": "La modalità di correzione salva solo il testo e non rianalizza l'errore.",
+        "正在重新分析…": "Rianalisi in corso…",
+        "保存并重新分析": "Salva e rianalizza",
+        "仅保存文字": "Salva solo il testo",
+        "保存后会清除这道题已生成的答案解析、变式题和插图，确定继续吗？": "Il salvataggio cancellerà la spiegazione della risposta, la variante e le figure generate per questa domanda. Continuare?",
+        "已保存并重新分析": "Salvato e rianalizzato",
+        "题干已保存": "Testo della domanda salvato",
+        "保存失败：": "Salvataggio non riuscito: "
     },
     "patterns": [
         {

@@ -2618,11 +2618,34 @@
               <p v-else class="text-xs text-slate-400 p-6 text-center">无原图</p>
             </template>
             <template v-else>
-              <div v-if="current.clean_text" class="rich px-1 py-2" v-rich="current.clean_text"></div>
-              <p v-else class="text-xs text-slate-400 p-6 text-center">AI 纯净题干未生成（检查 API Key 或重新上传）</p>
-              <button v-if="current.clean_text" type="button"
-                      class="text-[11px] text-slate-400 hover:text-indigo-600 mt-1"
-                      @click="openAiFeedback('ocr')">题干识别有误？反馈</button>
+              <div v-if="!ocrEditOpen">
+                <div v-if="current.clean_text" class="rich px-1 py-2" v-rich="current.clean_text"></div>
+                <p v-else class="text-xs text-slate-400 p-6 text-center">AI 纯净题干未生成（检查 API Key 或重新上传）</p>
+                <div class="flex items-center gap-2 flex-wrap mt-1">
+                  <button type="button" class="btn btn-ghost text-xs py-1.5 px-3"
+                          @click="startOcrEdit">{{ askText('编辑题干') }}</button>
+                  <button v-if="current.clean_text" type="button"
+                          class="text-[11px] text-slate-400 hover:text-indigo-600"
+                          @click="openAiFeedback('ocr')">题干识别有误？反馈</button>
+                </div>
+              </div>
+              <div v-else class="px-1 py-2">
+                <label for="ocr-text-edit" class="block text-xs font-semibold text-slate-500 mb-1.5">{{ askText('编辑题干') }}</label>
+                <textarea id="ocr-text-edit" v-model="ocrDraft" maxlength="10000" rows="6"
+                          :disabled="ocrBusy"
+                          class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none resize-y"></textarea>
+                <p v-if="current.graded" class="text-[11px] text-slate-400 mt-1.5">{{ askText('批改模式只保存题干，不重新分析错因') }}</p>
+                <div class="flex items-center gap-2 flex-wrap mt-2">
+                  <button v-if="!current.graded" type="button" class="btn btn-primary text-xs py-1.5 px-3"
+                          :disabled="ocrBusy || !ocrDraft.trim()" @click="saveOcrText(true)">
+                    <span v-if="ocrBusy" class="spin">⏳</span>{{ ocrBusy ? askText('正在重新分析…') : askText('保存并重新分析') }}
+                  </button>
+                  <button type="button" class="btn btn-ghost text-xs py-1.5 px-3"
+                          :disabled="ocrBusy || !ocrDraft.trim()" @click="saveOcrText(false)">{{ askText('仅保存文字') }}</button>
+                  <button type="button" class="btn btn-ghost text-xs py-1.5 px-3"
+                          :disabled="ocrBusy" @click="cancelOcrEdit">{{ askText('取消') }}</button>
+                </div>
+              </div>
 
               <!-- 插图：全新题导出用 -->
               <div class="mt-4 pt-3 border-t border-slate-100">
@@ -5174,6 +5197,9 @@ const app = createApp({
       showAiFeedback: false, aiFeedbackTarget: 'solution', aiFeedbackReason: 'wrong_answer',
       aiFeedbackDetail: '', aiFeedbackBusy: false,
       editMeta: false,
+      ocrEditOpen: false,
+      ocrDraft: '',
+      ocrBusy: false,
       rotating: false,
       order: 'time_desc',
       searchTimer: null,
@@ -5580,6 +5606,8 @@ const app = createApp({
       this.compareMode = false;
       this.comparePos = 50;
       this.editMeta = false;
+      this.ocrEditOpen = false;
+      this.ocrDraft = '';
       this.rotating = false;
       this.variantConfidence = 'high';
       this.guideState = null;
@@ -6589,6 +6617,54 @@ const app = createApp({
       } finally {
         this.offlineDraining = false;
         await this.refreshOfflineQueue();
+      }
+    },
+
+    startOcrEdit() {
+      if (!this.current) return;
+      this.ocrDraft = this.current.clean_text || '';
+      this.ocrEditOpen = true;
+    },
+
+    cancelOcrEdit() {
+      if (this.ocrBusy) return;
+      this.ocrEditOpen = false;
+      this.ocrDraft = '';
+    },
+
+    async saveOcrText(reanalyze) {
+      if (this.ocrBusy || !this.current) return;
+      const it = this.current;
+      const text = String(this.ocrDraft || '').trim();
+      if (!text) {
+        this.notify('题干文字不能为空', 'error');
+        return;
+      }
+      const doRe = !!reanalyze && !it.graded;
+      if (!confirm(this.askText('保存后会清除这道题已生成的答案解析、变式题和插图，确定继续吗？'))) return;
+      this.ocrBusy = true;
+      try {
+        const r = await this.guard(await fetch('/api/mistakes/' + it.id + '/ocr-text', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clean_text: text, reanalyze: doRe })
+        }));
+        let d = null;
+        try { d = await r.json(); } catch (e) { d = null; }
+        if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        const item = (d && d.item) || {};
+        const idx = this.items.findIndex(x => Number(x.id) === Number(it.id));
+        if (idx >= 0) Object.assign(this.items[idx], item);
+        const stillCurrent = !!(this.current && Number(this.current.id) === Number(it.id));
+        if (stillCurrent) {
+          Object.assign(this.current, item);
+          this.ocrEditOpen = false;
+          this.ocrDraft = '';
+        }
+        this.notify(doRe ? this.askText('已保存并重新分析') : this.askText('题干已保存'));
+      } catch (e) {
+        this.notify(this.askText('保存失败：') + netErrMsg(e), 'error');
+      } finally {
+        this.ocrBusy = false;
       }
     },
 
@@ -8199,6 +8275,7 @@ const app = createApp({
       const n = files.length;
       let submitted = 0, queued = 0;
       const failed = [];
+      const failedFiles = [];
       this.uploading = true;
       try {
         for (let i = 0; i < n; i++) {
@@ -8237,6 +8314,7 @@ const app = createApp({
                 continue;
               } catch (e2) { /* fallthrough */ }
             }
+            failedFiles.push(file);
             failed.push((file.name || this.askText(`第 ${i + 1} 张`)) + ': ' + err.message);
           }
         }
@@ -8246,9 +8324,21 @@ const app = createApp({
         this.uploadMsg = '';
       }
       if (this._uploadCancelled) return;
+      if (failedFiles.length) {
+        // 失败的图片留在预览里（只留下失败的那几张），弹窗保持打开，
+        // 用户点「上传 N 张图片」就能原样重试；不能因为同批有成功的就一起清掉。
+        const keep = (this.uploadPreview || []).filter(f => failedFiles.indexOf(f.file) >= 0);
+        (this.uploadPreview || []).forEach(f => {
+          if (keep.indexOf(f) < 0 && f.url) { try { URL.revokeObjectURL(f.url); } catch (e) {} }
+        });
+        this.uploadPreview = keep;
+        this.showUpload = true;
+      }
       if (submitted) {
-        this.showUpload = false;   // 已交给后台，回到列表看进度
-        this.notify(`已提交 ${submitted} 张，后台处理中；你可以继续用，好了会自动出现`);
+        if (!failedFiles.length) {
+          this.showUpload = false;   // 全部成功才关弹窗；有失败项留在弹窗里重试
+          this.notify(`已提交 ${submitted} 张，后台处理中；你可以继续用，好了会自动出现`);
+        }
         this.sound('done');
         this.pollBgJobs();
         this.loadQuota();

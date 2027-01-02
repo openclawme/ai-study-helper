@@ -91,6 +91,12 @@ def fake_variant(it):
             "variant_analysis": "移项得 $x=3$。"}
 
 
+def fake_text_reanalyze(clean_text, old_tag="", old_analysis="", kind="mistake",
+                        subject="数学", uid=None):
+    return {"_status": "ok", "tag": "数学-重分析考点",
+            "analysis": "重分析（" + kind + "）：依据校正后的题干重新整理。"}
+
+
 def fake_tutor(it, history, question, mode="full", profile="chat", material=""):
     return "测试讲解：先读题，再代入计算。"
 
@@ -139,6 +145,7 @@ def fake_extract_figure(row):
 main.call_extract_figure = fake_extract_figure
 main.call_split_page = fake_split_page
 main.call_deepseek = fake_deepseek
+main.call_text_reanalyze = fake_text_reanalyze
 main.call_variant = fake_variant
 main.call_tutor = fake_tutor
 main.call_tutor_stream = fake_tutor_stream
