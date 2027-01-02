@@ -227,6 +227,6 @@
 - 远端哈希与本地一致：main.py `fcf65992…7048e9fc`、admin.html `91cbfc4d…dea1c653`、`/usr/local/bin/cuoti-backup.sh` `6f9624d6…635e080`
 - `systemctl restart cuoti` 后 active、`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 306ms）
 - 已运行新版 `/usr/local/bin/cuoti-backup.sh`：成功生成 `mistakes_20270102_184055.db`（753,664 字节）与 `/opt/cuoti/.backup_status.json`（`cuoti:cuoti 644`，cuoti 用户可读）
-- 10 分钟上线观察已启动。
+- 10 分钟上线观察完成：**10/10 次巡检 `ok=true`、0 告警**（登录页延迟 274~349ms，服务/备份/磁盘/证书均正常）。
 
 **下一轮候选**：B1-1 今日复习沉浸视图 + 首页完成环。
