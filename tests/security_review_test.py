@@ -116,6 +116,9 @@ with closing(main.get_conn()) as conn, conn:
     conn.execute(
         "INSERT INTO ai_call_log (created_at, day, user_id, kind, model, attempt, ok, latency_ms)"
         " VALUES (?,?,?,?,?,?,?,?)", (now, now[:10], uid, "chat", "deepseek-flash", 1, 1, 12))
+    conn.execute(
+        "INSERT OR REPLACE INTO review_sessions (user_id, day, planned, completed, skipped, finished_at)"
+        " VALUES (?,?,?,?,?,?)", (uid, now[:10], 2, 1, 1, now))
 res = main._delete_own_account(uid, "reviews_user")
 check("account delete removes page_path",
       not (STATIC / f"origin/page_{mid}.jpg").exists(), res)
@@ -136,6 +139,8 @@ with closing(main.get_conn()) as conn:
           conn.execute("SELECT COUNT(*) FROM ai_feedback WHERE user_id=?", (uid,)).fetchone()[0] == 0)
     check("account delete clears AI call observability rows",
           conn.execute("SELECT COUNT(*) FROM ai_call_log WHERE user_id=?", (uid,)).fetchone()[0] == 0)
+    check("account delete clears review session rows",
+          conn.execute("SELECT COUNT(*) FROM review_sessions WHERE user_id=?", (uid,)).fetchone()[0] == 0)
     le_cols = {r[1] for r in conn.execute("PRAGMA table_info(learning_events)")}
     check("learning_events has analytics columns",
           {"hint_level", "attempt_index", "time_spent_ms",

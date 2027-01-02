@@ -1262,7 +1262,15 @@
         "已清理旧版未归属离线照片": "Fotos offline antigas não atribuídas foram limpas.",
         "待核对": "Precisa de revisão",
         "AI 复核置信度较低或存在分歧，请核对后再采用": "A revisão da IA teve baixa confiança ou encontrou divergências; verifique antes de usar.",
-        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；通过严格复核的答案会缓存，低置信或存在分歧的答案会标注“待核对”供参考。": "Na primeira vez, a IA gera e revisa de forma independente explicações e diagramas de respostas ausentes, o que pode levar de dezenas de segundos a alguns minutos. Respostas estritamente verificadas ficam em cache; respostas com baixa confiança ou contestadas são marcadas como \"Precisa de revisão\" para referência."
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；通过严格复核的答案会缓存，低置信或存在分歧的答案会标注“待核对”供参考。": "Na primeira vez, a IA gera e revisa de forma independente explicações e diagramas de respostas ausentes, o que pode levar de dezenas de segundos a alguns minutos. Respostas estritamente verificadas ficam em cache; respostas com baixa confiança ou contestadas são marcadas como \"Precisa de revisão\" para referência.",
+        "已完成": "Concluído",
+        "计划": "Planejado",
+        "跳过": "Pulado",
+        "收尾": "Finalizar",
+        "开始今日复习": "Começar a revisão de hoje",
+        "先自己做一遍，再看解析": "Tente primeiro, depois veja a solução.",
+        "跳过这题": "Pular esta questão",
+        "下一题": "Próxima questão"
     },
     "patterns": [
         {

@@ -230,3 +230,29 @@
 - 10 分钟上线观察完成：**10/10 次巡检 `ok=true`、0 告警**（登录页延迟 274~349ms，服务/备份/磁盘/证书均正常）。
 
 **下一轮候选**：B1-1 今日复习沉浸视图 + 首页完成环。
+
+## 第 9 轮（B1-1）：今日复习沉浸视图 + 首页完成环
+
+**目标**：把首页“复习进度”从粗粒度比例升级为今日计划/完成/跳过完成环，并提供专注的沉浸式今日复习流（先做 → 自评 → 反馈/解析 → 下一题 → 收尾总结）。
+
+**改动**：
+- `main.py`：
+  - 新增 `review_sessions` 表（user_id/day/planned/completed/skipped/finished_at，主键 user_id+day）；账号合并迁移、自助注销/管理员删号清理。
+  - 新增 `_review_today_state()`：按今日到期（含从未排期/逾期）+ 今日已完成（`variant_done_at` 今日）+ 今日 `review_skip` 事件计算 planned/completed/skipped/remaining/handled/progress_pct/finished_at；跳过仅当天不计入待做队列、不改变原到期日；同日跳过后又完成按完成计。
+  - 新增 `GET /api/review/today`（摘要 + 待做队列）、`POST /api/review-sessions/today/complete`（收尾落库并返回摘要）；`/api/stats` 增加 `review_today`。
+- `index.html`：
+  - 首页完成环读取 `stats.review_today`（已完成/计划百分比），点击环打开沉浸视图；今日复习条保留“筛选今天该复习”并新增“开始今日复习”按钮。
+  - 新增沉浸式弹窗（已有 Modal 焦点陷阱/inert/ESC 体系）：显示计划进度、题干、把握自评（有把握/不确定）、我做对了/做错了/跳过这题；做对/做错进入反馈页可展开/收起解析并点“下一题”；跳过立即进入下一题；收尾按钮保存并显示已完成/计划/跳过总结；移动端适配。
+- i18n：为 19 个非中英语言补齐 8 条新文案（已完成/计划/跳过/收尾/开始今日复习/先自己做一遍，再看解析/跳过这题/下一题），共 19 次翻译调用；无中文残留。
+- 测试：
+  - 新增 `tests/today_review_test.py`（14 项）：初始计划/队列、right/wrong 排期与统计、skip 保留 due 且移出今日队列、stats 嵌入、收尾落库 `finished_at`、同日 skip→complete 覆盖。
+  - 新增 `tests/today_review_ui_test.js`（18 项）：首页环/入口、沉浸弹窗与焦点陷阱、做对反馈+解析折叠+下一题、跳过推进、收尾总结与后端持久化、首页环更新、移动端无横向溢出、无控制台错误。
+  - `tests/security_review_test.py` 增加注销清理 `review_sessions` 断言（91/91）；`run_gates.sh` static 纳入后端测试，quick/full 纳入 UI 测试。
+
+**验证**：
+- `ops/improvement/run_gates.sh full`：全绿（static、security 91/91、integration 195/195、quick、sprint1、globalization 75/75、review UI 16 项、today review UI 18 项）。
+- 今日 AI 调用估算约 280~290 次（含本轮 19 次翻译），未超 300 次预算。
+
+**部署**：涉及 `main.py`、`index.html` 与 20 个语言词表，已按门禁部署到 `goodgoodstudy.cc`（见下方部署记录）。
+
+**下一轮候选**：B1-2 引导提示升级路径（提示层数 → worked example → 同结构变式 → 已看解析）。

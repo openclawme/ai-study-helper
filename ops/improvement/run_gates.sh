@@ -66,6 +66,7 @@ python3 tests/ai_observability_test.py | tail -3
 python3 tests/ai_feedback_triage_test.py | tail -2
 python3 tests/request_logging_test.py | tail -2
 python3 tests/admin_metrics_test.py | tail -2
+python3 tests/today_review_test.py | tail -2
 python3 tests/ai_quality_test.py | tail -3
 say "static ok"
 
@@ -119,5 +120,7 @@ if [ "$MODE" = "full" ]; then
 fi
 say "== review_status_ui_test.js =="
 (cd tests && node review_status_ui_test.js | tail -5)
+say "== today_review_ui_test.js =="
+(cd tests && node today_review_ui_test.js | tail -5)
 
 say "GATES OK ($MODE) log=$LOG"

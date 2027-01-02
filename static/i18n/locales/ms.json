@@ -1262,7 +1262,15 @@
         "已清理旧版未归属离线照片": "Foto luar talian lama yang tidak ditetapkan telah dikosongkan.",
         "待核对": "Perlu semakan",
         "AI 复核置信度较低或存在分歧，请核对后再采用": "Semakan AI mempunyai keyakinan rendah atau menemui percanggahan; sila sahkan sebelum digunakan.",
-        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；通过严格复核的答案会缓存，低置信或存在分歧的答案会标注“待核对”供参考。": "Pada kali pertama, AI menjana dan menyemak secara bebas penerangan jawapan dan rajah yang tiada, yang mungkin mengambil masa puluhan saat hingga beberapa minit. Jawapan yang disahkan dengan ketat disimpan dalam cache; jawapan berkeyakinan rendah atau dipertikaikan ditandakan \"Perlu semakan\" untuk rujukan."
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；通过严格复核的答案会缓存，低置信或存在分歧的答案会标注“待核对”供参考。": "Pada kali pertama, AI menjana dan menyemak secara bebas penerangan jawapan dan rajah yang tiada, yang mungkin mengambil masa puluhan saat hingga beberapa minit. Jawapan yang disahkan dengan ketat disimpan dalam cache; jawapan berkeyakinan rendah atau dipertikaikan ditandakan \"Perlu semakan\" untuk rujukan.",
+        "已完成": "Selesai",
+        "计划": "Dirancang",
+        "跳过": "Dilangkau",
+        "收尾": "Selesaikan",
+        "开始今日复习": "Mulakan ulang kaji hari ini",
+        "先自己做一遍，再看解析": "Cuba sendiri dahulu, kemudian semak penyelesaian.",
+        "跳过这题": "Langkau soalan ini",
+        "下一题": "Soalan seterusnya"
     },
     "patterns": [
         {

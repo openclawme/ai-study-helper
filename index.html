@@ -2197,17 +2197,22 @@
         </div>
         <!-- 今天该复习。这是个**动作**（把错题本从「存进去就沉底」变成有调度），
              不是互斥筛选项，所以单独一行、样式也跟筛选项区分开。 -->
-        <button v-if="dueCount || dueOnly"
-                @click="toggleDue"
-                class="today-strip w-full flex items-center gap-2 text-xs py-2.5 px-3 transition text-left"
-                :class="dueOnly ? 'ring-2 theme-accent-ring' : ''">
-          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#i-calendar"/></svg>
-          <span class="flex-1 font-semibold">
-            <template v-if="dueOnly">正在看：今天该复习</template>
-            <template v-else>今天该复习 <b>{{ dueCount }}</b> 道</template>
-          </span>
-          <span class="text-[11px] opacity-70">{{ dueOnly ? '显示全部' : '开始 →' }}</span>
-        </button>
+        <div v-if="dueCount || dueOnly" class="flex items-stretch gap-2">
+          <button @click="toggleDue"
+                  class="today-strip flex-1 min-w-0 flex items-center gap-2 text-xs py-2.5 px-3 transition text-left"
+                  :class="dueOnly ? 'ring-2 theme-accent-ring' : ''">
+            <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#i-calendar"/></svg>
+            <span class="flex-1 font-semibold">
+              <template v-if="dueOnly">正在看：今天该复习</template>
+              <template v-else>今天该复习 <b>{{ dueCount }}</b> 道</template>
+            </span>
+            <span class="text-[11px] opacity-70">{{ dueOnly ? '显示全部' : '开始 →' }}</span>
+          </button>
+          <button v-if="dueCount" type="button" @click="openTodayReview"
+                  class="btn btn-primary text-xs px-3 shrink-0 whitespace-nowrap">
+            {{ askText('开始今日复习') }}
+          </button>
+        </div>
 
         <!-- 题型筛选：四类互斥。手机上 2×2，点击区域够大。
              科目 chips 是横滑的，再塞一组会挤成一坨，所以单独放这里。 -->
@@ -2412,7 +2417,8 @@
          <div class="dash-body-card">
          <div class="dashboard-grid mt-0 items-stretch">
            <!-- 复习进度环 -->
-           <button class="dash-ring-wrap" @click="toggleDue(); closeDetail()" title="查看今天该复习的题">
+           <button class="dash-ring-wrap" @click="openTodayReview()" title="查看今天该复习的题"
+                   :aria-label="askText('查看今天该复习的题')">
              <svg class="dash-ring" viewBox="0 0 88 88" aria-hidden="true">
                <defs>
                  <linearGradient id="dashRingGrad" x1="0" y1="0" x2="1" y2="1">
@@ -2426,7 +2432,9 @@
              </svg>
              <span class="dash-ring-label">
                <b>{{ reviewPct }}<i>%</i></b>
-               <small>{{ (dueCount === 0 && stats.total) ? '今天清空啦' : '复习进度' }}</small>
+               <small v-if="dueCount === 0 && stats.total">今天清空啦</small>
+               <small v-else-if="homeReview.planned">{{ askText('已完成') }} {{ homeReview.completed }}/{{ homeReview.planned }}</small>
+               <small v-else>复习进度</small>
              </span>
            </button>
 
@@ -4201,6 +4209,104 @@
     </div>
   </transition>
 
+  <!-- 今日复习沉浸视图：先做 → 自评把握 → 对错反馈/解析 → 下一题 → 收尾总结 -->
+  <div v-if="todayReviewOpen"
+       class="fixed inset-0 z-[95] bg-slate-900/60 flex items-end sm:items-center justify-center sm:p-4 modal-fade"
+       @click.self="!todayReviewBusy && closeTodayReview()">
+    <div class="bg-white w-full sm:max-w-2xl sm:rounded-2xl rounded-t-2xl shadow-2xl max-h-[94vh] flex flex-col overflow-hidden"
+         role="dialog" aria-modal="true" aria-labelledby="today-review-title"
+         :aria-busy="todayReviewBusy ? 'true' : 'false'">
+      <div class="flex items-center gap-2 px-5 py-3.5 border-b border-slate-100">
+        <svg class="w-4 h-4 text-indigo-500" aria-hidden="true"><use href="#i-calendar"/></svg>
+        <h3 id="today-review-title" class="font-bold text-slate-800 flex-1">{{ askText('今日复习') }}</h3>
+        <span class="text-[11px] text-slate-500 hidden sm:inline">
+          {{ askText('已完成') }} {{ todayReviewSummary.completed }}/{{ todayReviewSummary.planned }}
+          · {{ askText('跳过') }} {{ todayReviewSummary.skipped }}
+        </span>
+        <button type="button" class="btn btn-ghost text-xs py-1.5 px-2.5" :disabled="todayReviewBusy"
+                @click="finishTodayReview">{{ askText('收尾') }}</button>
+        <button type="button" class="text-slate-400 p-1 hover:text-slate-600" :disabled="todayReviewBusy"
+                aria-label="关闭" @click="closeTodayReview">
+          <svg class="w-5 h-5" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3">
+        <div v-if="todayReviewLoading" class="py-8 text-center text-sm text-slate-500" role="status">
+          <span class="spin">⏳</span>
+        </div>
+        <div v-else-if="todayReviewError" class="rounded-xl bg-rose-50 border border-rose-200 p-4 text-sm text-rose-700" role="alert">
+          <p>{{ todayReviewError }}</p>
+          <button type="button" class="btn btn-ghost text-xs mt-2" @click="loadTodayReview(true)">{{ askText('重试') }}</button>
+        </div>
+        <template v-else-if="todayReviewPhase === 'summary'">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center">
+            <div class="mx-auto w-full max-w-xs h-2 rounded-full bg-slate-200 overflow-hidden mb-4">
+              <div class="h-full rounded-full" :style="{ width: todayReviewSummary.progress_pct + '%', background: 'var(--primary)' }"></div>
+            </div>
+            <h4 class="text-lg font-bold text-slate-800">{{ todayReviewSummary.remaining ? askText('今日复习') : askText('今天清空啦') }}</h4>
+            <p class="text-xs text-slate-500 mt-1.5">{{ todayReviewSummary.remaining ? (askText('已完成') + ' ' + todayReviewSummary.completed + '/' + todayReviewSummary.planned) : askText('今天该复习的清空了，去玩一会儿吧。') }}</p>
+            <div class="grid grid-cols-3 gap-2 mt-4">
+              <div class="rounded-xl bg-white border border-slate-100 p-3">
+                <b class="block text-xl text-slate-800">{{ todayReviewSummary.completed }}</b>
+                <span class="text-[11px] text-slate-500">{{ askText('已完成') }}</span>
+              </div>
+              <div class="rounded-xl bg-white border border-slate-100 p-3">
+                <b class="block text-xl text-slate-800">{{ todayReviewSummary.planned }}</b>
+                <span class="text-[11px] text-slate-500">{{ askText('计划') }}</span>
+              </div>
+              <div class="rounded-xl bg-white border border-slate-100 p-3">
+                <b class="block text-xl text-slate-800">{{ todayReviewSummary.skipped }}</b>
+                <span class="text-[11px] text-slate-500">{{ askText('跳过') }}</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 mt-4">
+              <button v-if="todayReviewSummary.remaining > 0" type="button" class="btn btn-primary text-sm py-2 px-4" :disabled="todayReviewBusy" @click="loadTodayReview(true)">{{ askText('开始今日复习') }}</button>
+              <button type="button" class="btn btn-ghost text-sm py-2 px-4" @click="closeTodayReview">{{ askText('完成') }}</button>
+            </div>
+          </div>
+        </template>
+        <template v-else-if="todayReviewItem">
+          <div class="flex items-center gap-2 text-[11px] text-slate-500 flex-wrap">
+            <span>{{ todayReviewSummary.completed + todayReviewSummary.skipped + 1 }} / {{ todayReviewSummary.planned }}</span>
+            <span>·</span><span>{{ subjectLabel(todayReviewItem.subject) }}</span>
+            <span v-if="todayReviewItem.tag">· {{ todayReviewItem.tag }}</span>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <p class="text-sm font-bold text-slate-800 mb-1.5">{{ todayReviewItem.title || todayReviewItem.tag }}</p>
+            <div class="rich text-sm text-slate-700" v-rich="todayReviewItem.clean_text || todayReviewItem.title || ''"></div>
+            <p class="text-[11px] text-slate-400 mt-3">{{ askText('先自己做一遍，再看解析') }}</p>
+          </div>
+          <template v-if="todayReviewPhase === 'review'">
+            <div class="flex items-center gap-1.5 flex-wrap text-[11px] text-slate-500">
+              <span>{{ askText('做这道题时：') }}</span>
+              <button type="button" class="conf-chip" :class="todayReviewConfidence === 'high' ? 'on' : ''" @click="todayReviewConfidence = 'high'">{{ askText('有把握') }}</button>
+              <button type="button" class="conf-chip" :class="todayReviewConfidence === 'low' ? 'on' : ''" @click="todayReviewConfidence = 'low'">{{ askText('不确定 / 猜的') }}</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn text-sm py-2 px-4" style="background:#059669;color:#fff" :disabled="todayReviewBusy" @click="markTodayReview('right')">{{ askText('我做对了') }}</button>
+              <button type="button" class="btn btn-danger text-sm py-2 px-4" :disabled="todayReviewBusy" @click="markTodayReview('wrong')">{{ askText('我做错了') }}</button>
+              <button type="button" class="btn btn-ghost text-sm py-2 px-4" :disabled="todayReviewBusy" @click="markTodayReview('skip')">{{ askText('跳过这题') }}</button>
+            </div>
+          </template>
+          <template v-else-if="todayReviewPhase === 'feedback'">
+            <div class="rounded-xl border p-3" :class="todayReviewFeedback === 'right' ? 'border-emerald-200 bg-emerald-50/70' : 'border-rose-200 bg-rose-50/70'">
+              <p class="text-sm font-bold" :class="todayReviewFeedback === 'right' ? 'text-emerald-800' : 'text-rose-800'">
+                {{ todayReviewFeedback === 'right' ? askText('做对了') : askText('做错了') }}
+              </p>
+              <button type="button" class="btn btn-ghost text-xs mt-2" @click="todayReviewShowSolution = !todayReviewShowSolution">
+                {{ todayReviewShowSolution ? askText('收起解析') : askText('展开解题解析') }}
+              </button>
+              <div v-show="todayReviewShowSolution" class="mt-2 rounded-xl bg-white border border-slate-100 p-3 text-sm">
+                <div v-if="todayReviewItem.variant_a || todayReviewItem.analysis" class="rich" v-rich="todayReviewItem.variant_a || todayReviewItem.analysis"></div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary w-full py-2.5 text-sm" :disabled="todayReviewBusy" @click="nextTodayReviewItem">{{ askText('下一题') }}</button>
+          </template>
+        </template>
+      </div>
+    </div>
+  </div>
+
   <!-- 图片放大查看：滚轮 / 双指 / 双击 / 拖拽 -->
   <div v-if="zoomed" class="fixed inset-0 z-[100] bg-black/92 modal-fade"
        role="dialog" aria-modal="true" aria-label="查看大图" @click.self="closeZoom">
@@ -5007,6 +5113,19 @@ const app = createApp({
       activeKind: '',
       /* 只看今天该复习的（间隔重复的入口）。与科目/题型筛选正交。 */
       dueOnly: false,
+      /* 今日复习沉浸视图 */
+      todayReviewOpen: false,
+      todayReviewLoading: false,
+      todayReviewError: '',
+      todayReviewItems: [],
+      todayReviewSummary: { date: '', planned: 0, completed: 0, skipped: 0, remaining: 0,
+                            handled: 0, progress_pct: 0, finished_at: '' },
+      todayReviewPhase: 'review',
+      todayReviewFeedback: '',
+      todayReviewShowSolution: false,
+      todayReviewConfidence: 'high',
+      todayReviewBusy: false,
+      todayReviewStartedAt: 0,
       variantMarking: false,
       reviewStartedAt: 0,
       showAiFeedback: false, aiFeedbackTarget: 'solution', aiFeedbackReason: 'wrong_answer',
@@ -5256,9 +5375,20 @@ const app = createApp({
       if (this.activeSubject === '全部') return Number(st.due || 0);
       return Number((st.due_by_subject || {})[this.activeSubject] || 0);
     },
+    homeReview() {
+      const tr = this.stats && this.stats.review_today;
+      return tr || { planned: 0, completed: 0, skipped: 0, remaining: 0, handled: 0, progress_pct: 0 };
+    },
+    todayReviewItem() {
+      return this.todayReviewItems.length ? this.todayReviewItems[0] : null;
+    },
     reviewPct() {
       const total = Number(this.stats.total || 0);
       if (!total) return 0;
+      const tr = this.stats && this.stats.review_today;
+      if (tr && tr.planned !== undefined) {
+        return Math.max(0, Math.min(100, Number(tr.progress_pct || 0)));
+      }
       return Math.max(0, Math.min(100, Math.round((total - Number(this.dueCount || 0)) / total * 100)));
     },
     pendingImageCount() {
@@ -5358,6 +5488,7 @@ const app = createApp({
         eraser: this.eraser && this.eraser.open, export: this.showExport,
         explain: this.showExplainExport, qr: this.showPhoneQR,
         recrop: this.showRecrop, search: this.showMobileSearch,
+        todayReview: this.todayReviewOpen,
         zoom: !!this.zoomed, feedback: this.showAiFeedback
       };
       return Object.keys(flags).filter(k => flags[k]).join(',');
@@ -5602,6 +5733,10 @@ const app = createApp({
         return;
       }
       if (e.key === 'Escape') {
+        if (this.todayReviewOpen) {
+          if (!this.todayReviewBusy) this.closeTodayReview();
+          return;
+        }
         if (this.showAiFeedback) {
           if (!this.aiFeedbackBusy) this.showAiFeedback = false;
           return;
@@ -8615,6 +8750,144 @@ const app = createApp({
     toggleDue() {
       this.dueOnly = !this.dueOnly;
       this.loadList();
+    },
+
+    _normTodaySummary(s) {
+      const x = s || {};
+      return {
+        date: String(x.date || ''),
+        planned: Number(x.planned || 0),
+        completed: Number(x.completed || 0),
+        skipped: Number(x.skipped || 0),
+        remaining: Number(x.remaining || 0),
+        handled: Number(x.handled || 0),
+        progress_pct: Number(x.progress_pct || 0),
+        finished_at: String(x.finished_at || '')
+      };
+    },
+
+    async loadTodayReview(resetPhase = true) {
+      this.todayReviewLoading = true;
+      this.todayReviewError = '';
+      try {
+        const r = await fetchGet('/api/review/today');
+        if (r.status === 401) { location.href = '/login'; return; }
+        let d = null;
+        try { d = await r.json(); } catch (e) {}
+        if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        this.todayReviewSummary = this._normTodaySummary(d && d.summary);
+        this.todayReviewItems = Array.isArray(d && d.items) ? d.items : [];
+        if (resetPhase) {
+          this.todayReviewFeedback = '';
+          this.todayReviewShowSolution = false;
+          this.todayReviewConfidence = 'high';
+        }
+        this.todayReviewPhase = this.todayReviewItems.length ? 'review' : 'summary';
+        this.todayReviewStartedAt = Date.now();
+        if (!this.todayReviewItems.length && !this.todayReviewSummary.finished_at) {
+          await this._postTodayComplete();
+        }
+        this.loadStats(true);
+      } catch (e) {
+        this.todayReviewError = netErrMsg(e);
+      } finally {
+        this.todayReviewLoading = false;
+      }
+    },
+
+    async openTodayReview() {
+      this.closeDetail();
+      this.todayReviewOpen = true;
+      this.todayReviewPhase = 'review';
+      this.todayReviewItems = [];
+      this.todayReviewFeedback = '';
+      this.todayReviewShowSolution = false;
+      this.todayReviewConfidence = 'high';
+      await this.loadTodayReview(true);
+    },
+
+    closeTodayReview() {
+      if (this.todayReviewBusy) return;
+      this.todayReviewOpen = false;
+      this.todayReviewShowSolution = false;
+      this.loadStats(true);
+      if (this.dueOnly) this.loadList(true);
+    },
+
+    async _postTodayComplete() {
+      const r = await this.guard(await fetch('/api/review-sessions/today/complete', { method: 'POST' }));
+      let d = null;
+      try { d = await r.json(); } catch (e) {}
+      if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+      this.todayReviewSummary = this._normTodaySummary(d && d.summary);
+      this.todayReviewPhase = 'summary';
+      this.loadStats(true);
+      return this.todayReviewSummary;
+    },
+
+    async finishTodayReview() {
+      if (this.todayReviewBusy) return;
+      this.todayReviewBusy = true;
+      try {
+        await this._postTodayComplete();
+      } catch (e) {
+        this.notify((this.askText('记录失败：') || '记录失败：') + netErrMsg(e), 'error');
+      } finally {
+        this.todayReviewBusy = false;
+      }
+    },
+
+    async markTodayReview(result) {
+      const it = this.todayReviewItem;
+      if (!it || this.todayReviewBusy) return;
+      if (!['right', 'wrong', 'skip'].includes(result)) return;
+      this.todayReviewBusy = true;
+      try {
+        const spent = this.todayReviewStartedAt
+          ? Math.min(3600000, Math.max(0, Date.now() - this.todayReviewStartedAt)) : 0;
+        const r = await this.guard(await fetch('/api/mistakes/' + it.id + '/review', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            result,
+            confidence: result === 'skip' ? 'high' : this.todayReviewConfidence,
+            time_spent_ms: spent, source: 'review'
+          })
+        }));
+        let d = null;
+        try { d = await r.json(); } catch (e) {}
+        if (!r.ok) throw new Error((d && d.detail) || ('HTTP ' + r.status));
+        const idx = this.items.findIndex(x => x.id === it.id);
+        if (idx >= 0 && d && d.item) {
+          Object.assign(this.items[idx], {
+            variant_result: d.item.variant_result, variant_done_at: d.item.variant_done_at,
+            review_due_at: d.item.review_due_at, review_stage: d.stage, due: !!d.item.due
+          });
+        }
+        if (result === 'skip') {
+          this.notify(this.askText('跳过'));
+          this.todayReviewBusy = false;
+          await this.loadTodayReview(true);
+        } else {
+          this.todayReviewFeedback = result;
+          this.todayReviewPhase = 'feedback';
+          this.todayReviewShowSolution = false;
+          const ok = await this.loadStats(true);
+          if (ok && this.stats && this.stats.review_today) {
+            this.todayReviewSummary = this._normTodaySummary(this.stats.review_today);
+          }
+          this.notify(result === 'right' ? this.askText('做对了') : this.askText('做错了'),
+                      result === 'right' ? '' : 'error');
+        }
+      } catch (e) {
+        this.notify((this.askText('记录失败：') || '记录失败：') + netErrMsg(e), 'error');
+      } finally {
+        this.todayReviewBusy = false;
+      }
+    },
+
+    async nextTodayReviewItem() {
+      if (this.todayReviewBusy) return;
+      await this.loadTodayReview(true);
     },
 
     /* 按需生成变式题。上传时不再预生成，所以老数据里可能是空的。 */

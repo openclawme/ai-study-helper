@@ -1262,7 +1262,15 @@
         "已清理旧版未归属离线照片": "Eski, atanmamış çevrimdışı fotoğraflar temizlendi.",
         "待核对": "İnceleme gerekli",
         "AI 复核置信度较低或存在分歧，请核对后再采用": "AI incelemesinin güveni düşük veya tutarsızlıklar buldu; kullanmadan önce lütfen doğrulayın.",
-        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；通过严格复核的答案会缓存，低置信或存在分歧的答案会标注“待核对”供参考。": "İlk seferde AI, eksik cevap açıklamalarını ve diyagramları oluşturur ve bağımsız olarak inceler; bu işlem onlarca saniyeden birkaç dakikaya kadar sürebilir. Kesin olarak doğrulanmış cevaplar önbelleğe alınır; güveni düşük veya tartışmalı cevaplar referans için \"İnceleme gerekli\" olarak işaretlenir."
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；通过严格复核的答案会缓存，低置信或存在分歧的答案会标注“待核对”供参考。": "İlk seferde AI, eksik cevap açıklamalarını ve diyagramları oluşturur ve bağımsız olarak inceler; bu işlem onlarca saniyeden birkaç dakikaya kadar sürebilir. Kesin olarak doğrulanmış cevaplar önbelleğe alınır; güveni düşük veya tartışmalı cevaplar referans için \"İnceleme gerekli\" olarak işaretlenir.",
+        "已完成": "Tamamlandı",
+        "计划": "Planlandı",
+        "跳过": "Atlandı",
+        "收尾": "Bitir",
+        "开始今日复习": "Bugünkü tekrarı başlat",
+        "先自己做一遍，再看解析": "Önce kendin dene, sonra çözümü incele.",
+        "跳过这题": "Bu soruyu atla",
+        "下一题": "Sonraki soru"
     },
     "patterns": [
         {

@@ -837,6 +837,17 @@ def _create_admin_tables(conn) -> None:
                  "ON learning_events(user_id, created_at DESC)")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_learning_events_mid "
                  "ON learning_events(mistake_id, id DESC)")
+    # 今日复习会话收尾快照（按用户+日期一行；只存聚合数量，不存题目内容）。
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS review_sessions (
+          user_id     INTEGER NOT NULL,
+          day         TEXT    NOT NULL,
+          planned     INTEGER NOT NULL DEFAULT 0,
+          completed   INTEGER NOT NULL DEFAULT 0,
+          skipped     INTEGER NOT NULL DEFAULT 0,
+          finished_at TEXT    NOT NULL DEFAULT '',
+          PRIMARY KEY (user_id, day)
+        )""")
     # 用户对 AI 结果的纠错反馈（只存短原因和补充说明，用于回归与人工排查）。
     conn.execute("""
         CREATE TABLE IF NOT EXISTS ai_feedback (
@@ -11637,6 +11648,13 @@ def api_guest_bind_verify(req: GuestBindVerifyReq, request: Request):
             for table in ("mistakes", "chats", "learning_events", "ai_quality_log", "ai_feedback", "store_orders"):
                 conn.execute(f"UPDATE {table} SET user_id=? WHERE user_id=?", (target_uid, uid))
             conn.execute("UPDATE ai_call_log SET user_id=? WHERE user_id=?", (target_uid, uid))
+            for rr in conn.execute("SELECT * FROM review_sessions WHERE user_id=?", (uid,)).fetchall():
+                conn.execute(
+                    "INSERT OR REPLACE INTO review_sessions (user_id, day, planned, completed,"
+                    " skipped, finished_at) VALUES (?,?,?,?,?,?)",
+                    (target_uid, rr["day"], rr["planned"], rr["completed"], rr["skipped"],
+                     rr["finished_at"]))
+            conn.execute("DELETE FROM review_sessions WHERE user_id=?", (uid,))
             for rr in conn.execute(
                     "SELECT day, kind, calls FROM llm_usage WHERE user_id=?", (uid,)).fetchall():
                 conn.execute(
@@ -12173,6 +12191,7 @@ def _delete_own_account(uid: int, username: str) -> Dict[str, Any]:
             c2.execute("DELETE FROM ai_call_log WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM ai_quality_log WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM ai_feedback WHERE user_id=?", (uid,))
+            c2.execute("DELETE FROM review_sessions WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM learning_events WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM store_orders WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM store_key_bindings WHERE user_id=?", (uid,))
@@ -14933,6 +14952,7 @@ def admin_delete_user(uid: int, req: AdminDeleteReq, request: Request):
             c2.execute("DELETE FROM ai_call_log WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM ai_quality_log WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM ai_feedback WHERE user_id=?", (uid,))
+            c2.execute("DELETE FROM review_sessions WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM learning_events WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM store_orders WHERE user_id=?", (uid,))
             c2.execute("DELETE FROM store_key_bindings WHERE user_id=?", (uid,))
@@ -15097,6 +15117,61 @@ def admin_ai_feedback_export(days: int = 30, status: str = ""):
     )
 
 
+# ---------------------------- 路由：今日复习会话 -----------------------------
+def _review_today_state(conn: sqlite3.Connection, uid: int, include_items: bool = True) -> Dict[str, Any]:
+    """Compute today's review plan/completion/skip summary from DB state (no question text)."""
+    today = _today()
+    due_rows = conn.execute(
+        "SELECT * FROM mistakes WHERE user_id=? AND deleted_at=''"
+        " AND (review_due_at='' OR review_due_at<=?)"
+        " ORDER BY CASE WHEN review_due_at='' THEN 1 ELSE 0 END, review_due_at ASC, id ASC",
+        (uid, today)).fetchall()
+    due_ids = {int(r["id"]) for r in due_rows}
+    completed_rows = conn.execute(
+        "SELECT id FROM mistakes WHERE user_id=? AND deleted_at=''"
+        " AND variant_result IN ('right','wrong') AND substr(variant_done_at,1,10)=?",
+        (uid, today)).fetchall()
+    completed_ids = {int(r["id"]) for r in completed_rows}
+    try:
+        skip_rows = conn.execute(
+            "SELECT DISTINCT mistake_id FROM learning_events"
+            " WHERE user_id=? AND event_type='review_skip' AND substr(created_at,1,10)=?",
+            (uid, today)).fetchall()
+        skipped_event_ids = {int(r["mistake_id"]) for r in skip_rows}
+    except Exception:
+        skipped_event_ids = set()
+    skipped_ids = (skipped_event_ids & due_ids) - completed_ids
+    remaining_ids = (due_ids - skipped_ids) - completed_ids
+    planned_ids = due_ids | completed_ids | skipped_ids
+    planned = len(planned_ids)
+    completed = len(completed_ids)
+    skipped = len(skipped_ids)
+    remaining = len(remaining_ids)
+    handled = completed + skipped
+    pct = 100 if planned == 0 else min(100, int(round(handled / planned * 100)))
+    finished_at = ""
+    try:
+        r = conn.execute(
+            "SELECT finished_at FROM review_sessions WHERE user_id=? AND day=?",
+            (uid, today)).fetchone()
+        if r:
+            finished_at = str(r["finished_at"] or "")
+    except Exception:
+        pass
+    items = []
+    if include_items:
+        remaining_rows = [r for r in due_rows if int(r["id"]) in remaining_ids]
+        items = [row_to_item(r) for r in remaining_rows[:200]]
+    return {
+        "date": today,
+        "planned": planned, "completed": completed, "skipped": skipped,
+        "remaining": remaining, "handled": handled, "progress_pct": pct,
+        "finished_at": finished_at,
+        "items": items,
+        "item_total": remaining,
+    }
+
+
 # ---------------------------- 路由：错题列表 ---------------------------------
 @app.get("/api/mistakes")
 def list_mistakes(subject: Optional[str] = None, order: str = "time_desc",
@@ -15254,14 +15329,51 @@ def stats():
         d = by_subject_kind.setdefault(
             r["subject"], {k: 0 for k in (*KINDS, "graded")})
         d["graded"] = r["n"]
+    with closing(get_conn()) as c4:
+        rt = _review_today_state(c4, uid, include_items=False)
+    review_today = {k: rt[k] for k in ("date", "planned", "completed", "skipped",
+                                       "remaining", "handled", "progress_pct", "finished_at")}
     return {"total": total, "trash": trash,
             "by_subject": {r["subject"]: r["n"] for r in rows},
             "by_kind": by_kind, "by_subject_kind": by_subject_kind,
             "due": due_count, "due_by_subject": due_by_subject,
+            "review_today": review_today,
             "week_asked": asked, "week_added": week_added,
             "week_reviewed": week_reviewed, "mastered": mastered,
             "streak_days": streak_days, "week_active_days": week_active_days,
             "learning": _learning_summary(uid)}
+
+
+@app.get("/api/review/today")
+def review_today():
+    """今日复习沉浸视图：计划/已完成/跳过/剩余 + 待做队列。"""
+    uid = current_uid()
+    with closing(get_conn()) as conn:
+        st = _review_today_state(conn, uid)
+    return {"ok": True, "summary": {k: st[k] for k in (
+                "date", "planned", "completed", "skipped", "remaining",
+                "handled", "progress_pct", "finished_at")},
+            "items": st["items"], "item_total": st["item_total"]}
+
+
+@app.post("/api/review-sessions/today/complete")
+def review_today_complete():
+    """收尾今日复习：保存当日计划/完成/跳过快照与完成时间，再返回最新摘要。"""
+    uid = current_uid()
+    now_s = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with closing(get_conn()) as conn, conn:
+        st = _review_today_state(conn, uid)
+        conn.execute(
+            "INSERT INTO review_sessions (user_id, day, planned, completed, skipped, finished_at)"
+            " VALUES (?,?,?,?,?,?) ON CONFLICT(user_id, day) DO UPDATE SET"
+            " planned=excluded.planned, completed=excluded.completed,"
+            " skipped=excluded.skipped, finished_at=excluded.finished_at",
+            (uid, st["date"], st["planned"], st["completed"], st["skipped"], now_s))
+        st["finished_at"] = now_s
+    return {"ok": True, "summary": {k: st[k] for k in (
+                "date", "planned", "completed", "skipped", "remaining",
+                "handled", "progress_pct", "finished_at")},
+            "items": st["items"], "item_total": st["item_total"]}
 
 
 @app.get("/api/learning/summary")

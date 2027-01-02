@@ -1262,7 +1262,15 @@
         "已清理旧版未归属离线照片": "Foto offline lama yang tidak ditetapkan telah dihapus.",
         "待核对": "Perlu ditinjau",
         "AI 复核置信度较低或存在分歧，请核对后再采用": "Tinjauan AI memiliki keyakinan rendah atau menemukan ketidaksepakatan; harap verifikasi sebelum digunakan.",
-        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；通过严格复核的答案会缓存，低置信或存在分歧的答案会标注“待核对”供参考。": "Pertama kali, AI membuat dan meninjau secara independen penjelasan dan diagram jawaban yang belum ada, yang dapat memakan waktu puluhan detik hingga beberapa menit. Jawaban yang terverifikasi ketat disimpan dalam cache; jawaban dengan keyakinan rendah atau diperdebatkan ditandai \"Perlu ditinjau\" sebagai referensi."
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；通过严格复核的答案会缓存，低置信或存在分歧的答案会标注“待核对”供参考。": "Pertama kali, AI membuat dan meninjau secara independen penjelasan dan diagram jawaban yang belum ada, yang dapat memakan waktu puluhan detik hingga beberapa menit. Jawaban yang terverifikasi ketat disimpan dalam cache; jawaban dengan keyakinan rendah atau diperdebatkan ditandai \"Perlu ditinjau\" sebagai referensi.",
+        "已完成": "Selesai",
+        "计划": "Direncanakan",
+        "跳过": "Dilewati",
+        "收尾": "Selesaikan",
+        "开始今日复习": "Mulai ulangan hari ini",
+        "先自己做一遍，再看解析": "Coba sendiri dulu, lalu lihat pembahasan.",
+        "跳过这题": "Lewati soal ini",
+        "下一题": "Soal berikutnya"
     },
     "patterns": [
         {
