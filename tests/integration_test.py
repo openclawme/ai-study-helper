@@ -606,7 +606,7 @@ def main():
     json_req(user2, "POST", f"/api/variant/{trash_mid}", expect=404)
 
     # ---------- store (fail closed + external receipt verification) ----------
-    VERIFY_URL = "http://127.0.0.1:8012/verify"
+    VERIFY_URL = os.environ.get("GCL_TEST_VERIFY_URL") or f"http://127.0.0.1:{os.environ.get('GCL_TEST_VERIFY_PORT', '8012')}/verify"
     json_req(user2, "POST", "/api/_test/store_verify_url", params={"url": VERIFY_URL})
     j = json_req(user2, "POST", "/api/store/purchase", expect=400, json={"sku": "nope", "token": "x"})
     j = json_req(user2, "POST", "/api/store/purchase", expect=400, json={"sku": "gcl_pro_monthly", "token": ""})

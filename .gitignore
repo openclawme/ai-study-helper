@@ -53,3 +53,6 @@ tests/.artifacts*/
 tests/node_modules/
 *.log
 nohup.out
+
+# ---- 24x7 improvement loop runtime state ----
+ops/improvement/state/

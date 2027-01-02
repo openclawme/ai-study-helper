@@ -1,0 +1,455 @@
+{
+  "ran_at": "2027-01-02 11:48:15",
+  "suite": "smoke",
+  "model": "deepseek-flash",
+  "prompt_version": "solution-v5-numeric-physics-no-decor",
+  "solution_version": 4,
+  "coverage": {
+    "suite": {
+      "smoke": 20
+    },
+    "subject": {
+      "数学": 16,
+      "物理": 3,
+      "英语": 1
+    },
+    "lang": {
+      "zh-CN": 20
+    },
+    "input_type": {
+      "text": 20
+    },
+    "mode": {
+      "solution": 20
+    },
+    "deterministic_check": {
+      "sympy": 16,
+      "rubric": 4
+    }
+  },
+  "total": 20,
+  "passed": 19,
+  "pass_rate": 95.0,
+  "results": [
+    {
+      "id": "linear_equation",
+      "ok": true,
+      "elapsed_s": 3.6,
+      "answer": "$x=4$",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:47:00",
+        "independent_answer": "$x=4$",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "sympy"
+    },
+    {
+      "id": "quadratic_equation",
+      "ok": true,
+      "elapsed_s": 3.4,
+      "answer": "$x_1=2$，$x_2=3$",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:47:03",
+        "independent_answer": "x₁=2，x₂=3",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "sympy"
+    },
+    {
+      "id": "pythagorean",
+      "ok": true,
+      "elapsed_s": 21.0,
+      "answer": "$AB=5$",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:47:24",
+        "independent_answer": "AB=5",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "sympy"
+    },
+    {
+      "id": "difference_of_squares",
+      "ok": true,
+      "elapsed_s": 2.6,
+      "answer": "$x^2-9=(x+3)(x-3)$",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:47:27",
+        "independent_answer": "x^2-9=(x+3)(x-3)",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "sympy"
+    },
+    {
+      "id": "linear_inequality",
+      "ok": true,
+      "elapsed_s": 3.7,
+      "answer": "$x>4$",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:47:30",
+        "independent_answer": "x>4",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "sympy"
+    },
+    {
+      "id": "gravity",
+      "ok": true,
+      "elapsed_s": 1.8,
+      "answer": "物体受到的重力 $G=20\\,\\mathrm{N}$。",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:47:32",
+        "independent_answer": "物体受到的重力为 20 N",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "rubric"
+    },
+    {
+      "id": "ohm_law",
+      "ok": true,
+      "elapsed_s": 1.9,
+      "answer": "通过导体的电流 $I = 0.6\\,\\mathrm{A}$",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:47:34",
+        "independent_answer": "通过导体的电流 I = U/R = 6 V / 10 Ω = 0.6 A",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "rubric"
+    },
+    {
+      "id": "english_present_simple",
+      "ok": true,
+      "elapsed_s": 2.3,
+      "answer": "goes",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:47:36",
+        "independent_answer": "goes",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "rubric"
+    },
+    {
+      "id": "fraction_equation",
+      "ok": true,
+      "elapsed_s": 2.1,
+      "answer": "$x=4$",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:47:39",
+        "independent_answer": "x=4",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "sympy"
+    },
+    {
+      "id": "percentage",
+      "ok": true,
+      "elapsed_s": 3.4,
+      "answer": "这个数是 $50$。",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:47:42",
+        "independent_answer": "这个数是 50。",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "sympy"
+    },
+    {
+      "id": "rectangle_area",
+      "ok": true,
+      "elapsed_s": 1.8,
+      "answer": "长方形的面积为 $15\\,\\mathrm{cm}^2$。",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:47:44",
+        "independent_answer": "15 cm²",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "sympy"
+    },
+    {
+      "id": "physics_speed",
+      "ok": true,
+      "elapsed_s": 2.3,
+      "answer": "平均速度 $v=\\dfrac{s}{t}=\\dfrac{100\\,\\mathrm{m}}{20\\,\\mathrm{s}}=5\\,\\mathrm{m/s}$（合 $18\\,\\mathrm{km/h}$）",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:47:46",
+        "independent_answer": "平均速度为 5 m/s（即 18 km/h）",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "rubric"
+    },
+    {
+      "id": "system_linear",
+      "ok": true,
+      "elapsed_s": 3.7,
+      "answer": "$\\begin{cases}x=3\\\\y=2\\end{cases}$",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:47:50",
+        "independent_answer": "x=3，y=2",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "sympy"
+    },
+    {
+      "id": "slope_line",
+      "ok": true,
+      "elapsed_s": 3.2,
+      "answer": "这条直线的斜率 $k=2$。",
+      "error": "",
+      "verified": true,
+      "has_figures": true,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:47:53",
+        "independent_answer": "斜率 k=2",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "sympy"
+    },
+    {
+      "id": "triangle_area",
+      "ok": true,
+      "elapsed_s": 4.4,
+      "answer": "$12\\,\\mathrm{cm^2}$",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:47:57",
+        "independent_answer": "12 cm²",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "sympy"
+    },
+    {
+      "id": "circle_area",
+      "ok": true,
+      "elapsed_s": 2.3,
+      "answer": "圆的面积为 $25\\pi$（约 $78.5$）。",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:48:00",
+        "independent_answer": "圆的面积为 $25\\pi$（约 $78.5$）",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "sympy"
+    },
+    {
+      "id": "exponent_rules",
+      "ok": true,
+      "elapsed_s": 2.4,
+      "answer": "$a^6$",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:48:02",
+        "independent_answer": "$a^6$",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "sympy"
+    },
+    {
+      "id": "absolute_inequality",
+      "ok": true,
+      "elapsed_s": 3.6,
+      "answer": "$-2<x<4$（解集为 $(-2,4)$）",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:48:06",
+        "independent_answer": "-2<x<4，即解集 (-2,4)",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "sympy"
+    },
+    {
+      "id": "function_value",
+      "ok": true,
+      "elapsed_s": 1.8,
+      "answer": "$f(3)=7$",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:48:08",
+        "independent_answer": "f(3)=7",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "sympy"
+    },
+    {
+      "id": "probability_coin",
+      "ok": false,
+      "elapsed_s": 7.0,
+      "answer": "两枚都正面朝上的概率为 $\\dfrac14$（即 $25\\%$）。",
+      "error": "答案未匹配预期",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 11:48:15",
+        "independent_answer": "两枚都正面朝上的概率为 1/4（25%）",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": false,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "deterministic_check": "sympy"
+    }
+  ]
+}
