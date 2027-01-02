@@ -84,7 +84,7 @@ async function clickText(p, sel, text) {
     throw new Error('guest banner/quota missing: ' + JSON.stringify(guestState));
   }
   const guestName = guestState.me;
-  await p.click('button[aria-label="账号菜单"]');
+  await p.click('.avatar-button');
   await sleep(250);
   // 查看额度：未用过的体验账号应显示剩余数量，而不是「已用完」
   await clickText(p, '.menu-item', '体验额度');
@@ -112,7 +112,7 @@ async function clickText(p, sel, text) {
   }, guestName), 10000);
   if (!resumed) throw new Error('guest resume did not keep same account');
   await sleep(300);
-  await p.click('button[aria-label="账号菜单"]');
+  await p.click('.avatar-button');
   await sleep(250);
   const menuHasBind = await p.evaluate(() => document.body.innerText.includes('绑定手机号 / 邮箱'));
   if (!menuHasBind) throw new Error('guest bind menu item missing');

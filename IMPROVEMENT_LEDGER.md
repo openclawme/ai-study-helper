@@ -9,7 +9,7 @@
 | ID | 优先级 | 状态 | 任务 | 验收 / 证据 |
 |---|---|---|---|---|
 | C1-3 | P3 | doing | SQLite FTS5 搜索 + 多维筛选（旧库 LIKE 回退） | 代码/测试完成（commit `d9cdd22`）：`search_fts_test.py` 43 项（1100 题 FTS 中位 1.8ms）、`search_filter_ui_test.js` 14 项、integration 206/206、full 门禁全绿；**生产部署被权限门禁拦截，待用户确认后执行** |
-| F1-1 | P3 | todo | WCAG 2.2 AA 自动化扫描（axe）+ 阻断项修复 | 登录/首页/详情/弹窗无严重项 |
+| F1-1 | P3 | doing | WCAG 2.2 AA 自动化扫描（axe）+ 阻断项修复 | 代码/测试完成：`a11y_axe_test.js` 接入 axe-core 4.14.1（WCAG 2.0/2.1/2.2 A+AA），登录/首页/详情/OCR编辑/上传/导出/偏好/主题/AI反馈 11 个桌面+移动场景 serious/critical=0、全部 violations=0；修复登录页 aria-hidden 焦点、对比度（主色 `#0757cc`、提示/标签/访客副标题/外链 B 站底色）、图片 alt、主题卡嵌套控件与 24px 目标、label/name 不一致；`tests/a11y_axe_test.js` 13 项、full 门禁全绿（integration 206/206、security 91/91、globalization 75/75）；**生产部署与 C1-3 合并待用户确认** |
 | F1-2 | P3 | todo | RTL 与 20 语言母语抽检清单 | RTL 截图无溢出；词表术语表 |
 | E1-1 | P3 | todo | `main.py` 模块拆分第一批（storage/auth/ai_client） | 回归全绿；导入兼容 |
 | G1-1 | P4 | todo | Store 支持网址/WebView2/ARM64 评估与 listing 优化方案 | 方案文档，提审前确认 |
@@ -42,7 +42,7 @@
 ## 阻塞 / 观察
 
 - 生产管理员口令已更换（环境变量口令 401），不直接读取生产库或密钥文件；运营指标后续通过新增只读指标接口与本地测试/用户反馈获取。
-- 下一轮候选（F1-1）：WCAG 2.2 AA 自动化扫描（axe）+ 阻断项修复。
+- 下一轮候选（F1-2）：RTL 与 20 语言母语抽检清单（词表术语表 + RTL 截图回归）。
 - C1-3 说明：FTS5 使用 trigram tokenizer + external content 触发器同步；>=3 字走 FTS5 短语查询（双引号转义），短词/旧库缺表/索引异常自动回退 LIKE；新增筛选参数 tag/error_tag/has_solution/mastered/source/date_from/date_to，前端复用现有 20 语言文案。代码已推送，生产部署待用户确认。
 - D2-1a 说明：恢复/回滚脚本已可通过 `ops/README.md` runbook 使用；真实生产恢复/回滚演练仍需用户确认生产窗口后再做。
 - D2-1b 说明：异地加密备份脚本与本地演练已完成（`ops/offsite_backup.py`、`tests/offsite_backup_test.py`、README runbook）；生产启用前需用户确认异地目标（挂载盘/对象存储）与口令文件保管方式，本机不保存生产口令。C1-3 生产部署仍待用户明确确认 `goodgoodstudy.cc` / `cuoti`。
@@ -76,3 +76,4 @@
 - 2027-01-02 23:45 第 13 轮 C1-3 代码与测试完成：FTS5 trigram 索引+触发器与 LIKE 回退、7 个多维筛选参数、前端三筛选与 1100 题性能/搜索回归；full 门禁全绿（integration 206/206）；已提交推送 `d9cdd22`；**生产部署被 Claude Code 权限门禁拦截，等待用户确认部署目标 goodgoodstudy.cc / cuoti 后执行**。
 - 2027-01-03 00:40 第 14 轮 D2-1a 完成（运维/文档/测试，无需部署）：新增数据库校验/恢复脚本与代码发布回滚脚本，本地 1500 题恢复 27ms、回滚 3ms、异常全部安全拒绝；static/quick 门禁全绿；C1-3 生产部署仍等待用户确认目标 goodgoodstudy.cc / cuoti；下一轮候选 D2-1b 异地加密备份（或用户确认后先部署 C1-3）。
 - 2027-01-03 01:40 第 15 轮 D2-1b 完成（运维/文档/测试，无需部署）：GPG AES256 加密异地备份脚本、解密校验、保留清理、失败状态；本地 1500 题演练加密 720,896B→77,007B 校验通过（1,540ms）；static/quick 门禁全绿；下一轮候选：用户确认后部署 C1-3，否则 F1-1 WCAG axe 扫描。
+- 2027-01-03 02:47 第 16 轮 F1-1 代码与测试完成：axe-core WCAG 2.2 AA 自动扫描 11 个场景零违规，修复对比度/aria-hidden 焦点/图片 alt/主题卡嵌套控件与触控目标/标签名不一致；full 门禁全绿；已提交推送（待确认后与 C1-3 一并部署）。

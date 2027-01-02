@@ -108,7 +108,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
 
   // 账号菜单里有数据导出入口
-  await p.click('button[aria-label="账号菜单"]');
+  await p.click('.avatar-button');
   await sleep(250);
   const hasExport = await p.evaluate(() => document.body.innerText.includes('导出我的数据'));
   if (!hasExport) throw new Error('export data menu item missing');

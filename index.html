@@ -213,7 +213,7 @@
     --bg: #e9f2fb; --surface: #fbfdff; --surface-2: #edf4fc; --surface-3: #dcebf8;
     --ink: #14212b; --ink-soft: #43525f; --muted: #566877;
     --line: #d5e4f2; --line-strong: #bcd2e7;
-    --primary: #0a6cff; --primary-deep: #004ecc; --primary-soft: #dfedff; --on-primary: #ffffff;
+    --primary: #0757cc; --primary-deep: #003f99; --primary-soft: #dfedff; --on-primary: #ffffff;
     --accent: #64c8ff; --accent-soft: #dff5ff; --accent-ink: #085d8f; --on-accent: #10202a;
     --danger: #b73440; --danger-soft: #fdebed; --success: #0f7b65; --success-soft: #e4f7f1;
     --warning: #8a5f0f; --warning-soft: #fff4d8; --info: #2e6f9e; --info-soft: #e8f4fe;
@@ -1005,7 +1005,6 @@
     outline: 2px solid var(--primary) !important;
     outline-offset: 2px;
   }
-  .theme-fav { width: 26px; height: 26px; }
   .theme-fav::before { content: ""; position: absolute; inset: -9px; }
   @keyframes card-in {
     from { opacity: 0; transform: translateY(10px) scale(.995); }
@@ -1560,16 +1559,17 @@
       color-mix(in srgb, #fff 4%, transparent) 100%);
   }
   .theme-sheet-title { font-family: var(--serif); font-size: 23px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+  .theme-card-wrap { position: relative; display: flex; }
   .theme-card {
-    position: relative; text-align: left; padding: 6px 6px 8px; border-radius: 14px;
+    position: relative; width: 100%; text-align: left; padding: 6px 6px 8px; border-radius: 14px;
     background: var(--surface-2); border: 1.5px solid var(--line); cursor: pointer;
     transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
   }
   .theme-card:hover { transform: translateY(-2px); border-color: var(--line-strong); }
   .theme-card.on { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
   .theme-fav {
-    position: absolute; top: 6px; left: 6px; z-index: 3;
-    width: 20px; height: 20px; border-radius: 50%;
+    position: absolute; top: 5px; left: 5px; z-index: 3;
+    width: 28px; height: 28px; padding: 0; border-radius: 50%;
     display: grid; place-items: center; color: var(--muted);
     background: color-mix(in srgb, var(--surface) 92%, transparent);
     border: 1px solid var(--line); cursor: pointer;
@@ -2022,8 +2022,7 @@
 
       <!-- 手机扫码 / 手机浏览器登录入口：放在顶栏空白处 -->
       <button class="phone-qr-cta" type="button" @click="showPhoneQR = true"
-              title="手机扫码或手机浏览器登录同一账号，在手机端继续操作"
-              aria-label="手机扫码或手机浏览器登录">
+              title="手机扫码或手机浏览器登录同一账号，在手机端继续操作">
         <span class="phone-qr-mini" aria-hidden="true">
           <svg viewBox="0 0 29 29"><use href="#i-phone-qr"/></svg>
         </span>
@@ -2059,7 +2058,7 @@
       <div v-if="me" class="relative shrink-0" ref="accountMenu">
         <button @click="showAccountMenu = !showAccountMenu; showAccountMenu && loadQuota()"
                 class="avatar-button flex items-center gap-2 pl-1 pr-2 py-1 transition"
-                aria-label="账号菜单" :aria-expanded="showAccountMenu">
+                :aria-expanded="showAccountMenu">
           <span class="avatar-circle w-8 h-8 rounded-full font-black text-sm grid place-items-center shrink-0">
             {{ accountInitial }}
           </span>
@@ -2440,8 +2439,7 @@
          <div class="dash-body-card">
          <div class="dashboard-grid mt-0 items-stretch">
            <!-- 复习进度环 -->
-           <button class="dash-ring-wrap" @click="openTodayReview()" title="查看今天该复习的题"
-                   :aria-label="askText('查看今天该复习的题')">
+           <button class="dash-ring-wrap" @click="openTodayReview()" title="查看今天该复习的题">
              <svg class="dash-ring" viewBox="0 0 88 88" aria-hidden="true">
                <defs>
                  <linearGradient id="dashRingGrad" x1="0" y1="0" x2="1" y2="1">
@@ -2554,7 +2552,7 @@
               </button>
               <a v-if="showCnResources" :href="biliLink(current)" target="_blank" rel="noopener"
                  :title="'B站搜索：' + studyKeyword(current) + ' 讲解'"
-                 class="btn detail-resource-btn" style="background:#fb7299;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-play"/></svg> B站·讲解</a>
+                 class="btn detail-resource-btn" style="background:#c2416b;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-play"/></svg> B站·讲解</a>
               <a v-if="showCnResources" :href="smarteduLink(current)" target="_blank" rel="noopener"
                  :title="'智慧教育平台搜索：' + studyKeyword(current)"
                  class="btn detail-resource-btn" style="background:#0e7490;color:#fff"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-cap"/></svg> 智慧教育平台</a>
@@ -2623,12 +2621,12 @@
             <div v-else class="grid grid-cols-2 gap-3">
               <div>
                 <p class="text-xs font-bold text-slate-500 mb-1.5">版本A · 原图</p>
-                <img v-if="current.orig_url" :src="current.orig_url" class="w-full rounded-xl border border-slate-200 bg-white cursor-zoom-in" @click="zoom(current.orig_url)">
+                <img v-if="current.orig_url" :src="current.orig_url" alt="原图" class="w-full rounded-xl border border-slate-200 bg-white cursor-zoom-in" @click="zoom(current.orig_url)">
                 <p v-else class="text-xs text-slate-400">无原图</p>
               </div>
               <div>
                 <p class="text-xs font-bold text-slate-500 mb-1.5">版本B · 纯净题（考前重做）</p>
-                <img v-if="current.clean_url" :src="current.clean_url" class="w-full rounded-xl border border-slate-200 bg-white cursor-zoom-in" @click="zoom(current.clean_url)">
+                <img v-if="current.clean_url" :src="current.clean_url" alt="去红笔图" class="w-full rounded-xl border border-slate-200 bg-white cursor-zoom-in" @click="zoom(current.clean_url)">
                 <p v-else class="text-xs text-slate-400">无图</p>
               </div>
             </div>
@@ -2637,7 +2635,7 @@
           <!-- 单图展示 -->
           <div v-else-if="view === 'orig' || view === 'cleantext'" class="p-3">
             <template v-if="view === 'orig'">
-              <img v-if="current.orig_url" :src="current.orig_url" class="w-full max-h-[70vh] object-contain rounded-xl border border-slate-200 bg-white cursor-zoom-in" @click="zoom(current.orig_url)">
+              <img v-if="current.orig_url" :src="current.orig_url" alt="原图" class="w-full max-h-[70vh] object-contain rounded-xl border border-slate-200 bg-white cursor-zoom-in" @click="zoom(current.orig_url)">
               <p v-else class="text-xs text-slate-400 p-6 text-center">无原图</p>
             </template>
             <template v-else>
@@ -2755,7 +2753,7 @@
 
           <!-- 去红笔图 -->
           <div v-else class="p-3">
-            <img v-if="current.clean_url" :src="current.clean_url" class="w-full max-h-[70vh] object-contain rounded-xl border border-slate-200 bg-white cursor-zoom-in" @click="zoom(current.clean_url)">
+            <img v-if="current.clean_url" :src="current.clean_url" alt="去红笔图" class="w-full max-h-[70vh] object-contain rounded-xl border border-slate-200 bg-white cursor-zoom-in" @click="zoom(current.clean_url)">
             <p v-else class="text-xs text-slate-400 p-6 text-center">无图</p>
             <p class="text-xs text-slate-400 mt-2 leading-relaxed">
               本图由本机 OpenCV 处理：已抹掉红笔批改、阴影与灰底，保留全部印刷体与图形。
@@ -3637,30 +3635,30 @@
       </div>
       <div class="px-4 sm:px-6 pb-2 overflow-y-auto flex-1 min-h-0">
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-          <button v-for="t in sortedThemes" :key="t.id"
-                  @click="setTheme(t.id, $event)"
-                  class="theme-card"
-                  :class="theme === t.id ? 'on' : ''"
-                  :aria-label="'切换到' + t.name">
-            <span class="theme-fav" :class="{ on: themeFavorites.includes(t.id) }"
-                  role="button" tabindex="0"
-                  :aria-label="themeFavorites.includes(t.id) ? '取消收藏' : '收藏主题'"
-                  @click.stop="toggleFavorite(t.id)"
-                  @keydown.enter.prevent.stop="toggleFavorite(t.id)"
-                  @keydown.space.prevent.stop="toggleFavorite(t.id)">
+          <div v-for="t in sortedThemes" :key="t.id" class="theme-card-wrap">
+            <button type="button"
+                    @click="setTheme(t.id, $event)"
+                    class="theme-card"
+                    :class="theme === t.id ? 'on' : ''"
+                    :aria-pressed="theme === t.id">
+              <span class="theme-preview" :style="{ background: t.bg }">
+                <i class="theme-mini-surface" :style="{ background: t.surface, color: t.ink }">Aa</i>
+                <i class="theme-mini-dot" :style="{ background: t.primary }"></i>
+                <i class="theme-mini-dot small" :style="{ background: t.accent }"></i>
+              </span>
+              <span class="theme-name">{{ t.name }}</span>
+              <span class="theme-mood">{{ t.mood }}</span>
+              <span v-if="theme === t.id" class="theme-check">
+                <svg class="w-3 h-3" aria-hidden="true"><use href="#i-check"/></svg>
+              </span>
+            </button>
+            <button type="button" class="theme-fav" :class="{ on: themeFavorites.includes(t.id) }"
+                    :aria-label="themeFavorites.includes(t.id) ? '取消收藏' : '收藏主题'"
+                    :aria-pressed="themeFavorites.includes(t.id)"
+                    @click.stop="toggleFavorite(t.id)">
               <svg class="w-3 h-3" aria-hidden="true"><use href="#i-star"/></svg>
-            </span>
-            <span class="theme-preview" :style="{ background: t.bg }">
-              <i class="theme-mini-surface" :style="{ background: t.surface, color: t.ink }">Aa</i>
-              <i class="theme-mini-dot" :style="{ background: t.primary }"></i>
-              <i class="theme-mini-dot small" :style="{ background: t.accent }"></i>
-            </span>
-            <span class="theme-name">{{ t.name }}</span>
-            <span class="theme-mood">{{ t.mood }}</span>
-            <span v-if="theme === t.id" class="theme-check">
-              <svg class="w-3 h-3" aria-hidden="true"><use href="#i-check"/></svg>
-            </span>
-          </button>
+            </button>
+          </div>
         </div>
       </div>
       <div class="px-5 sm:px-6 py-4 flex items-center gap-2 flex-wrap border-t theme-line">
@@ -5123,7 +5121,7 @@ const app = createApp({
       soundOn: (function () { try { return localStorage.getItem('gcl_sound') === '1'; } catch (e) { return false; } })(),
       hapticsOn: (function () { try { return localStorage.getItem('gcl_haptics') !== '0'; } catch (e) { return true; } })(),
       themes: [
-        { id: 'fog',      name: '雾白', mood: '冷白电蓝 · 默认', bg: '#e9f2fb', surface: '#fbfdff', ink: '#14212b', primary: '#0a6cff', accent: '#64c8ff' },
+        { id: 'fog',      name: '雾白', mood: '冷白电蓝 · 默认', bg: '#e9f2fb', surface: '#fbfdff', ink: '#14212b', primary: '#0757cc', accent: '#64c8ff' },
         { id: 'xuan',     name: '宣纸', mood: '暖纸墨青', bg: '#f1ecdf', surface: '#fffaf0', ink: '#26312d', primary: '#2f5d50', accent: '#d8c39a' },
         { id: 'celadon',  name: '青瓷', mood: '天青竹绿 · 清冷', bg: '#e9f4f2', surface: '#fbfffd', ink: '#12312d', primary: '#2e7f75', accent: '#a8ddd3' },
         { id: 'sun',      name: '暖阳', mood: '茶金赭石 · 温厚', bg: '#f7eee0', surface: '#fffaf1', ink: '#3a2a1f', primary: '#b26a2e', accent: '#f1c778' },

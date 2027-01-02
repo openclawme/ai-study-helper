@@ -116,7 +116,7 @@ async function clickText(p, sel, text) {
     throw new Error('collections mode not reflected in frontend: ' + JSON.stringify(mode));
   }
   // 1) 购买 Pro：collectionsKey 预检 → /api/store/purchase → quota
-  await p.click('button[aria-label="账号菜单"]');
+  await p.click('.avatar-button');
   await sleep(250);
   await clickText(p, '.menu-item', '额度');
   const loaded = await waitFor(async () => await p.evaluate(() => {
@@ -151,7 +151,7 @@ async function clickText(p, sel, text) {
   }
 
   // 2) 网络失败购买加量包：排队 → 重开付费墙补记；服务端履约成功后不再调用原生 fulfill
-  await p.click('button[aria-label="账号菜单"]');
+  await p.click('.avatar-button');
   await sleep(250);
   await clickText(p, '.menu-item', '额度');
   await waitFor(async () => await p.evaluate(() => {

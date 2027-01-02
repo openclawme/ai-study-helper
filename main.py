@@ -9099,10 +9099,13 @@ LOGIN_PAGE = """<!DOCTYPE html>
   .store-cta{width:100%;max-width:392px;margin-top:10px;text-align:center;font-size:12px}
   .store-cta a{color:var(--primary);text-decoration:none;font-weight:600}
   .store-cta a:hover{text-decoration:underline}
-  .promo-dots{position:absolute;right:12px;bottom:10px;display:flex;gap:5px;z-index:2}
-  .promo-dot{width:6px;height:6px;padding:0;border:0;border-radius:50%;
-             background:#cbd5e1;cursor:pointer;transition:.2s}
-  .promo-dot.on{width:15px;border-radius:3px;background:#4f46e5}
+  .promo-dots{position:absolute;right:4px;bottom:4px;display:flex;gap:0;z-index:2}
+  .promo-dot{position:relative;width:24px;height:24px;padding:0;border:0;background:transparent;
+             cursor:pointer}
+  .promo-dot::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;
+                     border-radius:50%;background:#cbd5e1;transform:translate(-50%,-50%);
+                     transition:width .2s,background .2s,border-radius .2s}
+  .promo-dot.on::before{width:15px;border-radius:3px;background:#4f46e5}
   h1{margin:0 0 6px;font-size:25px;color:#0f172a;letter-spacing:.3px}
   p.sub{margin:0 0 24px;color:#94a3b8;font-size:12.5px}
   label{display:block;font-size:13px;color:#475569;font-weight:600;margin-bottom:6px}
@@ -9140,7 +9143,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
              background:#eef2ff;color:#3730a3;border:1.5px solid #c7d2fe;box-shadow:none;
              display:flex;flex-direction:column;align-items:center;gap:3px;
              font-size:14.5px;font-weight:800;cursor:pointer}
-  .guest-btn em{font-style:normal;font-weight:500;font-size:11px;color:#6366f1;line-height:1.5}
+  .guest-btn em{font-style:normal;font-weight:500;font-size:11px;color:#4338ca;line-height:1.5}
   .guest-btn:hover{background:#e0e7ff;color:#312e81}
   .guest-btn:disabled{opacity:.6;cursor:wait}
   .or-line{display:flex;align-items:center;gap:8px;margin:0 0 14px;color:#94a3b8;font-size:11px}
@@ -9180,7 +9183,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
   @media (max-width:380px){ .card{padding:22px 18px} }
 
   /* ── 雾白：登录页默认观感 ============================================ */
-  :root{--paper:#e9f2fb;--surface:#fbfdff;--ink:#14212b;--muted:#647787;--line:#d5e4f2;--primary:#0a6cff;--accent:#64c8ff;--highlighter:#a9d8ff;}
+  :root{--paper:#e9f2fb;--surface:#fbfdff;--ink:#14212b;--muted:#566a7c;--line:#d5e4f2;--primary:#0757cc;--accent:#64c8ff;--highlighter:#a9d8ff;}
   body{background:
          radial-gradient(900px 520px at 4% -12%,rgba(100,200,255,.34),transparent 62%),
          radial-gradient(760px 520px at 102% -4%,rgba(10,108,255,.10),transparent 58%),
@@ -9219,14 +9222,14 @@ LOGIN_PAGE = """<!DOCTYPE html>
   label{color:#3f5365}
   input{background:#f3f8fe;border-color:var(--line);border-radius:12px;color:var(--ink)}
   input:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(10,108,255,.12)}
-  .hint{color:#7f92a3}
+  .hint{color:#5b6f82}
   .pw-toggle{color:#647787}.pw-toggle:hover{background:#e9f2fb;color:var(--ink)}
   #forgot{color:var(--primary)}
   button{background:var(--primary);border-radius:12px;box-shadow:0 6px 16px rgba(10,108,255,.18)}
   button:hover{background:#0057d6}
   .tabs{background:#e8f1fc;border-radius:12px}
-  .tabs button{color:#63788a}.tabs button.on{background:var(--surface);color:var(--primary);box-shadow:0 2px 8px rgba(25,60,100,.10)}
-  .tip{color:#7f92a3}
+  .tabs button{color:#566a7c}.tabs button.on{background:var(--surface);color:var(--primary);box-shadow:0 2px 8px rgba(25,60,100,.10)}
+  .tip{color:#5b6f82}
   .promo{background:linear-gradient(135deg,#f7fbff,#eaf3fe);border-color:var(--line);
          box-shadow:0 10px 30px rgba(25,60,100,.08)}
   .promo::before{background:linear-gradient(90deg,var(--primary),var(--accent))}
@@ -9234,7 +9237,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
   .promo h3{color:var(--ink);font-family:"Noto Serif SC","Songti SC","STSong",serif}
   .promo p{color:#647787}
   .promo-cta{color:var(--primary)}
-  .promo-dot.on{background:var(--primary)}
+  .promo-dot.on::before{background:var(--primary)}
   .err{background:#fdebed;color:#a52a37}
   @media (max-width:1100px){ .login-lamp{width:110px;height:110px;opacity:.7} }
   @media (max-width:880px){
@@ -9420,7 +9423,7 @@ LOGIN_PAGE = """<!DOCTYPE html>
           <a class="promo-cta" href="#guest-btn">先体验一下 →</a>
         </article>
       </div>
-      <div class="promo-dots" id="promoDots" aria-hidden="true">
+      <div class="promo-dots" id="promoDots">
         <button type="button" class="promo-dot on" data-i="0" aria-label="第 1 条"></button>
         <button type="button" class="promo-dot" data-i="1" aria-label="第 2 条"></button>
         <button type="button" class="promo-dot" data-i="2" aria-label="第 3 条"></button>

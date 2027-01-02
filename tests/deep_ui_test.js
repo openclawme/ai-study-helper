@@ -420,7 +420,7 @@ async function loginCookie() {
         a11y.noAlt.length === 0 && a11y.dupIds.length === 0 && a11y.viewportMeta, a11y);
 
   // ================= 5) 账号菜单 / 修改密码弹窗 / 退出登录 =================
-  await p.click('button[aria-label="账号菜单"]');
+  await p.click('.avatar-button');
   await waitFor(async () => await p.evaluate(() => !!document.querySelector('.desk-menu')), 3000);
   const menuText = await p.evaluate(() => document.querySelector('.desk-menu')?.innerText || '');
   check('account menu shows key actions',
@@ -438,7 +438,7 @@ async function loginCookie() {
   });
   await sleep(200);
   // logout through UI (dialog auto-accepted)
-  await p.click('button[aria-label="账号菜单"]');
+  await p.click('.avatar-button');
   await waitFor(async () => await p.evaluate(() => !!document.querySelector('.desk-menu')), 3000);
   await clickText(p, '.menu-item', '退出登录');
   const loggedOut = await waitFor(async () => await p.evaluate(() =>
@@ -471,7 +471,7 @@ async function loginCookie() {
   await m.goto(BASE + '/', { waitUntil: 'networkidle2' });
   await m.waitForSelector('article.shell-card', { timeout: 10000 });
   await sleep(400);
-  await m.click('button[aria-label="账号菜单"]');
+  await m.click('.avatar-button');
   await sleep(250);
   await clickText(m, '.menu-item', '额度');
   const payOpen = await waitFor(async () => {

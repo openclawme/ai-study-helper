@@ -169,7 +169,7 @@ async function openPage(browser, cookie, width, height) {
   }));
   check('mobile shell', mobile.title === '我的AI错题本' && mobile.cards > 0
         && mobile.nav === 3 && mobile.navLabels.includes('问小灯') && mobile.searchBtn && !mobile.overflowX, mobile);
-  await m.p.click('button[aria-label="账号菜单"]');
+  await m.p.click('.avatar-button');
   await sleep(200);
   const menuOpened = await m.p.evaluate(() => !!document.querySelector('.desk-menu'));
   await m.p.mouse.click(14, 28);

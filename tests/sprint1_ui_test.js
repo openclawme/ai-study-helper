@@ -60,7 +60,7 @@ async function loginCookie() {
   // 1) Modal focus trap + inert + Escape restore
   const modalOpen = await p.evaluate(async () => {
     const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
-    const trigger = document.querySelector('header button[aria-label="账号菜单"]');
+    const trigger = document.querySelector('header .avatar-button');
     if (trigger) trigger.focus();
     q.openExport();
     await new Promise(r => setTimeout(r, 120));
@@ -90,7 +90,7 @@ async function loginCookie() {
   if (!modalClosed) throw new Error('Escape did not close modal / clear inert');
   const focusRestored = await p.evaluate(() => {
     const el = document.activeElement;
-    return !!(el && el.getAttribute && el.getAttribute('aria-label') === '账号菜单');
+    return !!(el && el.classList && el.classList.contains('avatar-button'));
   });
   if (!focusRestored) throw new Error('focus was not restored to trigger after modal close');
 

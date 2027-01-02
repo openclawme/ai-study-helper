@@ -199,7 +199,7 @@ async function clickText(p, sel, text) {
   await sleep(200);
   check('theme restores', await d.p.evaluate(() => document.documentElement.getAttribute('data-theme') === 'fog'), null);
 
-  await d.p.click('button[aria-label="账号菜单"]');
+  await d.p.click('.avatar-button');
   await sleep(250);
   await d.p.screenshot({ path: OUT + '/desktop-account-menu.png' });
   const menu = await d.p.evaluate(() => {
@@ -377,7 +377,7 @@ async function clickText(p, sel, text) {
   check('mobile upload FAB', mobile.fab, mobile);
   check('mobile bottom nav', mobile.nav.length === 3 && mobile.nav.includes('题库') && mobile.nav.includes('问小灯'), mobile);
 
-  await m.p.click('button[aria-label="账号菜单"]');
+  await m.p.click('.avatar-button');
   await sleep(250);
   await m.p.screenshot({ path: OUT + '/mobile-account-menu.png' });
   const mMenu = await m.p.evaluate(() => ({
@@ -393,7 +393,7 @@ async function clickText(p, sel, text) {
     return !!(hit && hit.closest('.desk-menu'));
   });
   check('account menu above subject tabs', menuTopClear, null);
-  await m.p.evaluate(() => document.querySelector('button[aria-label="账号菜单"]')?.click());
+  await m.p.evaluate(() => document.querySelector('.avatar-button')?.click());
   await sleep(200);
 
   await m.p.click('button[aria-label="问小灯"]');

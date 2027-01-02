@@ -53,3 +53,29 @@
 **部署**：无需应用部署；生产启用异地备份需用户确认异地挂载目标与口令文件保管方式（脚本不读取/不保存生产口令）。C1-3（`main.py`/`index.html`）仍待用户明确确认部署到 `goodgoodstudy.cc` 的 `/opt/cuoti` 并重启 `cuoti`。
 
 **下一轮候选**：用户确认后先部署 C1-3；否则 F1-1 WCAG 2.2 AA axe 扫描与阻断项修复（代码可离线完成，部署继续待确认）。
+
+## 第 16 轮（F1-1）：WCAG 2.2 AA 自动化扫描（axe）+ 阻断项修复
+
+**目标**：引入 axe-core 自动化无障碍扫描，修复登录/首页/详情/弹窗的严重/致命问题，达到这些核心场景无 serious/critical 违规。
+
+**改动**：
+- 测试基建：`tests/package.json` / `package-lock.json` 增加 devDependency `axe-core@4.14.1`；新增 `tests/a11y_axe_test.js`（13 项）：注入 axe，按 `wcag2a/wcag2aa/wcag21a/wcag21aa/wcag22aa` 扫描登录（桌面+移动）、首页（桌面+移动）、详情、纯净题编辑、上传、导出、偏好、主题、AI 反馈弹窗；断言每个场景 serious/critical 为 0，同时记录 minor/moderate。纳入 `run_gates.sh quick/full`。
+- 登录页 `main.py`：
+  - 移除 `#promoDots` 的 `aria-hidden`（避免隐藏可聚焦按钮），并把分页圆点改为 24×24 可点击区域（视觉圆点用 `::before` 保持原样），解决 WCAG 2.2 target-size。
+  - 调整对比度：登录页 `--primary`/主色 `#0a6cff → #0757cc`、`--muted #647787 → #566a7c`、`.hint/.tip #7f92a3 → #5b6f82`、页签未选中 `#63788a → #566a7c`、访客按钮副标题 `#6366f1 → #4338ca`。
+- 应用 `index.html`：
+  - 默认「雾白」主题主色 `#0a6cff → #0757cc`（含主题预览色），使主色文字在主色浅底/卡片/选中态达到 AA 对比度。
+  - 修复 label-content-name-mismatch：移除手机扫码按钮/账号菜单按钮/首页复习环与主题卡的冗余 `aria-label`，让无障碍名称包含可见文本；主题卡去掉 `aria-label` 并加 `aria-pressed`，收藏星标从 `<span role=button>` 改为与选择按钮平级的原生 `<button>`（消除 nested-interactive），尺寸 20px→28px（满足 24px 目标）。
+  - 详情页原图/去红笔图补 `alt`（`image-alt` critical 清零）；B 站搜索按钮底色 `#fb7299 → #c2416b`（白字对比度 4.9:1）。
+  - 同步更新旧 UI 测试中依赖 `button[aria-label="账号菜单"]` 的选择器为 `.avatar-button`（sprint1 焦点恢复断言改为检查 `.avatar-button`）。
+
+**验证**：
+- `ops/improvement/run_gates.sh full`：全绿（static、security 91/91、integration 206/206、quick、sprint1、globalization 75/75、review UI 16、today review UI 18、guide escalation UI 14、OCR/upload UI 20、search/filter UI 14、axe a11y 13）；`quick` 同样全绿。
+- axe 扫描结果：11 个场景（登录桌面/移动、首页桌面/移动、详情、纯净题编辑、上传/导出/偏好/主题/AI 反馈弹窗）**serious=0、critical=0，moderate/minor 也为 0**。
+- 本轮无新增 AI API 调用。
+
+**提交**：见本轮 git commit（`main.py`、`index.html`、`tests/a11y_axe_test.js`、`tests/package*.json` 等）。
+
+**部署**：本轮涉及 `main.py` 登录页与 `index.html`，与第 13 轮 C1-3 合并待部署；生产部署仍被 Claude Code 权限门禁拦截（需用户明确确认 `goodgoodstudy.cc` / `cuoti` 服务），尚未改动生产。
+
+**下一轮候选**：确认后先部署 C1-3 + F1-1；否则推进 F1-2 RTL 与 20 语言母语抽检清单。

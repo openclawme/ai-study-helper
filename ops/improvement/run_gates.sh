@@ -134,5 +134,7 @@ say "== ocr_upload_recovery_ui_test.js =="
 (cd tests && node ocr_upload_recovery_ui_test.js | tail -5)
 say "== search_filter_ui_test.js =="
 (cd tests && node search_filter_ui_test.js | tail -5)
+say "== a11y_axe_test.js =="
+(cd tests && node a11y_axe_test.js | tail -8)
 
 say "GATES OK ($MODE) log=$LOG"

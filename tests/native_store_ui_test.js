@@ -97,7 +97,7 @@ async function clickText(p, sel, text) {
     throw new Error('unexpected user state: ' + JSON.stringify(base));
   }
   // 打开额度/付费墙
-  await p.click('button[aria-label="账号菜单"]');
+  await p.click('.avatar-button');
   await sleep(250);
   await clickText(p, '.menu-item', '额度');
   const loaded = await waitFor(async () => await p.evaluate(() => {
@@ -126,7 +126,7 @@ async function clickText(p, sel, text) {
     throw new Error('pro purchase state wrong: ' + JSON.stringify(afterPro));
   }
   // 2) 再次打开，模拟网络失败购买加量包 → 凭证排队 → 再次打开自动补记
-  await p.click('button[aria-label="账号菜单"]');
+  await p.click('.avatar-button');
   await sleep(250);
   await clickText(p, '.menu-item', '额度');
   await waitFor(async () => await p.evaluate(() => {
@@ -163,7 +163,7 @@ async function clickText(p, sel, text) {
     throw new Error('pending entry wrong: ' + JSON.stringify(pendingSnapshot));
   }
   // 重新打开付费墙：openPaywall 自动 flush 队列
-  await p.click('button[aria-label="账号菜单"]');
+  await p.click('.avatar-button');
   await sleep(250);
   await clickText(p, '.menu-item', '额度');
   const flushed = await waitFor(async () => await p.evaluate((before) => {
