@@ -66,6 +66,7 @@ python3 tests/ai_observability_test.py | tail -3
 python3 tests/ai_feedback_triage_test.py | tail -2
 python3 tests/request_logging_test.py | tail -2
 python3 tests/admin_metrics_test.py | tail -2
+python3 tests/activation_funnel_test.py | tail -2
 python3 tests/today_review_test.py | tail -2
 python3 tests/guide_escalation_test.py | tail -2
 python3 tests/ai_quality_test.py | tail -3

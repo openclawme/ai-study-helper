@@ -93,6 +93,8 @@
     <div class="grid" id="users"></div>
     <h2>安全</h2>
     <div class="grid" id="security"></div>
+    <h2>首日激活漏斗</h2>
+    <div id="funnel"></div>
     <h2>AI 用量</h2>
     <div id="usage"></div>
     <h2>AI 纠错反馈</h2>
@@ -341,6 +343,42 @@
       null, b.status === 'ok' ? '' : 'hot'));
   }
 
+  function renderFunnel(f) {
+    var box = $('funnel'); if (!box) return;
+    clear(box);
+    var c = el('div', 'card');
+    var t = (f && f.totals) || null;
+    if (!t || !t.cohort) {
+      c.appendChild(el('div', 'empty', '近 ' + ((f && f.days) || 14) +
+        ' 天暂无新账号，暂无可统计的首日激活'));
+      box.appendChild(c);
+      return;
+    }
+    var r = t.rates || {};
+    c.appendChild(el('div', 'k', '近 ' + f.days + ' 天首日激活（注册后 24 小时内）'));
+    c.appendChild(el('div', 'v', t.cohort + ' 个新账号（注册 ' + t.registered +
+      ' · 游客体验 ' + t.guests + '）'));
+    c.appendChild(el('div', 'mini', '上传首题 ' + t.first_mistake_24h +
+      '（' + (r.upload_rate || 0) + '%）· 首次求助 ' + t.first_help_24h +
+      '（' + (r.help_rate || 0) + '%）· 首次复习 ' + t.first_review_24h +
+      '（' + (r.review_rate || 0) + '%）'));
+    c.appendChild(el('div', 'mini', '首题→首次复习转化率 ' +
+      (r.upload_to_review_rate || 0) + '%（' + t.first_review_24h + '/' +
+      t.first_mistake_24h + '；累计口径：首题 ' + t.first_mistake_ever +
+      ' · 首次复习 ' + t.first_review_ever + '）'));
+    (f.by_day || []).forEach(function (d) {
+      if (!d.cohort) return;
+      var dr = d.rates || {};
+      c.appendChild(el('div', 'mini', d.day + ' · 新账号 ' + d.cohort +
+        '（注册 ' + d.registered + ' / 体验 ' + d.guests + '）· 首题 ' +
+        d.first_mistake_24h + '（' + (dr.upload_rate || 0) + '%）· 求助 ' +
+        d.first_help_24h + ' · 复习 ' + d.first_review_24h + '（' +
+        (dr.review_rate || 0) + '%）· 首题→复习 ' +
+        (dr.upload_to_review_rate || 0) + '%'));
+    });
+    box.appendChild(c);
+  }
+
   function renderUsers(data) {
     var box = $('users'); clear(box);
     if (!data.users.length) { box.appendChild(el('div', 'empty', '还没有账号')); return; }
@@ -545,8 +583,9 @@
       var mtr = await api('/api/admin/metrics?days=7');
       var a = await api('/api/admin/audit?limit=40');
       var f = await api('/api/admin/ai-feedback?days=30&limit=40');
+      var fn = await api('/api/admin/activation-funnel?days=14');
       renderOverview(o); renderMetrics(mtr); renderUsers(u); renderUsage(l);
-      renderAudit(a); renderFeedback(f);
+      renderAudit(a); renderFeedback(f); renderFunnel(fn);
       renderSecurity();
     } catch (e) {
       if (String(e.message).indexOf('需要登录') < 0) console.warn(e);

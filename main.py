@@ -14793,6 +14793,168 @@ def _summarize_request_rows(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
+def _parse_funnel_dt(value: Any) -> Optional[datetime]:
+    """解析历史时间戳（本地时间，无时区）；兼容 ISO 'T' 与日期格式。"""
+    s = str(value or "").strip()
+    if not s:
+        return None
+    try:
+        return datetime.fromisoformat(s.replace("Z", "+00:00")).replace(tzinfo=None)
+    except Exception:
+        pass
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(s[:19], fmt)
+        except Exception:
+            continue
+    return None
+
+
+def _funnel_pct(num: int, den: int) -> float:
+    return round(num * 100.0 / den, 1) if den else 0.0
+
+
+_ACTIVATION_FUNNEL_DEFINITIONS = {
+    "cohort": "注册当日的全部新账号（含游客体验账号，按账号创建日期分组；永久删除账号/错题后相关记录随之移除）",
+    "within_24h": "自账号创建时刻起 24 小时内完成（首日激活口径）",
+    "first_mistake": "首次创建错题或经典题（含已进回收站的题，以创建时间计）",
+    "first_help": "首次向 AI 提问或获得提示（chats 用户消息或引导事件）",
+    "first_review": "首次完成复习自测（learning_events review_right/review_wrong；旧数据回退 variant_done_at）",
+    "upload_to_review_rate": "首题→首次复习转化率 = 首日完成首次复习人数 / 首日上传首题人数",
+}
+
+
+def _activation_funnel(days: int = 14) -> Dict[str, Any]:
+    """管理员只读：按注册日分组的首日激活漏斗（仅输出聚合计数，无账号明细）。"""
+    days = max(1, min(int(days or 14), 90))
+    now = datetime.now()
+    since_day = (now - timedelta(days=days - 1)).strftime("%Y-%m-%d")
+    with closing(get_conn()) as conn:
+        try:
+            users = conn.execute(
+                "SELECT id, created_at, is_guest FROM users"
+                " WHERE substr(created_at,1,10)>=? ORDER BY id", (since_day,)).fetchall()
+        except Exception:
+            users = []
+
+        def _first_map(sql: str) -> Dict[int, str]:
+            try:
+                return {int(r[0]): str(r[1] or "") for r in conn.execute(
+                    sql, (since_day,)).fetchall() if int(r[0] or 0) > 0}
+            except Exception:
+                return {}
+
+        # 只聚合计数；所有子查询都限定在 cohort 窗口内的用户，避免全表扫描。
+        _u_filter = " JOIN users u ON u.id={col} WHERE substr(u.created_at,1,10)>=?"
+        mistake_first = _first_map(
+            "SELECT m.user_id, MIN(m.created_at) FROM mistakes m"
+            + _u_filter.format(col="m.user_id")
+            + " AND m.created_at!='' AND m.user_id>0 GROUP BY m.user_id")
+        chat_first = _first_map(
+            "SELECT c.user_id, MIN(c.created_at) FROM chats c"
+            + _u_filter.format(col="c.user_id")
+            + " AND c.role='user' AND c.created_at!='' AND c.user_id>0 GROUP BY c.user_id")
+        guide_first = _first_map(
+            "SELECT e.user_id, MIN(e.created_at) FROM learning_events e"
+            + _u_filter.format(col="e.user_id")
+            + " AND e.event_type IN ('guide_message','guide_worked_example','guide_variant')"
+            " AND e.created_at!='' AND e.user_id>0 GROUP BY e.user_id")
+        review_first = _first_map(
+            "SELECT e.user_id, MIN(e.created_at) FROM learning_events e"
+            + _u_filter.format(col="e.user_id")
+            + " AND e.event_type IN ('review_right','review_wrong')"
+            " AND e.created_at!='' AND e.user_id>0 GROUP BY e.user_id")
+        legacy_review_first = _first_map(
+            "SELECT m.user_id, MIN(m.variant_done_at) FROM mistakes m"
+            + _u_filter.format(col="m.user_id")
+            + " AND m.variant_done_at!='' AND m.user_id>0 GROUP BY m.user_id")
+
+    buckets: Dict[str, Dict[str, int]] = {}
+    skipped = 0
+    for u in users:
+        created_s = str(u["created_at"] or "")
+        created_dt = _parse_funnel_dt(created_s)
+        if not created_dt:
+            skipped += 1
+            continue
+        uid = int(u["id"] or 0)
+        day = created_s[:10]
+        row = buckets.setdefault(day, {
+            "cohort": 0, "registered": 0, "guests": 0,
+            "first_mistake_24h": 0, "first_help_24h": 0, "first_review_24h": 0,
+            "first_mistake_ever": 0, "first_help_ever": 0, "first_review_ever": 0,
+        })
+        row["cohort"] += 1
+        if int(u["is_guest"] or 0):
+            row["guests"] += 1
+        else:
+            row["registered"] += 1
+
+        def _earliest(*vals: str) -> str:
+            parsed = []
+            for v in vals:
+                if v:
+                    d = _parse_funnel_dt(v)
+                    if d:
+                        parsed.append((d, v))
+            return min(parsed, key=lambda x: x[0])[1] if parsed else ""
+
+        m_at = mistake_first.get(uid, "")
+        h_at = _earliest(chat_first.get(uid, ""), guide_first.get(uid, ""))
+        r_at = _earliest(review_first.get(uid, ""), legacy_review_first.get(uid, ""))
+
+        def _within_24h(ts: str) -> bool:
+            if not ts:
+                return False
+            d = _parse_funnel_dt(ts)
+            if not d:
+                return False
+            delta = (d - created_dt).total_seconds()
+            return 0 <= delta <= 86400
+
+        for prefix, ts in (("first_mistake", m_at), ("first_help", h_at),
+                           ("first_review", r_at)):
+            if ts:
+                row[prefix + "_ever"] += 1
+                if _within_24h(ts):
+                    row[prefix + "_24h"] += 1
+
+    def _finalize(row: Dict[str, int]) -> Dict[str, Any]:
+        out = dict(row)
+        out["rates"] = {
+            "upload_rate": _funnel_pct(row["first_mistake_24h"], row["cohort"]),
+            "help_rate": _funnel_pct(row["first_help_24h"], row["cohort"]),
+            "review_rate": _funnel_pct(row["first_review_24h"], row["cohort"]),
+            "upload_to_review_rate": _funnel_pct(
+                row["first_review_24h"], row["first_mistake_24h"]),
+        }
+        return out
+
+    by_day = []
+    total_row = {
+        "cohort": 0, "registered": 0, "guests": 0,
+        "first_mistake_24h": 0, "first_help_24h": 0, "first_review_24h": 0,
+        "first_mistake_ever": 0, "first_help_ever": 0, "first_review_ever": 0,
+    }
+    for day in sorted(buckets.keys(), reverse=True):
+        row = buckets[day]
+        for k in total_row:
+            total_row[k] += row[k]
+        item = _finalize(row)
+        item["day"] = day
+        by_day.append(item)
+    totals = _finalize(total_row)
+    return {
+        "generated_at": now.strftime("%Y-%m-%d %H:%M:%S"),
+        "days": days, "since": since_day,
+        "metric": "first_day_activation_24h",
+        "definitions": _ACTIVATION_FUNNEL_DEFINITIONS,
+        "by_day": by_day,
+        "totals": totals,
+        "skipped_malformed": skipped,
+    }
+
+
 def _admin_system_metrics(days: int = 7) -> Dict[str, Any]:
     days = max(1, min(int(days or 7), 90))
     now = datetime.now()
@@ -14865,6 +15027,12 @@ def admin_ai_observability(days: int = 30):
 def admin_metrics(days: int = 7):
     """管理员只读运行指标：请求/p95/5xx、AI、上传、Store、备份（全部脱敏聚合）。"""
     return _admin_system_metrics(days)
+
+
+@app.get("/api/admin/activation-funnel")
+def admin_activation_funnel(days: int = 14):
+    """管理员只读：按注册日分组的首日激活漏斗（首题→首次复习转化，脱敏聚合）。"""
+    return _activation_funnel(days)
 
 
 @app.get("/api/admin/users/{uid}/delete_preview")

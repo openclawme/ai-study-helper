@@ -725,6 +725,18 @@ def main():
     check("admin metrics redacted",
           "purchase_token" not in mblob and "purchase_token" not in mtr.get("store", {})
           and "raw" not in mtr.get("store", {}), list(mtr.get("store", {}).keys()))
+    unauth_fn = public.get(BASE + "/api/admin/activation-funnel?days=7", timeout=10)
+    check("admin activation funnel requires admin auth", unauth_fn.status_code == 404,
+          unauth_fn.status_code)
+    fn = json_req(admin, "GET", "/api/admin/activation-funnel?days=7")
+    check("admin activation funnel api",
+          fn.get("metric") == "first_day_activation_24h"
+          and isinstance(fn.get("by_day"), list)
+          and isinstance(fn.get("totals"), dict)
+          and fn["totals"].get("cohort", 0) >= 1
+          and isinstance(fn["totals"].get("rates"), dict)
+          and "upload_to_review_rate" in fn["totals"]["rates"]
+          and "username" not in json.dumps(fn, ensure_ascii=False), fn.get("totals"))
     users = json_req(admin, "GET", "/api/admin/users")["users"]
     check("admin users", any(u["username"] == "apitest1" for u in users), len(users))
     llm_metrics = json_req(admin, "GET", "/api/admin/llm")
