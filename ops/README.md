@@ -14,6 +14,7 @@ chmod 644 /etc/cron.d/cuoti-backup
 ```
 
 备份默认写到 `/opt/cuoti-backups/`，数据库保留 14 天、媒体保留 28 天。建议再把该目录同步到另一台机器或对象存储做异地备份。
+脚本同时把最近成功备份时间/文件名/大小写入应用用户可读的 `$APP_DIR/.backup_status.json`（不含凭据/用户数据），供 `/api/admin/metrics` 展示备份新鲜度；状态文件超过 36 小时视为过期。
 
 ## 日志轮转
 

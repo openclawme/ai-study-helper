@@ -304,6 +304,43 @@
       '　最后上传 ' + fmtT(o.app.last_upload_at)));
   }
 
+  function renderMetrics(m) {
+    var box = $('overview');
+    if (!m) return;
+    var r = m.requests || {};
+    box.appendChild(statCard(
+      '请求（近 ' + m.days + ' 天）', (r.total || 0) + ' 次',
+      'P95 ' + (r.p95_latency_ms || 0) + 'ms · 5xx ' + (r.errors_5xx || 0) +
+      ' · 4xx ' + (r.errors_4xx || 0) + ' · 错误率 ' + (r.error_rate || 0) + '%',
+      r.error_rate || 0, (r.error_rate || 0) > 5 ? 'hot' : ((r.error_rate || 0) > 1 ? 'warn' : '')));
+    var a = m.ai || {};
+    box.appendChild(statCard(
+      'AI 调用（近 ' + m.days + ' 天）', (a.calls || 0) + ' 次',
+      'P95 ' + (a.p95_latency_ms || 0) + 'ms · 失败 ' + (a.errors || 0) +
+      ' · 重试 ' + (a.retries || 0) + ' · 估算 ' +
+      Number(a.estimated_cost || 0).toFixed(4) + ' ' + (a.currency || '')));
+    var u = m.uploads || {};
+    var uj = u.jobs || {};
+    var ur = u.requests || {};
+    box.appendChild(statCard(
+      '上传队列', (uj.tracked || 0) + ' 个任务',
+      '处理中 ' + (uj.processing || 0) + ' · 排队 ' + (uj.queue_depth || 0) +
+      ' · 完成 ' + (uj.done || 0) + ' · 失败 ' + (uj.error || 0) +
+      ' · 上传请求 ' + (ur.total || 0) + '（5xx ' + (ur.errors_5xx || 0) + '）'));
+    var st = m.store || {};
+    box.appendChild(statCard(
+      'Store 订单（近 ' + m.days + ' 天）', (st.orders_total || 0) + ' 笔',
+      '已授予 ' + (st.orders_granted || 0) + ' · 已验证 ' + (st.orders_verified || 0) +
+      ' · 未验证 ' + (st.orders_unverified || 0)));
+    var b = m.backups || {};
+    box.appendChild(statCard(
+      '备份', b.status === 'ok' ? '正常' : (b.status === 'stale' ? '过期' : '不可用'),
+      (b.age_hours === null || b.age_hours === undefined ? '无最近备份信息'
+        : ('距今 ' + b.age_hours + ' 小时 · ' + (b.last_db_at || '') +
+           (b.last_db_file ? ' · ' + b.last_db_file : ''))),
+      null, b.status === 'ok' ? '' : 'hot'));
+  }
+
   function renderUsers(data) {
     var box = $('users'); clear(box);
     if (!data.users.length) { box.appendChild(el('div', 'empty', '还没有账号')); return; }
@@ -505,9 +542,11 @@
       var o = await api('/api/admin/overview');
       var u = await api('/api/admin/users');
       var l = await api('/api/admin/llm?days=30');
+      var mtr = await api('/api/admin/metrics?days=7');
       var a = await api('/api/admin/audit?limit=40');
       var f = await api('/api/admin/ai-feedback?days=30&limit=40');
-      renderOverview(o); renderUsers(u); renderUsage(l); renderAudit(a); renderFeedback(f);
+      renderOverview(o); renderMetrics(mtr); renderUsers(u); renderUsage(l);
+      renderAudit(a); renderFeedback(f);
       renderSecurity();
     } catch (e) {
       if (String(e.message).indexOf('需要登录') < 0) console.warn(e);

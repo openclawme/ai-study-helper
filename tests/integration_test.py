@@ -711,6 +711,20 @@ def main():
           exp.status_code == 200 and "text/csv" in exp.headers.get("content-type", "")
           and exp.content.startswith(b"\xef\xbb\xbf")
           and b"model_version" in exp.content and b"prompt_version" in exp.content, exp.status_code)
+    unauth_m = public.get(BASE + "/api/admin/metrics?days=7", timeout=10)
+    check("admin metrics requires admin auth", unauth_m.status_code == 404, unauth_m.status_code)
+    mtr = json_req(admin, "GET", "/api/admin/metrics?days=7")
+    check("admin system metrics api",
+          isinstance(mtr.get("requests"), dict) and "p95_latency_ms" in mtr["requests"]
+          and mtr["requests"].get("total", 0) >= 1
+          and isinstance(mtr.get("ai"), dict) and "p95_latency_ms" in mtr["ai"]
+          and isinstance(mtr.get("uploads"), dict) and "jobs" in mtr["uploads"]
+          and isinstance(mtr.get("store"), dict) and "orders_total" in mtr["store"]
+          and isinstance(mtr.get("backups"), dict) and "status" in mtr["backups"], mtr)
+    mblob = json.dumps(mtr, ensure_ascii=False)
+    check("admin metrics redacted",
+          "purchase_token" not in mblob and "purchase_token" not in mtr.get("store", {})
+          and "raw" not in mtr.get("store", {}), list(mtr.get("store", {}).keys()))
     users = json_req(admin, "GET", "/api/admin/users")["users"]
     check("admin users", any(u["username"] == "apitest1" for u in users), len(users))
     llm_metrics = json_req(admin, "GET", "/api/admin/llm")

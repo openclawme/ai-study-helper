@@ -752,6 +752,22 @@ def _create_admin_tables(conn) -> None:
         )""")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_ai_call_day ON ai_call_log(day, kind)")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_ai_call_created ON ai_call_log(created_at)")
+    # 脱敏请求指标（供管理员只读指标接口聚合 p95/5xx；不含 query/header/body/原文）
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS request_log (
+          id          INTEGER PRIMARY KEY AUTOINCREMENT,
+          created_at  TEXT    NOT NULL,
+          day         TEXT    NOT NULL,
+          request_id  TEXT    NOT NULL DEFAULT '',
+          method      TEXT    NOT NULL DEFAULT '',
+          path        TEXT    NOT NULL DEFAULT '',
+          status      INTEGER NOT NULL DEFAULT 0,
+          latency_ms  INTEGER NOT NULL DEFAULT 0,
+          uid         INTEGER NOT NULL DEFAULT 0,
+          error_type  TEXT    NOT NULL DEFAULT ''
+        )""")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_request_log_day ON request_log(day, status)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_request_log_created ON request_log(created_at)")
     conn.execute("""
         CREATE TABLE IF NOT EXISTS admin_log (
           id     INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -7326,6 +7342,28 @@ def _log_structured(event: str, **fields: Any) -> None:
         pass
 
 
+def _record_request_metric(request_id: str, method: str, path: str, status: int,
+                           latency_ms: int, uid: int, error_type: str = "") -> None:
+    """Persist one sanitized request metric row; never raises or stores query/body."""
+    try:
+        p = str(path or "")
+        skip_prefixes = ("/vendor/", "/i18n/locales/", "/favicon", "/pwa-icon",
+                         "/manifest.webmanifest", "/sw.js", "/pwa.js", "/offline.html",
+                         "/download/", "/media/")
+        if any(p.startswith(x) for x in skip_prefixes):
+            return
+        now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        with closing(get_conn()) as conn, conn:
+            conn.execute(
+                "INSERT INTO request_log (created_at, day, request_id, method, path,"
+                " status, latency_ms, uid, error_type) VALUES (?,?,?,?,?,?,?,?,?)",
+                (now, now[:10], str(request_id or "")[:64], str(method or "")[:12],
+                 p[:200], max(0, int(status or 0)), max(0, int(latency_ms or 0)),
+                 int(uid or 0), str(error_type or "")[:40]))
+    except Exception:
+        pass
+
+
 def make_token(uid: int, session_ver: int = 0) -> str:
     """{uid}.{过期时间戳}.{会话版本号}.{签名}；签名覆盖前三段。"""
     exp = str(int(time.time()) + SESSION_TTL)
@@ -10862,6 +10900,8 @@ async def request_context_middleware(request: Request, call_next):
                 "http_request", method=str(request.method or "")[:12], path=path,
                 status=status, latency_ms=latency_ms, uid=uid,
                 **({"error_type": error_type} if error_type else {}))
+            _record_request_metric(rid, str(request.method or "")[:12], path,
+                                   status, latency_ms, uid, error_type)
         except Exception:
             pass
         return response
@@ -14515,6 +14555,239 @@ def _ai_observability_summary(conn: sqlite3.Connection, since_day: str) -> Dict[
     return out
 
 
+def _parse_time_ts(raw: Any) -> Optional[float]:
+    s = str(raw or "").strip()
+    if not s:
+        return None
+    try:
+        return datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
+    except Exception:
+        pass
+    try:
+        return datetime.strptime(s[:19], "%Y-%m-%d %H:%M:%S").timestamp()
+    except Exception:
+        return None
+
+
+def _backup_metrics() -> Dict[str, Any]:
+    """Read app-readable backup status (written by ops/cuoti-backup.sh)."""
+    now_ts = time.time()
+    out: Dict[str, Any] = {
+        "status": "unavailable", "last_db_at": "", "age_hours": None,
+        "stale": None, "source": "", "last_db_file": "", "last_db_size": 0,
+        "last_media_at": "",
+    }
+    status_file = os.getenv("BACKUP_STATUS_FILE") or os.path.join(BASE_DIR, ".backup_status.json")
+    if os.path.isfile(status_file):
+        try:
+            d = json.loads(open(status_file, encoding="utf-8").read())
+            if isinstance(d, dict):
+                last_ts = _parse_time_ts(d.get("last_db_at"))
+                if last_ts:
+                    age = max(0.0, (now_ts - last_ts) / 3600.0)
+                    out.update({
+                        "status": "ok" if age <= 36 else "stale",
+                        "last_db_at": str(d.get("last_db_at") or "")[:40],
+                        "age_hours": round(age, 1),
+                        "stale": age > 36,
+                        "source": "status_file",
+                        "last_db_file": os.path.basename(str(d.get("last_db_file") or "")),
+                        "last_db_size": int(d.get("last_db_size") or 0),
+                        "last_media_at": str(d.get("last_media_at") or "")[:40],
+                    })
+                    return out
+        except Exception:
+            pass
+    # Fallback: scan accessible backup dirs (production /opt/cuoti-backups is root-only; status file is preferred)
+    candidates = [os.getenv("BACKUP_DIR") or "", os.path.join(BASE_DIR, "backups"), "/opt/cuoti-backups"]
+    for d in candidates:
+        if not d:
+            continue
+        try:
+            names = [f for f in os.listdir(d) if f.startswith("mistakes_") and f.endswith(".db")]
+            if not names:
+                continue
+            latest = max(names, key=lambda f: os.path.getmtime(os.path.join(d, f)))
+            p = os.path.join(d, latest)
+            mt = os.path.getmtime(p)
+            age = max(0.0, (now_ts - mt) / 3600.0)
+            out.update({
+                "status": "ok" if age <= 36 else "stale",
+                "last_db_at": datetime.fromtimestamp(mt).astimezone().isoformat(timespec="seconds"),
+                "age_hours": round(age, 1), "stale": age > 36, "source": "scan",
+                "last_db_file": latest, "last_db_size": int(os.path.getsize(p)),
+            })
+            return out
+        except Exception:
+            continue
+    return out
+
+
+def _upload_job_metrics() -> Dict[str, Any]:
+    """Snapshot of in-memory upload jobs (no user content)."""
+    now = time.time()
+    counts = {"queued": 0, "processing": 0, "done": 0, "error": 0}
+    try:
+        with _UPLOAD_JOBS_LOCK:
+            jobs = list(UPLOAD_JOBS.values())
+        oldest = None
+        for j in jobs:
+            st = str(j.get("status") or "queued")
+            counts[st] = counts.get(st, 0) + 1
+            if st in ("queued", "processing"):
+                age = max(0.0, now - float(j.get("created_at") or now))
+                oldest = age if oldest is None else max(oldest, age)
+        try:
+            depth = int(_UPLOAD_QUEUE.qsize())
+        except Exception:
+            depth = 0
+        return {
+            "tracked": len(jobs), "queue_depth": depth,
+            "queued": counts.get("queued", 0), "processing": counts.get("processing", 0),
+            "done": counts.get("done", 0), "error": counts.get("error", 0),
+            "oldest_active_age_s": round(oldest, 1) if oldest is not None else 0,
+            "ttl_s": int(UPLOAD_JOB_TTL),
+        }
+    except Exception:
+        return {"tracked": 0, "queue_depth": 0, "queued": 0, "processing": 0,
+                "done": 0, "error": 0, "oldest_active_age_s": 0, "ttl_s": 0}
+
+
+def _store_metrics(conn: sqlite3.Connection, since_full: str) -> Dict[str, Any]:
+    """Store order aggregates only (never purchase tokens / raw payloads / user info)."""
+    out: Dict[str, Any] = {
+        "orders_total": 0, "orders_granted": 0, "orders_verified": 0,
+        "orders_unverified": 0, "by_status": [], "by_sku": [], "last_order_at": "",
+    }
+    try:
+        rows = conn.execute(
+            "SELECT status, verified, COUNT(*) AS n FROM store_orders"
+            " WHERE created_at>=? GROUP BY status, verified",
+            (since_full,)).fetchall()
+        by_status: Dict[str, int] = {}
+        total = granted = verified_n = 0
+        for r in rows:
+            n = int(r["n"] or 0)
+            st = str(r["status"] or "unknown")
+            total += n
+            by_status[st] = by_status.get(st, 0) + n
+            if st == "granted":
+                granted += n
+                if int(r["verified"] or 0) == 1:
+                    verified_n += n
+        sku_rows = conn.execute(
+            "SELECT sku, COUNT(*) AS n,"
+            " SUM(CASE WHEN verified=1 AND status='granted' THEN 1 ELSE 0 END) AS verified_n"
+            " FROM store_orders WHERE created_at>=? GROUP BY sku ORDER BY n DESC",
+            (since_full,)).fetchall()
+        last = conn.execute(
+            "SELECT COALESCE(MAX(created_at),'') FROM store_orders WHERE created_at>=?",
+            (since_full,)).fetchone()[0]
+        out.update({
+            "orders_total": total,
+            "orders_granted": granted,
+            "orders_verified": verified_n,
+            "orders_unverified": max(0, granted - verified_n),
+            "by_status": [{"status": k, "n": v}
+                          for k, v in sorted(by_status.items(), key=lambda kv: -kv[1])],
+            "by_sku": [{"sku": str(r["sku"] or ""), "n": int(r["n"] or 0),
+                        "verified": int(r["verified_n"] or 0)} for r in sku_rows],
+            "last_order_at": str(last or ""),
+        })
+    except Exception:
+        pass
+    return out
+
+
+def _summarize_request_rows(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+    total = len(rows)
+    if not total:
+        return {
+            "total": 0, "ok": 0, "errors_4xx": 0, "errors_5xx": 0,
+            "success_rate": 0.0, "error_rate": 0.0, "avg_latency_ms": 0,
+            "p50_latency_ms": 0, "p95_latency_ms": 0, "p99_latency_ms": 0,
+            "max_latency_ms": 0, "by_status": [], "by_path": [], "by_day": [],
+        }
+    lat = sorted(int(r.get("latency_ms") or 0) for r in rows)
+    ok_n = err5 = err4 = 0
+    by_status: Dict[int, int] = {}
+    by_path_map: Dict[str, List[Dict[str, Any]]] = {}
+    by_day_map: Dict[str, List[Dict[str, Any]]] = {}
+    for r in rows:
+        st = int(r.get("status") or 0)
+        if st >= 500:
+            err5 += 1
+        elif st >= 400:
+            err4 += 1
+        else:
+            ok_n += 1
+        by_status[st] = by_status.get(st, 0) + 1
+        p = str(r.get("path") or "")
+        by_path_map.setdefault(p, []).append(r)
+        by_day_map.setdefault(str(r.get("day") or ""), []).append(r)
+    by_path = []
+    for p, rs in sorted(by_path_map.items(), key=lambda kv: -len(kv[1]))[:25]:
+        ls = sorted(int(x.get("latency_ms") or 0) for x in rs)
+        by_path.append({
+            "path": p, "total": len(rs),
+            "errors_5xx": sum(1 for x in rs if int(x.get("status") or 0) >= 500),
+            "p95_latency_ms": _ai_latency_percentile(ls, 0.95),
+        })
+    by_day = []
+    for day, rs in sorted(by_day_map.items()):
+        ls = sorted(int(x.get("latency_ms") or 0) for x in rs)
+        by_day.append({
+            "day": day, "total": len(rs),
+            "errors_5xx": sum(1 for x in rs if int(x.get("status") or 0) >= 500),
+            "p95_latency_ms": _ai_latency_percentile(ls, 0.95),
+        })
+    return {
+        "total": total, "ok": ok_n, "errors_4xx": err4, "errors_5xx": err5,
+        "success_rate": round(ok_n / total * 100, 2),
+        "error_rate": round((err4 + err5) / total * 100, 2),
+        "avg_latency_ms": round(sum(lat) / total),
+        "p50_latency_ms": _ai_latency_percentile(lat, 0.50),
+        "p95_latency_ms": _ai_latency_percentile(lat, 0.95),
+        "p99_latency_ms": _ai_latency_percentile(lat, 0.99),
+        "max_latency_ms": max(lat) if lat else 0,
+        "by_status": [{"status": k, "n": v} for k, v in sorted(by_status.items())],
+        "by_path": by_path, "by_day": by_day,
+    }
+
+
+def _admin_system_metrics(days: int = 7) -> Dict[str, Any]:
+    days = max(1, min(int(days or 7), 90))
+    now = datetime.now()
+    since_day = (now - timedelta(days=days - 1)).strftime("%Y-%m-%d")
+    since_full = since_day + " 00:00:00"
+    with closing(get_conn()) as conn:
+        try:
+            rows = [dict(r) for r in conn.execute(
+                "SELECT created_at, day, method, path, status, latency_ms, uid, error_type"
+                " FROM request_log WHERE day>=? ORDER BY id", (since_day,)).fetchall()]
+        except Exception:
+            rows = []
+        req_all = _summarize_request_rows(rows)
+        api_rows = [r for r in rows if str(r.get("path") or "").startswith("/api/")]
+        req_api = _summarize_request_rows(api_rows)
+        upload_rows = [r for r in rows if str(r.get("path") or "") == "/api/upload"]
+        req_upload = _summarize_request_rows(upload_rows)
+        ai = _ai_observability_summary(conn, since_day)
+        store = _store_metrics(conn, since_full)
+    upload_jobs = _upload_job_metrics()
+    backups = _backup_metrics()
+    return {
+        "generated_at": now.strftime("%Y-%m-%d %H:%M:%S"),
+        "days": days, "since": since_day,
+        "requests": req_all,
+        "api_requests": req_api,
+        "ai": ai,
+        "uploads": {"jobs": upload_jobs, "requests": req_upload},
+        "store": store,
+        "backups": backups,
+    }
+
+
 @app.get("/api/admin/llm")
 def admin_llm(days: int = 30):
     days = max(1, min(int(days or 30), 365))
@@ -14548,6 +14821,12 @@ def admin_ai_observability(days: int = 30):
     with closing(get_conn()) as conn:
         summary = _ai_observability_summary(conn, since)
     return {"days": days, "since": since, **summary}
+
+
+@app.get("/api/admin/metrics")
+def admin_metrics(days: int = 7):
+    """管理员只读运行指标：请求/p95/5xx、AI、上传、Store、备份（全部脱敏聚合）。"""
+    return _admin_system_metrics(days)
 
 
 @app.get("/api/admin/users/{uid}/delete_preview")

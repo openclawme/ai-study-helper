@@ -202,3 +202,26 @@
 - 10 分钟上线观察完成：**10/10 次巡检 `ok=true`、0 告警**（登录页延迟多数 240~324ms，一次 1411ms 仍在阈值内；服务/备份/磁盘/证书均正常）。
 
 **下一轮候选**：D1-2 管理员指标接口（请求/p95/5xx/AI/上传/Store/备份）。
+
+## 第 8 轮（D1-2）：管理员系统指标接口（请求/p95/5xx/AI/上传/Store/备份）
+
+**目标**：管理端用只读、脱敏指标一眼看到请求健康度、AI、上传、Store 与备份状态。
+
+**改动**：
+- `main.py`：
+  - 新增 `request_log` 表（request_id/method/path/status/latency_ms/uid/error_type/day），在最外层中间件按请求写入（静态资源前缀跳过）；不保存 query/header/body/原文。
+  - 新增 `GET /api/admin/metrics?days=7`（管理员鉴权）：返回 `requests`（total/ok/4xx/5xx/错误率/平均/P50/P95/P99/max、by_status/by_path/by_day）、`api_requests` 子集、`ai`（复用 W1-5 观测摘要）、`uploads`（内存任务队列快照 + `/api/upload` 请求指标）、`store`（Store 订单按状态/SKU/验证聚合，不含 token/raw/user）、`backups`（读取备份状态文件/可读目录，status ok/stale/unavailable、age_hours、last_db_file/size/last_media_at）。
+  - `_backup_metrics()` 支持 `BACKUP_STATUS_FILE`/`BACKUP_DIR` 与默认扫描，状态 >36h 为 stale。
+- `ops/cuoti-backup.sh`：备份成功后原子写入 `$APP_DIR/.backup_status.json`（last_db_at/file/size、media 时间等，不含敏感信息），owner 设为 cuoti 供应用读取；`ops/README.md` 补充说明。
+- `admin.html`：概览页新增请求、AI、上传队列、Store 订单、备份五张指标卡。
+- 测试：
+  - 新增 `tests/admin_metrics_test.py`（13 项）：request_log 无敏感列、静态跳过、确定性延迟/5xx 聚合、API 子集、上传请求+任务快照、AI 叠加、Store 聚合且不泄露 token/raw、备份新鲜/stale、输出脱敏。
+  - `tests/integration_test.py` 增加未登录访问 `/api/admin/metrics` 返回 404、管理员访问字段完整、响应脱敏（195/195）；`run_gates.sh` static 纳入新测试。
+
+**验证**：
+- `ops/improvement/run_gates.sh full`：全绿（static、security 90/90、integration 195/195、quick、sprint1、globalization 75/75、review UI 16 项）。
+- 本轮无新增真实 AI API 调用。
+
+**部署**：涉及 `main.py`、`admin.html` 与备份脚本；已按门禁部署到 `goodgoodstudy.cc`（见下方部署记录）。
+
+**下一轮候选**：B1-1 今日复习沉浸视图 + 首页完成环。

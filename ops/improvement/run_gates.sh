@@ -65,6 +65,7 @@ python3 tests/deterministic_checks_test.py
 python3 tests/ai_observability_test.py | tail -3
 python3 tests/ai_feedback_triage_test.py | tail -2
 python3 tests/request_logging_test.py | tail -2
+python3 tests/admin_metrics_test.py | tail -2
 python3 tests/ai_quality_test.py | tail -3
 say "static ok"
 
