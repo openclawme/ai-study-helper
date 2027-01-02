@@ -289,6 +289,6 @@
 - 备份：`/opt/cuoti-backups/code-20270102-204557/`（main.py、index.html、locales）
 - 远端哈希与本地一致：main.py `c6c3bfb1…7daa713`、index.html `555548de…f5147aa3`、20 语言词表聚合 `e6431ffd…5cbdcf`
 - `systemctl restart cuoti` 后 active、`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 374ms）
-- 10 分钟上线观察已启动。
+- 10 分钟上线观察完成：10/10 `ok=True`，0 告警（登录延迟 268–1290ms，均正常）。
 
 **下一轮候选**：C1-1 首日激活漏斗埋点与基础看板。
