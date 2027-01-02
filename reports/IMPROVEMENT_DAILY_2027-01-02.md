@@ -345,6 +345,6 @@
 - 备份：`/opt/cuoti-backups/code-20270102-225053/`（main.py、index.html、admin.html、static/i18n/locales）
 - 远端哈希与本地一致：main.py `d31c3bf1…c5d430`、index.html `0390f6c3…9741c`、admin.html `7c6ab010…e1d92`、20 个语言词表逐文件 sha256 完全一致
 - `systemctl restart cuoti` 后 active、`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 333ms）
-- 10 分钟上线观察已启动。
+- 10 分钟上线观察完成：10/10 次巡检 `ok=true`、0 告警（登录延迟 244~1394ms，均正常）。
 
 **下一轮候选**：C1-3 SQLite FTS5 搜索 + 多维筛选（旧库 LIKE 回退）。
