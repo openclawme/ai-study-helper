@@ -12,12 +12,12 @@
 | F1-1 | P3 | doing | WCAG 2.2 AA 自动化扫描（axe）+ 阻断项修复 | 代码/测试完成：`a11y_axe_test.js` 接入 axe-core 4.14.1（WCAG 2.0/2.1/2.2 A+AA），登录/首页/详情/OCR编辑/上传/导出/偏好/主题/AI反馈 11 个桌面+移动场景 serious/critical=0、全部 violations=0；修复登录页 aria-hidden 焦点、对比度（主色 `#0757cc`、提示/标签/访客副标题/外链 B 站底色）、图片 alt、主题卡嵌套控件与 24px 目标、label/name 不一致；`tests/a11y_axe_test.js` 13 项、full 门禁全绿（integration 206/206、security 91/91、globalization 75/75）；**生产部署与 C1-3 合并待用户确认** |
 | F1-2 | P3 | doing | RTL 与 20 语言母语抽检清单 | 代码/测试/文档完成：阿拉伯语 RTL 逻辑属性修复（compare 滑块 LTR 数值映射、搜索/菜单 end 对齐、border/padding-inline、text-start）+ 账号菜单/搜索逻辑定位回归；新增 `tests/rtl_ui_test.js` 17 项（登录/首页桌面+移动、详情对比滑块、上传/导出弹窗无横向溢出，7 张截图存 `tests/.artifacts/rtl_ui_test/`）；新增 `ops/generate_i18n_glossary.py` 与 `I18N_GLOSSARY.md`（20 语言品牌策略、12 核心术语×20 语言、本地化规则、20 语言母语抽检清单）及 `i18n_glossary_test.py` 62 项；full 门禁全绿（integration 206/206、globalization 75/75、a11y 13、RTL 17）；**生产部署与 C1-3/F1-1 合并待用户确认** |
 | E1-1 | P3 | todo | `main.py` 模块拆分第一批（storage/auth/ai_client） | 回归全绿；导入兼容 |
-| G1-1 | P4 | todo | Store 支持网址/WebView2/ARM64 评估与 listing 优化方案 | 方案文档，提审前确认 |
 
 ## 已完成
 
 | ID | 完成日 | 任务 | 证据 |
 |---|---|---|---|
+| G1-1 | 2027-01-03 | Store 支持网址/WebView2/ARM64 评估与 20 语言 listing 优化方案 | 新增 `reports/STORE_OPTIMIZATION_PLAN_2027-01-03.md`：支持页 `/support` `/support/en` 路由与 10 条中英 FAQ 草案、Partner Center `SupportUris` 核对与 payload 改动清单、WebView2 缺失预检+下载引导方案（`GetAvailableBrowserVersionString`/本地化按钮/不打包固定 Runtime/listing 系统要求）、ARM64 可行性评估与 `win-arm64` 构建/验证/决策步骤、20 语言 listing 关键词/短描述/描述/截图/release notes/评分节奏优化与提交前确认清单；`store_plan_test.py` 16 项纳入 static 门禁、quick 全绿；仅方案文档，未提交 Store/未改 listing，提审前需用户确认 |
 | D2-1b | 2027-01-03 | 异地加密备份脚本与本地演练 | 新增 `ops/offsite_backup.py`：选最新/指定 DB 或媒体备份→`restore_db.inspect_backup`/tar.gz 校验→GPG 对称 AES256（口令文件必须 600、不落日志）→解密校验 SHA-256 后原子发布到 `--dest`→按保留天数只清理旧 `.gpg`→状态文件（成功/失败脱敏）；失败非 0 退出；本地 1500 题备份演练：720,896B→77,007B `.gpg`、校验通过、耗时 1,540ms，独立 gpg 解密与原库 SHA-256 一致；`offsite_backup_test.py` 15 项、`ops/README.md` runbook；static/quick 门禁全绿；无需应用部署（生产异地目标/口令保管待用户确认） |
 | D2-1a | 2027-01-03 | 数据库恢复脚本 + 发布回滚脚本 + 本地演练（RTO/RPO 记录） | 新增 `ops/restore_db.py`（`--verify-only` integrity/表列校验；恢复前自动安全快照、原子替换、清旧 WAL/SHM、失败自动回滚、`--service` 停/启与 `--owner` 归属保持、可选 `--yes` 确认）与 `ops/rollback_release.py`（白名单代码文件、`main.py` 语法预检、dry-run、安全快照、`--service` 重启失败自动还原、未知/符号链接文件忽略）；`ops/README.md` 增补 runbook；本地合成 1500 题库演练恢复 27ms、回滚 3ms，损坏备份/缺表/语法错误均拒绝且目标不变；`restore_rollback_test.py` 21 项纳入 static/quick 门禁；详见 `reports/BACKUP_RESTORE_DRILL_2027-01-03.md`；本轮仅运维脚本/文档/测试，无需部署 |
 | C1-2 | 2027-01-02 | OCR 文本可编辑重分析 + 上传失败保留/恢复回归 | 新增 `POST /api/mistakes/{mid}/ocr-text`（`clean_text` 1~10000 字，`reanalyze` 可选）：保存校正题干并清空答案解析/变式题/插图缓存与插图文件；重分析走纯文本 `call_text_reanalyze`（`reanalyze` 观测类型、JSON 重试、`q` 额度扣费与失败退款、批改模式只保存不重算）；纯净题 tab 新增编辑/保存并重新分析/仅保存文字/确认提示与 20 语言 9 条文案；上传部分失败时仅保留失败图片在弹窗中可重试，离线失败入 IndexedDB 队列并回归补传；`ocr_text_test.py` 26 项、`ocr_upload_recovery_ui_test.js` 20 项、integration 201/201、full 门禁全绿；已部署生产（main.py `d31c3bf1…c5d430`、index.html `0390f6c3…9741c`、admin.html `7c6ab010…e1d92`、20 语言词表逐文件哈希一致，备份 `code-20270102-225053`，smoke 10/10，健康巡检 ok，10 分钟观察 10/10 ok） |
@@ -42,7 +42,7 @@
 ## 阻塞 / 观察
 
 - 生产管理员口令已更换（环境变量口令 401），不直接读取生产库或密钥文件；运营指标后续通过新增只读指标接口与本地测试/用户反馈获取。
-- 下一轮候选（E1-1）：`main.py` 模块拆分第一批（storage/auth/ai_client）；或 G1-1 Store 支持网址/WebView2/ARM64 方案文档。
+- 下一轮候选（E1-1）：`main.py` 模块拆分第一批（storage/auth/ai_client）；Store 优化方案待用户确认后实施（支持页/原生 WebView2 预检需与待部署批次一起上线，listing 更新与提审必须另行确认）。
 - C1-3 说明：FTS5 使用 trigram tokenizer + external content 触发器同步；>=3 字走 FTS5 短语查询（双引号转义），短词/旧库缺表/索引异常自动回退 LIKE；新增筛选参数 tag/error_tag/has_solution/mastered/source/date_from/date_to，前端复用现有 20 语言文案。代码已推送，生产部署待用户确认。
 - D2-1a 说明：恢复/回滚脚本已可通过 `ops/README.md` runbook 使用；真实生产恢复/回滚演练仍需用户确认生产窗口后再做。
 - D2-1b 说明：异地加密备份脚本与本地演练已完成（`ops/offsite_backup.py`、`tests/offsite_backup_test.py`、README runbook）；生产启用前需用户确认异地目标（挂载盘/对象存储）与口令文件保管方式，本机不保存生产口令。C1-3 生产部署仍待用户明确确认 `goodgoodstudy.cc` / `cuoti`。
@@ -78,3 +78,4 @@
 - 2027-01-03 01:40 第 15 轮 D2-1b 完成（运维/文档/测试，无需部署）：GPG AES256 加密异地备份脚本、解密校验、保留清理、失败状态；本地 1500 题演练加密 720,896B→77,007B 校验通过（1,540ms）；static/quick 门禁全绿；下一轮候选：用户确认后部署 C1-3，否则 F1-1 WCAG axe 扫描。
 - 2027-01-03 02:47 第 16 轮 F1-1 代码与测试完成：axe-core WCAG 2.2 AA 自动扫描 11 个场景零违规，修复对比度/aria-hidden 焦点/图片 alt/主题卡嵌套控件与触控目标/标签名不一致；full 门禁全绿；已提交推送（待确认后与 C1-3 一并部署）。
 - 2027-01-03 03:47 第 17 轮 F1-2 完成（代码/测试/文档，部署待确认）：阿拉伯语 RTL 无溢出截图回归（桌面+移动 7 场景）、逻辑属性与 compare 滑块方向修复、20 语言术语表与母语抽检清单；full 门禁全绿；已提交推送。
+- 2027-01-03 04:39 第 18 轮 G1-1 完成（纯方案文档，无需部署/未提交 Store）：支持网址+FAQ、WebView2 预检引导、ARM64 构建验证评估、20 语言 listing 优化与确认门禁；`store_plan_test.py` 16 项、static/quick 全绿；下一轮候选 E1-1。

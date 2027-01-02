@@ -106,3 +106,26 @@
 **部署**：本轮 `index.html` RTL 改动与第 13 轮 C1-3、第 16 轮 F1-1 合并待部署；生产部署仍被工具权限门禁拦截，尚未改动生产。
 
 **下一轮候选**：确认后先合并部署 C1-3 + F1-1 + F1-2；否则推进 E1-1 `main.py` 模块拆分第一批（storage/auth/ai_client）或 G1-1 Store 方案文档。
+
+## 第 18 轮（G1-1）：Store 支持网址 / WebView2 / ARM64 评估与 Listing 优化方案
+
+**目标**：把 Store 支持网址、WebView2 依赖、ARM64 扩展和 20 语言 listing 优化整理为可执行方案；只准备不提交 Store。
+
+**产出**：
+- `reports/STORE_OPTIMIZATION_PLAN_2027-01-03.md`：
+  - 支持网址：拟新增公开页 `/support`（中文）/`/support/en`（英文）与 10 条中英 FAQ 草案（无需注册体验、WebView2 启动失败、AI 可能出错、付费退款、额度、导出与注销、语言、手机使用、联系支持）；列出 Partner Center `SupportUris` 核对与 `prepare_store_submission.py`/`store_listings_20.json` 改动清单。
+  - WebView2：对比预检+下载引导 / Evergreen Bootstrapper / 固定版本打包 / 仅文案；推荐预检 `CoreWebView2Environment.GetAvailableBrowserVersionString()` + 20 语言弹窗与官方下载按钮（不打包固定 Runtime），补充 listing 系统要求与验证步骤。
+  - ARM64：确认仅依赖 .NET 8 WinForms + WebView2、无本地 x64-only 原生库；给出 `win-arm64` 条件构建、打包、验证矩阵（ARM64 真机/VM + x64 回归）与“先看商店设备分布再决定是否构建”的决策建议。
+  - Listing 优化：20 语言关键词（保持 7 个，en-US/zh-CN 具体候选）、短描述与描述结构、5 张截图重排与描述、zh-TW 标题改名需先预留名称、release notes 模板与评分引导节奏；提交前检查清单与“必须用户明确确认后才提交”门禁。
+- 新增 `tests/store_plan_test.py`（16 项）检查文档关键章节/支持 URL/FAQ/WebView2/ARM64/listing/确认门禁与文件引用，已纳入 `run_gates.sh static`。
+
+**验证**：
+- `ops/improvement/run_gates.sh static` 全绿（含 `store_plan_test.py` 16 项）。
+- `ops/improvement/run_gates.sh quick` 全绿（security 91/91、a11y 13、RTL 17 等）。
+- 本轮无新增 AI API 调用；未修改 Store 提交 payload/listing，未执行任何 Store 或外部主动作。
+
+**提交**：见本轮 git commit（方案文档、测试、gate、台账/日报）。
+
+**部署**：无需部署（纯方案文档）。C1-3 + F1-1 + F1-2 运行时改动仍待用户明确确认后合并部署到 `goodgoodstudy.cc` / `cuoti`；Store 相关实施与提审另行确认。
+
+**下一轮候选**：E1-1 `main.py` 模块拆分第一批（storage/auth/ai_client，代码可离线做、部署继续待确认）。
