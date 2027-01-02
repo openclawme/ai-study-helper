@@ -70,6 +70,10 @@
 - 真实 API 探针（`math_cube_volume`、`phys_force_fma`、`chem_balance_methane`、`chem_balance_fe_o2`）：**4/4 通过**，报告 `reports/baseline/ai_eval_w1_3_probe_2027-01-02.json`；估算约 8~10 次调用，今日累计约 210~230 次，未超预算。
 - `ops/improvement/run_gates.sh full`：全绿（static + deterministic + ai_quality + security 89/89 + integration 187/187 + quick + sprint1 + globalization 75/75）。
 
-**部署**：涉及 `main.py` 生产运行时改动，已按门禁部署流程执行（见下方部署记录）。
+**部署**：涉及 `main.py` 生产运行时改动，已部署到 `goodgoodstudy.cc`。
+- 备份：`/opt/cuoti-backups/code-20270102-134223/main.py`
+- 远端 `/opt/cuoti/main.py` SHA-256：`454c562d5189411bb34e8737f0a9ebe684d3dce6d96cac4db8163c7f6310dea4`（与本地一致）
+- `systemctl restart cuoti` 后 `cuoti` active，`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 206ms，备份 10.4h）
+- 10 分钟上线观察任务已启动（每 60 秒巡检；异常即回滚）。
 
 **下一轮候选**：W1-4 复核状态模型 `verified/needs_review/rejected` 与前端“待核对”提示。
