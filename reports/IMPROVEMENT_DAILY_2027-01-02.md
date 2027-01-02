@@ -319,3 +319,32 @@
 - 10 分钟上线观察完成：10/10 次巡检 `ok=true`、0 告警（登录延迟 242~1484ms，均正常）。
 
 **下一轮候选**：C1-2 OCR 文本可编辑重分析 + 上传失败保留/恢复回归。
+
+## 第 12 轮（C1-2）：OCR 文本可编辑重分析 + 上传失败保留/恢复回归
+
+**目标**：OCR 识别错了学生能直接改题干并按校正后的文字重新分析；上传失败（尤其同批有成功项时）不丢失败图片，可重试/离线恢复。
+
+**改动**：
+- `main.py`：
+  - 新增 `POST /api/mistakes/{mid}/ocr-text`：接受 `clean_text`（去除首尾空白、1~10000 字）与 `reanalyze`；保存校正题干并重算标题；清空所有由旧题干推导的缓存（`solution_json`、`variant_q/variant_a/variant_verified/variant_result/variant_done_at`、`figure_json`）并删除插图文件。
+  - `reanalyze=true` 时调用新增 `call_text_reanalyze()`（真实 AI 文本调用，`reanalyze` 观测类型，JSON 解析+重试，仅输出 tag/analysis；prompt 版本 `ocr_reanalyze_v1`），更新 tag/analysis 与由 tag 推导的科目；按 `q` 扣题目额度，异常/非 ok/DB 失败/缺 key 时退款或不扣且不落库；批改模式（graded）禁止重分析（只允许保存文字，防止编造错因）。
+- `index.html`：
+  - “纯净题” tab 新增「编辑题干」→ 文本域 +「保存并重新分析 / 仅保存文字 / 取消」；保存前确认会清除旧解析/变式/插图；批改模式只显示仅保存文字并说明；成功后同步列表与当前题、显示提示。
+  - 上传图片部分失败时只保留失败项在预览与弹窗中供重试（不再随同批成功项一起清空）；离线网络失败继续进入 IndexedDB 队列，联网后 `drainOfflineQueue` 补传回归。
+- i18n：新增 9 条文案（编辑题干、批改模式说明、正在重新分析…、保存并重新分析、仅保存文字、清除缓存确认、已保存并重新分析、题干已保存、保存失败：），新增 `ops/add_extra_translations12.py` 翻译 18 个语言（共 18 次调用），20 语言覆盖检查通过、非中日繁体无中文残留。
+- 测试：
+  - 新增 `tests/ocr_text_test.py`（26 项）：输入校验、仅保存/重分析、graded 限制、科目推导、缓存与插图清理、额度扣费/退款/耗尽 402、缺 key 503、跨用户 404、helper JSON 解析/重试/无 key。
+  - 新增 `tests/ocr_upload_recovery_ui_test.js`（20 项）：编辑题干、保存并重新分析（确认框、后端持久化、toast）、仅保存文字、部分上传失败仅保留失败预览并重试成功、断网入队与恢复补传。
+  - `tests/integration_test.py` 增加 3 项 OCR API 校验（201/201）；`run_gates.sh` static 纳入 `ocr_text_test.py`，quick/full 纳入新 UI 测试。
+
+**验证**：
+- `ops/improvement/run_gates.sh full`：全绿（static、security 91/91、integration 201/201、quick、sprint1、globalization 75/75、review UI 16 项、today review UI 18 项、guide escalation UI 14 项、OCR/upload recovery UI 20 项）；最终前端小调整后 quick 复跑全绿。
+- 今日 AI 调用估算约 270~290 次（本轮新增 18 次翻译调用，未运行真实 eval），未超 300 次预算。
+
+**部署**：已部署到 `goodgoodstudy.cc`。
+- 备份：`/opt/cuoti-backups/code-20270102-225053/`（main.py、index.html、admin.html、static/i18n/locales）
+- 远端哈希与本地一致：main.py `d31c3bf1…c5d430`、index.html `0390f6c3…9741c`、admin.html `7c6ab010…e1d92`、20 个语言词表逐文件 sha256 完全一致
+- `systemctl restart cuoti` 后 active、`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 333ms）
+- 10 分钟上线观察已启动。
+
+**下一轮候选**：C1-3 SQLite FTS5 搜索 + 多维筛选（旧库 LIKE 回退）。

@@ -8,7 +8,6 @@
 
 | ID | 优先级 | 状态 | 任务 | 验收 / 证据 |
 |---|---|---|---|---|
-| C1-2 | P2 | todo | OCR 文本可编辑重分析 + 上传失败保留/恢复回归 | API/UI 测试覆盖 |
 | C1-3 | P3 | todo | SQLite FTS5 搜索 + 多维筛选（旧库 LIKE 回退） | 1000+ 题性能测试；搜索回归 |
 | F1-1 | P3 | todo | WCAG 2.2 AA 自动化扫描（axe）+ 阻断项修复 | 登录/首页/详情/弹窗无严重项 |
 | F1-2 | P3 | todo | RTL 与 20 语言母语抽检清单 | RTL 截图无溢出；词表术语表 |
@@ -20,6 +19,7 @@
 
 | ID | 完成日 | 任务 | 证据 |
 |---|---|---|---|
+| C1-2 | 2027-01-02 | OCR 文本可编辑重分析 + 上传失败保留/恢复回归 | 新增 `POST /api/mistakes/{mid}/ocr-text`（`clean_text` 1~10000 字，`reanalyze` 可选）：保存校正题干并清空答案解析/变式题/插图缓存与插图文件；重分析走纯文本 `call_text_reanalyze`（`reanalyze` 观测类型、JSON 重试、`q` 额度扣费与失败退款、批改模式只保存不重算）；纯净题 tab 新增编辑/保存并重新分析/仅保存文字/确认提示与 20 语言 9 条文案；上传部分失败时仅保留失败图片在弹窗中可重试，离线失败入 IndexedDB 队列并回归补传；`ocr_text_test.py` 26 项、`ocr_upload_recovery_ui_test.js` 20 项、integration 201/201、full 门禁全绿；已部署生产（main.py `d31c3bf1…c5d430`、index.html `0390f6c3…9741c`、admin.html `7c6ab010…e1d92`、20 语言词表逐文件哈希一致，备份 `code-20270102-225053`，smoke 10/10，健康巡检 ok，10 分钟观察已启动） |
 | C1-1 | 2027-01-02 | 首日激活漏斗埋点与管理看板 | 新增管理员只读 `GET /api/admin/activation-funnel?days=`：按注册日 cohort（含游客体验账号）统计 24 小时内上传首题、首次求助、首次复习人数及首题→首次复习转化率，另给累计口径与口径说明；仅聚合计数、无账号明细，永久删除账号/错题后记录随之移除；`admin.html` 新增首日激活漏斗卡片与按日明细；`activation_funnel_test.py` 20 项、integration 197/197（含未登录 404 与聚合校验）、full 门禁全绿；已部署生产（main.py `58efb97a…b1669327`、admin.html `cd069b70…a0f7a044`，备份 `/opt/cuoti-backups/code-20270102-214204`，哈希一致，smoke 10/10，健康巡检 ok，未登录访问漏斗接口 404、后台页面含漏斗区块，10 分钟观察 10/10 ok） |
 | W0-1 | 2027-01-02 | Wave 0：提交推送上一轮 Store 审计改动 | commit `31b03f5`，`origin/master` 同步 |
 | W0-2 | 2027-01-02 | 24×7 巡检脚本 + 5 分钟 crontab + 单实例状态目录 | `ops/improvement/health_check.py`；`health_latest.json` ok |
@@ -41,7 +41,8 @@
 ## 阻塞 / 观察
 
 - 生产管理员口令已更换（环境变量口令 401），不直接读取生产库或密钥文件；运营指标后续通过新增只读指标接口与本地测试/用户反馈获取。
-- 下一轮候选（C1-2）：OCR 文本可编辑重分析 + 上传失败保留/恢复回归。
+- 下一轮候选（C1-3）：SQLite FTS5 搜索 + 多维筛选（旧库 LIKE 回退）。
+- C1-2 说明：重新分析仅在文字上做，只更新 tag/analysis/subject，不改 mistake/classic；批改模式（graded）不能从文字推断错因，只允许保存文字；任何题干修改都会清空旧的答案解析、变式题、插图与插图文件，避免陈旧缓存；AI 失败/异常/额度耗尽均不落库并退款。
 - C1-1 说明：漏斗由现有不可变记录按注册日 cohort 聚合推导（无需新增写路径）：`users.created_at`、`mistakes.created_at`、`chats` 用户消息/引导事件、`learning_events` review_right/wrong（旧数据回退 `variant_done_at`），全部按注册后 24 小时内计首日激活；仅管理员接口可查。
 - B1-2 说明：worked example 用独立提示词不给原题最终答案；变式题复用现有独立复核门禁；`guide_reveal_solution` 在用户通过完整讲解查看答案时记录（result=watched），用于依赖度指标。
 - B1-1 说明：跳过仅当天隐藏待做队列、保留原复习到期日；完成/做错按既有 FSRS 风格排期更新 due；`review_sessions` 保存当日聚合并在注销/删号时清理。
@@ -67,3 +68,4 @@
 - 2027-01-02 19:43 第 9 轮 B1-1 完成：今日复习沉浸视图、首页完成环、review_sessions 收尾、跳过语义与 UI/API 回归；full 门禁全绿（security 91/91、integration 195/195）；下一轮 B1-2。
 - 2027-01-02 20:45 第 10 轮 B1-2 完成：引导提示升级状态机（hint→worked example→同结构变式→已看解析）、事件追踪、前端升级面板与 AI eval 补充；full 门禁全绿；下一轮 C1-1。
 - 2027-01-02 21:42 第 11 轮 C1-1 完成：首日激活漏斗输出接口（注册/游客 cohort、24h 首题→首次复习转化率与累计口径）、管理后台漏斗卡片、隐私聚合校验；full 门禁全绿（integration 197/197）；下一轮 C1-2。
+- 2027-01-02 22:50 第 12 轮 C1-2 完成：OCR 题干可编辑重分析接口与纯净题编辑 UI、自动清理旧派生缓存、上传部分失败仅保留失败项可重试、离线队列恢复回归；20 语言文案补齐；full 门禁全绿（integration 201/201、新 UI 20 项）；下一轮 C1-3。
