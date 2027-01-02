@@ -109,6 +109,6 @@
 - 备份：`/opt/cuoti-backups/code-20270102-144240/`（main.py、index.html、export_render.js、locales）
 - 远端哈希与本地一致：main.py `9d32e5f4…0ec1e9fd`、index.html `d083bb93…3694bd58d`、export_render.js `907d4e37…0cb4a7d2`、20 语言词表聚合 `1c9b70d3…6a770cd`
 - `systemctl restart cuoti` 后 active、`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 451ms，Store 入口存在）
-- 10 分钟上线观察已启动。
+- 10 分钟上线观察完成：**10/10 次巡检 `ok=true`、0 告警**（登录页延迟 214~353ms，服务/备份/磁盘/证书均正常）。
 
 **下一轮候选**：W1-5 AI 调用可观测性（延迟/token/失败分类/成本估算）。
