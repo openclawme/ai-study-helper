@@ -199,6 +199,6 @@
 - 远端 `/opt/cuoti/main.py` SHA-256：`f4908bd42a3a637943aa6a156766975e96600590ac816936d15383a24de5a45a`（与本地一致）
 - `systemctl restart cuoti` 后 active、`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 233ms）
 - 生产实测：带 `X-Request-ID: verify-w1-7-20270102` 请求登录页，响应头透传并在 `/var/log/cuoti.log` 写入对应 JSON `http_request` 行（status 200、latency 6ms、uid 0）
-- 10 分钟上线观察已启动。
+- 10 分钟上线观察完成：**10/10 次巡检 `ok=true`、0 告警**（登录页延迟多数 240~324ms，一次 1411ms 仍在阈值内；服务/备份/磁盘/证书均正常）。
 
 **下一轮候选**：D1-2 管理员指标接口（请求/p95/5xx/AI/上传/Store/备份）。
