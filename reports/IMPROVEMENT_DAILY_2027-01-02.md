@@ -105,6 +105,10 @@
 - 真实 API 探针（`linear_equation`、`math_cube_volume`）：**2/2 通过**；今日 AI 调用估算约 230~255 次（含 19 次语言翻译），未超 300 次预算。
 - 未运行完整 AI eval（176 题）全量，留待预算合适的下一轮/提示词变更时执行。
 
-**部署**：涉及 `main.py`、`index.html`、`static/export_render.js` 与 20 个语言词表，已按门禁部署到 `goodgoodstudy.cc`（见下方部署记录）。
+**部署**：已部署到 `goodgoodstudy.cc`。
+- 备份：`/opt/cuoti-backups/code-20270102-144240/`（main.py、index.html、export_render.js、locales）
+- 远端哈希与本地一致：main.py `9d32e5f4…0ec1e9fd`、index.html `d083bb93…3694bd58d`、export_render.js `907d4e37…0cb4a7d2`、20 语言词表聚合 `1c9b70d3…6a770cd`
+- `systemctl restart cuoti` 后 active、`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 451ms，Store 入口存在）
+- 10 分钟上线观察已启动。
 
 **下一轮候选**：W1-5 AI 调用可观测性（延迟/token/失败分类/成本估算）。
