@@ -63,6 +63,7 @@ python3 tests/ai_eval_normalize_test.py
 python3 tests/ai_eval_dataset_test.py
 python3 tests/deterministic_checks_test.py
 python3 tests/ai_observability_test.py | tail -3
+python3 tests/ai_feedback_triage_test.py | tail -2
 python3 tests/ai_quality_test.py | tail -3
 say "static ok"
 

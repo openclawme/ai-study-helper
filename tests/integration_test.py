@@ -694,7 +694,15 @@ def main():
     fb = json_req(admin, "GET", "/api/admin/ai-feedback?days=30")
     check("admin ai feedback api",
           isinstance(fb.get("by_target"), list) and isinstance(fb.get("recent"), list)
-          and "total" in fb, fb)
+          and "total" in fb and isinstance(fb.get("by_model"), list)
+          and isinstance(fb.get("by_prompt"), list)
+          and isinstance(fb.get("repro_queue"), list)
+          and "ai-feedback/export" in str(fb.get("export_url") or ""), fb)
+    exp = admin.get(BASE + "/api/admin/ai-feedback/export?days=30", timeout=20)
+    check("admin ai feedback csv export",
+          exp.status_code == 200 and "text/csv" in exp.headers.get("content-type", "")
+          and exp.content.startswith(b"\xef\xbb\xbf")
+          and b"model_version" in exp.content and b"prompt_version" in exp.content, exp.status_code)
     users = json_req(admin, "GET", "/api/admin/users")["users"]
     check("admin users", any(u["username"] == "apitest1" for u in users), len(users))
     llm_metrics = json_req(admin, "GET", "/api/admin/llm")

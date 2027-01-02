@@ -460,8 +460,30 @@
       };
       var targetLabels = { solution: '答案解析', figure: '插图', variant: '变式题', ocr: '题干识别', chat: '答疑' };
       var reasonLabels = { wrong_answer: '答案错误', wrong_step: '步骤错误', wrong_figure: '插图错误', ocr_error: '识别错误', other: '其他' };
-      c.appendChild(el('div', 'mini', '近 ' + f.days + ' 天共 ' + f.total + ' 条：' +
-        fmtMap(tmap, targetLabels) + '；' + fmtMap(rmap, reasonLabels)));
+      c.appendChild(el('div', 'mini', '近 ' + f.days + ' 天共 ' + f.total + ' 条（待复现 ' +
+        (f.new_count || 0) + ' 条）：' + fmtMap(tmap, targetLabels) + '；' + fmtMap(rmap, reasonLabels)));
+      if (f.by_model && f.by_model.length) {
+        var mmap = {};
+        f.by_model.forEach(function (x) { mmap[x.model_version] = x.n; });
+        c.appendChild(el('div', 'mini', '按模型版本：' + fmtMap(mmap, {})));
+      }
+      if (f.by_prompt && f.by_prompt.length) {
+        var pmap = {};
+        f.by_prompt.forEach(function (x) { pmap[x.prompt_version] = x.n; });
+        c.appendChild(el('div', 'mini', '按提示词版本：' + fmtMap(pmap, {})));
+      }
+      if (f.by_target_reason && f.by_target_reason.length) {
+        c.appendChild(el('div', 'mini', '按对象×原因：' + f.by_target_reason.map(function (x) {
+          return (targetLabels[x.target] || x.target) + '/' + (reasonLabels[x.reason] || x.reason) +
+            ' ' + x.n;
+        }).join('　')));
+      }
+      var dl = el('button', null, '导出反馈 CSV（含版本，供待复现清单）');
+      dl.style.marginTop = '8px';
+      dl.addEventListener('click', function () {
+        window.open(f.export_url || '/api/admin/ai-feedback/export?days=30', '_blank');
+      });
+      c.appendChild(dl);
       (f.recent || []).slice(0, 15).forEach(function (it) {
         var d = el('div', 'mini');
         d.style.borderTop = '1px solid #334155';
@@ -469,7 +491,9 @@
         d.style.paddingTop = '7px';
         d.textContent = it.created_at + '　#' + it.mistake_id + '　' +
           (it.username || '') + '　' + (targetLabels[it.target] || it.target) + ' / ' +
-          (reasonLabels[it.reason] || it.reason) + (it.detail ? '：' + it.detail : '');
+          (reasonLabels[it.reason] || it.reason) +
+          '　[' + (it.model_version || 'unknown') + ' / ' + (it.prompt_version || 'unknown') + ']' +
+          (it.detail ? '：' + it.detail : '');
         c.appendChild(d);
       });
     }

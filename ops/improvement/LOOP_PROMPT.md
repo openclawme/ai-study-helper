@@ -5,6 +5,7 @@
 ## 每轮固定流程
 
 1. **读状态**：读取 `IMPROVEMENT_LEDGER.md`、当日 `reports/IMPROVEMENT_DAILY_*.md`、`ops/improvement/state/health_latest.json`、`git status`。
+   - **每次循环检查新反馈**：若存在 `ops/improvement/state/feedback_inbox.csv`（管理员从 `/api/admin/ai-feedback/export` 导出的反馈，不直连生产库），运行 `python3 ops/improvement/feedback_triage.py --csv ops/improvement/state/feedback_inbox.csv --days 30`，读取 `ops/improvement/state/feedback/latest.md` 的待复现清单；把确认的新错误反馈纳入台账/评测用例，并把已检查的 CSV 移到 `ops/improvement/state/feedback_inbox.processed/`。没有导出文件则跳过并记录“本轮无新反馈导出”。
 2. **先处理异常**：若 `health_latest.json` 有未解决告警或生产故障，优先止损并记录到 `reports/INCIDENTS.md`；若无法解决则停下并汇报。
 3. **选题**：从台账选择一个优先级最高、能在本轮内完成的可验收小目标（大任务拆成子任务，记到台账）；开始前把状态改为 `doing`。若台账无合适项，从计划第 5 节主线中依据证据补充一条并写明验收标准。不得同时开多个大改动。
 4. **实现**：最小改动，补能复现问题的回归测试；保持向后兼容；所有新 UI 文案同步 20 种语言。

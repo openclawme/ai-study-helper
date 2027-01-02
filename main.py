@@ -66,7 +66,7 @@ import pypdfium2 as pdfium
 import uvicorn
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
-                               RedirectResponse, StreamingResponse)
+                               RedirectResponse, Response, StreamingResponse)
 from starlette.background import BackgroundTask
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.concurrency import run_in_threadpool
@@ -837,6 +837,11 @@ def _create_admin_tables(conn) -> None:
                  "ON ai_feedback(user_id, id DESC)")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_ai_feedback_target "
                  "ON ai_feedback(target, reason, created_at DESC)")
+    fb_cols = {r[1] for r in conn.execute("PRAGMA table_info(ai_feedback)")}
+    for col, ddl in (("model_version", "TEXT NOT NULL DEFAULT ''"),
+                     ("prompt_version", "TEXT NOT NULL DEFAULT ''")):
+        if col not in fb_cols:
+            conn.execute(f"ALTER TABLE ai_feedback ADD COLUMN {col} {ddl}")
 
 
 def _create_store_tables(conn) -> None:
@@ -14611,9 +14616,43 @@ def admin_audit_list(limit: int = 100):
     return {"items": [dict(r) for r in rows]}
 
 
+def _csv_safe_cell(value: Any) -> str:
+    """Prevent spreadsheet formula injection while keeping CSV parseable."""
+    s = str(value or "")
+    if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + s
+    return s
+
+
+def _ai_feedback_export_csv(days: int = 30, status: str = "") -> str:
+    """Admin-only CSV export of sanitized feedback rows (including version columns)."""
+    import csv as _csv
+    days = max(1, min(int(days or 30), 365))
+    since = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
+    where = ["created_at>=?"]
+    args: List[Any] = [since]
+    status = (status or "").strip().lower()
+    if status:
+        where.append("status=?")
+        args.append(status)
+    sql = ("SELECT id, created_at, mistake_id, target, reason, model_version,"
+           " prompt_version, status, detail FROM ai_feedback"
+           " WHERE " + " AND ".join(where) + " ORDER BY id DESC")
+    with closing(get_conn()) as conn:
+        rows = [dict(r) for r in conn.execute(sql, args).fetchall()]
+    buf = io.StringIO()
+    w = _csv.writer(buf)
+    headers = ["id", "created_at", "mistake_id", "target", "reason",
+               "model_version", "prompt_version", "status", "detail"]
+    w.writerow(headers)
+    for r in rows:
+        w.writerow([_csv_safe_cell(r.get(k)) for k in headers])
+    return buf.getvalue()
+
+
 @app.get("/api/admin/ai-feedback")
 def admin_ai_feedback(days: int = 30, limit: int = 100):
-    """AI 纠错反馈聚合：按目标/原因/日期统计，并返回最近反馈明细。"""
+    """AI 纠错反馈聚合：按目标/原因/模型版本/日期统计，并返回最近反馈与待复现清单。"""
     days = max(1, min(int(days or 30), 365))
     limit = max(1, min(int(limit or 100), 500))
     since = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
@@ -14624,6 +14663,19 @@ def admin_ai_feedback(days: int = 30, limit: int = 100):
         by_reason = [dict(r) for r in conn.execute(
             "SELECT reason, COUNT(*) AS n FROM ai_feedback WHERE created_at>=?"
             " GROUP BY reason ORDER BY n DESC", (since,)).fetchall()]
+        by_model = [dict(r) for r in conn.execute(
+            "SELECT COALESCE(NULLIF(model_version,''),'unknown') AS model_version,"
+            " COUNT(*) AS n FROM ai_feedback WHERE created_at>=?"
+            " GROUP BY COALESCE(NULLIF(model_version,''),'unknown') ORDER BY n DESC",
+            (since,)).fetchall()]
+        by_prompt = [dict(r) for r in conn.execute(
+            "SELECT COALESCE(NULLIF(prompt_version,''),'unknown') AS prompt_version,"
+            " COUNT(*) AS n FROM ai_feedback WHERE created_at>=?"
+            " GROUP BY COALESCE(NULLIF(prompt_version,''),'unknown') ORDER BY n DESC",
+            (since,)).fetchall()]
+        by_target_reason = [dict(r) for r in conn.execute(
+            "SELECT target, reason, COUNT(*) AS n FROM ai_feedback WHERE created_at>=?"
+            " GROUP BY target, reason ORDER BY n DESC", (since,)).fetchall()]
         by_status = [dict(r) for r in conn.execute(
             "SELECT status, COUNT(*) AS n FROM ai_feedback GROUP BY status").fetchall()]
         by_day = [dict(r) for r in conn.execute(
@@ -14631,14 +14683,45 @@ def admin_ai_feedback(days: int = 30, limit: int = 100):
             " WHERE created_at>=? GROUP BY day ORDER BY day DESC", (since,)).fetchall()]
         recent = [dict(r) for r in conn.execute(
             "SELECT f.id, f.created_at, f.mistake_id, f.target, f.reason, f.detail,"
-            " f.status, COALESCE(u.username,'(已删除)') AS username"
+            " f.status, COALESCE(NULLIF(f.model_version,''),'unknown') AS model_version,"
+            " COALESCE(NULLIF(f.prompt_version,''),'unknown') AS prompt_version,"
+            " COALESCE(u.username,'(已删除)') AS username"
             " FROM ai_feedback f LEFT JOIN users u ON u.id=f.user_id"
-            " ORDER BY f.id DESC LIMIT ?", (limit,)).fetchall()]
+            " WHERE f.created_at>=? ORDER BY f.id DESC LIMIT ?", (since, limit)).fetchall()]
+        repro_queue = [dict(r) for r in conn.execute(
+            "SELECT f.id, f.created_at, f.mistake_id, f.target, f.reason, f.detail,"
+            " f.status, COALESCE(NULLIF(f.model_version,''),'unknown') AS model_version,"
+            " COALESCE(NULLIF(f.prompt_version,''),'unknown') AS prompt_version"
+            " FROM ai_feedback f WHERE f.created_at>=? AND f.status='new'"
+            " ORDER BY f.id DESC LIMIT ?", (since, limit)).fetchall()]
         total = conn.execute(
             "SELECT COUNT(*) FROM ai_feedback WHERE created_at>=?", (since,)).fetchone()[0]
-    return {"days": days, "since": since, "total": total,
+        new_count = conn.execute(
+            "SELECT COUNT(*) FROM ai_feedback WHERE created_at>=? AND status='new'",
+            (since,)).fetchone()[0]
+    export_url = f"/api/admin/ai-feedback/export?days={days}"
+    return {"days": days, "since": since, "total": total, "new_count": new_count,
             "by_target": by_target, "by_reason": by_reason,
-            "by_status": by_status, "by_day": by_day, "recent": recent}
+            "by_model": by_model, "by_prompt": by_prompt,
+            "by_target_reason": by_target_reason,
+            "by_status": by_status, "by_day": by_day,
+            "recent": recent, "repro_queue": repro_queue,
+            "export_url": export_url}
+
+
+@app.get("/api/admin/ai-feedback/export")
+def admin_ai_feedback_export(days: int = 30, status: str = ""):
+    """管理员只读：导出 AI 纠错反馈 CSV（用于待复现清单与回归归因）。"""
+    csv_text = _ai_feedback_export_csv(days=days, status=status)
+    fname = f"ai_feedback_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
+    return Response(
+        content="\ufeff" + csv_text,
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="{fname}"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 # ---------------------------- 路由：错题列表 ---------------------------------
@@ -15787,6 +15870,36 @@ def record_review(mid: int, req: ReviewReq):
 
 AI_FEEDBACK_TARGETS = ("solution", "figure", "variant", "ocr", "chat")
 AI_FEEDBACK_REASONS = ("wrong_answer", "wrong_step", "wrong_figure", "ocr_error", "other")
+AI_FEEDBACK_DEFAULT_PROMPTS = {
+    "solution": SOLUTION_PROMPT_VERSION,
+    "variant": VARIANT_PROMPT_VERSION,
+    "figure": "figure-v4-rendered-retry",
+    "ocr": "vision-v1",
+    "chat": "chat_v1",
+}
+
+
+def _feedback_version_info(conn: sqlite3.Connection, mid: int, target: str) -> Tuple[str, str]:
+    """Best-effort model/prompt version of the AI output the user is complaining about."""
+    model = MODEL_NAME
+    prompt = AI_FEEDBACK_DEFAULT_PROMPTS.get(target, "")
+    stage_map = {"solution": "solution_generate", "variant": "variant_generate",
+                 "figure": "figure_verify"}
+    stage = stage_map.get(target)
+    if stage:
+        try:
+            row = conn.execute(
+                "SELECT model, prompt_version FROM ai_quality_log"
+                " WHERE mistake_id=? AND stage=? ORDER BY id DESC LIMIT 1",
+                (mid, stage)).fetchone()
+            if row:
+                if str(row["model"] or "").strip():
+                    model = str(row["model"]).strip()
+                if str(row["prompt_version"] or "").strip():
+                    prompt = str(row["prompt_version"]).strip()
+        except Exception:
+            pass
+    return str(model)[:60], str(prompt)[:60]
 
 
 @app.post("/api/mistakes/{mid}/ai-feedback")
@@ -15808,10 +15921,13 @@ def submit_ai_feedback(mid: int, req: AIFeedbackReq):
             (mid, uid)).fetchone()
         if not row:
             raise HTTPException(404, "错题不存在")
+        model_version, prompt_version = _feedback_version_info(conn, mid, target)
         cur = conn.execute(
-            "INSERT INTO ai_feedback (user_id, mistake_id, target, reason, detail, status, created_at)"
-            " VALUES (?,?,?,?,?,?,?)",
+            "INSERT INTO ai_feedback (user_id, mistake_id, target, reason, detail, status,"
+            " model_version, prompt_version, created_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?)",
             (uid, mid, target, reason, detail, "new",
+             model_version, prompt_version,
              datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
         fid = int(cur.lastrowid)
     _ai_quality_log("user_feedback", False, {"id": mid}, uid,

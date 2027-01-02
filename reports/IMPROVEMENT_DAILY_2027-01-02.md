@@ -144,3 +144,25 @@
 - 10 分钟上线观察完成：**10/10 次巡检 `ok=true`、0 告警**（登录页延迟 238~352ms，服务/备份/磁盘/证书均正常）。
 
 **下一轮候选**：W1-6 AI 纠错反馈归因脚本（按目标/原因/模型版本聚合，生成待复现清单）。
+
+## 第 6 轮（W1-6）：AI 纠错反馈归因与待复现清单
+
+**目标**：把用户“AI 有误”反馈可按对象/原因/模型版本/提示词版本聚合，并生成可执行的待复现清单，接入 24×7 循环。
+
+**改动**：
+- `main.py`：
+  - `ai_feedback` 幂等迁移新增 `model_version`、`prompt_version`；提交反馈时从 `ai_quality_log` 最新对应阶段（solution_generate/variant_generate/figure_verify）取模型/提示词版本，缺失时回退当前 `MODEL_NAME` 与目标默认 prompt 版本。
+  - `/api/admin/ai-feedback` 增加 `by_model`、`by_prompt`、`by_target_reason`、`new_count`、`repro_queue`、`export_url`；`recent` 增加版本字段并按 days 过滤。
+  - 新增 `GET /api/admin/ai-feedback/export?days=&status=` CSV 导出（BOM、防表格公式注入、管理员鉴权），helper `_ai_feedback_export_csv`。
+- `admin.html`：反馈卡片展示按模型/提示词/对象×原因聚合、待复现数量与版本标注，并增加“导出反馈 CSV”按钮。
+- 新增 `ops/improvement/feedback_triage.py`：支持 `--db`（只读 URI）/`--csv`（管理员导出）/`--json`，按 target/reason/model_version/prompt_version 聚合，输出 `ops/improvement/state/feedback/latest.md` 与 `.json` 待复现清单（运行时状态已 gitignore，不直连生产库）。
+- `ops/improvement/LOOP_PROMPT.md` + `README.md`：每轮循环检查 `ops/improvement/state/feedback_inbox.csv` 并运行 triage；处理后归档；无文件则记录无新反馈。本轮检查结果为“无新反馈导出”。
+- 测试：新增 `tests/ai_feedback_triage_test.py`（20 项：版本捕获、聚合、CSV 安全导出、脚本 DB/CSV/JSON 三种输入）；纳入 static 门禁；integration 增加 admin 反馈聚合与 CSV 导出校验（190/190）。
+
+**验证**：
+- `ops/improvement/run_gates.sh full`：全绿（static、security 90/90、integration 190/190、quick、sprint1、globalization 75/75、review UI 16 项）。
+- 本轮无新增真实 AI API 调用（仅本地/隔离测试）。
+
+**部署**：涉及 `main.py` 与 `admin.html`，已按门禁部署到 `goodgoodstudy.cc`（见下方部署记录）。
+
+**下一轮候选**：D1-1 `request_id` 中间件 + 结构化脱敏日志。
