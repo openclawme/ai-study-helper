@@ -163,6 +163,10 @@
 - `ops/improvement/run_gates.sh full`：全绿（static、security 90/90、integration 190/190、quick、sprint1、globalization 75/75、review UI 16 项）。
 - 本轮无新增真实 AI API 调用（仅本地/隔离测试）。
 
-**部署**：涉及 `main.py` 与 `admin.html`，已按门禁部署到 `goodgoodstudy.cc`（见下方部署记录）。
+**部署**：已部署到 `goodgoodstudy.cc`。
+- 备份：`/opt/cuoti-backups/code-20270102-163918/`（main.py、admin.html）
+- 远端哈希与本地一致：main.py `066ea966…17d95230`、admin.html `e131281b…595d4a7a`
+- `systemctl restart cuoti` 后 active、`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 275ms）
+- 10 分钟上线观察已启动。
 
 **下一轮候选**：D1-1 `request_id` 中间件 + 结构化脱敏日志。
