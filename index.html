@@ -103,13 +103,13 @@
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   .rich { line-height: 1.85; font-size: 15px; word-break: break-word; }
   .rich p { margin: .5em 0; }
-  .rich ul, .rich ol { padding-left: 1.4em; margin: .5em 0; }
+  .rich ul, .rich ol { padding-inline-start: 1.4em; margin: .5em 0; }
   .rich li { margin: .25em 0; list-style: inherit; }
   .rich ul { list-style: disc; } .rich ol { list-style: decimal; }
   .rich strong { color: #4338ca; font-weight: 700; }
   .rich code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: .92em; }
   .rich h1, .rich h2, .rich h3 { font-weight: 700; margin: .6em 0 .3em; }
-  .rich blockquote { border-left: 3px solid #c7d2fe; padding-left: .8em; color: #475569; margin: .5em 0; }
+  .rich blockquote { border-inline-start: 3px solid #c7d2fe; padding-inline-start: .8em; color: #475569; margin: .5em 0; }
   .rich table { border-collapse: collapse; margin: .6em 0; width: 100%; }
   .rich th, .rich td { border: 1px solid #cbd5e1; padding: 3px 8px; font-size: .92em; word-break: break-word; }
   /* AI 输出的代码块 / 长公式 / 宽表格默认不换行，会在面板里撑出**横向**滚动条
@@ -146,7 +146,7 @@
   .svg-fig { margin: 12px 0; text-align: center; }
   .svg-fig > svg { max-width: 100%; height: auto; display: inline-block; }
   .svg-fig figcaption { font-size: 12px; color: #64748b; margin-top: 5px; line-height: 1.5; }
-  .fig-badge { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px;
+  .fig-badge { display: inline-block; margin-inline-start: 5px; padding: 1px 6px; border-radius: 999px;
                font-size: 9.5px; font-weight: 700; color: var(--success); background: var(--success-soft); }
   .fig-invalid { text-align: left; }
   .fig-invalid-box { border: 1px solid var(--danger); background: var(--danger-soft);
@@ -604,7 +604,7 @@
   .lamp-whisper { position: relative; }
   .lamp-whisper::before {
     content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%;
-    background: var(--accent); margin-right: 6px; vertical-align: middle;
+    background: var(--accent); margin-inline-end: 6px; vertical-align: middle;
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
   }
   .msg-in { animation: msg-in var(--dur-base) var(--ease-out) both; }
@@ -795,7 +795,7 @@
   }
   /* 自由问答没有原图对照，不必铺满超宽屏，但也不该缩成中间一条 */
   @media (min-width: 768px) {
-    .chat-column { width: 100%; max-width: 1100px; margin-left: auto; margin-right: auto; }
+    .chat-column { width: 100%; max-width: 1100px; margin-inline: auto; }
   }
   .theme-fab {
     background: linear-gradient(135deg, var(--primary), var(--accent)) !important;
@@ -822,7 +822,7 @@
     display: grid; place-items: center; transition: .16s;
   }
   .mobile-search-btn:hover, .mobile-search-btn.on { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
-  .search-dot { position:absolute; top:7px; right:7px; width:5px; height:5px; border-radius:50%; background:var(--primary); }
+  .search-dot { position:absolute; top:7px; inset-inline-end:7px; width:5px; height:5px; border-radius:50%; background:var(--primary); }
   .mobile-search-sheet {
     position: absolute; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
     background: var(--glass-bg); border: 1px solid color-mix(in srgb, #fff 18%, var(--glass-line));
@@ -889,7 +889,7 @@
   .library-head { display: flex; align-items: flex-end; gap: 12px; padding: 2px 2px 0; }
   .library-kicker { font-size: 10.5px; letter-spacing: .18em; font-weight: 800; color: var(--muted); }
   .library-title { font-family: var(--serif); font-size: 24px; font-weight: 800; line-height: 1.1; color: var(--ink); }
-  .library-title .count { font-family: var(--sans); font-size: 11px; font-weight: 700; color: var(--primary); background: var(--primary-soft); border-radius: 999px; padding: 2px 7px; vertical-align: middle; margin-left: 4px; }
+  .library-title .count { font-family: var(--sans); font-size: 11px; font-weight: 700; color: var(--primary); background: var(--primary-soft); border-radius: 999px; padding: 2px 7px; vertical-align: middle; margin-inline-start: 4px; }
   .desk-toolbar { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
   .desk-search {
     background: var(--surface) !important;
@@ -971,7 +971,7 @@
   }
   .question-card::before {
     content: "";
-    position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 4px;
     background: var(--subj, var(--coral));
     opacity: .9;
   }
@@ -1204,7 +1204,7 @@
   }
   .guest-banner button:hover { background: #c2410c; }
   .guest-tag {
-    display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 999px;
+    display: inline-block; margin-inline-start: 4px; padding: 1px 5px; border-radius: 999px;
     background: #ffedd5; color: #c2410c; font-size: 9px; font-weight: 800; vertical-align: 1px;
   }
   .conf-chip {
@@ -1288,14 +1288,14 @@
   }
   .detail-tab-rotate {
     width: 46px !important; flex: 0 0 46px !important; display: grid !important; place-items: center;
-    border-right: 1px solid var(--line);
+    border-inline-end: 1px solid var(--line);
     color: var(--muted) !important; background: color-mix(in srgb, var(--surface-2) 78%, transparent);
   }
   .detail-tab-rotate:hover:not(:disabled) { color: var(--primary) !important; background: var(--primary-soft) !important; }
   .detail-tab-rotate:disabled { opacity: .45; cursor: wait; }
   .detail-tabbar button { border-bottom: 2px solid transparent !important; color: var(--muted) !important; }
   .detail-tabbar button[class*="text-indigo-600"] { color: var(--primary) !important; border-bottom-color: var(--primary) !important; background: var(--primary-soft) !important; }
-  .analysis-sheet { border-left: 4px solid var(--highlighter) !important; }
+  .analysis-sheet { border-inline-start: 4px solid var(--highlighter) !important; }
   .compare-toggle {
     display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto;
     font-size: 10.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
@@ -1326,6 +1326,8 @@
   .compare-range {
     position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0;
     cursor: ew-resize; margin: 0;
+    /* The overlay/divider math is physical left→right; keep the range LTR in RTL UIs. */
+    direction: ltr;
   }
   .compare-tag {
     position: absolute; top: 8px; font-size: 9.5px; font-weight: 800; letter-spacing: .04em;
@@ -1457,10 +1459,10 @@
   }
   .rich li::marker { color: var(--primary); font-weight: 800; }
   .rich blockquote {
-    border-left: 3px solid var(--primary) !important;
+    border-inline-start: 3px solid var(--primary) !important;
     color: var(--ink-soft) !important;
     background: var(--primary-soft) !important;
-    border-radius: 0 12px 12px 0;
+    border-start-end-radius: 12px; border-end-end-radius: 12px;
     padding: 10px 12px;
     margin: .7em 0;
   }
@@ -1568,7 +1570,7 @@
   .theme-card:hover { transform: translateY(-2px); border-color: var(--line-strong); }
   .theme-card.on { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
   .theme-fav {
-    position: absolute; top: 5px; left: 5px; z-index: 3;
+    position: absolute; top: 5px; inset-inline-start: 5px; z-index: 3;
     width: 28px; height: 28px; padding: 0; border-radius: 50%;
     display: grid; place-items: center; color: var(--muted);
     background: color-mix(in srgb, var(--surface) 92%, transparent);
@@ -1617,7 +1619,7 @@
   .theme-mini-dot.small { width:6px; height:6px; opacity:.75; }
   .theme-name { display:block; font-size:11.5px; font-weight:800; color:var(--ink); margin:6px 2px 0; }
   .theme-mood { display:block; font-size:9.5px; color:var(--muted); margin:1px 2px 0; }
-  .theme-check { position:absolute; top:8px; right:8px; width:18px; height:18px; border-radius:50%; background:var(--primary); color:var(--on-primary); display:grid; place-items:center; }
+  .theme-check { position:absolute; top:8px; inset-inline-end:8px; width:18px; height:18px; border-radius:50%; background:var(--primary); color:var(--on-primary); display:grid; place-items:center; }
   .upload-sheet {
     background: var(--glass-bg) !important;
     border: 1px solid color-mix(in srgb, #fff 18%, var(--glass-line));
@@ -2069,7 +2071,7 @@
 
         <transition name="fade">
           <div v-if="showAccountMenu"
-               class="desk-menu scale-pop absolute right-0 top-full mt-2 w-64 z-50 overflow-hidden">
+               class="desk-menu scale-pop absolute end-0 top-full mt-2 w-64 z-50 overflow-hidden">
             <div class="px-4 py-3 theme-bg border-b theme-line">
               <p class="text-[11px] theme-muted">当前账号<span v-if="isGuest" class="guest-tag">体验</span></p>
               <p class="font-bold text-sm truncate theme-ink">{{ me }}</p>
@@ -2190,7 +2192,7 @@
                  placeholder="搜索考点、题干关键词…" title="按 / 聚焦搜索" enterkeyhint="search"
                  class="desk-search w-full ps-9 pe-8 py-2.5 text-sm outline-none">
           <svg class="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden="true"><use href="#i-search"/></svg>
-          <kbd v-if="!search" class="hidden lg:inline absolute right-3 top-1/2 -translate-y-1/2 text-[10px] leading-none font-semibold text-slate-400 border border-slate-200 rounded px-1.5 py-1 pointer-events-none">/</kbd>
+          <kbd v-if="!search" class="hidden lg:inline absolute end-3 top-1/2 -translate-y-1/2 text-[10px] leading-none font-semibold text-slate-400 border border-slate-200 rounded px-1.5 py-1 pointer-events-none">/</kbd>
           <button v-if="search" @click="search=''; loadList()" title="清除"
                   class="absolute end-2 top-1/2 -translate-y-1/2 text-slate-400 p-1 hover:text-slate-600" aria-label="清除"><svg class="w-4 h-4" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
@@ -2198,7 +2200,7 @@
              不是互斥筛选项，所以单独一行、样式也跟筛选项区分开。 -->
         <div v-if="dueCount || dueOnly" class="flex items-stretch gap-2">
           <button @click="toggleDue"
-                  class="today-strip flex-1 min-w-0 flex items-center gap-2 text-xs py-2.5 px-3 transition text-left"
+                  class="today-strip flex-1 min-w-0 flex items-center gap-2 text-xs py-2.5 px-3 transition text-start"
                   :class="dueOnly ? 'ring-2 theme-accent-ring' : ''">
             <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#i-calendar"/></svg>
             <span class="flex-1 font-semibold">
@@ -2460,7 +2462,7 @@
            </button>
 
            <!-- 继续上次 / 空桌引导 -->
-           <button v-if="latestItem" class="dash-continue text-left" @click="openDetail(latestItem)">
+           <button v-if="latestItem" class="dash-continue text-start" @click="openDetail(latestItem)">
              <span class="dash-continue-top">
                <span class="q-subj" :data-subject="latestItem.subject">{{ subjectLabel(latestItem.subject) }}</span>
                <span class="dash-continue-time">{{ relTime(latestItem.created_at_iso || latestItem.created_at) }}</span>
@@ -2766,7 +2768,7 @@
              同一个字段（analysis）、同一张卡，只有标题和空状态文案随题型变。
              举一反三（做新题）是下一步的事，不该占着这个位置。 -->
         <div v-if="current.analysis" class="shell-card analysis-sheet overflow-hidden">
-          <button class="w-full flex items-center gap-2 px-4 py-3 text-left hover:bg-slate-50 transition"
+          <button class="w-full flex items-center gap-2 px-4 py-3 text-start hover:bg-slate-50 transition"
                   @click="openError = !openError">
             <svg class="w-5 h-5 text-amber-500 shrink-0" aria-hidden="true"><use href="#i-bulb"/></svg>
             <span class="flex-1 font-bold text-sm text-slate-800">
@@ -2798,7 +2800,7 @@
         <!-- 举一反三：默认收起，而且**点了才生成** ——
              上传时不再预生成，既不白花 token，也不抢注意力。 -->
         <div class="shell-card overflow-hidden">
-          <button class="w-full flex items-center gap-2 px-4 py-3 text-left hover:bg-slate-50 transition"
+          <button class="w-full flex items-center gap-2 px-4 py-3 text-start hover:bg-slate-50 transition"
                   @click="openVariant = !openVariant">
             <svg class="w-5 h-5 text-slate-400 shrink-0" aria-hidden="true"><use href="#i-pen"/></svg>
             <span class="flex-1 font-bold text-sm text-slate-800">举一反三</span>
@@ -2889,7 +2891,7 @@
              动画本身仍然存在对话里（跟 AI 讨论那道卡的绿色卡片），
              这里是个「集中入口 + 画廊」：列出这道题已生成的全部动画，并负责生成。 -->
         <div class="shell-card overflow-hidden">
-          <button class="w-full flex items-center gap-2 px-4 py-3 text-left hover:bg-slate-50 transition"
+          <button class="w-full flex items-center gap-2 px-4 py-3 text-start hover:bg-slate-50 transition"
                   @click="openAnim = !openAnim">
             <svg class="w-5 h-5 text-emerald-500 shrink-0" aria-hidden="true"><use href="#i-play"/></svg>
             <span class="flex-1 font-bold text-sm text-slate-800">动画讲解</span>
@@ -2943,7 +2945,7 @@
         <!-- 注意：这里不能用 overflow-hidden —— 它会让内部 sticky 失效，
              底部输入区就钉不住了。圆角改由首尾元素自己带。 -->
         <div class="shell-card">
-          <button class="companion-head w-full flex items-center gap-2 px-4 py-3 text-left transition rounded-t-[14px]"
+          <button class="companion-head w-full flex items-center gap-2 px-4 py-3 text-start transition rounded-t-[14px]"
                   @click="toggleChat">
             <span class="lamp-wrap w-8 h-8" :class="chatSending ? 'lamp-thinking' : ''"><svg aria-hidden="true"><use href="#i-lamp"/></svg></span>
             <span class="flex-1 companion-name text-sm">
@@ -3009,7 +3011,7 @@
                     <button @click="m.showReasoning = !m.showReasoning"
                             class="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-slate-500 hover:bg-slate-50 transition">
                       <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-bulb"/></svg>
-                      <span class="flex-1 text-left">
+                      <span class="flex-1 text-start">
                         {{ m.streaming ? '思考过程 · 进行中' : ('思考过程 · ' + m.reasoning.length + ' 字') }}
                       </span>
                       <span class="text-slate-400">{{ m.showReasoning ? '收起 ▲' : '展开 ▼' }}</span>
@@ -3735,7 +3737,7 @@
                  class="desk-search w-full ps-9 pe-8 py-3 text-sm outline-none">
           <svg class="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 theme-muted" aria-hidden="true"><use href="#i-search"/></svg>
           <button v-if="search" @click="search=''; loadList()" title="清除"
-                  class="absolute right-2 top-1/2 -translate-y-1/2 theme-muted p-1" aria-label="清除">
+                  class="absolute end-2 top-1/2 -translate-y-1/2 theme-muted p-1" aria-label="清除">
             <svg class="w-4 h-4" aria-hidden="true"><use href="#i-x"/></svg>
           </button>
         </div>

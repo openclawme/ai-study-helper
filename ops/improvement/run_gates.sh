@@ -71,6 +71,7 @@ python3 tests/ocr_text_test.py | tail -2
 python3 tests/search_fts_test.py | tail -3
 python3 tests/restore_rollback_test.py | tail -2
 python3 tests/offsite_backup_test.py | tail -2
+python3 tests/i18n_glossary_test.py | tail -2
 python3 tests/today_review_test.py | tail -2
 python3 tests/guide_escalation_test.py | tail -2
 python3 tests/ai_quality_test.py | tail -3
@@ -136,5 +137,7 @@ say "== search_filter_ui_test.js =="
 (cd tests && node search_filter_ui_test.js | tail -5)
 say "== a11y_axe_test.js =="
 (cd tests && node a11y_axe_test.js | tail -8)
+say "== rtl_ui_test.js =="
+(cd tests && node rtl_ui_test.js | tail -5)
 
 say "GATES OK ($MODE) log=$LOG"

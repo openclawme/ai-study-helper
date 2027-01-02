@@ -79,3 +79,30 @@
 **部署**：本轮涉及 `main.py` 登录页与 `index.html`，与第 13 轮 C1-3 合并待部署；生产部署仍被 Claude Code 权限门禁拦截（需用户明确确认 `goodgoodstudy.cc` / `cuoti` 服务），尚未改动生产。
 
 **下一轮候选**：确认后先部署 C1-3 + F1-1；否则推进 F1-2 RTL 与 20 语言母语抽检清单。
+
+## 第 17 轮（F1-2）：RTL 回归 + 20 语言术语表与母语抽检清单
+
+**目标**：确保阿拉伯语 RTL 页面在桌面/移动端无横向溢出并修复物理方向问题；建立 20 语言术语表与可执行的母语抽检清单。
+
+**改动**：
+- `index.html` RTL 细节：
+  - `.compare-range { direction: ltr; }`：对比滑块数值映射与 overlay/divider 的物理 left% 计算保持一致，避免 RTL 下拖动方向相反。
+  - 物理方向改逻辑属性：`kbd` 快捷键 `right-3 → end-3`、移动搜索清除 `right-2 → end-2`、账号菜单 `right-0 → end-0`、搜索红点 `inset-inline-end`、`.rich` 列表/引用 `padding/border-inline-start`、题目卡片左侧色带 `inset-inline-start`、分析卡片色条、详情旋转按钮 `border-inline-end`、主题星标/勾选 `inset-inline-start/end`、徽标/计数 `margin-inline-start`、`.lamp-whisper` 圆点 `margin-inline-end`、聊天列 `margin-inline:auto`。
+  - 模板中内容对齐 `text-left → text-start`（保留 URL 代码块的 LTR 对齐）。
+- 术语与抽检：
+  - 新增 `ops/generate_i18n_glossary.py`（离线确定性生成器）与 `I18N_GLOSSARY.md`：20 语言品牌名策略（zh-CN/zh-TW 本地化名，其余 18 语言统一英文品牌）、12 个核心术语 × 20 语言对照表（题目与内容 6 项、学习流程与操作 6 项）、本地化写作规则（占位符/LaTeX/无中文残留/RTL/Intl）、自动化覆盖现状、20 语言母语抽检清单（每语言 8 项页面检查 + 状态/抽检人/问题记录栏位）与维护流程。
+- 测试：
+  - 新增 `tests/rtl_ui_test.js`（17 项）：阿拉伯语登录桌面/移动、首页桌面/移动、详情对比滑块、上传/导出弹窗、移动搜索面板——断言 `dir=rtl`、无横向溢出、搜索图标/清除按钮/账号菜单按逻辑方向定位、compare 滑块 `direction=ltr` 且 divider/clip 与 25% 对齐、无页面/控制台错误；截图 7 张保存 `tests/.artifacts/rtl_ui_test/`。
+  - 新增 `tests/i18n_glossary_test.py`（62 项）：报告与词表同步、20 语言完整、品牌行/术语值均出现且非空、非中日繁体核心术语无中文残留、抽检清单 20 行、RTL 说明与维护流程。
+  - `run_gates.sh` static 纳入 `i18n_glossary_test.py`，quick/full 纳入 `rtl_ui_test.js`。
+
+**验证**：
+- `ops/improvement/run_gates.sh full`：全绿（static、security 91/91、integration 206/206、quick、sprint1、globalization 75/75、review UI 16、today review UI 18、guide escalation UI 14、OCR/upload UI 20、search/filter UI 14、a11y axe 13、RTL UI 17）。
+- `quick` 同样全绿（含 RTL 17 项与术语表 62 项）。
+- 本轮无新增 AI API 调用。
+
+**提交**：见本轮 git commit（`index.html`、`ops/generate_i18n_glossary.py`、`I18N_GLOSSARY.md`、`tests/rtl_ui_test.js`、`tests/i18n_glossary_test.py`、`run_gates.sh`）。
+
+**部署**：本轮 `index.html` RTL 改动与第 13 轮 C1-3、第 16 轮 F1-1 合并待部署；生产部署仍被工具权限门禁拦截，尚未改动生产。
+
+**下一轮候选**：确认后先合并部署 C1-3 + F1-1 + F1-2；否则推进 E1-1 `main.py` 模块拆分第一批（storage/auth/ai_client）或 G1-1 Store 方案文档。
