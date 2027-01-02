@@ -170,3 +170,30 @@
 - 10 分钟上线观察完成：**10/10 次巡检 `ok=true`、0 告警**（登录页延迟 225~463ms，服务/备份/磁盘/证书均正常）。
 
 **下一轮候选**：D1-1 `request_id` 中间件 + 结构化脱敏日志。
+
+## 第 7 轮（D1-1）：request_id 中间件 + 结构化脱敏日志
+
+**目标**：每个请求可被一个 `request_id` 串联，访问日志/错误日志/AI 调用日志采用结构化 JSON 且不记录敏感内容。
+
+**改动**：
+- `main.py`：
+  - 新增 `_request_id_ctx`、`_new_request_id()`（接受 8~64 位安全字符，否则生成 `req_<16hex>`）、`_log_structured()`（自动注入 request_id，清理换行/截断长度）。
+  - 新增最外层中间件 `request_context_middleware`：
+    - 设置/回写 `X-Request-ID` 响应头；`request.state.request_id`；
+    - 记录 `http_request` JSON：`ts/event/request_id/method/path(路由模板)/status/latency_ms/uid/error_type`；**不记录** query string、header、cookie、body、原始异常文本；
+    - 未处理异常返回 500 JSON（含 request_id）并记录关联 `error_type`（注入测试验证原始异常文本不落日志）。
+  - `auth_guard` 写入 `request.state.uid`（管理员 -1），请求日志可区分用户/管理员/匿名。
+  - `_record_ai_call` 同时输出 `ai_call` 结构化 JSON（kind/model/attempt/stream/ok/error_type/latency/tokens/cost），与请求 request_id 自动串联；不记录 prompt/响应/异常原文。
+  - `uvicorn.run` 默认关闭原始 access log（`UVICORN_ACCESS_LOG=1` 可恢复），由结构化日志替代以减少 query 泄露。
+- 测试：
+  - 新增 `tests/request_logging_test.py`（12 项）：request_id 校验/生成、响应头、结构化 http 日志、无 query/secret、非法请求 ID 替换、未处理异常注入 500 + 关联日志且不含原始错误文本、工具函数脱敏、AI 调用日志关联。
+  - `tests/integration_test.py` 增加请求头透传与非法 ID 替换检查（192/192）；`run_gates.sh` static 纳入新测试。
+
+**验证**：
+- `ops/improvement/run_gates.sh full`：全绿（static、security 90/90、integration 192/192、quick、sprint1、globalization 75/75、review UI 16 项）。
+- 隔离测试服务日志检查：1119 条 JSON 访问日志，均含 request_id/事件字段；核对包含 password/token 字样的条目仅为路由名（如 `/api/password`），无 query/密码/正文；无 500 异常日志。
+- 本轮无新增真实 AI API 调用。
+
+**部署**：涉及 `main.py`，已按门禁部署到 `goodgoodstudy.cc`（见下方部署记录）。
+
+**下一轮候选**：D1-2 管理员指标接口（请求/p95/5xx/AI/上传/Store/备份）。

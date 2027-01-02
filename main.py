@@ -7288,6 +7288,42 @@ def password_policy_error(pw: str, label: str = "密码") -> str:
 #    从而直接读到对方的错题和照片。
 _uid: ContextVar[int] = ContextVar("uid", default=0)
 _locale_ctx: ContextVar[str] = ContextVar("locale", default="zh-CN")
+_request_id_ctx: ContextVar[str] = ContextVar("request_id", default="")
+_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
+
+
+def _new_request_id(raw: Any = None) -> str:
+    """Accept a bounded safe client request id, otherwise generate one."""
+    s = str(raw or "").strip()
+    if s and _REQUEST_ID_RE.fullmatch(s):
+        return s
+    return "req_" + secrets.token_hex(8)
+
+
+def _log_structured(event: str, **fields: Any) -> None:
+    """Emit one sanitized JSON log line to stdout; never raises.
+
+    request_id is injected from context automatically so a request and all
+    downstream AI/error events can be correlated. Callers must only pass
+    sanitized scalar metadata (never prompts, credentials, or raw error text).
+    """
+    try:
+        rec: Dict[str, Any] = {
+            "ts": datetime.now().astimezone().isoformat(timespec="seconds"),
+            "event": str(event or "")[:60],
+        }
+        rid = _request_id_ctx.get()
+        if rid:
+            rec["request_id"] = rid
+        for k, v in fields.items():
+            if isinstance(v, str):
+                v = v.replace("\r", " ").replace("\n", " ")[:300]
+            elif not isinstance(v, (int, float, bool)) and v is not None:
+                v = str(v)[:300]
+            rec[str(k)[:60]] = v
+        print(json.dumps(rec, ensure_ascii=False, separators=(",", ":")), flush=True)
+    except Exception:
+        pass
 
 
 def make_token(uid: int, session_ver: int = 0) -> str:
@@ -8029,15 +8065,27 @@ def _record_ai_call(kind: str, uid: Optional[int], attempt: int, model: str,
         latency_ms = max(0, int((time.time() - started) * 1000))
         cost = round((p * AI_COST_INPUT_PER_M + c * AI_COST_OUTPUT_PER_M) / 1_000_000.0, 6)
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        with closing(get_conn()) as conn, conn:
-            conn.execute(
-                "INSERT INTO ai_call_log (created_at, day, user_id, kind, model, attempt,"
-                " stream, ok, error_type, latency_ms, prompt_tokens, completion_tokens,"
-                " reasoning_tokens, total_tokens, estimated_cost)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (now, now[:10], int(u or 0), str(kind or "")[:40], str(model or MODEL_NAME)[:60],
-                 max(1, int(attempt or 1)), 1 if stream else 0, 1 if ok else 0,
-                 str(error_type or "")[:32], latency_ms, p, c, r, t, cost))
+        evt = {
+            "kind": str(kind or "")[:40], "model": str(model or MODEL_NAME)[:60],
+            "attempt": max(1, int(attempt or 1)), "stream": bool(stream),
+            "ok": bool(ok), "error_type": str(error_type or "")[:32],
+            "latency_ms": latency_ms, "prompt_tokens": p, "completion_tokens": c,
+            "reasoning_tokens": r, "total_tokens": t, "estimated_cost": cost,
+            "uid": int(u or 0),
+        }
+        try:
+            with closing(get_conn()) as conn, conn:
+                conn.execute(
+                    "INSERT INTO ai_call_log (created_at, day, user_id, kind, model, attempt,"
+                    " stream, ok, error_type, latency_ms, prompt_tokens, completion_tokens,"
+                    " reasoning_tokens, total_tokens, estimated_cost)"
+                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (now, now[:10], int(u or 0), str(kind or "")[:40], str(model or MODEL_NAME)[:60],
+                     max(1, int(attempt or 1)), 1 if stream else 0, 1 if ok else 0,
+                     str(error_type or "")[:32], latency_ms, p, c, r, t, cost))
+        except Exception:
+            pass
+        _log_structured("ai_call", **evt)
     except Exception:
         pass
 
@@ -10706,6 +10754,7 @@ async def auth_guard(request: Request, call_next):
             # 写了 current_uid()，-1 匹配不到任何行，立刻表现为空数据；而留在
             # 默认值 0 的话，会**悄悄读到 user_id=0 的老数据**，那更难发现。
             _uid.set(-1)
+            request.state.uid = -1
             return await call_next(request)
         return JSONResponse({"detail": _translate_text("需要管理员登录")}, status_code=404)
 
@@ -10732,6 +10781,7 @@ async def auth_guard(request: Request, call_next):
         # 写进 ContextVar，供各 endpoint 的 current_uid() 读取。
         # 每个请求一个独立的 context，不会串。
         _uid.set(uid)
+        request.state.uid = uid
         return await call_next(request)
 
     # 未登录：API 请求回 401（前端据此跳登录页），页面请求直接 302
@@ -10773,6 +10823,50 @@ async def security_headers(request: Request, call_next):
     if proto == "https":
         resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     return resp
+
+
+@app.middleware("http")
+async def request_context_middleware(request: Request, call_next):
+    """Outermost middleware: request_id + sanitized structured access/error log.
+
+    Never logs query strings, headers, cookies, bodies, raw exception text, or
+    media bytes. The X-Request-ID response header lets support correlate a
+    user-visible failure with the exact structured log line.
+    """
+    rid = _new_request_id(request.headers.get("x-request-id"))
+    token = _request_id_ctx.set(rid)
+    try:
+        request.state.request_id = rid
+        started = time.time()
+        status = 500
+        error_type = ""
+        try:
+            response = await call_next(request)
+        except Exception as e:
+            error_type = type(e).__name__
+            response = JSONResponse(
+                {"detail": _translate_text("服务器内部错误，请稍后重试"),
+                 "request_id": rid}, status_code=500)
+        status = int(getattr(response, "status_code", 500) or 500)
+        try:
+            response.headers.setdefault("X-Request-ID", rid)
+        except Exception:
+            pass
+        try:
+            route = request.scope.get("route")
+            path = str(getattr(route, "path", "") or request.url.path or "")
+            path = re.sub(r"[\x00-\x1f\x7f]", "", path)[:200]
+            uid = int(getattr(request.state, "uid", 0) or 0)
+            latency_ms = max(0, int((time.time() - started) * 1000))
+            _log_structured(
+                "http_request", method=str(request.method or "")[:12], path=path,
+                status=status, latency_ms=latency_ms, uid=uid,
+                **({"error_type": error_type} if error_type else {}))
+        except Exception:
+            pass
+        return response
+    finally:
+        _request_id_ctx.reset(token)
 
 
 def get_lan_ip() -> str:
@@ -17304,4 +17398,6 @@ if __name__ == "__main__":
         uvicorn.run(app,
                     host=os.getenv("BIND_HOST", "0.0.0.0"),
                     port=int(os.getenv("BIND_PORT", "8000")),
-                    log_level="info", timeout_keep_alive=KEEPALIVE_SEC)
+                    log_level="info", timeout_keep_alive=KEEPALIVE_SEC,
+                    access_log=os.getenv("UVICORN_ACCESS_LOG", "0").strip().lower()
+                    in ("1", "true", "yes", "on"))

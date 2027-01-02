@@ -178,6 +178,14 @@ def main():
     check("root redirects to login", r.status_code == 302 and "/login" in r.headers.get("location", ""), r.status_code)
     r = public.get(BASE + "/login", timeout=10)
     check("login page", r.status_code == 200 and "pw-toggle" in r.text and "忘记密码" in r.text, r.status_code)
+    rp = public.get(BASE + "/login", headers={"X-Request-ID": "it-req-12345678"}, timeout=10)
+    check("request id header echoed",
+          rp.status_code == 200 and rp.headers.get("x-request-id") == "it-req-12345678",
+          rp.headers.get("x-request-id"))
+    rp2 = public.get(BASE + "/login", headers={"X-Request-ID": "bad id!!"}, timeout=10)
+    rid2 = rp2.headers.get("x-request-id", "")
+    check("invalid request id replaced with generated",
+          rid2.startswith("req_") and len(rid2) == 20, rid2)
     check("csp allows store payment", "https://store.microsoft.com" in r.headers.get("content-security-policy", ""),
           r.headers.get("content-security-policy", "")[:200])
     for path, must in [

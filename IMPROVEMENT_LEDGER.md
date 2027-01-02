@@ -8,7 +8,6 @@
 
 | ID | 优先级 | 状态 | 任务 | 验收 / 证据 |
 |---|---|---|---|---|
-| D1-1 | P2 | todo | `request_id` 中间件 + 结构化脱敏日志 | 日志可按 request_id 串联；错误注入测试 |
 | D1-2 | P2 | todo | 管理员指标接口（请求/p95/5xx/AI/上传/Store/备份） | 鉴权与脱敏测试通过 |
 | B1-1 | P2 | todo | 今日复习沉浸视图 + 首页完成环 | 完成/跳过/收尾更新 due 与统计；UI 回归 |
 | B1-2 | P2 | todo | 引导提示升级路径（提示层数→worked example→同结构变式→已看解析） | 状态机与事件字段可追踪；AI eval 补充用例 |
@@ -32,6 +31,7 @@
 | W0-5 | 2027-01-02 | AI 评测基线（smoke + full） | smoke 19/20（1 个归一化假阴性）；full 55/61（6 个均为归一化假阴性） |
 | W0-6 | 2027-01-02 | 生产健康基线 | 登录 200/597ms；`cuoti`/`caddy` active；备份 8.4h；磁盘 10%；证书剩 67 天 |
 | W1-1 | 2027-01-02 | 修复 AI eval 归一化假阴性并补离线回归 | `tests/ai_eval.py` 支持 dfrac/百分号/化学下标/xlongequal/空格双形态/中文标点；`ai_eval_normalize_test.py` 16 项 + 61 条基线答案全过；`run_gates.sh quick` 全绿 |
+| D1-1 | 2027-01-02 | `request_id` 中间件 + 结构化脱敏日志 | `main.py` 新增 `_request_id_ctx`/`_new_request_id`/`_log_structured` 与最外层 `request_context_middleware`：校验/生成 `X-Request-ID` 并回写响应头、记录脱敏 `http_request` JSON（method/路由模板/status/latency_ms/uid/error_type，无 query/header/body/raw error）、未处理异常返回 500 JSON+request_id；AI 调用写入关联 `ai_call` JSON；默认关闭 uvicorn 原始 access log（环境变量可恢复）；`request_logging_test.py` 12 项（含错误注入）与 integration 192/192、full 门禁全绿；隔离服务日志验证 1119 条 JSON、无敏感字段 |
 | W1-6 | 2027-01-02 | AI 纠错反馈归因与待复现清单 | `ai_feedback` 新增 `model_version/prompt_version` 并自动从 `ai_quality_log`/默认 prompt 捕获；`/api/admin/ai-feedback` 增加 by_model/by_prompt/by_target_reason/new_count/repro_queue/export_url；新增 `/api/admin/ai-feedback/export` CSV（防公式注入）与 admin.html 展示/导出；新增 `ops/improvement/feedback_triage.py`（DB/CSV/JSON → state/feedback/latest.md/json 待复现清单）；`LOOP_PROMPT.md` 增加每轮检查 `feedback_inbox.csv`；`ai_feedback_triage_test.py` 20 项；full 门禁全绿（security 90/90、integration 190/190）；本轮无新反馈导出文件；已部署生产（main.py `066ea966…17d95230`、admin.html `e131281b…595d4a7a`，备份 `code-20270102-163918`，哈希一致，smoke 10/10，健康巡检 ok，10 分钟观察 10/10 ok） |
 | W1-5 | 2027-01-02 | AI 调用可观测性 | `ai_call_log` 表 + `_ai_chat_create` 统一封装 12 处 AI 调用：记录 kind/model/attempt/stream/ok/error_type(枚举)/latency_ms/prompt/completion/reasoning/total tokens/estimated_cost；不存 prompt/响应/异常原文；流式代理捕获最终 usage；管理端 `/api/admin/ai-observability` + `/api/admin/llm.observability` 聚合（p50/p95/失败分类/重试/成本）+ admin.html 展示；账号合并/删除清理；`ai_observability_test.py` 32 项、security 90/90、integration 189/189、full 门禁全绿；真实探针 4 条调用日志验证 token/延迟/成本；已部署生产（main.py `a6a064c8…743770`、admin.html `4023fcb0…e8a54ac`，备份 `code-20270102-154135`，哈希一致，smoke 10/10，健康巡检 ok，10 分钟观察 10/10 ok） |
 | W1-4 | 2027-01-02 | 三态复核模型与“待核对”提示 | `main.py` 新增 `review_status=verified/needs_review/rejected`：低置信/分歧且有答案时返回 `needs_review`（`verified=false`，不隐藏不伪装），确定性硬伤/复核残缺仍隐藏；`parse_solution_json`/`_solution_usable` 兼容旧 verified 缓存；导出/讲解页与详情页增加“待核对”警告并替换误导性免责声明；20 语言词表补齐；`ai_quality_test.py` 新增状态/导出测试，新增 `review_status_ui_test.js` 16 项；full 门禁全绿；真实探针 2/2；已部署生产（main.py/index.html/export_render.js/20 语言词表，备份 `code-20270102-144240`，哈希一致，smoke 10/10，健康巡检 ok，10 分钟观察 10/10 ok） |
@@ -41,7 +41,8 @@
 ## 阻塞 / 观察
 
 - 生产管理员口令已更换（环境变量口令 401），不直接读取生产库或密钥文件；运营指标后续通过新增只读指标接口与本地测试/用户反馈获取。
-- 下一轮候选（D1-1）：`request_id` 中间件 + 结构化脱敏日志。
+- 下一轮候选（D1-2）：管理员指标接口（请求/p95/5xx/AI/上传/Store/备份）。
+- D1-1 说明：`UVICORN_ACCESS_LOG=1` 可恢复 uvicorn 原始 access log；默认用结构化 `http_request` 日志替代，避免 query 泄露。
 - W1-6 说明：每轮循环检查 `ops/improvement/state/feedback_inbox.csv`（管理员从 /api/admin/ai-feedback/export 导出；不直连生产库）；本轮检查时该文件不存在，已记录“无新反馈导出”。
 - W1-5 说明：成本为按可配置单价（`AI_COST_INPUT_PER_M`/`AI_COST_OUTPUT_PER_M`，默认 2/8 元每百万 token）的估算值，不是账单金额；观测数据只存脱敏元数据。
 - W1-4 说明：`needs_review` 解答会展示但带显著“待核对”警告和专用免责声明；`rejected`（确定性硬伤/复核残缺）继续隐藏。不会把 `needs_review` 标成 `verified`。
@@ -57,3 +58,4 @@
 - 2027-01-02 14:41 第 4 轮 W1-4 完成：三态复核模型、详情/导出/讲解“待核对”提示、19 语言补齐、UI/API 回归与真实探针 2/2；下一轮 W1-5。
 - 2027-01-02 15:40 第 5 轮 W1-5 完成：统一 AI 调用观测（延迟/token/失败分类/成本估算）、管理端只读指标接口与面板展示、脱敏与清理；full 门禁全绿、真实探针日志验证；下一轮 W1-6。
 - 2027-01-02 16:38 第 6 轮 W1-6 完成：反馈版本归因、管理聚合/CSV 导出、待复现清单脚本与循环检查机制；full 门禁全绿；下一轮 D1-1。
+- 2027-01-02 17:38 第 7 轮 D1-1 完成：request_id 中间件、结构化脱敏日志、错误注入测试；full 门禁全绿（integration 192/192）；下一轮 D1-2。
