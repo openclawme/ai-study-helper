@@ -142,7 +142,7 @@ def setup(gen, ver, vgen=None, vver=None):
 def test_pass():
     fake = setup([GOOD_SOL], [PASS_VER])
     out = main.call_solution(dict(ITEM), uid=1)
-    assert out["version"] == main.SOLUTION_VERSION == 4
+    assert out["version"] == main.SOLUTION_VERSION == 5
     assert out["verified"] is True and out["answer"] == "$x=3$"
     assert out["verification"]["confidence"] == "high"
     assert main._solution_usable(out)
@@ -297,7 +297,11 @@ def test_legacy_cache_rejected_and_parse():
     legacy = main.parse_solution_json({"version": 3, "answer": "$x=3$", "methods": [],
                                        "verified": True})
     assert legacy is not None and not main._solution_usable(legacy)
-    verified = main.parse_solution_json(dict(GOOD_SOL, version=4, verified=True,
+    v4 = main.parse_solution_json(dict(GOOD_SOL, version=4, verified=True,
+                                       verification={"verdict": "pass", "confidence": "high",
+                                                     "figures_valid": True}))
+    assert v4 is not None and not main._solution_usable(v4)
+    verified = main.parse_solution_json(dict(GOOD_SOL, version=5, verified=True,
                                              verification={"verdict": "pass", "confidence": "high",
                                                            "figures_valid": True}))
     assert main._solution_usable(verified)
@@ -307,6 +311,51 @@ def test_legacy_cache_rejected_and_parse():
     assert main._verification_passed(v)
     assert not main._verification_passed(dict(v, issues=["仍有疑点"]))
     print("PASS test_legacy_cache_rejected_and_parse")
+
+
+def test_deterministic_unit_and_chem_gate():
+    """Deterministic unit/chem checks must block bad answers even if verifier says pass."""
+    old_attempts = main.AI_SOLUTION_REPAIR_ATTEMPTS
+    main.AI_SOLUTION_REPAIR_ATTEMPTS = 0
+    try:
+        unit_item = {
+            "id": 77, "subject": "物理", "tag": "体积", "kind": "mistake",
+            "analysis": "", "clean_text": "一个长方体的长、宽、高分别是 5 cm、4 cm、3 cm，求它的体积。",
+            "orig_path": "", "clean_path": "",
+        }
+        wrong_unit = dict(GOOD_SOL, answer="$60\\ \\text{cm}$")
+        setup([wrong_unit], [PASS_VER])
+        try:
+            main.call_solution(dict(unit_item), uid=1)
+        except RuntimeError as e:
+            assert "单位量纲" in str(e), str(e)
+        else:
+            raise AssertionError("wrong unit answer must be blocked even when verifier passes")
+        right_unit = dict(GOOD_SOL, answer="$60\\ \\text{cm}^3$")
+        setup([right_unit], [PASS_VER])
+        out = main.call_solution(dict(unit_item), uid=1)
+        assert out["verified"] is True and out["version"] == 5
+
+        chem_item = {
+            "id": 78, "subject": "化学", "tag": "配平", "kind": "mistake",
+            "analysis": "", "clean_text": "配平化学方程式：$\\text{CH}_4+\\text{O}_2 \\rightarrow \\text{CO}_2+\\text{H}_2O$。",
+            "orig_path": "", "clean_path": "",
+        }
+        wrong_chem = dict(GOOD_SOL, answer="CH4+O2=CO2+H2O")
+        setup([wrong_chem], [PASS_VER])
+        try:
+            main.call_solution(dict(chem_item), uid=1)
+        except RuntimeError as e:
+            assert "化学方程式" in str(e), str(e)
+        else:
+            raise AssertionError("unbalanced equation must be blocked even when verifier passes")
+        right_chem = dict(GOOD_SOL, answer="$\\text{CH}_4+2\\text{O}_2\\xrightarrow{\\text{点燃}}\\text{CO}_2+2\\text{H}_2\\text{O}$")
+        setup([right_chem], [PASS_VER])
+        out = main.call_solution(dict(chem_item), uid=1)
+        assert out["verified"] is True and out["version"] == 5
+    finally:
+        main.AI_SOLUTION_REPAIR_ATTEMPTS = old_attempts
+    print("PASS test_deterministic_unit_and_chem_gate")
 
 
 def test_cas_and_figure_verify_parsers():
@@ -400,6 +449,7 @@ if __name__ == "__main__":
     test_verifier_figure_rejection_triggers_repair()
     test_variant_gate()
     test_legacy_cache_rejected_and_parse()
+    test_deterministic_unit_and_chem_gate()
     test_cas_and_figure_verify_parsers()
     test_review_scheduler()
     test_store_verify_hook()

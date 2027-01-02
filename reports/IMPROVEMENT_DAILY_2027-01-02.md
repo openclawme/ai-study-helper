@@ -49,3 +49,27 @@
 **部署**：本轮只涉及评测数据集、测试与文档，无生产运行时代码改动，不部署。
 
 **下一轮候选**：W1-3 确定性校验扩展（单位量纲 + 化学配平/元素守恒）。
+
+## 第 3 轮（W1-3）：确定性校验扩展（单位量纲 + 化学配平/元素守恒）
+
+**目标**：在原有 SymPy 方程 CAS 之外，为大模型答案增加“不看模型也能拦截”的确定性硬校验；无法可靠判定的题目一律跳过，避免误杀。
+
+**改动**：
+- `main.py`：
+  - 新增单位量纲校验 `_unit_expected_dim` / `_unit_extract_units` / `_unit_verify_answer` / `_unit_solution_issues`：识别题干所求物理量（体积/面积/速度/力/功/功率/压强/密度/电流/电压/电阻/热量/物质的量/摩尔质量/浓度/质量分数等）并检查答案紧跟数字的物理单位量纲；不匹配时进入现有复核失败/自动修正/隐藏流程，并写入 `ai_quality_log` 的 `solution_unit`。
+  - 新增化学方程式校验 `_chem_trigger_given` / `_chem_normalize_answer` / `_chem_parse_formula` / `_chem_parse_equation` / `_chem_verify_answer` / `_chem_solution_issues`：对“配平 / 写出…化学方程式”类题目解析中性化学方程式（支持 LaTeX 箭头、`\xlongequal{}`、括号基团、整数/分数系数、沉淀/气体符号），核对反应前后各元素守恒；不守恒时拦截并写入 `solution_chem`；离子方程式等超出子集的情况跳过。
+  - `SOLUTION_VERSION` 4 → 5，旧缓存强制重新生成并通过新的确定性校验。
+- `tests/deterministic_checks_test.py`：新增 30 项独立单元测试（正确/错误单位、LaTeX 单位、功率/做功消歧、质量分数、密度、摩尔质量/浓度、化学配平、括号基团、分数系数、非触发题/无方程/离子方程式跳过等）。
+- `tests/ai_quality_test.py`：版本断言更新为 5；新增 `test_deterministic_unit_and_chem_gate`，验证即使 AI 复核员误判通过，错误单位/未配平答案也会被拦截并触发失败流程。
+- `ops/improvement/run_gates.sh`：static 阶段纳入 `deterministic_checks_test.py` 与 `ai_quality_test.py`。
+
+**验证**：
+- `tests/deterministic_checks_test.py`：PASS（30 checks）。
+- `tests/ai_quality_test.py`：ALL PASSED（13 组测试，含新确定性门禁）。
+- 离线重放：176 条评测用例的 115 条 `reference_answer` 中所有触发检查的 23 条 0 误判；Wave 0 基线 61 条 + W1-2 探针 9 条保存答案均 0 误判。
+- 真实 API 探针（`math_cube_volume`、`phys_force_fma`、`chem_balance_methane`、`chem_balance_fe_o2`）：**4/4 通过**，报告 `reports/baseline/ai_eval_w1_3_probe_2027-01-02.json`；估算约 8~10 次调用，今日累计约 210~230 次，未超预算。
+- `ops/improvement/run_gates.sh full`：全绿（static + deterministic + ai_quality + security 89/89 + integration 187/187 + quick + sprint1 + globalization 75/75）。
+
+**部署**：涉及 `main.py` 生产运行时改动，已按门禁部署流程执行（见下方部署记录）。
+
+**下一轮候选**：W1-4 复核状态模型 `verified/needs_review/rejected` 与前端“待核对”提示。

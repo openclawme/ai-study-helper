@@ -1213,7 +1213,7 @@ def parse_figure_json(raw: Any) -> Optional[Dict[str, Any]]:
     return d
 
 
-SOLUTION_VERSION = 4   # 4 = 答案和解题图都必须通过独立复核（verified=true）；旧缓存按缺失重新生成
+SOLUTION_VERSION = 5   # 5 = 增加单位量纲与化学方程式守恒确定性校验；旧缓存重新生成
 
 
 def _normalize_solution_figure(raw: Any) -> Optional[Dict[str, Any]]:
@@ -3251,6 +3251,404 @@ def _cas_solution_issues(it: Dict[str, Any], sol: Dict[str, Any],
     return [str(res.get("reason") or "确定性验算不一致")]
 
 
+# =============================================================================
+# 确定性校验：单位量纲 + 化学方程式配平/元素守恒（W1-3）
+# 目标是给“物理量答案单位明显错误 / 化学方程式不守恒”加一层独立于大模型的硬校验。
+# 无法可靠判定的题目一律返回 None/[]（不拦），避免误杀正确解析。
+# =============================================================================
+
+_U_D0 = (0, 0, 0, 0, 0, 0)       # 无量纲
+_U_L = (1, 0, 0, 0, 0, 0)        # 长度
+_U_M = (0, 1, 0, 0, 0, 0)        # 质量
+_U_T = (0, 0, 1, 0, 0, 0)        # 时间
+_U_I = (0, 0, 0, 1, 0, 0)        # 电流
+_U_N = (0, 0, 0, 0, 1, 0)        # 物质的量
+_U_K = (0, 0, 0, 0, 0, 1)        # 温度
+_U_AREA = (2, 0, 0, 0, 0, 0)
+_U_VOL = (3, 0, 0, 0, 0, 0)
+_U_SPEED = (1, 0, -1, 0, 0, 0)
+_U_ACCEL = (1, 0, -2, 0, 0, 0)
+_U_FORCE = (1, 1, -2, 0, 0, 0)
+_U_ENERGY = (2, 1, -2, 0, 0, 0)
+_U_POWER = (2, 1, -3, 0, 0, 0)
+_U_PRESSURE = (-1, 1, -2, 0, 0, 0)
+_U_DENSITY = (-3, 1, 0, 0, 0, 0)
+_U_VOLTAGE = (2, 1, -3, -1, 0, 0)
+_U_RESIST = (2, 1, -3, -2, 0, 0)
+_U_CHARGE = (0, 0, 1, 1, 0, 0)
+_U_FREQ = (0, 0, -1, 0, 0, 0)
+_U_MOLAR_MASS = (0, 1, 0, 0, -1, 0)
+_U_MOLAR_CONC = (-3, 0, 0, 0, 1, 0)
+_U_HEAT_CAP = (2, 0, -2, 0, 0, -1)
+
+_UNIT_ALIASES: Dict[str, Tuple[int, int, int, int, int, int]] = {}
+
+
+def _unit_add(dim: Tuple[int, int, int, int, int, int], *aliases: str) -> None:
+    for a in aliases:
+        _UNIT_ALIASES[a] = dim
+
+
+_unit_add(_U_D0, "%", "％")
+_unit_add(_U_L, "m", "米", "km", "千米", "公里", "cm", "厘米", "mm", "毫米", "dm", "分米", "μm", "um", "nm", "纳米")
+_unit_add(_U_AREA, "m^2", "m²", "m2", "平方米", "cm^2", "cm²", "cm2", "平方厘米",
+          "dm^2", "dm²", "dm2", "平方分米", "mm^2", "mm²", "mm2", "平方毫米",
+          "km^2", "km²", "km2", "平方千米")
+_unit_add(_U_VOL, "m^3", "m³", "m3", "立方米", "cm^3", "cm³", "cm3", "立方厘米",
+          "dm^3", "dm³", "dm3", "立方分米", "mm^3", "mm³", "mm3", "立方毫米",
+          "L", "l", "升", "mL", "ml", "毫升")
+_unit_add(_U_T, "s", "秒", "ms", "毫秒", "min", "分钟", "分", "h", "小时", "时", "天", "日")
+_unit_add(_U_M, "kg", "千克", "公斤", "g", "克", "mg", "毫克", "t", "吨")
+_unit_add(_U_K, "℃", "°C", "摄氏度", "K", "开尔文")
+_unit_add(_U_FORCE, "N", "牛", "牛顿", "kN", "千牛")
+_unit_add(_U_ENERGY, "J", "焦", "焦耳", "kJ", "千焦", "N·m", "N*m", "kW·h", "kW*h", "千瓦时")
+_unit_add(_U_POWER, "W", "瓦", "瓦特", "kW", "千瓦", "MW", "兆瓦")
+_unit_add(_U_PRESSURE, "Pa", "帕", "帕斯卡", "kPa", "千帕", "MPa", "兆帕",
+          "N/m^2", "N/m²", "N/m2")
+_unit_add(_U_I, "A", "安", "安培", "mA", "毫安")
+_unit_add(_U_VOLTAGE, "V", "伏", "伏特", "kV", "千伏", "mV", "毫伏")
+_unit_add(_U_RESIST, "Ω", "欧", "欧姆", "ohm", "kΩ", "千欧", "MΩ", "兆欧")
+_unit_add(_U_CHARGE, "C", "库", "库仑")
+_unit_add(_U_FREQ, "Hz", "赫兹", "赫", "kHz", "千赫")
+_unit_add(_U_N, "mol", "摩尔", "mmol", "毫摩尔")
+_unit_add(_U_MOLAR_MASS, "g/mol", "kg/mol", "g·mol^-1", "g*mol^-1", "克/摩尔", "克每摩尔")
+_unit_add(_U_MOLAR_CONC, "mol/L", "mol/l", "mol·L^-1", "mol*L^-1", "mol/m^3", "mmol/L")
+_unit_add(_U_DENSITY, "kg/m^3", "kg/m3", "kg/m³", "g/cm^3", "g/cm3", "g/cm³",
+          "g/mL", "g/ml", "g/L", "kg/L", "千克每立方米", "克每立方厘米",
+          "kg·m^-3", "g·cm^-3")
+_unit_add(_U_SPEED, "m/s", "km/h", "cm/s", "mm/s", "m·s^-1", "m*s^-1",
+          "米/秒", "米每秒", "千米/小时", "千米每小时", "公里/小时", "公里每小时")
+_unit_add(_U_ACCEL, "m/s^2", "m/s2", "m/s²", "cm/s^2", "m·s^-2", "m*s^-2",
+          "米/秒^2", "米每二次方秒", "米/秒²")
+_unit_add(_U_HEAT_CAP, "J/(kg·℃)", "J/(kg*℃)", "J/(kg·°C)", "J/(kg*°C)",
+          "J/(kg·K)", "J/(kg*K)", "J/(kg℃)", "J/(kg*℃)")
+
+_UNIT_ALIASES_SORTED = sorted(_UNIT_ALIASES.items(), key=lambda kv: (-len(kv[0]), kv[0]))
+
+_UNIT_QUANTITIES = [
+    ("溶质质量分数", _U_D0), ("质量分数", _U_D0), ("物质的量浓度", _U_MOLAR_CONC),
+    ("摩尔质量", _U_MOLAR_MASS), ("物质的量", _U_N), ("比热容", _U_HEAT_CAP),
+    ("加速度", _U_ACCEL), ("速度", _U_SPEED), ("速率", _U_SPEED),
+    ("路程", _U_L), ("距离", _U_L), ("长度", _U_L), ("高度", _U_L),
+    ("深度", _U_L), ("周长", _U_L), ("半径", _U_L), ("直径", _U_L), ("位移", _U_L),
+    ("面积", _U_AREA), ("体积", _U_VOL), ("容积", _U_VOL), ("时间", _U_T),
+    ("重力", _U_FORCE), ("浮力", _U_FORCE), ("压力", _U_FORCE), ("拉力", _U_FORCE),
+    ("推力", _U_FORCE), ("支持力", _U_FORCE), ("摩擦力", _U_FORCE),
+    ("合力", _U_FORCE), ("作用力", _U_FORCE), ("力", _U_FORCE),
+    ("热量", _U_ENERGY), ("动能", _U_ENERGY), ("势能", _U_ENERGY),
+    ("内能", _U_ENERGY), ("能量", _U_ENERGY), ("功", _U_ENERGY),
+    ("功率", _U_POWER), ("压强", _U_PRESSURE), ("密度", _U_DENSITY),
+    ("电流", _U_I), ("电压", _U_VOLTAGE), ("电阻", _U_RESIST),
+    ("电荷量", _U_CHARGE), ("频率", _U_FREQ), ("温度", _U_K),
+    ("质量", _U_M), ("效率", _U_D0),
+]
+_UNIT_QUANTITY_MAP = dict(_UNIT_QUANTITIES)
+_UNIT_QUANTITY_RE = re.compile(
+    "|".join(re.escape(q) for q, _ in sorted(_UNIT_QUANTITIES, key=lambda x: -len(x[0]))))
+
+
+def _unit_prepare_text(text: Any) -> str:
+    s = str(text or "")
+    for _ in range(3):
+        s = re.sub(r"\\(?:d|t)?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", r"\1/\2", s)
+        s = re.sub(r"\\(?:text|mathrm|mathbf|mathit|operatorname|ce)\{([^{}]*)\}", r"\1", s)
+    s = s.replace("\\Omega", "Ω").replace("\\omega", "Ω")
+    s = s.replace("\\mu", "μ").replace("\\circ", "°")
+    s = s.replace("\\%", "%").replace("\\left", "").replace("\\right", "")
+    for cmd in ("\\,", "\\;", "\\!", "\\ "):
+        s = s.replace(cmd, " ")
+    s = s.replace("\\cdot", "·").replace("\\times", "×")
+    for a, b in (("⁻¹", "^-1"), ("⁻²", "^-2"), ("⁻³", "^-3"),
+                 ("²", "^2"), ("³", "^3"), ("¹", "^1"), ("⁰", "^0")):
+        s = s.replace(a, b)
+    s = s.replace("−", "-").replace("$", "")
+    return s
+
+
+def _unit_expected_dim(clean_text: Any) -> Optional[Tuple[int, int, int, int, int, int]]:
+    """只在题干明确问某个物理量时返回其量纲，否则返回 None（不拦）。"""
+    s = str(clean_text or "")
+    # A) 求/计算/算出 后面的最后一个物理量（忽略“其中已知质量…”里的给定物理量）
+    for m in re.finditer(r"(?<!要)(?<!需)(?:求|计算|算出)([^。；？?！!]{0,80})", s):
+        clause = m.group(1)
+        qs = list(_UNIT_QUANTITY_RE.finditer(clause))
+        if qs:
+            return _UNIT_QUANTITY_MAP[qs[-1].group(0)]
+    # B) “多大的力 / 多少热量 / 多长时间”
+    m = re.search(rf"(?:多大|多少|多长|几)(?:的)?({_UNIT_QUANTITY_RE.pattern})", s)
+    if m:
+        return _UNIT_QUANTITY_MAP[m.group(1)]
+    # C) “重力是多少 / 压强为多少 / 速度多大 / 周长约为多少”
+    m = re.search(
+        rf"({_UNIT_QUANTITY_RE.pattern})(?:大约|约)?(?:(?:约)?为|是|等于)?(?:多少|多大|多长|几)",
+        s)
+    if m:
+        return _UNIT_QUANTITY_MAP[m.group(1)]
+    return None
+
+
+def _unit_extract_units(answer: str) -> List[Tuple[str, Tuple[int, int, int, int, int, int]]]:
+    """只收集紧跟数字后面的已知单位，避免把变量名/英文单词误判成单位。"""
+    s = _unit_prepare_text(answer)
+    found: List[Tuple[str, Tuple[int, int, int, int, int, int]]] = []
+    for m in re.finditer(r"(?<![A-Za-z0-9.])[-+]?\d+(?:\.\d+)?", s):
+        tail = s[m.end():].lstrip()
+        if not tail:
+            continue
+        for alias, dim in _UNIT_ALIASES_SORTED:
+            if not tail.startswith(alias):
+                continue
+            end_ch = tail[len(alias):len(alias) + 1]
+            if (alias[-1].isascii() and alias[-1].isalpha()
+                    and end_ch and end_ch.isascii() and end_ch.isalpha()):
+                continue  # 例如 m 不能匹配 mol 的开头
+            found.append((alias, dim))
+            break
+    return found
+
+
+def _unit_verify_answer(clean_text: str, answer: str) -> Optional[Dict[str, Any]]:
+    expected = _unit_expected_dim(clean_text)
+    if not expected:
+        return None
+    units = _unit_extract_units(answer or "")
+    if not units:
+        return None  # 单位无法识别/未写单位时不误杀，交给 AI 复核
+    if any(dim == expected for _, dim in units):
+        return {"status": "ok", "expected": list(expected),
+                "units": [a for a, _ in units]}
+    seen = []
+    for a, _ in units:
+        if a not in seen:
+            seen.append(a)
+    return {"status": "mismatch",
+            "reason": (f"确定性单位量纲校验不一致：答案使用了单位 {'/'.join(seen)}，"
+                       "与题目所求物理量的量纲不匹配"),
+            "expected": list(expected), "units": seen}
+
+
+def _unit_solution_issues(it: Dict[str, Any], sol: Dict[str, Any],
+                          uid: Optional[int] = None) -> List[str]:
+    t0 = time.time()
+    try:
+        res = _unit_verify_answer(it.get("clean_text") or "", sol.get("answer") or "")
+    except Exception:
+        return []
+    if not res:
+        return []
+    ok = res.get("status") == "ok"
+    _ai_quality_log("solution_unit", ok, it, uid,
+                    detail=("通过：" + ",".join(res.get("units") or [])) if ok
+                    else str(res.get("reason") or "单位量纲不一致"),
+                    latency_ms=int((time.time() - t0) * 1000),
+                    prompt_version="unit-dim-v1")
+    if ok:
+        return []
+    return [str(res.get("reason") or "确定性单位量纲校验不一致")]
+
+
+# ---- 化学方程式配平 / 元素守恒（可判定子集：中性分子、整数/分数系数）----
+
+_CHEM_ELEMENTS = frozenset((
+    "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn "
+    "Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce "
+    "Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn "
+    "Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl "
+    "Mc Lv Ts Og"
+).split())
+
+
+def _chem_trigger_given(clean_text: Any) -> bool:
+    s = str(clean_text or "")
+    if "配平" in s:
+        return True
+    if re.search(r"(写出|书写|完成|用化学方程式表示)[^。；？?！!]{0,30}化学方程式", s):
+        return True
+    if re.search(r"化学方程式表示", s):
+        return True
+    return False
+
+
+def _chem_normalize_answer(text: Any) -> str:
+    s = str(text or "")
+    for _ in range(3):
+        s = re.sub(r"\\(?:text|mathrm|mathbf|mathit|operatorname|ce)\{([^{}]*)\}", r"\1", s)
+    s = re.sub(
+        r"\\(?:xlongequal|xrightarrow|xleftarrow|longrightarrow|rightarrow|to|"
+        r"rightleftharpoons|leftrightharpoons)(?:\[[^\]]*\])?(?:\{[^{}]*\})?",
+        "=", s)
+    s = s.replace("\\,", " ").replace("\\;", " ").replace("\\!", "").replace("\\ ", " ")
+    s = s.replace("$", "").replace("_", "")
+    for arrow in ("⟶", "→", "⇌", "=>", "->"):
+        s = s.replace(arrow, "=")
+    s = s.replace("↑", "").replace("↓", "")
+    s = re.sub(r"\(\s*(?:s|l|g|aq)\s*\)", "", s, flags=re.I)
+    s = re.sub(r"\s+", "", s)
+    return s
+
+
+def _chem_parse_formula(formula: str) -> Optional[Dict[str, Any]]:
+    from fractions import Fraction
+    s = str(formula or "").strip()
+    if not s or len(s) > 80:
+        return None
+    stack: List[Dict[str, Fraction]] = [{}]
+    i = 0
+    while i < len(s):
+        ch = s[i]
+        if ch == "(":
+            stack.append({})
+            i += 1
+        elif ch == ")":
+            if len(stack) <= 1:
+                return None
+            i += 1
+            m = re.match(r"\d+", s[i:])
+            mult = int(m.group(0)) if m else 1
+            if mult <= 0 or mult > 1000:
+                return None
+            i += len(m.group(0)) if m else 0
+            inner = stack.pop()
+            if not inner:
+                return None
+            for el, n in inner.items():
+                stack[-1][el] = stack[-1].get(el, Fraction(0)) + n * mult
+        elif "A" <= ch <= "Z":
+            if i + 1 < len(s) and "a" <= s[i + 1] <= "z":
+                sym = s[i:i + 2]
+                i += 2
+            else:
+                sym = ch
+                i += 1
+            if sym not in _CHEM_ELEMENTS:
+                return None
+            m = re.match(r"\d+", s[i:])
+            count = int(m.group(0)) if m else 1
+            if count <= 0 or count > 1000:
+                return None
+            i += len(m.group(0)) if m else 0
+            stack[-1][sym] = stack[-1].get(sym, Fraction(0)) + count
+        else:
+            return None
+    if len(stack) != 1 or not stack[0]:
+        return None
+    return stack[0]
+
+
+def _chem_parse_term(term: str) -> Optional[Tuple[Any, Dict[str, Any]]]:
+    from fractions import Fraction
+    t = str(term or "").strip()
+    if not t or len(t) > 100:
+        return None
+    coeff: Any = Fraction(1)
+    m = re.match(r"(\d+)/(\d+)", t)
+    if m:
+        den = int(m.group(2))
+        if den <= 0 or int(m.group(1)) <= 0:
+            return None
+        coeff = Fraction(int(m.group(1)), den)
+        t = t[m.end():]
+    else:
+        m = re.match(r"(\d+)", t)
+        if m:
+            val = int(m.group(1))
+            if val <= 0 or val > 10000:
+                return None
+            coeff = Fraction(val)
+            t = t[m.end():]
+    if not t or not re.fullmatch(r"[A-Za-z0-9()]+", t):
+        return None
+    counts = _chem_parse_formula(t)
+    if counts is None:
+        return None
+    return coeff, counts
+
+
+def _chem_parse_equation(eq_text: str) -> Optional[Tuple[Dict[str, Any], Dict[str, Any]]]:
+    from fractions import Fraction
+    s = str(eq_text or "").strip()
+    if s.count("=") != 1:
+        return None
+    left_s, right_s = s.split("=", 1)
+    if not left_s or not right_s:
+        return None
+
+    def side_counts(side: str) -> Optional[Dict[str, Any]]:
+        totals: Dict[str, Any] = {}
+        terms = side.split("+")
+        if not terms:
+            return None
+        for term in terms:
+            parsed = _chem_parse_term(term)
+            if parsed is None:
+                return None
+            coeff, counts = parsed
+            for el, n in counts.items():
+                totals[el] = totals.get(el, Fraction(0)) + coeff * n
+        return totals
+
+    left = side_counts(left_s)
+    right = side_counts(right_s)
+    if left is None or right is None:
+        return None
+    return left, right
+
+
+_CHEM_TERM = r"(?:\d+(?:/\d+)?)?[A-Z][A-Za-z0-9()]*"
+_CHEM_EQ_RE = re.compile(rf"{_CHEM_TERM}(?:\+{_CHEM_TERM})*={_CHEM_TERM}(?:\+{_CHEM_TERM})*")
+
+
+def _chem_verify_answer(clean_text: str, answer: str) -> Optional[Dict[str, Any]]:
+    if not _chem_trigger_given(clean_text):
+        return None
+    s = _chem_normalize_answer(answer or "")
+    if "=" not in s:
+        return None
+    # 离子方程式涉及电荷/电子守恒，超出本批可判定子集，交给 AI 复核。
+    if "离子" in str(clean_text or "") or "^" in s:
+        return None
+    equations = []
+    for m in _CHEM_EQ_RE.finditer(s):
+        parsed = _chem_parse_equation(m.group(0))
+        if parsed is not None:
+            equations.append((m.group(0), parsed))
+    if not equations:
+        return None  # 无法解析成可靠的化学方程式时不误杀
+    for eq_text, (left, right) in equations:
+        elements = sorted(set(left) | set(right))
+        bad = []
+        for el in elements:
+            lv = left.get(el, 0)
+            rv = right.get(el, 0)
+            if lv != rv:
+                bad.append(f"{el} 左={lv} 右={rv}")
+        if bad:
+            return {"status": "mismatch",
+                    "reason": "化学方程式元素不守恒（未配平）：" + "；".join(bad) + f"（{eq_text[:80]}）",
+                    "equation": eq_text}
+    return {"status": "ok", "equations": [e for e, _ in equations]}
+
+
+def _chem_solution_issues(it: Dict[str, Any], sol: Dict[str, Any],
+                          uid: Optional[int] = None) -> List[str]:
+    t0 = time.time()
+    try:
+        res = _chem_verify_answer(it.get("clean_text") or "", sol.get("answer") or "")
+    except Exception:
+        return []
+    if not res:
+        return []
+    ok = res.get("status") == "ok"
+    _ai_quality_log("solution_chem", ok, it, uid,
+                    detail=("通过：" + ",".join(res.get("equations") or [])) if ok
+                    else str(res.get("reason") or "化学方程式不守恒"),
+                    latency_ms=int((time.time() - t0) * 1000),
+                    prompt_version="chem-balance-v1")
+    if ok:
+        return []
+    return [str(res.get("reason") or "化学方程式元素不守恒（未配平）")]
+
+
 def _solution_question_text(it: Dict[str, Any], include_analysis: bool = True) -> str:
     """构造题目上下文；复核员用 include_analysis=False，避免被既有错因/批改结论带偏。"""
     kind = norm_kind(it.get("kind"))
@@ -3535,6 +3933,8 @@ def call_solution(it: Dict[str, Any], uid: Optional[int] = None) -> Dict[str, An
     for round_no in range(AI_SOLUTION_REPAIR_ATTEMPTS + 1):
         fig_issues = _solution_figure_issues(sol)
         cas_issues = _cas_solution_issues(it, sol, uid)
+        unit_issues = _unit_solution_issues(it, sol, uid)
+        chem_issues = _chem_solution_issues(it, sol, uid)
         has_figs = _solution_has_figures(sol)
         vt0 = time.time()
         try:
@@ -3546,7 +3946,7 @@ def call_solution(it: Dict[str, Any], uid: Optional[int] = None) -> Dict[str, An
             raise RuntimeError(f"答案复核失败，已隐藏未复核答案：{e}")
         ver = dict(ver)
         merged_issues: List[str] = []
-        for msg in (list(ver.get("issues") or []) + fig_issues + cas_issues + [
+        for msg in (list(ver.get("issues") or []) + fig_issues + cas_issues + unit_issues + chem_issues + [
                 *(["复核未确认解题图正确（figures_valid 不是 true）"]
                   if has_figs and ver.get("figures_valid") is not True else []),
                 *(["复核指出解题图存在错误或缺失必要图形"]

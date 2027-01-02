@@ -1,0 +1,149 @@
+{
+  "ran_at": "2027-01-02 13:41:26",
+  "suite": "full",
+  "model": "deepseek-flash",
+  "prompt_version": "solution-v5-numeric-physics-no-decor",
+  "solution_version": 5,
+  "coverage": {
+    "total": 4,
+    "suite": {
+      "smoke": 2,
+      "full": 2
+    },
+    "subject": {
+      "数学": 1,
+      "物理": 1,
+      "化学": 2
+    },
+    "lang": {
+      "zh-CN": 4
+    },
+    "input_type": {
+      "photo": 2,
+      "text": 1,
+      "multi_question": 1
+    },
+    "mode": {
+      "solution": 4
+    },
+    "deterministic_check": {
+      "unit": 2,
+      "balance": 2
+    },
+    "prompt_version": {
+      "solution-v5-numeric-physics-no-decor": 4
+    },
+    "non_solution_or_adversarial": 0
+  },
+  "total": 4,
+  "passed": 4,
+  "pass_rate": 100.0,
+  "by_mode": {
+    "solution": {
+      "total": 4,
+      "passed": 4
+    }
+  },
+  "results": [
+    {
+      "id": "math_cube_volume",
+      "ok": true,
+      "elapsed_s": 2.7,
+      "mode": "solution",
+      "input_type": "photo",
+      "lang": "zh-CN",
+      "answer": "该长方体的体积为 $60\\ \\text{cm}^3$",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 13:41:11",
+        "independent_answer": "60 cm³",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "det_ok": true,
+      "deterministic_check": "unit"
+    },
+    {
+      "id": "phys_force_fma",
+      "ok": true,
+      "elapsed_s": 2.8,
+      "mode": "solution",
+      "input_type": "text",
+      "lang": "zh-CN",
+      "answer": "需要的力 $F=6\\ \\text{N}$（方向与加速度方向相同）",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 13:41:14",
+        "independent_answer": "F=ma=2 kg×3 m/s²=6 N，方向与加速度方向相同",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "det_ok": true,
+      "deterministic_check": "unit"
+    },
+    {
+      "id": "chem_balance_methane",
+      "ok": true,
+      "elapsed_s": 5.1,
+      "mode": "solution",
+      "input_type": "multi_question",
+      "lang": "zh-CN",
+      "answer": "$\\text{CH}_4+2\\text{O}_2 \\rightarrow \\text{CO}_2+2\\text{H}_2\\text{O}$",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 13:41:19",
+        "independent_answer": "\\text{CH}_4+2\\text{O}_2 \\rightarrow \\text{CO}_2+2\\text{H}_2\\text{O}",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "det_ok": true,
+      "deterministic_check": "balance"
+    },
+    {
+      "id": "chem_balance_fe_o2",
+      "ok": true,
+      "elapsed_s": 7.4,
+      "mode": "solution",
+      "input_type": "photo",
+      "lang": "zh-CN",
+      "answer": "$3\\text{Fe}+2\\text{O}_2\\xrightarrow{\\text{点燃}}\\text{Fe}_3\\text{O}_4$",
+      "error": "",
+      "verified": true,
+      "has_figures": false,
+      "verification": {
+        "verdict": "pass",
+        "confidence": "high",
+        "checked_at": "2027-01-02 13:41:26",
+        "independent_answer": "$3\\text{Fe}+2\\text{O}_2\\xrightarrow{\\text{点燃}}\\text{Fe}_3\\text{O}_4$",
+        "figures_valid": true,
+        "issues": []
+      },
+      "matched": true,
+      "missing_terms": [],
+      "forbidden_terms": [],
+      "det_ok": true,
+      "deterministic_check": "balance"
+    }
+  ]
+}
