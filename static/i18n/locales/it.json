@@ -1259,7 +1259,10 @@
         "清理": "Cancella",
         "清理失败：": "Cancellazione non riuscita: ",
         "旧版未归属离线照片，已隔离以免串号。": "Le foto offline legacy non hanno un proprietario dell'account e sono messe in quarantena per evitare caricamenti tra account diversi.",
-        "已清理旧版未归属离线照片": "Foto offline legacy non assegnate cancellate."
+        "已清理旧版未归属离线照片": "Foto offline legacy non assegnate cancellate.",
+        "待核对": "Da verificare",
+        "AI 复核置信度较低或存在分歧，请核对后再采用": "La revisione AI ha bassa affidabilità o ha rilevato discrepanze; verifica prima di usare.",
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；通过严格复核的答案会缓存，低置信或存在分歧的答案会标注“待核对”供参考。": "La prima volta, l'AI genera e revisiona in modo indipendente le spiegazioni e i diagrammi mancanti, il che può richiedere da decine di secondi a qualche minuto. Le risposte verificate rigorosamente vengono memorizzate; le risposte con bassa affidabilità o contestate sono contrassegnate come \"Da verificare\" solo per riferimento."
     },
     "patterns": [
         {
@@ -2113,6 +2116,9 @@
         "figure_verify_failed_body": "Convalida della figura non riuscita",
         "figure_render_error_title": "Rendering della figura non riuscito",
         "please_refer_original": "fare riferimento all'immagine originale",
-        "figure_alt": "Figura"
+        "figure_alt": "Figura",
+        "review_needs_review_title": "Da verificare",
+        "review_needs_review_note": "La revisione AI ha bassa affidabilità o ha rilevato discrepanze. La risposta/spiegazione qui sotto è solo per riferimento; verifica con il tuo insegnante o il libro di testo prima di usarla.",
+        "review_needs_review_disclaimer": "Questa spiegazione è generata dall'AI ma non ha superato una rigorosa revisione indipendente (bassa affidabilità o discrepanza). È solo per riferimento; fidati del tuo insegnante e della domanda originale."
     }
 }

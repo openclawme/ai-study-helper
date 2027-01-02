@@ -41,6 +41,9 @@
     explain_exported_at: '导出时间 ',
     solution_section: '参考答案与解析',
     solution_fig_invalid: '（解题图未通过几何校验，已省略；请以文字推导和原题为准）',
+    review_needs_review_title: '待核对',
+    review_needs_review_note: 'AI 复核置信度较低或存在分歧，以下答案/解析仅供参考，请与老师或课本核对后再采用。',
+    review_needs_review_disclaimer: '以下解析由 AI 生成，但未通过严格独立复核（置信度较低或存在分歧），仅供参考；请以老师讲解和原题为准。',
     online_refs: '联网参考：',
     figure_parse_error_title: '图形规格解析失败',
     figure_parse_error_body: 'AI 返回的 figure-spec 不是合法 JSON，未画图。',
@@ -361,6 +364,12 @@
       : [];
     var hasSol = !!(sol && (sol.answer || methods.length));
     if (!hasSol) return false;
+    if (sol.review_status === 'needs_review') {
+      var warn = el('div', 'review-warning');
+      warn.appendChild(el('div', 'review-warning-title', label('review_needs_review_title')));
+      warn.appendChild(el('div', 'review-warning-note', label('review_needs_review_note')));
+      parent.appendChild(warn);
+    }
     if (sol.answer) {
       appendAnswerBlock(parent, label('ref_answer'), sol.answer, 'answer-answer');
     }
@@ -489,7 +498,9 @@
     }
     root.appendChild(csec);
 
-    root.appendChild(el('div', 'ai-disclaimer', label('ai_disclaimer')));
+    var solNeedsReview = !!(q.solution && q.solution.review_status === 'needs_review');
+    root.appendChild(el('div', 'ai-disclaimer',
+      label(solNeedsReview ? 'review_needs_review_disclaimer' : 'ai_disclaimer')));
     if (data.created_at) {
       root.appendChild(el('div', 'explain-foot', label('explain_exported_at') + data.created_at));
     }
@@ -575,7 +586,9 @@
         var sec = el('section', 'answer-page');
         sec.appendChild(el('h2', 'answer-head',
           label('answer_head') + ' · ' + (it.subject || '') + ' · ' + (it.tag || '')));
-        sec.appendChild(el('div', 'ai-disclaimer', label('ai_disclaimer')));
+        var ansNeedsReview = !!(sol && sol.review_status === 'needs_review');
+        sec.appendChild(el('div', 'ai-disclaimer',
+          label(ansNeedsReview ? 'review_needs_review_disclaimer' : 'ai_disclaimer')));
         if (hasSol) {
           appendSolutionCore(sec, sol);
         } else {

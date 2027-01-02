@@ -1259,7 +1259,10 @@
         "清理": "Wyczyść",
         "清理失败：": "Nie udało się wyczyścić: ",
         "旧版未归属离线照片，已隔离以免串号。": "Starsze zdjęcia offline nie mają właściciela konta i są odizolowane, aby zapobiec przesyłaniu między kontami.",
-        "已清理旧版未归属离线照片": "Wyczyszczono starsze nieprzypisane zdjęcia offline."
+        "已清理旧版未归属离线照片": "Wyczyszczono starsze nieprzypisane zdjęcia offline.",
+        "待核对": "Wymaga weryfikacji",
+        "AI 复核置信度较低或存在分歧，请核对后再采用": "Weryfikacja AI ma niską pewność lub wykryła rozbieżności; sprawdź przed użyciem.",
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；通过严格复核的答案会缓存，低置信或存在分歧的答案会标注“待核对”供参考。": "Przy pierwszym użyciu AI generuje i niezależnie weryfikuje brakujące wyjaśnienia odpowiedzi i diagramy, co może zająć od kilkudziesięciu sekund do kilku minut. Odpowiedzi ściśle zweryfikowane są zapisywane w pamięci podręcznej; odpowiedzi o niskiej pewności lub sporne są oznaczone jako „Wymaga weryfikacji” i służą wyłącznie do celów referencyjnych."
     },
     "patterns": [
         {
@@ -2113,6 +2116,9 @@
         "figure_verify_failed_body": "Weryfikacja rysunku nie powiodła się",
         "figure_render_error_title": "Renderowanie rysunku nie powiodło się",
         "please_refer_original": "prosimy odnieść się do oryginalnego obrazu",
-        "figure_alt": "Ilustracja"
+        "figure_alt": "Ilustracja",
+        "review_needs_review_title": "Wymaga weryfikacji",
+        "review_needs_review_note": "Weryfikacja AI ma niską pewność lub wykryła rozbieżności. Poniższa odpowiedź/wyjaśnienie służą wyłącznie do celów referencyjnych; przed użyciem sprawdź je z nauczycielem lub podręcznikiem.",
+        "review_needs_review_disclaimer": "To wyjaśnienie zostało wygenerowane przez AI, ale nie przeszło ścisłej niezależnej weryfikacji (niska pewność lub rozbieżność). Służy wyłącznie do celów referencyjnych; zaufaj swojemu nauczycielowi i oryginalnemu pytaniu."
     }
 }

@@ -77,3 +77,34 @@
 - 10 分钟上线观察完成：**10/10 次巡检 `ok=true`、0 告警**（登录页延迟 264~718ms，服务/备份/磁盘/证书均正常）。
 
 **下一轮候选**：W1-4 复核状态模型 `verified/needs_review/rejected` 与前端“待核对”提示。
+
+## 第 4 轮（W1-4）：三态复核模型与“待核对”提示
+
+**目标**：低置信或复核分歧的 AI 答案不再简单隐藏或伪装成已验证；用 `verified / needs_review / rejected` 三态分别处理，并在前端/导出页显著提示“待核对”。
+
+**改动**：
+- `main.py`：
+  - 新增 `REVIEW_STATUSES`、`_solution_review_status`、`_solution_review_decision`、`_finalize_verified_solution`、`_finalize_needs_review_solution`、`_strip_solution_figures`。
+  - `call_solution`：
+    - 确定性硬伤（错误图形/CAS/单位/化学不守恒）或复核输出残缺 → `rejected`（抛错隐藏）。
+    - 复核明确通过（高/中置信、无问题）→ `verified`（`verified=true`, `review_status=verified`）。
+    - 复核低置信、verdict fail 存在分歧、生成模型低置信且复核非 high → 尝试修正后仍存留则返回 `needs_review`（`verified=false`，不伪装已验证）；若复核指出图无效则剥离解题图。
+  - `parse_solution_json` / `_solution_usable`：兼容旧 `verified` 缓存（默认 `verified`），允许 `needs_review` 展示/导出，拒绝 `rejected`；`verified=false` 显式输出。
+  - 导出/讲解标签新增 `review_needs_review_title/note/disclaimer`（zh/en 常量 + 20 语言 export 词表）；导出 CSS 增加 `.review-warning` 警告样式。
+- `static/export_render.js`：`needs_review` 解答顶部渲染“待核对”警告框；讲解页/答案页底部改用 needs-review 专用免责声明，不再误用“经过独立复核”文案。
+- `index.html`：详情头部显示“待核对”徽章与说明 tooltip；更新生成提示文案以反映三态行为。
+- 19 个非中英语言补译 3 条 UI 文案、3 条导出标签及更新提示文案（共 19 次翻译调用，缓存于 `locale_cache/w1_4_*`）。
+- 测试：
+  - `tests/ai_quality_test.py`：原 fail-closed/low-confidence 用例按新语义改为验证 `needs_review`（不再假装 verified），新增 `test_review_status_parse_figures_and_export`（旧缓存、拒绝态、剥图、导出 HTML）。
+  - 新增 `tests/review_status_ui_test.js`（16 项）：API 暴露 `needs_review` 且 `verified=false`、详情页“待核对”徽章、中文/英文 explain 页面警告框与专用免责声明、候选答案仍可见。
+  - `run_gates.sh` static 增加 20 语言 export 标签覆盖检查；quick/full 增加 review_status UI 测试。
+
+**验证**：
+- `tests/deterministic_checks_test.py`、`ai_eval_normalize_test.py`、`ai_eval_dataset_test.py`、`ai_quality_test.py` 全部通过。
+- `ops/improvement/run_gates.sh full`：全绿（security 89/89、integration 187/187、quick、sprint1、globalization 75/75、review_status UI 16 项）。
+- 真实 API 探针（`linear_equation`、`math_cube_volume`）：**2/2 通过**；今日 AI 调用估算约 230~255 次（含 19 次语言翻译），未超 300 次预算。
+- 未运行完整 AI eval（176 题）全量，留待预算合适的下一轮/提示词变更时执行。
+
+**部署**：涉及 `main.py`、`index.html`、`static/export_render.js` 与 20 个语言词表，已按门禁部署到 `goodgoodstudy.cc`（见下方部署记录）。
+
+**下一轮候选**：W1-5 AI 调用可观测性（延迟/token/失败分类/成本估算）。

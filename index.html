@@ -2472,6 +2472,11 @@
                         class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                     已批改
                   </span>
+                  <span v-if="current.solution && current.solution.review_status === 'needs_review'"
+                        class="text-xs font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200"
+                        :title="askText('AI 复核置信度较低或存在分歧，请核对后再采用')">
+                    {{ askText('待核对') }}
+                  </span>
                   <span class="text-xs font-bold px-2 py-0.5 rounded"
                         :class="subjMeta(current.subject).cls">{{ subjectLabel(current.subject) }}</span>
                   <button class="detail-meta-edit" @click="editMeta = true" title="修改题型或科目">
@@ -3985,7 +3990,7 @@
                 卷末附「答案与解析页」（含解题过程、一题多解，做完再对）
               </label>
               <p v-if="exportOpts.with_answer_page" class="text-[11px] text-slate-400 leading-relaxed mt-0.5 ml-6">
-                首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；未通过复核的答案不会展示，通过后会缓存。
+                首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；通过严格复核的答案会缓存，低置信或存在分歧的答案会标注“待核对”供参考。
               </p>
             </template>
             <template v-else-if="exportOpts.content === 'redo'">

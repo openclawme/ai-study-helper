@@ -1259,7 +1259,10 @@
         "清理": "Clear",
         "清理失败：": "Clear failed: ",
         "旧版未归属离线照片，已隔离以免串号。": "Legacy offline photos have no account owner and are quarantined to prevent cross-account uploads.",
-        "已清理旧版未归属离线照片": "Legacy unassigned offline photos cleared."
+        "已清理旧版未归属离线照片": "Legacy unassigned offline photos cleared.",
+        "待核对": "Needs review",
+        "AI 复核置信度较低或存在分歧，请核对后再采用": "The AI review has low confidence or found disagreements; please verify before using.",
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；通过严格复核的答案会缓存，低置信或存在分歧的答案会标注“待核对”供参考。": "The first time, AI generates and independently reviews missing answer explanations and diagrams, which may take tens of seconds to a few minutes. Strictly verified answers are cached; low-confidence or disputed answers are marked \"Needs review\" for reference."
     },
     "patterns": [
         {
@@ -2113,6 +2116,9 @@
         "figure_verify_failed_body": "Figure validation failed",
         "figure_render_error_title": "Figure rendering failed",
         "please_refer_original": "please refer to the original image",
-        "figure_alt": "Figure"
+        "figure_alt": "Figure",
+        "review_needs_review_title": "Needs review",
+        "review_needs_review_note": "The AI review has low confidence or found disagreements. The answer/explanation below is for reference only; please verify with your teacher or textbook before using it.",
+        "review_needs_review_disclaimer": "This explanation is AI-generated but did not pass strict independent review (low confidence or disagreement). It is for reference only; trust your teacher and the original question."
     }
 }

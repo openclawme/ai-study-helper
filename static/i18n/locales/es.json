@@ -1259,7 +1259,10 @@
         "清理": "Borrar",
         "清理失败：": "Error al borrar: ",
         "旧版未归属离线照片，已隔离以免串号。": "Las fotos sin conexión heredadas no tienen propietario de cuenta y se ponen en cuarentena para evitar cargas entre cuentas.",
-        "已清理旧版未归属离线照片": "Se borraron las fotos sin conexión heredadas sin asignar."
+        "已清理旧版未归属离线照片": "Se borraron las fotos sin conexión heredadas sin asignar.",
+        "待核对": "Requiere revisión",
+        "AI 复核置信度较低或存在分歧，请核对后再采用": "La revisión de IA tiene baja confianza o encontró discrepancias; verifica antes de usarla.",
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；通过严格复核的答案会缓存，低置信或存在分歧的答案会标注“待核对”供参考。": "La primera vez, la IA genera y revisa de forma independiente las explicaciones y diagramas de respuestas faltantes, lo que puede tardar desde decenas de segundos hasta unos minutos. Las respuestas verificadas estrictamente se guardan en caché; las respuestas de baja confianza o disputadas se marcan como \"Requiere revisión\" para referencia."
     },
     "patterns": [
         {
@@ -2113,6 +2116,9 @@
         "figure_verify_failed_body": "Falló la validación de la figura",
         "figure_render_error_title": "Falló la representación de la figura",
         "please_refer_original": "consulte la imagen original",
-        "figure_alt": "Figura"
+        "figure_alt": "Figura",
+        "review_needs_review_title": "Requiere revisión",
+        "review_needs_review_note": "La revisión de IA tiene baja confianza o encontró discrepancias. La respuesta/explicación a continuación es solo para referencia; verifícala con tu profesor o libro de texto antes de usarla.",
+        "review_needs_review_disclaimer": "Esta explicación fue generada por IA pero no pasó una revisión independiente estricta (baja confianza o discrepancia). Es solo para referencia; confía en tu profesor y en la pregunta original."
     }
 }

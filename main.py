@@ -1305,12 +1305,19 @@ def parse_solution_json(raw: Any) -> Optional[Dict[str, Any]]:
         out["confidence"] = str(d.get("confidence")).strip().lower()
     if d.get("self_check"):
         out["self_check"] = str(d.get("self_check") or "").strip()[:600]
+    rs = str(d.get("review_status") or "").strip().lower()
+    if rs in REVIEW_STATUSES:
+        out["review_status"] = rs
+    elif out.get("verified") is True:
+        out["review_status"] = "verified"
+    if out.get("review_status") == "needs_review":
+        out["verified"] = False
     ver = d.get("verification")
     if isinstance(ver, dict):
         issues = ver.get("issues")
         if not isinstance(issues, list):
             issues = []
-        out["verification"] = {
+        vout = {
             "verdict": str(ver.get("verdict") or "")[:20],
             "confidence": str(ver.get("confidence") or "")[:20],
             "checked_at": str(ver.get("checked_at") or "")[:32],
@@ -1318,15 +1325,40 @@ def parse_solution_json(raw: Any) -> Optional[Dict[str, Any]]:
             "figures_valid": bool(ver.get("figures_valid")) if "figures_valid" in ver else None,
             "issues": [str(x)[:300] for x in issues[:8]],
         }
+        vstatus = str(ver.get("status") or "").strip().lower()
+        if vstatus in REVIEW_STATUSES:
+            vout["status"] = vstatus
+        if ver.get("reason"):
+            vout["reason"] = str(ver.get("reason") or "")[:1000]
+        out["verification"] = vout
     return out
 
 
+REVIEW_STATUSES = ("verified", "needs_review", "rejected")
+
+
+def _solution_review_status(sol: Any) -> str:
+    """Return verified / needs_review / rejected (legacy verified=True -> verified)."""
+    if not isinstance(sol, dict):
+        return ""
+    rs = str(sol.get("review_status") or "").strip().lower()
+    if rs in REVIEW_STATUSES:
+        return rs
+    return "verified" if sol.get("verified") is True else ""
+
+
 def _solution_usable(sol: Any) -> bool:
-    """只有当前版本且通过独立复核的解析才可展示/导出；未复核或旧缓存一律拒绝。"""
-    return (isinstance(sol, dict)
-            and int(sol.get("version") or 1) >= SOLUTION_VERSION
-            and sol.get("verified") is True
-            and bool(sol.get("answer") or sol.get("methods")))
+    """当前版本且 verified 或 needs_review 的解析可展示/导出；rejected/旧缓存拒绝。"""
+    if not isinstance(sol, dict):
+        return False
+    if int(sol.get("version") or 1) < SOLUTION_VERSION:
+        return False
+    if not bool(sol.get("answer") or sol.get("methods")):
+        return False
+    status = _solution_review_status(sol)
+    if status == "verified":
+        return sol.get("verified") is True
+    return status == "needs_review"
 
 
 def _iso_local_time(s: Any) -> str:
@@ -3902,14 +3934,111 @@ def call_solution_verify(it: Dict[str, Any], sol: Dict[str, Any],
     raise RuntimeError(last_err)
 
 
+def _solution_has_structural_failure(ver: Any, has_figs: bool = False) -> bool:
+    """Verifier output is malformed/incomplete: cannot even decide needs_review."""
+    if not isinstance(ver, dict):
+        return True
+    if ver.get("verdict") not in ("pass", "fail"):
+        return True
+    if ver.get("answer_correct") is None or ver.get("methods_valid") is None:
+        return True
+    if ver.get("confidence") not in ("high", "medium", "low"):
+        return True
+    if has_figs and ver.get("figures_valid") is None:
+        return True
+    return False
+
+
+def _solution_review_decision(ver: Any, deterministic_issues: List[str],
+                              sol: Dict[str, Any], has_figs: bool = False) -> str:
+    """Classify verification output as verified / needs_review / rejected.
+
+    - rejected: deterministic hard failure (figure/CAS/unit/chem) or malformed verifier output
+    - verified: strict independent verification passed (unless generator low + verifier not high)
+    - needs_review: explicit low confidence or verifier/candidate disagreement; shown with warning
+    """
+    if deterministic_issues:
+        return "rejected"
+    if _solution_has_structural_failure(ver, has_figs):
+        return "rejected"
+    if _verification_passed(ver) and not ver.get("issues"):
+        if str(sol.get("confidence") or "").lower() == "low" and ver.get("confidence") != "high":
+            return "needs_review"
+        if has_figs and ver.get("figures_valid") is not True:
+            return "needs_review"
+        return "verified"
+    return "needs_review"
+
+
+def _strip_solution_figures(sol: Dict[str, Any]) -> Dict[str, Any]:
+    """Drop all figure payloads so an unverified diagram never appears in exports."""
+    out = dict(sol or {})
+    for k in ("figure", "figure_svg", "figure_spec", "svg"):
+        out.pop(k, None)
+    methods = []
+    for m in out.get("methods") or []:
+        if isinstance(m, dict):
+            mm = dict(m)
+            for k in ("figure", "figure_svg", "figure_spec", "svg"):
+                mm.pop(k, None)
+            methods.append(mm)
+        else:
+            methods.append(m)
+    if "methods" in out:
+        out["methods"] = methods
+    return out
+
+
+def _finalize_verified_solution(sol: Dict[str, Any], ver: Dict[str, Any]) -> Dict[str, Any]:
+    out = dict(sol)
+    out["version"] = SOLUTION_VERSION
+    out["verified"] = True
+    out["review_status"] = "verified"
+    out["verification"] = {
+        "status": "verified",
+        "verdict": "pass",
+        "confidence": ver.get("confidence") or "",
+        "checked_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "independent_answer": str(ver.get("independent_answer") or "")[:1000],
+        "figures_valid": ver.get("figures_valid") is True,
+        "issues": [],
+    }
+    return out
+
+
+def _finalize_needs_review_solution(sol: Dict[str, Any], ver: Dict[str, Any],
+                                    has_figs: bool = False) -> Dict[str, Any]:
+    out = dict(sol)
+    if has_figs and ver.get("figures_valid") is not True:
+        out = _strip_solution_figures(out)
+    out["version"] = SOLUTION_VERSION
+    out["verified"] = False
+    out["review_status"] = "needs_review"
+    issues = [str(x)[:300] for x in (ver.get("issues") or []) if str(x).strip()][:8]
+    out["verification"] = {
+        "status": "needs_review",
+        "verdict": str(ver.get("verdict") or "fail")[:20],
+        "confidence": str(ver.get("confidence") or "")[:20],
+        "checked_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "independent_answer": str(ver.get("independent_answer") or "")[:1000],
+        "figures_valid": (bool(ver.get("figures_valid"))
+                          if "figures_valid" in ver and ver.get("figures_valid") is not None
+                          else None),
+        "issues": issues,
+        "reason": str(ver.get("reason") or "")[:1000],
+    }
+    return out
+
+
 def call_solution(it: Dict[str, Any], uid: Optional[int] = None) -> Dict[str, Any]:
     """
     按需生成一道题的参考答案、完整解题过程和一题多解（JSON）。
 
-    质量门禁（v4）：
-      生成 → 确定性图形校验 + 独立复核（答案/方法/解题图）→ 不通过则带着复核意见重算一次 → 再复核
-    只有复核明确通过（answer_correct / methods_valid / figures_valid / confidence 均合格）才返回；
-    两次都不通过则抛错，宁可隐藏答案也不把可能错误的答案或错误图形放到导出卷上。
+    质量门禁：
+      生成 → 确定性图形/CAS/单位/化学校验 + 独立复核 → 不通过则带复核意见重算一次 → 再复核
+      - verified：严格复核通过（answer/methods/figures/confidence 均合格）才标记，verified=True
+      - needs_review：复核置信度较低或存在分歧且无确定性硬伤，保留答案但标“待核对”，不伪装已验证
+      - rejected：确定性硬伤（错误图形/方程/单位/化学不守恒）或复核结果残缺，抛错隐藏
     """
     if not api_key_ready():
         raise RuntimeError("后端未配置 DEEPSEEK_API_KEY")
@@ -3930,11 +4059,15 @@ def call_solution(it: Dict[str, Any], uid: Optional[int] = None) -> Dict[str, An
         raise
 
     last_ver: Optional[Dict[str, Any]] = None
+    last_sol: Optional[Dict[str, Any]] = None
+    last_decision = "rejected"
+    last_has_figs = False
     for round_no in range(AI_SOLUTION_REPAIR_ATTEMPTS + 1):
         fig_issues = _solution_figure_issues(sol)
         cas_issues = _cas_solution_issues(it, sol, uid)
         unit_issues = _unit_solution_issues(it, sol, uid)
         chem_issues = _chem_solution_issues(it, sol, uid)
+        deterministic_issues = fig_issues + cas_issues + unit_issues + chem_issues
         has_figs = _solution_has_figures(sol)
         vt0 = time.time()
         try:
@@ -3946,7 +4079,7 @@ def call_solution(it: Dict[str, Any], uid: Optional[int] = None) -> Dict[str, An
             raise RuntimeError(f"答案复核失败，已隐藏未复核答案：{e}")
         ver = dict(ver)
         merged_issues: List[str] = []
-        for msg in (list(ver.get("issues") or []) + fig_issues + cas_issues + unit_issues + chem_issues + [
+        for msg in (list(ver.get("issues") or []) + deterministic_issues + [
                 *(["复核未确认解题图正确（figures_valid 不是 true）"]
                   if has_figs and ver.get("figures_valid") is not True else []),
                 *(["复核指出解题图存在错误或缺失必要图形"]
@@ -3956,30 +4089,25 @@ def call_solution(it: Dict[str, Any], uid: Optional[int] = None) -> Dict[str, An
                 merged_issues.append(str(msg))
         if merged_issues:
             ver["issues"] = merged_issues
-        passed = _verification_passed(ver)
-        if passed and str(sol.get("confidence") or "").lower() == "low" and ver.get("confidence") != "high":
+        pre_passed = _verification_passed(ver)
+        if (pre_passed and str(sol.get("confidence") or "").lower() == "low"
+                and ver.get("confidence") != "high"):
             ver["issues"] = list(ver.get("issues") or []) + [
                 "生成模型自评置信度为 low，需要复核置信度为 high 才放行"]
             ver["verdict"] = "fail"
-            passed = False
+        decision = _solution_review_decision(ver, deterministic_issues, sol, has_figs)
+        passed = (decision == "verified")
         last_ver = ver
+        last_sol = sol
+        last_decision = decision
+        last_has_figs = has_figs
         issue_txt = "；".join(str(x) for x in (ver.get("issues") or [])) or str(ver.get("reason") or "")
         _ai_quality_log("solution_verify", passed, it, uid,
-                        detail=("通过" if passed else ("未通过：" + issue_txt)),
+                        detail=("通过" if passed else
+                                (("待核对：" if decision == "needs_review" else "未通过：") + issue_txt)),
                         latency_ms=int((time.time() - vt0) * 1000))
         if passed:
-            out = dict(sol)
-            out["version"] = SOLUTION_VERSION
-            out["verified"] = True
-            out["verification"] = {
-                "verdict": "pass",
-                "confidence": ver.get("confidence") or "",
-                "checked_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                "independent_answer": str(ver.get("independent_answer") or "")[:1000],
-                "figures_valid": ver.get("figures_valid") is True,
-                "issues": [],
-            }
-            return out
+            return _finalize_verified_solution(sol, ver)
         if round_no >= AI_SOLUTION_REPAIR_ATTEMPTS:
             break
         rt0 = time.time()
@@ -3991,8 +4119,12 @@ def call_solution(it: Dict[str, Any], uid: Optional[int] = None) -> Dict[str, An
             _ai_quality_log("solution_repair", False, it, uid,
                             detail=f"{type(e).__name__}: {e}",
                             latency_ms=int((time.time() - rt0) * 1000))
+            if last_decision == "needs_review" and isinstance(last_sol, dict):
+                return _finalize_needs_review_solution(last_sol, last_ver or {}, last_has_figs)
             raise RuntimeError(f"答案未通过独立复核，自动修正失败：{e}")
 
+    if last_decision == "needs_review" and isinstance(last_sol, dict):
+        return _finalize_needs_review_solution(last_sol, last_ver or {}, last_has_figs)
     issues = (last_ver or {}).get("issues") or []
     reason = "；".join(str(x) for x in issues) or str((last_ver or {}).get("reason") or "复核未通过")
     raise RuntimeError(f"答案未通过独立复核，已隐藏：{reason[:200]}")
@@ -6352,6 +6484,10 @@ body { font-family: 'PDFCJK', 'PDFKR', 'PDFDevanagari', 'PDFThai', 'PDFArabic', 
                    object-fit: contain; border: 0.4pt solid #e5e7eb; }
 .answer-orig figcaption { font-size: 8.5pt; color: #6b7280; margin-top: 1mm; }
 .answer-page .rich img { max-width: 100%; max-height: 80mm; }
+.review-warning { border: 0.6pt solid #f59e0b; background: #fffbeb; color: #92400e;
+                  border-radius: 2mm; padding: 2.5mm 3mm; margin: 2mm 0 3mm; page-break-inside: avoid; }
+.review-warning-title { font-weight: 700; font-size: 10.5pt; margin-bottom: 1mm; }
+.review-warning-note { font-size: 9.5pt; line-height: 1.55; }
 """
 
 
@@ -6415,6 +6551,9 @@ _EXPORT_LABELS_ZH = {
     "explain_exported_at": "导出时间 ",
     "solution_section": "参考答案与解析",
     "solution_fig_invalid": "（解题图未通过几何校验，已省略；请以文字推导和原题为准）",
+    "review_needs_review_title": "待核对",
+    "review_needs_review_note": "AI 复核置信度较低或存在分歧，以下答案/解析仅供参考，请与老师或课本核对后再采用。",
+    "review_needs_review_disclaimer": "以下解析由 AI 生成，但未通过严格独立复核（置信度较低或存在分歧），仅供参考；请以老师讲解和原题为准。",
     "online_refs": "联网参考：",
     "print_toolbar_hint": "当前题目与讲解过程 · 可在打印对话框选择打印机或“另存为 PDF”",
     "print_btn": "打印 / 另存为 PDF",
@@ -6461,6 +6600,9 @@ _EXPORT_LABELS_EN = {
     "explain_exported_at": "Exported at ",
     "solution_section": "Reference answer & explanation",
     "solution_fig_invalid": "(The solution diagram failed geometry validation and was omitted; rely on the worked steps and original question.)",
+    "review_needs_review_title": "Needs review",
+    "review_needs_review_note": "The AI review has low confidence or found disagreements. The answer/explanation below is for reference only; please verify with your teacher or textbook before using it.",
+    "review_needs_review_disclaimer": "This explanation is AI-generated but did not pass strict independent review (low confidence or disagreement). It is for reference only; trust your teacher and the original question.",
     "online_refs": "Web references:",
     "print_toolbar_hint": "Current question & walkthrough · choose a printer or “Save as PDF” in the print dialog",
     "print_btn": "Print / Save as PDF",

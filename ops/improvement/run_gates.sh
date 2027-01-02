@@ -40,16 +40,19 @@ for p in ["tests/ai_eval_cases.json"] + sorted(glob.glob("static/i18n/locales/*.
     json.load(open(p, encoding="utf-8"))
 en = json.load(open("static/i18n/locales/en-US.json", encoding="utf-8"))
 en_msgs = set(en.get("messages", {})); en_pats = [p.get("re") for p in en.get("patterns", [])]
+en_export = set(en.get("export", {}))
 missing = []
 for p in sorted(glob.glob("static/i18n/locales/*.json")):
     if p.endswith("en-US.json") or p.endswith("zh-CN.json"):
         continue
     d = json.load(open(p, encoding="utf-8"))
     m = d.get("messages", {}); pats = {x.get("re") for x in d.get("patterns", [])}
+    ex = d.get("export", {}) or {}
     mm = [k for k in en_msgs if not str(m.get(k) or "").strip()]
     mp = [r for r in en_pats if r not in pats]
-    if mm or mp:
-        missing.append((p, len(mm), len(mp)))
+    me = [k for k in en_export if not str(ex.get(k) or "").strip()]
+    if mm or mp or me:
+        missing.append((p, len(mm), len(mp), len(me)))
 if missing:
     print("locale gaps:", missing)
     sys.exit(1)
@@ -110,5 +113,7 @@ if [ "$MODE" = "full" ]; then
   say "== globalization_ui_test.js =="
   (cd tests && node globalization_ui_test.js | tail -12)
 fi
+say "== review_status_ui_test.js =="
+(cd tests && node review_status_ui_test.js | tail -5)
 
 say "GATES OK ($MODE) log=$LOG"

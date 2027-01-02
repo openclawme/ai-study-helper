@@ -1259,7 +1259,10 @@
         "清理": "Xóa",
         "清理失败：": "Xóa thất bại: ",
         "旧版未归属离线照片，已隔离以免串号。": "Ảnh ngoại tuyến cũ không có chủ tài khoản và bị cách ly để ngăn tải lên chéo tài khoản.",
-        "已清理旧版未归属离线照片": "Đã xóa ảnh ngoại tuyến cũ chưa gán."
+        "已清理旧版未归属离线照片": "Đã xóa ảnh ngoại tuyến cũ chưa gán.",
+        "待核对": "Cần xem lại",
+        "AI 复核置信度较低或存在分歧，请核对后再采用": "Đánh giá của AI có độ tin cậy thấp hoặc phát hiện mâu thuẫn; vui lòng kiểm tra trước khi sử dụng.",
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；通过严格复核的答案会缓存，低置信或存在分歧的答案会标注“待核对”供参考。": "Lần đầu tiên, AI tạo và tự đánh giá độc lập các phần giải thích và hình vẽ còn thiếu, quá trình này có thể mất từ vài chục giây đến vài phút. Các câu trả lời đã được kiểm chứng nghiêm ngặt sẽ được lưu vào bộ nhớ đệm; các câu trả lời có độ tin cậy thấp hoặc gây tranh cãi được đánh dấu \"Cần xem lại\" để tham khảo."
     },
     "patterns": [
         {
@@ -2113,6 +2116,9 @@
         "figure_verify_failed_body": "Xác thực hình vẽ thất bại",
         "figure_render_error_title": "Hiển thị hình vẽ thất bại",
         "please_refer_original": "vui lòng tham khảo hình ảnh gốc",
-        "figure_alt": "Hình minh họa"
+        "figure_alt": "Hình minh họa",
+        "review_needs_review_title": "Cần xem lại",
+        "review_needs_review_note": "Đánh giá của AI có độ tin cậy thấp hoặc phát hiện mâu thuẫn. Câu trả lời/giải thích bên dưới chỉ để tham khảo; vui lòng kiểm tra với giáo viên hoặc sách giáo khoa trước khi sử dụng.",
+        "review_needs_review_disclaimer": "Giải thích này do AI tạo nhưng chưa vượt qua đánh giá độc lập nghiêm ngặt (độ tin cậy thấp hoặc có mâu thuẫn). Nội dung chỉ để tham khảo; hãy tin tưởng giáo viên và đề bài gốc."
     }
 }

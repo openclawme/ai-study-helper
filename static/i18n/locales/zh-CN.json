@@ -65,7 +65,10 @@
         "figure_verify_failed_body": "未通过图形校验",
         "figure_render_error_title": "图形渲染失败",
         "please_refer_original": "请以原图为准",
-        "figure_alt": "插图"
+        "figure_alt": "插图",
+        "review_needs_review_title": "待核对",
+        "review_needs_review_note": "AI 复核置信度较低或存在分歧，以下答案/解析仅供参考，请与老师或课本核对后再采用。",
+        "review_needs_review_disclaimer": "以下解析由 AI 生成，但未通过严格独立复核（置信度较低或存在分歧），仅供参考；请以老师讲解和原题为准。"
     },
     "manifest": {
         "name": "我的AI错题本",

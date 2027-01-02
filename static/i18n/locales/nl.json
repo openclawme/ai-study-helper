@@ -1259,7 +1259,10 @@
         "清理": "Wissen",
         "清理失败：": "Wissen mislukt: ",
         "旧版未归属离线照片，已隔离以免串号。": "Oude offline foto's hebben geen accounteigenaar en worden in quarantaine geplaatst om uploads tussen accounts te voorkomen.",
-        "已清理旧版未归属离线照片": "Oude niet-toegewezen offline foto's gewist."
+        "已清理旧版未归属离线照片": "Oude niet-toegewezen offline foto's gewist.",
+        "待核对": "Controleren",
+        "AI 复核置信度较低或存在分歧，请核对后再采用": "De AI-review heeft weinig vertrouwen of vond tegenstrijdigheden; controleer voordat je het gebruikt.",
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；通过严格复核的答案会缓存，低置信或存在分歧的答案会标注“待核对”供参考。": "De eerste keer genereert AI ontbrekende antwoorduitleg en diagrammen en beoordeelt deze onafhankelijk, wat tientallen seconden tot een paar minuten kan duren. Strikt geverifieerde antwoorden worden gecachet; antwoorden met weinig vertrouwen of betwiste antwoorden worden gemarkeerd als \"Controleren\" ter referentie."
     },
     "patterns": [
         {
@@ -2113,6 +2116,9 @@
         "figure_verify_failed_body": "Figuurvalidatie mislukt",
         "figure_render_error_title": "Figuurweergave mislukt",
         "please_refer_original": "raadpleeg de oorspronkelijke afbeelding",
-        "figure_alt": "Figuur"
+        "figure_alt": "Figuur",
+        "review_needs_review_title": "Controleren",
+        "review_needs_review_note": "De AI-review heeft weinig vertrouwen of vond tegenstrijdigheden. Het antwoord/de uitleg hieronder is alleen ter referentie; controleer het met je leraar of leerboek voordat je het gebruikt.",
+        "review_needs_review_disclaimer": "Deze uitleg is door AI gegenereerd maar heeft de strikte onafhankelijke review niet doorstaan (weinig vertrouwen of tegenstrijdigheid). Het is alleen ter referentie; vertrouw op je leraar en de oorspronkelijke vraag."
     }
 }

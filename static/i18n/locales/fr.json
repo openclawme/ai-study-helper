@@ -1259,7 +1259,10 @@
         "清理": "Effacer",
         "清理失败：": "Échec de l'effacement : ",
         "旧版未归属离线照片，已隔离以免串号。": "Les anciennes photos hors ligne n'ont pas de propriétaire de compte et sont mises en quarantaine pour éviter les envois entre comptes.",
-        "已清理旧版未归属离线照片": "Anciennes photos hors ligne non attribuées effacées."
+        "已清理旧版未归属离线照片": "Anciennes photos hors ligne non attribuées effacées.",
+        "待核对": "À vérifier",
+        "AI 复核置信度较低或存在分歧，请核对后再采用": "La vérification par l'IA a une faible confiance ou a relevé des désaccords ; veuillez vérifier avant d'utiliser.",
+        "首次生成缺少的答案解析会调用 AI 并独立复核答案与解题图，可能需要几十秒到几分钟；通过严格复核的答案会缓存，低置信或存在分歧的答案会标注“待核对”供参考。": "La première fois, l'IA génère et vérifie de manière indépendante les explications et schémas manquants, ce qui peut prendre de quelques dizaines de secondes à quelques minutes. Les réponses strictement vérifiées sont mises en cache ; les réponses à faible confiance ou contestées sont marquées « À vérifier » à titre indicatif."
     },
     "patterns": [
         {
@@ -2113,6 +2116,9 @@
         "figure_verify_failed_body": "Échec de la validation de la figure",
         "figure_render_error_title": "Échec du rendu de la figure",
         "please_refer_original": "veuillez vous référer à l'image d'origine",
-        "figure_alt": "Figure"
+        "figure_alt": "Figure",
+        "review_needs_review_title": "À vérifier",
+        "review_needs_review_note": "La vérification par l'IA a une faible confiance ou a relevé des désaccords. La réponse/explication ci-dessous est donnée à titre indicatif uniquement ; veuillez la vérifier auprès de votre professeur ou de votre manuel avant de l'utiliser.",
+        "review_needs_review_disclaimer": "Cette explication est générée par l'IA mais n'a pas passé la vérification indépendante stricte (faible confiance ou désaccord). Elle est donnée à titre indicatif uniquement ; faites confiance à votre professeur et à l'énoncé d'origine."
     }
 }

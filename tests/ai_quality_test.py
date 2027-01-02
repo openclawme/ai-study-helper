@@ -163,31 +163,40 @@ def test_repair_then_pass():
     print("PASS test_repair_then_pass")
 
 
-def test_fail_closed():
-    bad1 = dict(GOOD_SOL, answer="$x=4$")
-    bad2 = dict(GOOD_SOL, answer="$x=5$")
-    setup([bad1, bad2], [FAIL_VER, FAIL_VER])
-    try:
-        main.call_solution(dict(ITEM), uid=1)
-    except RuntimeError as e:
-        assert "未通过独立复核" in str(e)
-    else:
-        raise AssertionError("unverified answer must not be returned")
-    print("PASS test_fail_closed")
+def test_disagreement_needs_review():
+    item = {
+        "id": 43, "subject": "物理", "tag": "大气散射", "kind": "mistake",
+        "analysis": "", "clean_text": "请用一句话说明为什么天空看起来是蓝色的。",
+        "orig_path": "", "clean_path": "",
+    }
+    sol1 = {"answer": "太阳光中的蓝光更容易被空气分子散射。",
+            "methods": [{"title": "方法一", "content": "蓝光波长短，更容易发生散射。"}],
+            "notes": "", "confidence": "medium", "self_check": "与瑞利散射一致"}
+    sol2 = dict(sol1, answer="太阳光进入大气后，波长较短的蓝光更容易被散射。")
+    bad1 = dict(sol1, answer="因为海水反射蓝色的光。")
+    bad2 = dict(sol2, answer="因为空气本身是蓝色的。")
+    fake = setup([bad1, bad2], [FAIL_VER, FAIL_VER])
+    out = main.call_solution(dict(item), uid=1)
+    assert out["version"] == 5
+    assert out["verified"] is False and out.get("review_status") == "needs_review"
+    assert out["answer"] == "因为空气本身是蓝色的。"
+    assert out["verification"].get("status") == "needs_review"
+    assert out["verification"].get("issues")
+    assert main._solution_usable(out) is True
+    assert [c["kind"] for c in fake.calls] == ["generate", "verify", "generate", "verify"]
+    print("PASS test_disagreement_needs_review")
 
 
-def test_low_confidence_blocked():
+def test_low_confidence_needs_review_and_malformed_rejected():
     old = main.AI_SOLUTION_REPAIR_ATTEMPTS
     main.AI_SOLUTION_REPAIR_ATTEMPTS = 0
     try:
         low = dict(PASS_VER, confidence="low")
         setup([GOOD_SOL], [low])
-        try:
-            main.call_solution(dict(ITEM), uid=1)
-        except RuntimeError as e:
-            assert "未通过独立复核" in str(e)
-        else:
-            raise AssertionError("low-confidence verification must not pass")
+        out = main.call_solution(dict(ITEM), uid=1)
+        assert out["verified"] is False and out.get("review_status") == "needs_review"
+        assert out["review_status"] != "verified" and main._solution_usable(out)
+        assert out["verification"].get("status") == "needs_review"
         missing = dict(PASS_VER)
         missing.pop("answer_correct")
         setup([GOOD_SOL], [missing])
@@ -196,10 +205,67 @@ def test_low_confidence_blocked():
         except RuntimeError:
             pass
         else:
-            raise AssertionError("missing answer_correct must not pass")
+            raise AssertionError("missing answer_correct must be rejected/hidden")
     finally:
         main.AI_SOLUTION_REPAIR_ATTEMPTS = old
-    print("PASS test_low_confidence_blocked")
+    print("PASS test_low_confidence_needs_review_and_malformed_rejected")
+
+
+def test_review_status_parse_figures_and_export():
+    # Legacy v5 verified without review_status remains verified; needs_review is usable; rejected is not.
+    v = main.parse_solution_json(dict(GOOD_SOL, version=5, verified=True,
+                                      verification={"verdict": "pass", "confidence": "high",
+                                                    "figures_valid": True}))
+    assert v["review_status"] == "verified" and main._solution_usable(v)
+    nr = main.parse_solution_json({
+        "version": 5, "answer": "$x=3$", "methods": [{"title": "方法一", "content": "移项得 x=3"}],
+        "verified": False, "review_status": "needs_review",
+        "verification": {"status": "needs_review", "verdict": "fail", "confidence": "low",
+                         "issues": ["复核置信度低"], "reason": "存在分歧"},
+    })
+    assert nr and nr["review_status"] == "needs_review" and main._solution_usable(nr)
+    assert nr["verification"]["status"] == "needs_review"
+    rj = main.parse_solution_json({"version": 5, "answer": "$x=3$", "methods": [],
+                                   "review_status": "rejected"})
+    assert rj and not main._solution_usable(rj)
+
+    # Validator disagreement with figure + failed figure review -> needs_review, figures stripped.
+    old = main.AI_SOLUTION_REPAIR_ATTEMPTS
+    main.AI_SOLUTION_REPAIR_ATTEMPTS = 0
+    try:
+        sol = dict(GOOD_SOL)
+        sol["methods"] = [dict(GOOD_SOL["methods"][0], figure=GOOD_FIG)]
+        fig_fail = dict(PASS_VER, verdict="fail", figures_valid=False,
+                        issues=["解题图标注错误"])
+        setup([sol], [fig_fail])
+        out = main.call_solution(dict(ITEM), uid=1)
+        assert out["review_status"] == "needs_review" and out["verified"] is False
+        assert "figure" not in out and all("figure" not in m for m in out["methods"])
+        assert main._solution_usable(out)
+    finally:
+        main.AI_SOLUTION_REPAIR_ATTEMPTS = old
+
+    # Export HTML includes the needs_review status and localized warning labels.
+    old_static = main.STATIC_DIR
+    try:
+        main.STATIC_DIR = str(ROOT / "static")
+        item = {"id": 1, "subject": "数学", "tag": "一元一次方程", "kind": "mistake",
+                "clean_text": "解方程：$x+2=5$。", "created_at": "2026-01-02 10:00:00",
+                "orig_path": "", "clean_path": "", "analysis": "",
+                "solution": nr}
+        html_doc = main.build_export_html([item], with_answer_page=True)
+        assert '"review_status": "needs_review"' in html_doc
+        assert "review_needs_review_title" in html_doc
+        assert "review_needs_review_note" in html_doc
+        item_rej = dict(item, solution=rj)
+        html_rej = main.build_export_html([item_rej], with_answer_page=True)
+        assert '"review_status": "rejected"' not in html_rej
+        # Confirm renderer contains warning insertion + conditional disclaimer.
+        render_js = open(ROOT / "static" / "export_render.js", encoding="utf-8").read()
+        assert "review-warning" in render_js and "review_needs_review_disclaimer" in render_js
+    finally:
+        main.STATIC_DIR = old_static
+    print("PASS test_review_status_parse_figures_and_export")
 
 
 def test_figure_pass_and_verifier_sees_figure():
@@ -442,8 +508,9 @@ def test_store_verify_hook():
 if __name__ == "__main__":
     test_pass()
     test_repair_then_pass()
-    test_fail_closed()
-    test_low_confidence_blocked()
+    test_disagreement_needs_review()
+    test_low_confidence_needs_review_and_malformed_rejected()
+    test_review_status_parse_figures_and_export()
     test_figure_pass_and_verifier_sees_figure()
     test_bad_figure_rejected_even_if_verifier_says_pass()
     test_verifier_figure_rejection_triggers_repair()
