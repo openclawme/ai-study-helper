@@ -292,3 +292,30 @@
 - 10 分钟上线观察完成：10/10 `ok=True`，0 告警（登录延迟 268–1290ms，均正常）。
 
 **下一轮候选**：C1-1 首日激活漏斗埋点与基础看板。
+
+## 第 11 轮（C1-1）：首日激活漏斗埋点与管理看板
+
+**目标**：让“首题→首次复习”的首日激活转化可查询，给后续激活优化提供基线。
+
+**改动**：
+- `main.py`：
+  - 新增 `_activation_funnel()` 与管理员只读接口 `GET /api/admin/activation-funnel?days=14`（窗口 1~90 天）：按注册日期分 cohort，统计新账号（含游客体验）、注册/游客拆分，以及自注册起 24 小时内的上传首题、首次求助、首次复习人数和转化率（上传率/求助率/复习率/首题→首次复习转化率），同时保留累计口径（ever）与口径说明。
+  - 数据全部由现有记录聚合推导：`users`（含 `is_guest`）、`mistakes.created_at`、`chats` 用户消息或引导事件（`guide_message/worked_example/variant`）、`learning_events` 的 `review_right/review_wrong`（旧数据回退 `variant_done_at`）；仅输出聚合计数，无用户名/邮箱/用户 ID；账号或错题永久删除后相应记录随之移除。畸形时间戳安全跳过不计错。
+- `admin.html`：
+  - 新增“首日激活漏斗”区块，展示近 14 天总计与按日明细（新账号/注册/体验、首题率、求助、复习率、首题→复习转化率）。
+- 测试：
+  - 新增 `tests/activation_funnel_test.py`（20 项）：空库、窗口与天数钳制、注册/游客 cohort、24 小时内外事件、`chats`/引导事件求助、复习事件与旧 `variant_done_at` 回退、累计口径、转化率数值、聚合输出隐私校验（无用户名等字段）、管理页接线、接口包装。
+  - `tests/integration_test.py` 增加 2 项（未登录访问返回 404、管理员访问字段与聚合校验），197/197；`run_gates.sh` static 纳入新测试。
+
+**验证**：
+- `ops/improvement/run_gates.sh full`：全绿（static、security 91/91、integration 197/197、quick、sprint1、globalization 75/75、review UI 16 项、today review UI 18 项、guide escalation UI 14 项）。
+- 本轮无新增真实 AI API 调用；今日 AI 调用估算仍约 250~270 次，未超 300 次预算。
+
+**部署**：已部署到 `goodgoodstudy.cc`。
+- 备份：`/opt/cuoti-backups/code-20270102-214204/`（main.py、admin.html）
+- 远端哈希与本地一致：main.py `58efb97a…b1669327`、admin.html `cd069b70…a0f7a044`
+- `systemctl restart cuoti` 后 active、`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 764ms）
+- 线上校验：未登录访问 `/api/admin/activation-funnel` 返回 404；`/admin` 页面已包含“首日激活漏斗”区块
+- 10 分钟上线观察已启动。
+
+**下一轮候选**：C1-2 OCR 文本可编辑重分析 + 上传失败保留/恢复回归。

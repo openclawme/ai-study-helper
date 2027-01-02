@@ -8,7 +8,6 @@
 
 | ID | 优先级 | 状态 | 任务 | 验收 / 证据 |
 |---|---|---|---|---|
-| C1-1 | P2 | todo | 首日激活漏斗埋点与基础看板 | 首题→首次复习转化可查询 |
 | C1-2 | P2 | todo | OCR 文本可编辑重分析 + 上传失败保留/恢复回归 | API/UI 测试覆盖 |
 | C1-3 | P3 | todo | SQLite FTS5 搜索 + 多维筛选（旧库 LIKE 回退） | 1000+ 题性能测试；搜索回归 |
 | F1-1 | P3 | todo | WCAG 2.2 AA 自动化扫描（axe）+ 阻断项修复 | 登录/首页/详情/弹窗无严重项 |
@@ -21,6 +20,7 @@
 
 | ID | 完成日 | 任务 | 证据 |
 |---|---|---|---|
+| C1-1 | 2027-01-02 | 首日激活漏斗埋点与管理看板 | 新增管理员只读 `GET /api/admin/activation-funnel?days=`：按注册日 cohort（含游客体验账号）统计 24 小时内上传首题、首次求助、首次复习人数及首题→首次复习转化率，另给累计口径与口径说明；仅聚合计数、无账号明细，永久删除账号/错题后记录随之移除；`admin.html` 新增首日激活漏斗卡片与按日明细；`activation_funnel_test.py` 20 项、integration 197/197（含未登录 404 与聚合校验）、full 门禁全绿；已部署生产（main.py `58efb97a…b1669327`、admin.html `cd069b70…a0f7a044`，备份 `/opt/cuoti-backups/code-20270102-214204`，哈希一致，smoke 10/10，健康巡检 ok，未登录访问漏斗接口 404、后台页面含漏斗区块，10 分钟观察已启动） |
 | W0-1 | 2027-01-02 | Wave 0：提交推送上一轮 Store 审计改动 | commit `31b03f5`，`origin/master` 同步 |
 | W0-2 | 2027-01-02 | 24×7 巡检脚本 + 5 分钟 crontab + 单实例状态目录 | `ops/improvement/health_check.py`；`health_latest.json` ok |
 | W0-3 | 2027-01-02 | 门禁脚本（static/quick/full）+ 隔离端口修复 | `ops/improvement/run_gates.sh full` 全绿；`GCL_TEST_VERIFY_PORT=8032` |
@@ -41,7 +41,8 @@
 ## 阻塞 / 观察
 
 - 生产管理员口令已更换（环境变量口令 401），不直接读取生产库或密钥文件；运营指标后续通过新增只读指标接口与本地测试/用户反馈获取。
-- 下一轮候选（C1-1）：首日激活漏斗埋点与基础看板。
+- 下一轮候选（C1-2）：OCR 文本可编辑重分析 + 上传失败保留/恢复回归。
+- C1-1 说明：漏斗由现有不可变记录按注册日 cohort 聚合推导（无需新增写路径）：`users.created_at`、`mistakes.created_at`、`chats` 用户消息/引导事件、`learning_events` review_right/wrong（旧数据回退 `variant_done_at`），全部按注册后 24 小时内计首日激活；仅管理员接口可查。
 - B1-2 说明：worked example 用独立提示词不给原题最终答案；变式题复用现有独立复核门禁；`guide_reveal_solution` 在用户通过完整讲解查看答案时记录（result=watched），用于依赖度指标。
 - B1-1 说明：跳过仅当天隐藏待做队列、保留原复习到期日；完成/做错按既有 FSRS 风格排期更新 due；`review_sessions` 保存当日聚合并在注销/删号时清理。
 - D1-2 说明：`request_log` 仅保存 request_id/method/路由模板/status/latency/uid/error_type，不存 query/header/body；Store 指标不返回 purchase_token/raw/user_id。
@@ -65,3 +66,4 @@
 - 2027-01-02 18:39 第 8 轮 D1-2 完成：管理员系统指标接口（请求/p95/5xx/AI/上传/Store/备份）、备份状态文件、admin 面板展示；full 门禁全绿（integration 195/195）；下一轮 B1-1。
 - 2027-01-02 19:43 第 9 轮 B1-1 完成：今日复习沉浸视图、首页完成环、review_sessions 收尾、跳过语义与 UI/API 回归；full 门禁全绿（security 91/91、integration 195/195）；下一轮 B1-2。
 - 2027-01-02 20:45 第 10 轮 B1-2 完成：引导提示升级状态机（hint→worked example→同结构变式→已看解析）、事件追踪、前端升级面板与 AI eval 补充；full 门禁全绿；下一轮 C1-1。
+- 2027-01-02 21:42 第 11 轮 C1-1 完成：首日激活漏斗输出接口（注册/游客 cohort、24h 首题→首次复习转化率与累计口径）、管理后台漏斗卡片、隐私聚合校验；full 门禁全绿（integration 197/197）；下一轮 C1-2。
