@@ -35,7 +35,7 @@
 | W0-5 | 2027-01-02 | AI 评测基线（smoke + full） | smoke 19/20（1 个归一化假阴性）；full 55/61（6 个均为归一化假阴性） |
 | W0-6 | 2027-01-02 | 生产健康基线 | 登录 200/597ms；`cuoti`/`caddy` active；备份 8.4h；磁盘 10%；证书剩 67 天 |
 | W1-1 | 2027-01-02 | 修复 AI eval 归一化假阴性并补离线回归 | `tests/ai_eval.py` 支持 dfrac/百分号/化学下标/xlongequal/空格双形态/中文标点；`ai_eval_normalize_test.py` 16 项 + 61 条基线答案全过；`run_gates.sh quick` 全绿 |
-| W1-3 | 2027-01-02 | 确定性校验扩展：单位量纲 + 化学配平/元素守恒 | `main.py` 新增 `_unit_solution_issues` 与 `_chem_solution_issues`；`SOLUTION_VERSION=5`；`deterministic_checks_test.py` 30 项、`ai_quality_test.py` 全过；真实探针 4/4；full 门禁全绿；已部署生产 main.py sha256 `454c562d…f6310dea4`，备份 `code-20270102-134223`，smoke 10/10，健康巡检 ok |
+| W1-3 | 2027-01-02 | 确定性校验扩展：单位量纲 + 化学配平/元素守恒 | `main.py` 新增 `_unit_solution_issues` 与 `_chem_solution_issues`；`SOLUTION_VERSION=5`；`deterministic_checks_test.py` 30 项、`ai_quality_test.py` 全过；真实探针 4/4；full 门禁全绿；已部署生产 main.py sha256 `454c562d…f6310dea4`，备份 `code-20270102-134223`，smoke 10/10，健康巡检 ok，10 分钟观察 10/10 ok |
 | W1-2 | 2027-01-02 | AI 评测集扩到 176 题并支持多模式评测 | 新增 115 题（9 学科/7 输入类型/10 模式/中英日阿/3 个提示注入对抗）；`ai_eval.py` 支持 full/chat/chat10/hint1-3/grade/locate/error_step 与 locale 上下文、`--coverage-json`；`ai_eval_dataset_test.py` 通过；9 题真实探针 9/9；覆盖率报告已存 |
 
 ## 阻塞 / 观察

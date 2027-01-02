@@ -74,6 +74,6 @@
 - 备份：`/opt/cuoti-backups/code-20270102-134223/main.py`
 - 远端 `/opt/cuoti/main.py` SHA-256：`454c562d5189411bb34e8737f0a9ebe684d3dce6d96cac4db8163c7f6310dea4`（与本地一致）
 - `systemctl restart cuoti` 后 `cuoti` active，`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 206ms，备份 10.4h）
-- 10 分钟上线观察任务已启动（每 60 秒巡检；异常即回滚）。
+- 10 分钟上线观察完成：**10/10 次巡检 `ok=true`、0 告警**（登录页延迟 264~718ms，服务/备份/磁盘/证书均正常）。
 
 **下一轮候选**：W1-4 复核状态模型 `verified/needs_review/rejected` 与前端“待核对”提示。
