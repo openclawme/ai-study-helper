@@ -137,6 +137,10 @@
 - 真实 API 探针 2 题（`linear_equation`、`math_cube_volume`）：2/2 通过；探针库 `ai_call_log` 实际记录 4 条调用，含 latency（651~2125ms）、prompt/completion/total tokens、按公式计算的 estimated_cost（如 1818 tokens → 0.00651 CNY）。
 - 今日 AI 调用估算约 255~270 次（含探针），仍低于 300 次预算。
 
-**部署**：涉及 `main.py` 与 `admin.html`，已按门禁部署到 `goodgoodstudy.cc`（见下方部署记录）。
+**部署**：已部署到 `goodgoodstudy.cc`。
+- 备份：`/opt/cuoti-backups/code-20270102-154135/`（main.py、admin.html）
+- 远端哈希与本地一致：main.py `a6a064c8…743770`、admin.html `4023fcb0…e8a54ac`
+- `systemctl restart cuoti` 后 active、`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 323ms）
+- 10 分钟上线观察已启动。
 
 **下一轮候选**：W1-6 AI 纠错反馈归因脚本（按目标/原因/模型版本聚合，生成待复现清单）。
