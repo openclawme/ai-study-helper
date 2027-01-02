@@ -23,8 +23,29 @@
 - `ops/improvement/run_gates.sh quick`：全绿（静态、security 89/89、quick_ui 通过）。
 - 本轮未改动生产代码/提示词，无需生产部署，也未产生新的 API 费用。
 
-## 下一轮候选
+## 第 2 轮（W1-2）：AI 评测集扩容与多模式评测
 
-1. **W1-2**：AI 评测集从 61 题扩到 150+，补齐输入类型（照片/手写/反光/旋转/多题/文档）、交互模式（引导 1/2/3 层、批改、定位、错步、长对话）、语言与提示注入对抗用例；不改弱既有用例。
-2. W1-4：复核状态模型与前端“待核对”提示。
-3. W1-5：AI 调用延迟/token/失败分类可观测性。
+**目标**：把评测集从 61 题扩到 150+，补齐真实输入类型、交互模式、语言与安全对抗，避免现有评测“只会考文字解答题”。
+
+**改动**：
+- `tests/ai_eval_cases.json`：61 → **176 题**（新增 115 题：9 学科、7 种输入类型、10 种模式、中/英/日/阿 4 种语言、3 个提示注入对抗）。
+  - 输入类型：text 88、photo 28、handwriting 16、document 13、glare 11、rotated 11、multi_question 9。
+  - 交互模式：solution 158、full 2、chat 2、chat10 1、hint1 3、hint2 2、hint3 2、grade 2、locate 2、error_step 2。
+  - 学科：数学 57、物理 23、英语 20、化学 18、语文 16、生物 11、历史 10、地理 10、道法 10。
+  - 每个新用例带 `reference_answer`，`load_cases()` 强制校验它能匹配 `answer_regex`。
+- `tests/ai_eval.py`：
+  - 支持 `full/chat/chat10/hint1-3/grade/locate/error_step` 评测适配（调用真实 `call_tutor` 路径），按用例设置 locale 上下文，报告新增 `by_mode`。
+  - 加强 schema 校验（mode/input_type/lang/question/student_answer/chat10 history/reference_answer）。
+  - 新增 `--coverage-json` 输出覆盖率报告；`--dry-run` 不受 `--max-cases` 限制；基线对比只在同 suite、同全量选择时生效；变式题评测只跑 solution 模式。
+- 新增 `tests/ai_eval_dataset_test.py`：校验 ≥150 题、覆盖矩阵、原 61 题不丢失、reference_answer ≥100、对抗用例 ≥3；纳入 `run_gates.sh` static 门禁。
+- 更新 `tests/README.md` AI 评测用法。
+
+**验证**：
+- `python3 tests/ai_eval.py --dry-run --suite full --coverage-json ...`：通过；覆盖率保存到 `reports/baseline/ai_eval_coverage_2027-01-02.json`。
+- `tests/ai_eval_normalize_test.py`：16 项通过；`tests/ai_eval_dataset_test.py`：176 题通过。
+- 真实 API 探针（9 道代表题：新题型、化学配平、日语、英语、提示注入、full/hint1/grade/chat10）：**9/9 通过**，报告 `reports/baseline/ai_eval_w1_2_probe_2027-01-02.json`；估算约 14 次调用（今日累计约 180~220 次，未超 300 次预算）。
+- `ops/improvement/run_gates.sh quick`：全绿（static、security 89/89、quick_ui）。
+
+**部署**：本轮只涉及评测数据集、测试与文档，无生产运行时代码改动，不部署。
+
+**下一轮候选**：W1-3 确定性校验扩展（单位量纲 + 化学配平/元素守恒）。

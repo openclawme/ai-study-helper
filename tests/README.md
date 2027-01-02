@@ -132,9 +132,13 @@ python3 tests/ai_quality_test.py
 
 ```bash
 python3 tests/ai_eval.py --dry-run
+python3 tests/ai_eval.py --dry-run --suite full --coverage-json tests/.artifacts/ai_eval/coverage.json
+python3 tests/ai_eval.py --suite smoke
 python3 tests/ai_eval.py --only linear_equation
-python3 tests/ai_eval.py
+python3 tests/ai_eval.py --max-cases 200   # 全量 170+ 题需显式提高成本护栏
 ```
+
+评测集现有 170+ 题，覆盖 9 学科、7 种输入类型、10 种交互/对抗模式（`solution/full/chat/chat10/hint1-3/grade/locate/error_step`）与中/英/日/阿语言；`tests/ai_eval_dataset_test.py` 校验覆盖矩阵与 `reference_answer` 一致性。
 
 报告写入 `tests/.artifacts/ai_eval/report.json`，使用独立临时库，不读写生产库。
 
