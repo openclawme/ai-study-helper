@@ -20,7 +20,7 @@
 
 | ID | 完成日 | 任务 | 证据 |
 |---|---|---|---|
-| C1-1 | 2027-01-02 | 首日激活漏斗埋点与管理看板 | 新增管理员只读 `GET /api/admin/activation-funnel?days=`：按注册日 cohort（含游客体验账号）统计 24 小时内上传首题、首次求助、首次复习人数及首题→首次复习转化率，另给累计口径与口径说明；仅聚合计数、无账号明细，永久删除账号/错题后记录随之移除；`admin.html` 新增首日激活漏斗卡片与按日明细；`activation_funnel_test.py` 20 项、integration 197/197（含未登录 404 与聚合校验）、full 门禁全绿；已部署生产（main.py `58efb97a…b1669327`、admin.html `cd069b70…a0f7a044`，备份 `/opt/cuoti-backups/code-20270102-214204`，哈希一致，smoke 10/10，健康巡检 ok，未登录访问漏斗接口 404、后台页面含漏斗区块，10 分钟观察已启动） |
+| C1-1 | 2027-01-02 | 首日激活漏斗埋点与管理看板 | 新增管理员只读 `GET /api/admin/activation-funnel?days=`：按注册日 cohort（含游客体验账号）统计 24 小时内上传首题、首次求助、首次复习人数及首题→首次复习转化率，另给累计口径与口径说明；仅聚合计数、无账号明细，永久删除账号/错题后记录随之移除；`admin.html` 新增首日激活漏斗卡片与按日明细；`activation_funnel_test.py` 20 项、integration 197/197（含未登录 404 与聚合校验）、full 门禁全绿；已部署生产（main.py `58efb97a…b1669327`、admin.html `cd069b70…a0f7a044`，备份 `/opt/cuoti-backups/code-20270102-214204`，哈希一致，smoke 10/10，健康巡检 ok，未登录访问漏斗接口 404、后台页面含漏斗区块，10 分钟观察 10/10 ok） |
 | W0-1 | 2027-01-02 | Wave 0：提交推送上一轮 Store 审计改动 | commit `31b03f5`，`origin/master` 同步 |
 | W0-2 | 2027-01-02 | 24×7 巡检脚本 + 5 分钟 crontab + 单实例状态目录 | `ops/improvement/health_check.py`；`health_latest.json` ok |
 | W0-3 | 2027-01-02 | 门禁脚本（static/quick/full）+ 隔离端口修复 | `ops/improvement/run_gates.sh full` 全绿；`GCL_TEST_VERIFY_PORT=8032` |

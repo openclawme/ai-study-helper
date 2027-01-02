@@ -316,6 +316,6 @@
 - 远端哈希与本地一致：main.py `58efb97a…b1669327`、admin.html `cd069b70…a0f7a044`
 - `systemctl restart cuoti` 后 active、`NRestarts=0`；`production_smoke.js` **10/10**；健康巡检 `ok=true`（登录 764ms）
 - 线上校验：未登录访问 `/api/admin/activation-funnel` 返回 404；`/admin` 页面已包含“首日激活漏斗”区块
-- 10 分钟上线观察已启动。
+- 10 分钟上线观察完成：10/10 次巡检 `ok=true`、0 告警（登录延迟 242~1484ms，均正常）。
 
 **下一轮候选**：C1-2 OCR 文本可编辑重分析 + 上传失败保留/恢复回归。
