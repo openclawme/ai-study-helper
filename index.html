@@ -3613,7 +3613,11 @@
           <input type="checkbox" :checked="themeAuto" @change="setThemeAuto($event.target.checked)">
         </label>
       </div>
-      <div class="px-5 py-4 border-t theme-line flex justify-end">
+      <div class="px-5 py-4 border-t theme-line flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+          <button type="button" class="theme-muted hover:underline" @click="rateApp">喜欢小灯？去 Microsoft Store 评分</button>
+          <a :href="storeLink" target="_blank" rel="noopener" class="theme-muted hover:underline">Windows 版 · 在 Microsoft Store 免费安装 →</a>
+        </div>
         <button class="btn btn-primary text-xs py-2 px-4" @click="showPrefs = false">完成</button>
       </div>
     </div>
@@ -5759,6 +5763,20 @@ const app = createApp({
       try { if (map[key]) localStorage.setItem(map[key], val ? '1' : '0'); } catch (e) {}
       if (key === 'hapticsOn' && val) this.haptic(12);
       if (key === 'soundOn' && val) this.sound('done');
+    },
+
+    async rateApp() {
+      const native = window.__gclNativeStore;
+      if (native && typeof native.rate === 'function') {
+        try {
+          const r = await withTimeout(native.rate(), 60000, 'Microsoft Store');
+          if (r && r.ok === false) this.notify('打开评分失败：' + (r.error || ''), 'error');
+        } catch (e) {
+          this.notify('打开评分失败：' + ((e && e.message) || e), 'error');
+        }
+        return;
+      }
+      try { window.open(this.storeLink, '_blank', 'noopener'); } catch (e) {}
     },
 
     openUpload() {

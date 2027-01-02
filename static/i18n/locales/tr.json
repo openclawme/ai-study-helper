@@ -1218,7 +1218,48 @@
         "付款已完成，正在确认到账…": "Ödeme tamamlandı; hak tanımı onaylanıyor…",
         "请勿重复付款，正在同步权益，成功后会自动到账。": "Lütfen tekrar ödemeyin. Haklar eşitleniyor ve onaylandığında otomatik olarak tanımlanacak.",
         "付款已完成，权益已到账": "Ödeme tamamlandı; haklar hesabınıza eklendi",
-        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Ödeme tamamlandı; lütfen tekrar ödemeyin. Store kaydı eşitleniyor; kanıtınız kaydedildi ve otomatik olarak tanımlanacak, dilerseniz \"Senkronizasyonu yeniden dene\" seçeneğine dokunun."
+        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Ödeme tamamlandı; lütfen tekrar ödemeyin. Store kaydı eşitleniyor; kanıtınız kaydedildi ve otomatik olarak tanımlanacak, dilerseniz \"Senkronizasyonu yeniden dene\" seçeneğine dokunun.",
+        "PDF 已生成，但答案页渲染失败，已导出不含答案页的版本": "PDF oluşturuldu, ancak cevap sayfası oluşturulamadı; cevap sayfası olmadan dışa aktarıldı.",
+        "AI 有误": "AI hatasını bildir",
+        "反馈 AI 结果有误": "Bir AI hatasını bildir",
+        "哪里有问题？": "Neyi yanlış?",
+        "答案解析": "Cevap açıklaması",
+        "变式题": "Alıştırma varyantı",
+        "题干识别": "Soru metni tanıma",
+        "主要问题": "Ana sorun",
+        "答案错误": "Yanlış cevap",
+        "步骤/解析错误": "Yanlış adım / açıklama",
+        "插图错误": "Yanlış şekil",
+        "题干识别错误": "OCR / metin tanıma hatası",
+        "其他": "Diğer",
+        "补充说明（可选，最多 500 字）": "Ek ayrıntılar (isteğe bağlı, en fazla 500 karakter)",
+        "哪一步不对？正确答案是什么？": "Hangi adım yanlış? Doğru cevap nedir?",
+        "提交反馈": "Geri bildirim gönder",
+        "提交中…": "Gönderiliyor…",
+        "反馈只保存错误类型和补充说明，用于排查和改进 AI 结果，不会公开展示。": "AI sonuçlarını incelemek ve iyileştirmek için yalnızca hata türü ve notunuz saklanır. Geri bildirimler asla herkese açık gösterilmez.",
+        "已收到反馈，会用于改进 AI 结果": "Geri bildirim alındı. AI sonuçlarını iyileştirmek için kullanılacak.",
+        "题干识别有误？反馈": "Soru metni yanlış mı? Bildir",
+        "插图有误？反馈": "Şekil yanlış mı? Bildir",
+        "这题解析有误？反馈": "Açıklama yanlış mı? Bildir",
+        "反馈提交失败：": "Geri bildirim başarısız: ",
+        "Windows 版 · 在 Microsoft Store 免费安装 →": "Windows uygulaması · Microsoft Store'dan ücretsiz yükleyin →",
+        "喜欢小灯？去 Microsoft Store 评分": "Little Lamp'ten memnun musunuz? Microsoft Store'da bizi değerlendirin",
+        "打开评分失败：": "Değerlendirme açılamadı: ",
+        "上传权限帮助": "Yükleme izni yardımı",
+        "升级会员与购买": "Yükselt ve satın al",
+        "题目列表加载失败": "Soru listeniz yüklenemedi",
+        "重新加载": "Yeniden yükle",
+        "重试": "Tekrar dene",
+        "列表刷新失败：": "Liste yenilenemedi: ",
+        "对话加载失败：": "Konuşma yüklenemedi: ",
+        "正在读取商店商品…": "Store ürünleri yükleniyor…",
+        "加载更多": "Daha fazla yükle",
+        "加载更多失败：": "Daha fazlası yüklenemedi: ",
+        "正在切换题目列表…": "Soru listesi yükleniyor…",
+        "清理": "Temizle",
+        "清理失败：": "Temizleme başarısız: ",
+        "旧版未归属离线照片，已隔离以免串号。": "Eski çevrimdışı fotoğrafların hesap sahibi yok ve hesaplar arası yüklemeleri önlemek için karantinaya alındı.",
+        "已清理旧版未归属离线照片": "Eski, atanmamış çevrimdışı fotoğraflar temizlendi."
     },
     "patterns": [
         {
@@ -1968,6 +2009,26 @@
         {
             "re": "^AI 重新识别失败：(.*)$",
             "to": "AI yeniden tanıma başarısız: {1}"
+        },
+        {
+            "re": "^原文件共 (\\d+) 页，系统仅处理前 (\\d+) 页$",
+            "to": "Dosyada {1} sayfa var; yalnızca ilk {2} sayfa işlenecek."
+        },
+        {
+            "re": "^发现 (\\d+) 张旧版未归属离线照片，为避免串号不会自动上传。$",
+            "to": "{1} eski çevrimdışı fotoğrafın hesap sahibi yok ve hesaplar arası sızıntıyı önlemek için otomatik olarak yüklenmeyecek."
+        },
+        {
+            "re": "^旧版离线照片 (\\d+) 张未绑定账号，已隔离以免串号。$",
+            "to": "{1} eski çevrimdışı fotoğraf atanmamış ve hesaplar arası sızıntıyı önlemek için karantinaya alındı."
+        },
+        {
+            "re": "^清理 (\\d+) 张旧版未归属离线照片？清理后无法恢复。$",
+            "to": "{1} eski, atanmamış çevrimdışı fotoğraf temizlensin mi? Bu işlem geri alınamaz."
+        },
+        {
+            "re": "^PDF 已生成，但有 (\\d+) 道题的答案解析未生成或未通过复核$",
+            "to": "PDF oluşturuldu, ancak {1} sorunun doğrulanmış cevap açıklaması yok."
         }
     ],
     "manifest": {

@@ -8100,6 +8100,9 @@ LOGIN_PAGE = """<!DOCTYPE html>
   .promo-cta{display:inline-block;margin-top:9px;color:#4f46e5;font-size:12.2px;
              font-weight:800;text-decoration:none}
   .promo-cta:hover{text-decoration:underline}
+  .store-cta{width:100%;max-width:392px;margin-top:10px;text-align:center;font-size:12px}
+  .store-cta a{color:var(--primary);text-decoration:none;font-weight:600}
+  .store-cta a:hover{text-decoration:underline}
   .promo-dots{position:absolute;right:12px;bottom:10px;display:flex;gap:5px;z-index:2}
   .promo-dot{width:6px;height:6px;padding:0;border:0;border-radius:50%;
              background:#cbd5e1;cursor:pointer;transition:.2s}
@@ -8427,6 +8430,9 @@ LOGIN_PAGE = """<!DOCTYPE html>
         <button type="button" class="promo-dot" data-i="2" aria-label="第 3 条"></button>
       </div>
     </section>
+    <p class="store-cta">
+      <a href="https://apps.microsoft.com/detail/9P41XLJWDL44" target="_blank" rel="noopener">Windows 版 · 在 Microsoft Store 免费安装 →</a>
+    </p>
   </main>
 </div>
 <script>

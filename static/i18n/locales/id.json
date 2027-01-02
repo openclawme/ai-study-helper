@@ -1218,7 +1218,48 @@
         "付款已完成，正在确认到账…": "Pembayaran selesai; sedang mengonfirmasi kredit…",
         "请勿重复付款，正在同步权益，成功后会自动到账。": "Jangan bayar lagi. Hak sedang disinkronkan dan akan ditambahkan otomatis setelah dikonfirmasi.",
         "付款已完成，权益已到账": "Pembayaran selesai; hak telah ditambahkan ke akun Anda",
-        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Pembayaran selesai; jangan bayar lagi. Catatan Store sedang disinkronkan; bukti tersimpan dan akan ditambahkan otomatis, atau ketuk \"Coba sinkron lagi\"."
+        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Pembayaran selesai; jangan bayar lagi. Catatan Store sedang disinkronkan; bukti tersimpan dan akan ditambahkan otomatis, atau ketuk \"Coba sinkron lagi\".",
+        "PDF 已生成，但答案页渲染失败，已导出不含答案页的版本": "PDF berhasil dibuat, tetapi halaman jawaban gagal dirender; diekspor tanpa halaman jawaban.",
+        "AI 有误": "Laporkan kesalahan AI",
+        "反馈 AI 结果有误": "Laporkan kesalahan AI",
+        "哪里有问题？": "Apa yang salah?",
+        "答案解析": "Penjelasan jawaban",
+        "变式题": "Varian latihan",
+        "题干识别": "Pengenalan teks soal",
+        "主要问题": "Masalah utama",
+        "答案错误": "Jawaban salah",
+        "步骤/解析错误": "Langkah / penjelasan salah",
+        "插图错误": "Gambar salah",
+        "题干识别错误": "Kesalahan OCR / pengenalan teks",
+        "其他": "Lainnya",
+        "补充说明（可选，最多 500 字）": "Detail tambahan (opsional, maksimal 500 karakter)",
+        "哪一步不对？正确答案是什么？": "Langkah mana yang salah? Apa jawaban yang benar?",
+        "提交反馈": "Kirim masukan",
+        "提交中…": "Mengirim…",
+        "反馈只保存错误类型和补充说明，用于排查和改进 AI 结果，不会公开展示。": "Hanya jenis kesalahan dan catatan Anda yang disimpan untuk menyelidiki dan meningkatkan hasil AI. Masukan tidak pernah ditampilkan secara publik.",
+        "已收到反馈，会用于改进 AI 结果": "Masukan diterima. Masukan akan digunakan untuk meningkatkan hasil AI.",
+        "题干识别有误？反馈": "Teks soal salah? Laporkan",
+        "插图有误？反馈": "Gambar salah? Laporkan",
+        "这题解析有误？反馈": "Penjelasan salah? Laporkan",
+        "反馈提交失败：": "Pengiriman masukan gagal: ",
+        "Windows 版 · 在 Microsoft Store 免费安装 →": "Aplikasi Windows · Pasang gratis dari Microsoft Store →",
+        "喜欢小灯？去 Microsoft Store 评分": "Suka Little Lamp? Beri kami rating di Microsoft Store",
+        "打开评分失败：": "Tidak dapat membuka rating: ",
+        "上传权限帮助": "Bantuan izin unggah",
+        "升级会员与购买": "Tingkatkan dan beli",
+        "题目列表加载失败": "Gagal memuat daftar soal Anda",
+        "重新加载": "Muat ulang",
+        "重试": "Coba lagi",
+        "列表刷新失败：": "Gagal menyegarkan daftar: ",
+        "对话加载失败：": "Gagal memuat percakapan: ",
+        "正在读取商店商品…": "Memuat produk Store…",
+        "加载更多": "Muat lebih banyak",
+        "加载更多失败：": "Gagal memuat lebih banyak: ",
+        "正在切换题目列表…": "Memuat daftar soal…",
+        "清理": "Hapus",
+        "清理失败：": "Gagal menghapus: ",
+        "旧版未归属离线照片，已隔离以免串号。": "Foto offline lama tidak memiliki pemilik akun dan dikarantina untuk mencegah unggahan lintas akun.",
+        "已清理旧版未归属离线照片": "Foto offline lama yang tidak ditetapkan telah dihapus."
     },
     "patterns": [
         {
@@ -1968,6 +2009,26 @@
         {
             "re": "^AI 重新识别失败：(.*)$",
             "to": "Pengenalan ulang AI gagal: {1}"
+        },
+        {
+            "re": "^原文件共 (\\d+) 页，系统仅处理前 (\\d+) 页$",
+            "to": "File memiliki {1} halaman; hanya {2} halaman pertama yang akan diproses."
+        },
+        {
+            "re": "^发现 (\\d+) 张旧版未归属离线照片，为避免串号不会自动上传。$",
+            "to": "{1} foto offline lama tidak memiliki pemilik akun dan tidak akan diunggah otomatis untuk mencegah kebocoran lintas akun."
+        },
+        {
+            "re": "^旧版离线照片 (\\d+) 张未绑定账号，已隔离以免串号。$",
+            "to": "{1} foto offline lama tidak ditetapkan dan dikarantina untuk mencegah kebocoran lintas akun."
+        },
+        {
+            "re": "^清理 (\\d+) 张旧版未归属离线照片？清理后无法恢复。$",
+            "to": "Hapus {1} foto offline lama yang tidak ditetapkan? Tindakan ini tidak dapat dibatalkan."
+        },
+        {
+            "re": "^PDF 已生成，但有 (\\d+) 道题的答案解析未生成或未通过复核$",
+            "to": "PDF berhasil dibuat, tetapi {1} soal tidak memiliki penjelasan jawaban yang terverifikasi."
         }
     ],
     "manifest": {

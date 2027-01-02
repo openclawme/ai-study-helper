@@ -1218,7 +1218,48 @@
         "付款已完成，正在确认到账…": "Betaling voltooid; tegoed wordt bevestigd…",
         "请勿重复付款，正在同步权益，成功后会自动到账。": "Betaal niet opnieuw. Voordelen worden gesynchroniseerd en worden automatisch toegevoegd zodra dit is bevestigd.",
         "付款已完成，权益已到账": "Betaling voltooid; voordelen zijn aan je account toegevoegd",
-        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Betaling voltooid; betaal niet opnieuw. Het Store-record wordt gesynchroniseerd; je bewijs is opgeslagen en wordt automatisch toegevoegd, of tik op \"Opnieuw synchroniseren\"."
+        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Betaling voltooid; betaal niet opnieuw. Het Store-record wordt gesynchroniseerd; je bewijs is opgeslagen en wordt automatisch toegevoegd, of tik op \"Opnieuw synchroniseren\".",
+        "PDF 已生成，但答案页渲染失败，已导出不含答案页的版本": "PDF gegenereerd, maar de antwoordpagina kon niet worden weergegeven; geëxporteerd zonder de antwoordpagina.",
+        "AI 有误": "AI-fout melden",
+        "反馈 AI 结果有误": "Een AI-fout melden",
+        "哪里有问题？": "Wat is er mis?",
+        "答案解析": "Antwoorduitleg",
+        "变式题": "Oefenvariant",
+        "题干识别": "Herkenning van vraagtekst",
+        "主要问题": "Belangrijkste probleem",
+        "答案错误": "Verkeerd antwoord",
+        "步骤/解析错误": "Verkeerde stap / uitleg",
+        "插图错误": "Verkeerde afbeelding",
+        "题干识别错误": "OCR- / tekstherkenningsfout",
+        "其他": "Overig",
+        "补充说明（可选，最多 500 字）": "Aanvullende details (optioneel, max. 500 tekens)",
+        "哪一步不对？正确答案是什么？": "Welke stap is verkeerd? Wat is het juiste antwoord?",
+        "提交反馈": "Feedback versturen",
+        "提交中…": "Versturen…",
+        "反馈只保存错误类型和补充说明，用于排查和改进 AI 结果，不会公开展示。": "Alleen het fouttype en je opmerking worden opgeslagen om AI-resultaten te onderzoeken en te verbeteren. Feedback wordt nooit openbaar getoond.",
+        "已收到反馈，会用于改进 AI 结果": "Feedback ontvangen. Deze wordt gebruikt om AI-resultaten te verbeteren.",
+        "题干识别有误？反馈": "Verkeerde vraagtekst? Meld het",
+        "插图有误？反馈": "Verkeerde afbeelding? Meld het",
+        "这题解析有误？反馈": "Verkeerde uitleg? Meld het",
+        "反馈提交失败：": "Versturen van feedback mislukt: ",
+        "Windows 版 · 在 Microsoft Store 免费安装 →": "Windows-app · Gratis installeren via Microsoft Store →",
+        "喜欢小灯？去 Microsoft Store 评分": "Bevalt Little Lamp? Beoordeel ons in de Microsoft Store",
+        "打开评分失败：": "Kon beoordeling niet openen: ",
+        "上传权限帮助": "Hulp bij uploadmachtiging",
+        "升级会员与购买": "Upgraden en kopen",
+        "题目列表加载失败": "Je vragenlijst kon niet worden geladen",
+        "重新加载": "Herladen",
+        "重试": "Opnieuw proberen",
+        "列表刷新失败：": "Vernieuwen van lijst mislukt: ",
+        "对话加载失败：": "Gesprek kon niet worden geladen: ",
+        "正在读取商店商品…": "Store-producten laden…",
+        "加载更多": "Meer laden",
+        "加载更多失败：": "Meer laden mislukt: ",
+        "正在切换题目列表…": "Vragenlijst laden…",
+        "清理": "Wissen",
+        "清理失败：": "Wissen mislukt: ",
+        "旧版未归属离线照片，已隔离以免串号。": "Oude offline foto's hebben geen accounteigenaar en worden in quarantaine geplaatst om uploads tussen accounts te voorkomen.",
+        "已清理旧版未归属离线照片": "Oude niet-toegewezen offline foto's gewist."
     },
     "patterns": [
         {
@@ -1968,6 +2009,26 @@
         {
             "re": "^AI 重新识别失败：(.*)$",
             "to": "AI-herkenning opnieuw mislukt: {1}"
+        },
+        {
+            "re": "^原文件共 (\\d+) 页，系统仅处理前 (\\d+) 页$",
+            "to": "Het bestand heeft {1} pagina's; alleen de eerste {2} pagina's worden verwerkt."
+        },
+        {
+            "re": "^发现 (\\d+) 张旧版未归属离线照片，为避免串号不会自动上传。$",
+            "to": "{1} oude offline foto('s) hebben geen accounteigenaar en worden niet automatisch geüpload om lekken tussen accounts te voorkomen."
+        },
+        {
+            "re": "^旧版离线照片 (\\d+) 张未绑定账号，已隔离以免串号。$",
+            "to": "{1} oude offline foto('s) zijn niet toegewezen en in quarantaine geplaatst om lekken tussen accounts te voorkomen."
+        },
+        {
+            "re": "^清理 (\\d+) 张旧版未归属离线照片？清理后无法恢复。$",
+            "to": "{1} oude niet-toegewezen offline foto('s) wissen? Dit kan niet ongedaan worden gemaakt."
+        },
+        {
+            "re": "^PDF 已生成，但有 (\\d+) 道题的答案解析未生成或未通过复核$",
+            "to": "PDF gegenereerd, maar {1} vraag/vragen hebben geen geverifieerde antwoorduitleg."
         }
     ],
     "manifest": {

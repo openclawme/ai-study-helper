@@ -1218,7 +1218,48 @@
         "付款已完成，正在确认到账…": "Pagamento concluído; confirmando o crédito…",
         "请勿重复付款，正在同步权益，成功后会自动到账。": "Não pague novamente. Os benefícios estão sincronizando e serão creditados automaticamente após a confirmação.",
         "付款已完成，权益已到账": "Pagamento concluído; benefícios adicionados à sua conta",
-        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Pagamento concluído; não pague novamente. O registro da Store está sincronizando; o comprovante foi salvo e será creditado automaticamente, ou toque em \"Tentar sincronizar novamente\"."
+        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Pagamento concluído; não pague novamente. O registro da Store está sincronizando; o comprovante foi salvo e será creditado automaticamente, ou toque em \"Tentar sincronizar novamente\".",
+        "PDF 已生成，但答案页渲染失败，已导出不含答案页的版本": "PDF gerado, mas a página de respostas falhou ao renderizar; exportado sem a página de respostas.",
+        "AI 有误": "Reportar erro da IA",
+        "反馈 AI 结果有误": "Reportar um erro da IA",
+        "哪里有问题？": "O que está errado?",
+        "答案解析": "Explicação da resposta",
+        "变式题": "Variação de prática",
+        "题干识别": "Reconhecimento do texto da questão",
+        "主要问题": "Problema principal",
+        "答案错误": "Resposta errada",
+        "步骤/解析错误": "Passo / explicação errada",
+        "插图错误": "Figura errada",
+        "题干识别错误": "Erro de OCR / reconhecimento de texto",
+        "其他": "Outro",
+        "补充说明（可选，最多 500 字）": "Detalhes adicionais (opcional, até 500 caracteres)",
+        "哪一步不对？正确答案是什么？": "Qual passo está errado? Qual é a resposta correta?",
+        "提交反馈": "Enviar feedback",
+        "提交中…": "Enviando…",
+        "反馈只保存错误类型和补充说明，用于排查和改进 AI 结果，不会公开展示。": "Apenas o tipo de erro e sua observação são armazenados para investigar e melhorar os resultados da IA. O feedback nunca é exibido publicamente.",
+        "已收到反馈，会用于改进 AI 结果": "Feedback recebido. Ele será usado para melhorar os resultados da IA.",
+        "题干识别有误？反馈": "Texto da questão errado? Reporte",
+        "插图有误？反馈": "Figura errada? Reporte",
+        "这题解析有误？反馈": "Explicação errada? Reporte",
+        "反馈提交失败：": "Falha no feedback: ",
+        "Windows 版 · 在 Microsoft Store 免费安装 →": "App para Windows · Instale grátis pela Microsoft Store →",
+        "喜欢小灯？去 Microsoft Store 评分": "Gostou do Little Lamp? Avalie-nos na Microsoft Store",
+        "打开评分失败：": "Não foi possível abrir a avaliação: ",
+        "上传权限帮助": "Ajuda com permissão de upload",
+        "升级会员与购买": "Fazer upgrade e comprar",
+        "题目列表加载失败": "Falha ao carregar sua lista de questões",
+        "重新加载": "Recarregar",
+        "重试": "Tentar novamente",
+        "列表刷新失败：": "Falha ao atualizar a lista: ",
+        "对话加载失败：": "Falha ao carregar a conversa: ",
+        "正在读取商店商品…": "Carregando produtos da Store…",
+        "加载更多": "Carregar mais",
+        "加载更多失败：": "Falha ao carregar mais: ",
+        "正在切换题目列表…": "Carregando lista de questões…",
+        "清理": "Limpar",
+        "清理失败：": "Falha ao limpar: ",
+        "旧版未归属离线照片，已隔离以免串号。": "Fotos offline antigas não têm dono de conta e ficam em quarentena para evitar uploads entre contas.",
+        "已清理旧版未归属离线照片": "Fotos offline antigas não atribuídas foram limpas."
     },
     "patterns": [
         {
@@ -1968,6 +2009,26 @@
         {
             "re": "^AI 重新识别失败：(.*)$",
             "to": "Falha no reconhecimento novamente pela IA: {1}"
+        },
+        {
+            "re": "^原文件共 (\\d+) 页，系统仅处理前 (\\d+) 页$",
+            "to": "O arquivo tem {1} páginas; apenas as primeiras {2} páginas serão processadas."
+        },
+        {
+            "re": "^发现 (\\d+) 张旧版未归属离线照片，为避免串号不会自动上传。$",
+            "to": "{1} foto(s) offline antiga(s) não têm dono de conta e não serão enviadas automaticamente para evitar vazamento entre contas."
+        },
+        {
+            "re": "^旧版离线照片 (\\d+) 张未绑定账号，已隔离以免串号。$",
+            "to": "{1} foto(s) offline antiga(s) não estão atribuídas e ficam em quarentena para evitar vazamento entre contas."
+        },
+        {
+            "re": "^清理 (\\d+) 张旧版未归属离线照片？清理后无法恢复。$",
+            "to": "Limpar {1} foto(s) offline antiga(s) não atribuída(s)? Isso não pode ser desfeito."
+        },
+        {
+            "re": "^PDF 已生成，但有 (\\d+) 道题的答案解析未生成或未通过复核$",
+            "to": "PDF gerado, mas {1} questão(ões) não têm explicação de resposta verificada."
         }
     ],
     "manifest": {

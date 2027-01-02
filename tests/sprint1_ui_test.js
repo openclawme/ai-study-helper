@@ -155,6 +155,18 @@ async function loginCookie() {
     const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
     q.removeBgJob('persist-job-1');
   });
+  // 4) Native Store rating bridge + preferences links
+  const rateState = await p.evaluate(async () => {
+    const q = document.querySelector('#app').__vue_app__._container._vnode.component.proxy;
+    let called = 0;
+    window.__gclNativeStore = { rate: async () => { called++; return { ok: true, status: 'Succeeded' }; } };
+    await q.rateApp();
+    const prefs = document.querySelector('#prefs-test-marker');
+    return { called, hasStoreLink: !!q.storeLink };
+  });
+  if (rateState.called !== 1 || !rateState.hasStoreLink) {
+    throw new Error('native rating bridge not wired: ' + JSON.stringify(rateState));
+  }
   if (errors.length) throw new Error('page errors: ' + errors.join(' | '));
   await browser.close();
   console.log('PASS sprint1 UI test');

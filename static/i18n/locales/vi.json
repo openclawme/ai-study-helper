@@ -1218,7 +1218,48 @@
         "付款已完成，正在确认到账…": "Thanh toán đã hoàn tất; đang xác nhận cộng quyền lợi…",
         "请勿重复付款，正在同步权益，成功后会自动到账。": "Vui lòng không thanh toán lại. Quyền lợi đang được đồng bộ và sẽ tự động cộng khi xác nhận thành công.",
         "付款已完成，权益已到账": "Thanh toán đã hoàn tất và quyền lợi đã được cộng vào tài khoản",
-        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Thanh toán đã hoàn tất; vui lòng không thanh toán lại. Hồ sơ Store đang đồng bộ; bằng chứng đã được lưu và sẽ tự động cộng, hoặc nhấn \"Thử đồng bộ lại\"."
+        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Thanh toán đã hoàn tất; vui lòng không thanh toán lại. Hồ sơ Store đang đồng bộ; bằng chứng đã được lưu và sẽ tự động cộng, hoặc nhấn \"Thử đồng bộ lại\".",
+        "PDF 已生成，但答案页渲染失败，已导出不含答案页的版本": "Đã tạo PDF, nhưng trang đáp án không hiển thị được; đã xuất không có trang đáp án.",
+        "AI 有误": "Báo lỗi AI",
+        "反馈 AI 结果有误": "Báo lỗi AI",
+        "哪里有问题？": "Có gì sai?",
+        "答案解析": "Giải thích đáp án",
+        "变式题": "Bài tập biến thể",
+        "题干识别": "Nhận dạng văn bản câu hỏi",
+        "主要问题": "Vấn đề chính",
+        "答案错误": "Đáp án sai",
+        "步骤/解析错误": "Bước / giải thích sai",
+        "插图错误": "Hình vẽ sai",
+        "题干识别错误": "Lỗi OCR / nhận dạng văn bản",
+        "其他": "Khác",
+        "补充说明（可选，最多 500 字）": "Chi tiết bổ sung (không bắt buộc, tối đa 500 ký tự)",
+        "哪一步不对？正确答案是什么？": "Bước nào sai? Đáp án đúng là gì?",
+        "提交反馈": "Gửi phản hồi",
+        "提交中…": "Đang gửi…",
+        "反馈只保存错误类型和补充说明，用于排查和改进 AI 结果，不会公开展示。": "Chỉ loại lỗi và ghi chú của bạn được lưu để điều tra và cải thiện kết quả AI. Phản hồi không bao giờ được hiển thị công khai.",
+        "已收到反馈，会用于改进 AI 结果": "Đã nhận phản hồi. Phản hồi sẽ được dùng để cải thiện kết quả AI.",
+        "题干识别有误？反馈": "Văn bản câu hỏi sai? Báo lỗi",
+        "插图有误？反馈": "Hình vẽ sai? Báo lỗi",
+        "这题解析有误？反馈": "Giải thích sai? Báo lỗi",
+        "反馈提交失败：": "Gửi phản hồi thất bại: ",
+        "Windows 版 · 在 Microsoft Store 免费安装 →": "Ứng dụng Windows · Cài miễn phí từ Microsoft Store →",
+        "喜欢小灯？去 Microsoft Store 评分": "Thích Little Lamp? Hãy đánh giá chúng tôi trên Microsoft Store",
+        "打开评分失败：": "Không thể mở trang đánh giá: ",
+        "上传权限帮助": "Trợ giúp quyền tải lên",
+        "升级会员与购买": "Nâng cấp và mua",
+        "题目列表加载失败": "Không tải được danh sách câu hỏi của bạn",
+        "重新加载": "Tải lại",
+        "重试": "Thử lại",
+        "列表刷新失败：": "Làm mới danh sách thất bại: ",
+        "对话加载失败：": "Không tải được cuộc trò chuyện: ",
+        "正在读取商店商品…": "Đang tải sản phẩm Store…",
+        "加载更多": "Tải thêm",
+        "加载更多失败：": "Không tải thêm được: ",
+        "正在切换题目列表…": "Đang tải danh sách câu hỏi…",
+        "清理": "Xóa",
+        "清理失败：": "Xóa thất bại: ",
+        "旧版未归属离线照片，已隔离以免串号。": "Ảnh ngoại tuyến cũ không có chủ tài khoản và bị cách ly để ngăn tải lên chéo tài khoản.",
+        "已清理旧版未归属离线照片": "Đã xóa ảnh ngoại tuyến cũ chưa gán."
     },
     "patterns": [
         {
@@ -1968,6 +2009,26 @@
         {
             "re": "^AI 重新识别失败：(.*)$",
             "to": "AI nhận dạng lại thất bại: {1}"
+        },
+        {
+            "re": "^原文件共 (\\d+) 页，系统仅处理前 (\\d+) 页$",
+            "to": "Tệp có {1} trang; chỉ {2} trang đầu tiên sẽ được xử lý."
+        },
+        {
+            "re": "^发现 (\\d+) 张旧版未归属离线照片，为避免串号不会自动上传。$",
+            "to": "{1} ảnh ngoại tuyến cũ không có chủ tài khoản và sẽ không tự động tải lên để ngăn rò rỉ chéo tài khoản."
+        },
+        {
+            "re": "^旧版离线照片 (\\d+) 张未绑定账号，已隔离以免串号。$",
+            "to": "{1} ảnh ngoại tuyến cũ chưa gán và bị cách ly để ngăn rò rỉ chéo tài khoản."
+        },
+        {
+            "re": "^清理 (\\d+) 张旧版未归属离线照片？清理后无法恢复。$",
+            "to": "Xóa {1} ảnh ngoại tuyến cũ chưa gán? Không thể hoàn tác."
+        },
+        {
+            "re": "^PDF 已生成，但有 (\\d+) 道题的答案解析未生成或未通过复核$",
+            "to": "Đã tạo PDF, nhưng {1} câu hỏi không có giải thích đáp án đã xác minh."
         }
     ],
     "manifest": {

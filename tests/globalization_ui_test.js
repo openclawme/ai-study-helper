@@ -109,13 +109,19 @@ function readOutboxSince(mark) {
     title: document.title,
     heading: document.querySelector('h1')?.innerText.trim(),
     privacyHref: document.querySelector('.tip a')?.getAttribute('href'),
-    placeholderLogin: document.querySelector('#p')?.placeholder
+    placeholderLogin: document.querySelector('#p')?.placeholder,
+    storeHref: document.querySelector('.store-cta a')?.getAttribute('href'),
+    storeText: document.querySelector('.store-cta a')?.innerText.trim()
   }));
   check('unsupported browser language falls back to English',
         loginInfo.lang === 'en-US' && /My AI Error Notebook/.test(loginInfo.title)
         && loginInfo.heading === 'Welcome back', loginInfo);
   check('fallback English login privacy link points to English policy',
         loginInfo.privacyHref === '/privacy/en', loginInfo);
+  check('login page exposes localized Microsoft Store download link',
+        loginInfo.storeHref === 'https://apps.microsoft.com/detail/9P41XLJWDL44'
+        && /Microsoft Store/i.test(loginInfo.storeText || '') && !CJK.test(loginInfo.storeText || ''),
+        { storeHref: loginInfo.storeHref, storeText: loginInfo.storeText });
   let leftovers = await chineseLeftovers(lp);
   check('English login page has no Chinese chrome',
         leftovers.texts.length === 0 && leftovers.attrs.length === 0, leftovers);
@@ -161,6 +167,16 @@ function readOutboxSince(mark) {
 
   // ================= 1b) 20 种语言选择器 + 日语/繁体/阿语/缺失回退 =================
   const localeDir = path.join(__dirname, '..', 'static', 'i18n', 'locales');
+  const enDict = JSON.parse(fs.readFileSync(path.join(localeDir, 'en-US.json'), 'utf8'));
+  const localeGaps = fs.readdirSync(localeDir).filter(f => f.endsWith('.json') && f !== 'zh-CN.json').map(file => {
+    const d = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
+    const msgs = d.messages || {};
+    const pats = new Set((d.patterns || []).map(p => p.re));
+    const missingMsgs = Object.keys(enDict.messages || {}).filter(k => typeof msgs[k] !== 'string' || !msgs[k].trim());
+    const missingPats = (enDict.patterns || []).map(p => p.re).filter(re => !pats.has(re));
+    return { file, missingMsgs, missingPats };
+  }).filter(x => x.missingMsgs.length || x.missingPats.length);
+  check('all locale dictionaries cover every English key and pattern', localeGaps.length === 0, localeGaps);
   const jaDict = JSON.parse(fs.readFileSync(path.join(localeDir, 'ja.json'), 'utf8'));
   const arDict = JSON.parse(fs.readFileSync(path.join(localeDir, 'ar.json'), 'utf8'));
   const twDict = JSON.parse(fs.readFileSync(path.join(localeDir, 'zh-TW.json'), 'utf8'));

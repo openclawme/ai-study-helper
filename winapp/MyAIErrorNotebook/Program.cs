@@ -85,7 +85,8 @@ internal sealed class MainForm : Form
     collectionsKey: function (serviceTicket, publisherUserId) {
       return call('collectionsKey', { serviceTicket: serviceTicket, publisherUserId: publisherUserId });
     },
-    restore: function () { return call('restore', {}); }
+    restore: function () { return call('restore', {}); },
+    rate: function () { return call('rate', {}, 60000); }
   };
   try { window.dispatchEvent(new Event('gcl-native-store-ready')); } catch (e) {}
 })();";
@@ -275,6 +276,7 @@ internal sealed class MainForm : Form
                     (rootPayloadToken ?? "")),
                 "collectionsKey" => await HandleCollectionsKeyAsync(serviceTicket, publisherUserId),
                 "restore" => await HandleRestoreAsync(),
+                "rate" => await HandleRateAsync(),
                 _ => throw new InvalidOperationException(NativeText.T(_locale, "unknown_action") + action),
             };
             Reply(id, true, result, null);
@@ -562,6 +564,23 @@ internal sealed class MainForm : Form
             await Task.Delay(350 * (attempt + 1));
         }
         return new { ok = false, fulfilled = false, error = fulfillErr ?? NativeText.T(_locale, "native_op_failed") };
+    }
+
+    private async Task<object> HandleRateAsync()
+    {
+        var ctx = GetStore();
+        if (ctx == null) return new { ok = false, error = _storeError ?? NativeText.T(_locale, "native_store_unavailable") };
+        try
+        {
+            var res = await ctx.RequestRateAndReviewAppAsync();
+            if (res.ExtendedError != null)
+                return new { ok = false, error = res.ExtendedError.Message };
+            return new { ok = true, status = res.Status.ToString() };
+        }
+        catch (Exception ex)
+        {
+            return new { ok = false, error = ex.Message };
+        }
     }
 
     private async Task<object> HandleRestoreAsync()

@@ -1218,7 +1218,48 @@
         "付款已完成，正在确认到账…": "Zahlung abgeschlossen, Gutschrift wird bestätigt…",
         "请勿重复付款，正在同步权益，成功后会自动到账。": "Bitte nicht erneut bezahlen; die Berechtigung wird synchronisiert und bei Erfolg automatisch gutgeschrieben.",
         "付款已完成，权益已到账": "Zahlung abgeschlossen, Berechtigung wurde gutgeschrieben",
-        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Zahlung abgeschlossen, bitte nicht erneut bezahlen. Der Store-Datensatz wird synchronisiert; der Nachweis wurde gespeichert und wird automatisch nachgetragen. Du kannst auch auf „Erneut synchronisieren“ tippen."
+        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Zahlung abgeschlossen, bitte nicht erneut bezahlen. Der Store-Datensatz wird synchronisiert; der Nachweis wurde gespeichert und wird automatisch nachgetragen. Du kannst auch auf „Erneut synchronisieren“ tippen.",
+        "PDF 已生成，但答案页渲染失败，已导出不含答案页的版本": "PDF erstellt, aber die Antwortseite konnte nicht gerendert werden; ohne Antwortseite exportiert.",
+        "AI 有误": "KI-Fehler melden",
+        "反馈 AI 结果有误": "KI-Fehler melden",
+        "哪里有问题？": "Was ist falsch?",
+        "答案解析": "Antworterklärung",
+        "变式题": "Übungsvariante",
+        "题干识别": "Texterkennung der Frage",
+        "主要问题": "Hauptproblem",
+        "答案错误": "Falsche Antwort",
+        "步骤/解析错误": "Falscher Schritt / falsche Erklärung",
+        "插图错误": "Falsche Abbildung",
+        "题干识别错误": "OCR- / Texterkennungsfehler",
+        "其他": "Sonstiges",
+        "补充说明（可选，最多 500 字）": "Zusätzliche Details (optional, bis zu 500 Zeichen)",
+        "哪一步不对？正确答案是什么？": "Welcher Schritt ist falsch? Wie lautet die richtige Antwort?",
+        "提交反馈": "Feedback senden",
+        "提交中…": "Wird gesendet…",
+        "反馈只保存错误类型和补充说明，用于排查和改进 AI 结果，不会公开展示。": "Nur der Fehlertyp und deine Notiz werden gespeichert, um KI-Ergebnisse zu untersuchen und zu verbessern. Feedback wird nie öffentlich angezeigt.",
+        "已收到反馈，会用于改进 AI 结果": "Feedback erhalten. Es wird zur Verbesserung der KI-Ergebnisse verwendet.",
+        "题干识别有误？反馈": "Falscher Fragetext? Melden",
+        "插图有误？反馈": "Falsche Abbildung? Melden",
+        "这题解析有误？反馈": "Falsche Erklärung? Melden",
+        "反馈提交失败：": "Feedback fehlgeschlagen: ",
+        "Windows 版 · 在 Microsoft Store 免费安装 →": "Windows-App · Kostenlos im Microsoft Store installieren →",
+        "喜欢小灯？去 Microsoft Store 评分": "Gefällt dir Little Lamp? Bewerte uns im Microsoft Store",
+        "打开评分失败：": "Bewertung konnte nicht geöffnet werden: ",
+        "上传权限帮助": "Hilfe zur Upload-Berechtigung",
+        "升级会员与购买": "Upgrade und Kauf",
+        "题目列表加载失败": "Deine Fragenliste konnte nicht geladen werden",
+        "重新加载": "Neu laden",
+        "重试": "Erneut versuchen",
+        "列表刷新失败：": "Aktualisierung der Liste fehlgeschlagen: ",
+        "对话加载失败：": "Unterhaltung konnte nicht geladen werden: ",
+        "正在读取商店商品…": "Store-Produkte werden geladen…",
+        "加载更多": "Mehr laden",
+        "加载更多失败：": "Mehr laden fehlgeschlagen: ",
+        "正在切换题目列表…": "Fragenliste wird geladen…",
+        "清理": "Leeren",
+        "清理失败：": "Leeren fehlgeschlagen: ",
+        "旧版未归属离线照片，已隔离以免串号。": "Alte Offline-Fotos ohne Kontoinhaber werden in Quarantäne gestellt, um Uploads zwischen Konten zu verhindern.",
+        "已清理旧版未归属离线照片": "Alte nicht zugeordnete Offline-Fotos wurden gelöscht."
     },
     "patterns": [
         {
@@ -1968,6 +2009,26 @@
         {
             "re": "^AI 重新识别失败：(.*)$",
             "to": "KI-Neuerkennung fehlgeschlagen: {1}"
+        },
+        {
+            "re": "^原文件共 (\\d+) 页，系统仅处理前 (\\d+) 页$",
+            "to": "Die Datei hat {1} Seiten; nur die ersten {2} Seiten werden verarbeitet."
+        },
+        {
+            "re": "^发现 (\\d+) 张旧版未归属离线照片，为避免串号不会自动上传。$",
+            "to": "{1} alte Offline-Foto(s) haben keinen Kontoinhaber und werden nicht automatisch hochgeladen, um Datenlecks zwischen Konten zu verhindern."
+        },
+        {
+            "re": "^旧版离线照片 (\\d+) 张未绑定账号，已隔离以免串号。$",
+            "to": "{1} alte Offline-Foto(s) sind nicht zugeordnet und werden in Quarantäne gestellt, um Datenlecks zwischen Konten zu verhindern."
+        },
+        {
+            "re": "^清理 (\\d+) 张旧版未归属离线照片？清理后无法恢复。$",
+            "to": "{1} alte nicht zugeordnete Offline-Foto(s) löschen? Dies kann nicht rückgängig gemacht werden."
+        },
+        {
+            "re": "^PDF 已生成，但有 (\\d+) 道题的答案解析未生成或未通过复核$",
+            "to": "PDF erstellt, aber {1} Frage(n) haben keine verifizierte Antworterklärung."
         }
     ],
     "manifest": {

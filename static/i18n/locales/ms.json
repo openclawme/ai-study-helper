@@ -1218,7 +1218,48 @@
         "付款已完成，正在确认到账…": "Pembayaran selesai; sedang mengesahkan kredit…",
         "请勿重复付款，正在同步权益，成功后会自动到账。": "Jangan bayar lagi. Manfaat sedang disegerakkan dan akan dikreditkan secara automatik selepas disahkan.",
         "付款已完成，权益已到账": "Pembayaran selesai; manfaat telah ditambah ke akaun anda",
-        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Pembayaran selesai; jangan bayar lagi. Rekod Store sedang disegerakkan; bukti disimpan dan akan dikreditkan secara automatik, atau ketik \"Cuba segerak semula\"."
+        "付款已完成，请勿重复付款；商店记录正在同步，凭证已保存并会自动补记，也可点「重试同步」。": "Pembayaran selesai; jangan bayar lagi. Rekod Store sedang disegerakkan; bukti disimpan dan akan dikreditkan secara automatik, atau ketik \"Cuba segerak semula\".",
+        "PDF 已生成，但答案页渲染失败，已导出不含答案页的版本": "PDF dijana, tetapi halaman jawapan gagal dipaparkan; dieksport tanpa halaman jawapan.",
+        "AI 有误": "Laporkan ralat AI",
+        "反馈 AI 结果有误": "Laporkan kesilapan AI",
+        "哪里有问题？": "Apakah yang salah?",
+        "答案解析": "Penjelasan jawapan",
+        "变式题": "Varian latihan",
+        "题干识别": "Pengecaman teks soalan",
+        "主要问题": "Isu utama",
+        "答案错误": "Jawapan salah",
+        "步骤/解析错误": "Langkah / penjelasan salah",
+        "插图错误": "Rajah salah",
+        "题干识别错误": "Ralat OCR / pengecaman teks",
+        "其他": "Lain-lain",
+        "补充说明（可选，最多 500 字）": "Butiran tambahan (pilihan, sehingga 500 aksara)",
+        "哪一步不对？正确答案是什么？": "Langkah manakah yang salah? Apakah jawapan yang betul?",
+        "提交反馈": "Hantar maklum balas",
+        "提交中…": "Menghantar…",
+        "反馈只保存错误类型和补充说明，用于排查和改进 AI 结果，不会公开展示。": "Hanya jenis ralat dan nota anda disimpan untuk menyiasat dan menambah baik hasil AI. Maklum balas tidak pernah dipaparkan secara awam.",
+        "已收到反馈，会用于改进 AI 结果": "Maklum balas diterima. Ia akan digunakan untuk menambah baik hasil AI.",
+        "题干识别有误？反馈": "Teks soalan salah? Laporkan",
+        "插图有误？反馈": "Rajah salah? Laporkan",
+        "这题解析有误？反馈": "Penjelasan salah? Laporkan",
+        "反馈提交失败：": "Maklum balas gagal: ",
+        "Windows 版 · 在 Microsoft Store 免费安装 →": "Aplikasi Windows · Pasang percuma dari Microsoft Store →",
+        "喜欢小灯？去 Microsoft Store 评分": "Suka Little Lamp? Beri penilaian di Microsoft Store",
+        "打开评分失败：": "Tidak dapat membuka penilaian: ",
+        "上传权限帮助": "Bantuan kebenaran muat naik",
+        "升级会员与购买": "Naik taraf dan beli",
+        "题目列表加载失败": "Gagal memuatkan senarai soalan anda",
+        "重新加载": "Muat semula",
+        "重试": "Cuba lagi",
+        "列表刷新失败：": "Penyegaran senarai gagal: ",
+        "对话加载失败：": "Gagal memuatkan perbualan: ",
+        "正在读取商店商品…": "Memuatkan produk Store…",
+        "加载更多": "Muat lagi",
+        "加载更多失败：": "Gagal memuatkan lagi: ",
+        "正在切换题目列表…": "Memuatkan senarai soalan…",
+        "清理": "Kosongkan",
+        "清理失败：": "Pengosongan gagal: ",
+        "旧版未归属离线照片，已隔离以免串号。": "Foto luar talian lama tiada pemilik akaun dan dikarantin untuk mengelakkan muat naik merentas akaun.",
+        "已清理旧版未归属离线照片": "Foto luar talian lama yang tidak ditetapkan telah dikosongkan."
     },
     "patterns": [
         {
@@ -1968,6 +2009,26 @@
         {
             "re": "^AI 重新识别失败：(.*)$",
             "to": "Pengecaman semula AI gagal: {1}"
+        },
+        {
+            "re": "^原文件共 (\\d+) 页，系统仅处理前 (\\d+) 页$",
+            "to": "Fail ini mempunyai {1} halaman; hanya {2} halaman pertama akan diproses."
+        },
+        {
+            "re": "^发现 (\\d+) 张旧版未归属离线照片，为避免串号不会自动上传。$",
+            "to": "{1} foto luar talian lama tiada pemilik akaun dan tidak akan dimuat naik secara automatik untuk mengelakkan kebocoran merentas akaun."
+        },
+        {
+            "re": "^旧版离线照片 (\\d+) 张未绑定账号，已隔离以免串号。$",
+            "to": "{1} foto luar talian lama tidak ditetapkan dan dikarantin untuk mengelakkan kebocoran merentas akaun."
+        },
+        {
+            "re": "^清理 (\\d+) 张旧版未归属离线照片？清理后无法恢复。$",
+            "to": "Kosongkan {1} foto luar talian lama yang tidak ditetapkan? Tindakan ini tidak boleh dibatalkan."
+        },
+        {
+            "re": "^PDF 已生成，但有 (\\d+) 道题的答案解析未生成或未通过复核$",
+            "to": "PDF dijana, tetapi {1} soalan tiada penjelasan jawapan yang disahkan."
         }
     ],
     "manifest": {
