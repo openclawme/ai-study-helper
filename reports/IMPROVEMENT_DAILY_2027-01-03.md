@@ -28,3 +28,28 @@
 **部署**：无需部署（未改应用运行时）。第 13 轮 `main.py`/`index.html`（FTS5 + 多维筛选）仍在等待用户确认部署到 `goodgoodstudy.cc` 的 `/opt/cuoti` 并重启 `cuoti`。
 
 **下一轮候选**：用户确认后先部署 C1-3；否则推进 D2-1b 异地加密备份（配置驱动 + 本地演练），或 F1-1 WCAG axe 扫描（代码可先做、部署待确认）。
+
+## 第 15 轮（D2-1b）：异地加密备份脚本与本地演练
+
+**目标**：补齐 D2-1 的异地加密备份环节；源备份先校验、GPG 对称加密、解密回读校验 SHA-256 后才发布到异地目录，失败可告警。
+
+**改动**：
+- `ops/offsite_backup.py`：默认选 `--backup-dir` 中最新 `mistakes_*.db`（忽略符号链接），也可 `--source` 指定 DB 或 `media_*.tar.gz`；DB 复用 `restore_db.inspect_backup` 校验完整性/表列，媒体校验 tar.gz 可读；GPG 对称 AES256（`--pinentry-mode loopback --passphrase-file`，口令文件必须 `chmod 600` 且非空，路径/内容不进日志）；加密后立刻解密到临时目录比对源 SHA-256，通过才原子 `os.replace` 到 `--dest`（权限 600）；按 `--keep-days`（默认 30）仅清理旧的 `mistakes_*.db.gpg`/`media_*.tar.gz.gpg`；写脱敏状态文件（耗时/大小/哈希，无口令）；`--dry-run` 不写任何文件；任何失败非 0 退出并写失败状态。
+- `ops/README.md`：新增异地加密备份 runbook（口令生成、dry-run、实际运行、cron 示例、解密+`restore_db.py` 恢复流程）。
+- `tests/offsite_backup_test.py`（15 项）：dry-run 无写入、最新真实备份选择（忽略符号链接）、状态/哈希记录、输出与状态无口令泄露、独立 gpg 解密与源库 SHA-256 一致、保留清理只删旧加密备份、媒体归档加密、损坏 DB/损坏媒体/缺失备份/缺失口令/权限过宽口令/空口令/缺目标均拒绝并写失败状态。
+
+**演练证据**（本地合成 1500 题备份，无生产访问）：
+- 源备份 720,896 字节 → 加密 `mistakes_20270103_003753.db.gpg` **77,007 字节**，加密+解密校验耗时 **1,540ms**，`verified=true`，`sha256_source=69bb5c8c…` / `sha256_encrypted=0b4d7d84…` 记录在脱敏状态文件。
+- 独立 gpg 解密回原库后数据/哈希一致（测试 15/15 通过）。
+- 失败路径（损坏备份、权限过宽/空/缺失口令、损坏媒体、无本地备份、缺目标）全部非 0 退出、无残留 `.tmp-*`。
+
+**验证**：
+- `ops/improvement/run_gates.sh static` 全绿（含 `offsite_backup_test.py` 15 项）。
+- `ops/improvement/run_gates.sh quick` 全绿（security 91/91、全部 UI 测试通过）。
+- 本轮无新增 AI API 调用；仅运维脚本/文档/测试，无需部署。
+
+**提交**：见本轮 git commit。
+
+**部署**：无需应用部署；生产启用异地备份需用户确认异地挂载目标与口令文件保管方式（脚本不读取/不保存生产口令）。C1-3（`main.py`/`index.html`）仍待用户明确确认部署到 `goodgoodstudy.cc` 的 `/opt/cuoti` 并重启 `cuoti`。
+
+**下一轮候选**：用户确认后先部署 C1-3；否则 F1-1 WCAG 2.2 AA axe 扫描与阻断项修复（代码可离线完成，部署继续待确认）。

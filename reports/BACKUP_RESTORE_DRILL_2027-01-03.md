@@ -38,7 +38,13 @@ python3 ops/rollback_release.py --backup-dir /opt/cuoti-backups/code-YYYYMMDD-HH
   --app-dir /opt/cuoti --yes --service cuoti --owner cuoti:cuoti
 ```
 
+## D2-1b 异地加密备份本地演练（2027-01-03 补充）
+
+- 工具：`ops/offsite_backup.py`；测试：`tests/offsite_backup_test.py`（15 项）。
+- 对上述 1500 题合成备份加密：源 720,896 字节 → GPG AES256 输出 77,007 字节（`mistakes_20270103_003753.db.gpg`），加密后立即解密校验 SHA-256 通过，耗时 1,540ms；独立 gpg 解密与原库一致。
+- 保留策略：只删除超过 `--keep-days` 的 `mistakes_*.db.gpg`/`media_*.tar.gz.gpg`，不触碰无关文件；口令文件权限过宽/空/缺失、损坏 DB/媒体均以非 0 退出并写脱敏失败状态。
+- 生产启用前需用户确认异地挂载点与口令文件保管方式；口令与异地备份分开保管，本机不保存生产口令。
+
 ## 后续
 
-- D2-1b：异地加密备份（配置驱动，不把密钥写入仓库；先本地演练上传/校验/恢复）。
-- 首次生产恢复/回滚演练安排在用户确认的低峰窗口，记录真实 RTO 并更新本文件。
+- 首次生产恢复/回滚/异地备份演练安排在用户确认的低峰窗口，记录真实 RTO 并更新本文件。

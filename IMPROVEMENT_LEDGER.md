@@ -12,13 +12,13 @@
 | F1-1 | P3 | todo | WCAG 2.2 AA 自动化扫描（axe）+ 阻断项修复 | 登录/首页/详情/弹窗无严重项 |
 | F1-2 | P3 | todo | RTL 与 20 语言母语抽检清单 | RTL 截图无溢出；词表术语表 |
 | E1-1 | P3 | todo | `main.py` 模块拆分第一批（storage/auth/ai_client） | 回归全绿；导入兼容 |
-| D2-1 | P3 | doing | 异地加密备份（D2-1b；恢复/回滚脚本与本地演练已在 D2-1a 完成） | 配置驱动异地加密备份、失败告警；生产真实演练需用户确认窗口 |
 | G1-1 | P4 | todo | Store 支持网址/WebView2/ARM64 评估与 listing 优化方案 | 方案文档，提审前确认 |
 
 ## 已完成
 
 | ID | 完成日 | 任务 | 证据 |
 |---|---|---|---|
+| D2-1b | 2027-01-03 | 异地加密备份脚本与本地演练 | 新增 `ops/offsite_backup.py`：选最新/指定 DB 或媒体备份→`restore_db.inspect_backup`/tar.gz 校验→GPG 对称 AES256（口令文件必须 600、不落日志）→解密校验 SHA-256 后原子发布到 `--dest`→按保留天数只清理旧 `.gpg`→状态文件（成功/失败脱敏）；失败非 0 退出；本地 1500 题备份演练：720,896B→77,007B `.gpg`、校验通过、耗时 1,540ms，独立 gpg 解密与原库 SHA-256 一致；`offsite_backup_test.py` 15 项、`ops/README.md` runbook；static/quick 门禁全绿；无需应用部署（生产异地目标/口令保管待用户确认） |
 | D2-1a | 2027-01-03 | 数据库恢复脚本 + 发布回滚脚本 + 本地演练（RTO/RPO 记录） | 新增 `ops/restore_db.py`（`--verify-only` integrity/表列校验；恢复前自动安全快照、原子替换、清旧 WAL/SHM、失败自动回滚、`--service` 停/启与 `--owner` 归属保持、可选 `--yes` 确认）与 `ops/rollback_release.py`（白名单代码文件、`main.py` 语法预检、dry-run、安全快照、`--service` 重启失败自动还原、未知/符号链接文件忽略）；`ops/README.md` 增补 runbook；本地合成 1500 题库演练恢复 27ms、回滚 3ms，损坏备份/缺表/语法错误均拒绝且目标不变；`restore_rollback_test.py` 21 项纳入 static/quick 门禁；详见 `reports/BACKUP_RESTORE_DRILL_2027-01-03.md`；本轮仅运维脚本/文档/测试，无需部署 |
 | C1-2 | 2027-01-02 | OCR 文本可编辑重分析 + 上传失败保留/恢复回归 | 新增 `POST /api/mistakes/{mid}/ocr-text`（`clean_text` 1~10000 字，`reanalyze` 可选）：保存校正题干并清空答案解析/变式题/插图缓存与插图文件；重分析走纯文本 `call_text_reanalyze`（`reanalyze` 观测类型、JSON 重试、`q` 额度扣费与失败退款、批改模式只保存不重算）；纯净题 tab 新增编辑/保存并重新分析/仅保存文字/确认提示与 20 语言 9 条文案；上传部分失败时仅保留失败图片在弹窗中可重试，离线失败入 IndexedDB 队列并回归补传；`ocr_text_test.py` 26 项、`ocr_upload_recovery_ui_test.js` 20 项、integration 201/201、full 门禁全绿；已部署生产（main.py `d31c3bf1…c5d430`、index.html `0390f6c3…9741c`、admin.html `7c6ab010…e1d92`、20 语言词表逐文件哈希一致，备份 `code-20270102-225053`，smoke 10/10，健康巡检 ok，10 分钟观察 10/10 ok） |
 | C1-1 | 2027-01-02 | 首日激活漏斗埋点与管理看板 | 新增管理员只读 `GET /api/admin/activation-funnel?days=`：按注册日 cohort（含游客体验账号）统计 24 小时内上传首题、首次求助、首次复习人数及首题→首次复习转化率，另给累计口径与口径说明；仅聚合计数、无账号明细，永久删除账号/错题后记录随之移除；`admin.html` 新增首日激活漏斗卡片与按日明细；`activation_funnel_test.py` 20 项、integration 197/197（含未登录 404 与聚合校验）、full 门禁全绿；已部署生产（main.py `58efb97a…b1669327`、admin.html `cd069b70…a0f7a044`，备份 `/opt/cuoti-backups/code-20270102-214204`，哈希一致，smoke 10/10，健康巡检 ok，未登录访问漏斗接口 404、后台页面含漏斗区块，10 分钟观察 10/10 ok） |
@@ -44,7 +44,8 @@
 - 生产管理员口令已更换（环境变量口令 401），不直接读取生产库或密钥文件；运营指标后续通过新增只读指标接口与本地测试/用户反馈获取。
 - 下一轮候选（F1-1）：WCAG 2.2 AA 自动化扫描（axe）+ 阻断项修复。
 - C1-3 说明：FTS5 使用 trigram tokenizer + external content 触发器同步；>=3 字走 FTS5 短语查询（双引号转义），短词/旧库缺表/索引异常自动回退 LIKE；新增筛选参数 tag/error_tag/has_solution/mastered/source/date_from/date_to，前端复用现有 20 语言文案。代码已推送，生产部署待用户确认。
-- D2-1a 说明：恢复/回滚脚本已可通过 `ops/README.md` runbook 使用；真实生产恢复/回滚演练与异地加密备份（D2-1b）仍需用户确认生产窗口/外部存储后再做。
+- D2-1a 说明：恢复/回滚脚本已可通过 `ops/README.md` runbook 使用；真实生产恢复/回滚演练仍需用户确认生产窗口后再做。
+- D2-1b 说明：异地加密备份脚本与本地演练已完成（`ops/offsite_backup.py`、`tests/offsite_backup_test.py`、README runbook）；生产启用前需用户确认异地目标（挂载盘/对象存储）与口令文件保管方式，本机不保存生产口令。C1-3 生产部署仍待用户明确确认 `goodgoodstudy.cc` / `cuoti`。
 - C1-2 说明：重新分析仅在文字上做，只更新 tag/analysis/subject，不改 mistake/classic；批改模式（graded）不能从文字推断错因，只允许保存文字；任何题干修改都会清空旧的答案解析、变式题、插图与插图文件，避免陈旧缓存；AI 失败/异常/额度耗尽均不落库并退款。
 - C1-1 说明：漏斗由现有不可变记录按注册日 cohort 聚合推导（无需新增写路径）：`users.created_at`、`mistakes.created_at`、`chats` 用户消息/引导事件、`learning_events` review_right/wrong（旧数据回退 `variant_done_at`），全部按注册后 24 小时内计首日激活；仅管理员接口可查。
 - B1-2 说明：worked example 用独立提示词不给原题最终答案；变式题复用现有独立复核门禁；`guide_reveal_solution` 在用户通过完整讲解查看答案时记录（result=watched），用于依赖度指标。
@@ -74,3 +75,4 @@
 - 2027-01-02 22:50 第 12 轮 C1-2 完成：OCR 题干可编辑重分析接口与纯净题编辑 UI、自动清理旧派生缓存、上传部分失败仅保留失败项可重试、离线队列恢复回归；20 语言文案补齐；full 门禁全绿（integration 201/201、新 UI 20 项）；下一轮 C1-3。
 - 2027-01-02 23:45 第 13 轮 C1-3 代码与测试完成：FTS5 trigram 索引+触发器与 LIKE 回退、7 个多维筛选参数、前端三筛选与 1100 题性能/搜索回归；full 门禁全绿（integration 206/206）；已提交推送 `d9cdd22`；**生产部署被 Claude Code 权限门禁拦截，等待用户确认部署目标 goodgoodstudy.cc / cuoti 后执行**。
 - 2027-01-03 00:40 第 14 轮 D2-1a 完成（运维/文档/测试，无需部署）：新增数据库校验/恢复脚本与代码发布回滚脚本，本地 1500 题恢复 27ms、回滚 3ms、异常全部安全拒绝；static/quick 门禁全绿；C1-3 生产部署仍等待用户确认目标 goodgoodstudy.cc / cuoti；下一轮候选 D2-1b 异地加密备份（或用户确认后先部署 C1-3）。
+- 2027-01-03 01:40 第 15 轮 D2-1b 完成（运维/文档/测试，无需部署）：GPG AES256 加密异地备份脚本、解密校验、保留清理、失败状态；本地 1500 题演练加密 720,896B→77,007B 校验通过（1,540ms）；static/quick 门禁全绿；下一轮候选：用户确认后部署 C1-3，否则 F1-1 WCAG axe 扫描。

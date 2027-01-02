@@ -41,6 +41,39 @@ python3 ops/rollback_release.py --backup-dir /opt/cuoti-backups/code-YYYYMMDD-HH
 - 备份过期告警：`ops/improvement/health_check.py` 对最近数据库备份超过 36 小时发出 `backup stale` 告警；恢复/回滚失败均以非 0 退出码和 JSON 错误返回。
 - 本地恢复/回滚演练记录见 `reports/BACKUP_RESTORE_DRILL_2027-01-03.md`；自动化回归 `tests/restore_rollback_test.py` 已纳入 `run_gates.sh static`。
 
+## 异地加密备份（D2-1b）
+
+`ops/offsite_backup.py` 把已校验的本地备份（默认取 `--backup-dir` 中最新的 `mistakes_*.db`，也可用 `--source` 指定 DB 或 `media_*.tar.gz`）用 **GPG 对称 AES256** 加密，立刻解密到临时文件校验 SHA-256 通过后才原子发布到 `--dest`（挂载的异地盘 / NAS / 对象存储挂载点），并按 `--keep-days`（默认 30 天）只清理旧的 `mistakes_*.db.gpg` / `media_*.tar.gz.gpg`。
+
+- 口令只从 `chmod 600` 的口令文件读取（`--passphrase-file` 或 `OFFSITE_GPG_PASSPHRASE_FILE`）；权限过宽/空文件会拒绝执行；脚本、日志、状态文件都不包含口令内容。
+- 失败（源备份损坏、缺表/缺列、gpg 失败、解密校验不一致、目标不可写）以非 0 退出并写脱敏失败状态，便于 cron 告警。
+- 口令文件与异地备份必须分开保管；丢失口令无法恢复备份。生产启用前需用户确认异地目标与口令保管方式。
+
+```bash
+# 生成口令文件（只做一次；不要提交到 git，也不要和备份放在同一台机器）
+openssl rand -base64 48 > /opt/cuoti/.offsite_passphrase && chmod 600 /opt/cuoti/.offsite_passphrase
+
+# 手动校验（不加密）：确认目标路径可写且源备份健康
+python3 ops/offsite_backup.py --backup-dir /opt/cuoti-backups --dest /mnt/offsite-backups \
+  --passphrase-file /opt/cuoti/.offsite_passphrase --status-file /opt/cuoti/.offsite_backup_status.json --dry-run
+
+# 实际加密发布
+python3 ops/offsite_backup.py --backup-dir /opt/cuoti-backups --dest /mnt/offsite-backups \
+  --passphrase-file /opt/cuoti/.offsite_passphrase --status-file /opt/cuoti/.offsite_backup_status.json --keep-days 30
+
+# cron 示例（在每日本地备份完成后执行；失败 cron 会记录非 0 退出码/日志）
+# 45 3 * * * root python3 /opt/cuoti/ops/offsite_backup.py --backup-dir /opt/cuoti-backups --dest /mnt/offsite-backups --passphrase-file /opt/cuoti/.offsite_passphrase --status-file /opt/cuoti/.offsite_backup_status.json >> /var/log/cuoti-offsite.log 2>&1
+
+# 恢复：从异地取回 .gpg -> 用口令解密 -> 用 restore_db.py 校验并恢复
+gpg --batch --pinentry-mode loopback --passphrase-file /opt/cuoti/.offsite_passphrase \
+  --decrypt --output /tmp/mistakes_restore.db /mnt/offsite-backups/mistakes_YYYYMMDD_HHMMSS.db.gpg
+python3 ops/restore_db.py --backup /tmp/mistakes_restore.db --target /opt/cuoti/mistakes.db \
+  --yes --service cuoti --owner cuoti:cuoti
+rm -f /tmp/mistakes_restore.db
+```
+
+本地演练与自动化测试：`tests/offsite_backup_test.py`（15 项，含独立 gpg 解密比对、保留清理、非法源/口令权限/损坏媒体拒绝）；已纳入 `run_gates.sh static`。
+
 ## 日志轮转
 
 ```bash
